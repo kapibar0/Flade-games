@@ -750,7 +750,7 @@ body[data-theme="newyear"]::after {
         <p class="hint">Стрелки / A-D — движение · Пробел / ↑ — прыжок</p>
     </div>
 </section>
-<div class="footer">FLADE GAMES © 2026 · v1.3.0 · Разработано: Kap Team</div>
+<div class="footer">FLADE GAMES © 2026 · v1.5.0 · Разработано: Kap Team</div>
 
 </main>
 
@@ -764,7 +764,7 @@ body[data-theme="newyear"]::after {
             <button class="about-close" id="aboutClose" aria-label="Close">×</button>
         </div>
 
-        <div class="about-version">VERSION 1.3.0</div>
+        <div class="about-version">VERSION 1.5.0</div>
 
         <div class="about-section">
             <h3>About the project</h3>
@@ -793,6 +793,7 @@ body[data-theme="newyear"]::after {
 
         <div class="about-section">
             <h3>Changelog</h3>
+            <p><b>v1.5.0</b> — Graphics fixes, snowboard. <p>
             <p><b>v1.3.0</b> — Added Snowboard game.</p>
             <p><b>v1.2.0</b> — New Year Edition, snowfall and seasonal theme.</p>
             <p><b>v1.1.1</b> — Added About page.</p>
@@ -1417,41 +1418,487 @@ document.addEventListener('keydown',event => {
 
             if (player.air < 0) {
                 player.air = 0;
+/* SNOWBOARD GAME v1.4.0 — NEW GRAPHICS */
+
+(() => {
+    const canvas = document.getElementById("snowCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    let player, obstacles, particles;
+    let score = 0;
+    let speed = 5;
+    let running = false;
+    let animation = null;
+    let frame = 0;
+
+    let left = false;
+    let right = false;
+    let jump = false;
+    let jumpPressed = false;
+
+    let scenery = [];
+
+    function rand(min, max) {
+        return min + Math.random() * (max - min);
+    }
+
+    function startSnowboard() {
+        cancelAnimationFrame(animation);
+
+        player = {
+            x: W / 2,
+            y: 390,
+            vx: 0,
+            air: 0,
+            vy: 0,
+            rotation: 0,
+            tilt: 0
+        };
+
+        obstacles = [];
+        particles = [];
+        score = 0;
+        speed = 5;
+        frame = 0;
+        running = true;
+
+        left = right = jump = jumpPressed = false;
+
+        scenery = Array.from({length: 35}, () => ({
+            x: rand(-100, W + 100),
+            y: rand(80, H + 100),
+            size: rand(.5, 1.4)
+        }));
+
+        document.getElementById("snowOver").style.display = "none";
+
+        loop();
+    }
+
+    function stopSnowboard() {
+        running = false;
+        cancelAnimationFrame(animation);
+        left = right = jump = false;
+    }
+
+    function drawSky() {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#65b9ed");
+        sky.addColorStop(.55, "#b8e4fa");
+        sky.addColorStop(1, "#edfaff");
+
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        // Sun
+        const glow = ctx.createRadialGradient(700, 75, 5, 700, 75, 100);
+        glow.addColorStop(0, "#fffde0aa");
+        glow.addColorStop(1, "#fffde000");
+
+        ctx.fillStyle = glow;
+        ctx.fillRect(590, 0, 220, 190);
+
+        ctx.fillStyle = "#fff8d9";
+        ctx.beginPath();
+        ctx.arc(700, 75, 27, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    function drawMountains() {
+        // Far mountains
+        ctx.fillStyle = "#8bbbd6";
+        ctx.beginPath();
+        ctx.moveTo(0, 210);
+
+        for (let x = 0; x <= W; x += 45) {
+            let y = 155 + Math.sin(x * .009) * 40;
+            ctx.lineTo(x, y);
+        }
+
+        ctx.lineTo(W, 290);
+        ctx.lineTo(0, 290);
+        ctx.closePath();
+        ctx.fill();
+
+        // Snow caps
+        ctx.fillStyle = "#f3fbff";
+
+        for (let x = 20; x < W; x += 120) {
+            const y = 150 + Math.sin(x * .009) * 40;
+
+            ctx.beginPath();
+            ctx.moveTo(x - 35, y + 25);
+            ctx.lineTo(x, y - 35);
+            ctx.lineTo(x + 40, y + 25);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // Near mountains
+        ctx.fillStyle = "#d5ebf8";
+        ctx.beginPath();
+        ctx.moveTo(0, 235);
+        ctx.lineTo(120, 165);
+        ctx.lineTo(250, 245);
+        ctx.lineTo(390, 175);
+        ctx.lineTo(540, 250);
+        ctx.lineTo(710, 165);
+        ctx.lineTo(900, 250);
+        ctx.lineTo(900, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    function drawTree(x, y, size) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(size, size);
+
+        // Shadow
+        ctx.fillStyle = "#537d9b35";
+        ctx.beginPath();
+        ctx.ellipse(8, 5, 22, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Trunk
+        ctx.fillStyle = "#72533e";
+        ctx.fillRect(-4, -20, 8, 30);
+
+        // Branches
+        for (let i = 0; i < 3; i++) {
+            const yy = -25 - i * 22;
+            const width = 29 - i * 6;
+
+            ctx.fillStyle = i % 2 ? "#176b63" : "#12574f";
+
+            ctx.beginPath();
+            ctx.moveTo(0, yy - 25);
+            ctx.lineTo(-width, yy + 15);
+            ctx.lineTo(width, yy + 15);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#eafaff";
+            ctx.beginPath();
+            ctx.moveTo(0, yy - 25);
+            ctx.lineTo(-width * .35, yy - 2);
+            ctx.lineTo(width * .35, yy - 2);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        ctx.restore();
+    }
+
+    function drawSlope() {
+        // Main slope
+        const slope = ctx.createLinearGradient(0, 190, 0, H);
+        slope.addColorStop(0, "#f5fcff");
+        slope.addColorStop(.5, "#e5f5ff");
+        slope.addColorStop(1, "#c8e5f7");
+
+        ctx.fillStyle = slope;
+        ctx.beginPath();
+        ctx.moveTo(260, 190);
+        ctx.lineTo(640, 190);
+        ctx.lineTo(900, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Slope edges
+        ctx.strokeStyle = "#ffffffaa";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(260, 190);
+        ctx.lineTo(0, H);
+        ctx.moveTo(640, 190);
+        ctx.lineTo(900, H);
+        ctx.stroke();
+
+        // Snow tracks
+        for (let i = 0; i < 12; i++) {
+            let y = 210 + ((i * 47 + frame * speed) % 340);
+            let spread = (y - 190) * .65;
+
+            ctx.strokeStyle = "#9ccce522";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(450 - spread, y);
+            ctx.lineTo(450 + spread, y);
+            ctx.stroke();
+        }
+    }
+
+    function drawScenery() {
+        scenery.forEach(t => {
+            t.y += speed * .55 * t.size;
+
+            if (t.y > H + 50) {
+                t.y = rand(-70, 150);
+                t.x = rand(-100, W + 100);
+                t.size = rand(.5, 1.4);
+            }
+
+            const scale = .35 + (t.y / H) * .9;
+            drawTree(t.x, t.y, scale * t.size);
+        });
+    }
+
+    function drawObstacle(o) {
+        const scale = .4 + Math.max(0, o.y) / H * .7;
+
+        ctx.save();
+        ctx.translate(o.x, o.y);
+        ctx.scale(scale, scale);
+
+        if (o.type === "rock") {
+            ctx.fillStyle = "#7894a5";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 24, 17, -.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#b7cbd6";
+            ctx.beginPath();
+            ctx.ellipse(-6, -7, 11, 5, -.3, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            ctx.fillStyle = "#e68b35";
+            ctx.beginPath();
+            ctx.moveTo(-38, 15);
+            ctx.lineTo(38, 15);
+            ctx.lineTo(25, -23);
+            ctx.lineTo(-18, -23);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(-18, -20, 36, 5);
+        }
+
+        ctx.restore();
+    }
+
+    function drawPlayer() {
+        ctx.save();
+
+        ctx.translate(player.x, player.y - player.air);
+        ctx.rotate(player.rotation);
+
+        // Shadow
+        ctx.fillStyle = "#507b9930";
+        ctx.beginPath();
+        ctx.ellipse(0, 35 + player.air * .15, 42, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Snowboard
+        const board = ctx.createLinearGradient(-40, 0, 40, 0);
+        board.addColorStop(0, "#172d4d");
+        board.addColorStop(.5, "#38d5d0");
+        board.addColorStop(1, "#172d4d");
+
+        ctx.fillStyle = board;
+        ctx.beginPath();
+        ctx.roundRect(-39, 13, 78, 10, 6);
+        ctx.fill();
+
+        // Board bindings
+        ctx.fillStyle = "#182c48";
+        ctx.fillRect(-19, 10, 12, 8);
+        ctx.fillRect(8, 10, 12, 8);
+
+        // Legs
+        ctx.strokeStyle = "#263d59";
+        ctx.lineWidth = 10;
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+        ctx.moveTo(-7, -12);
+        ctx.lineTo(-17, 10);
+        ctx.moveTo(7, -12);
+        ctx.lineTo(17, 10);
+        ctx.stroke();
+
+        // Jacket
+        ctx.fillStyle = "#ec536a";
+        ctx.beginPath();
+        ctx.roundRect(-14, -42, 28, 35, 8);
+        ctx.fill();
+
+        // Jacket details
+        ctx.strokeStyle = "#ffb2bd";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, -38);
+        ctx.lineTo(0, -10);
+        ctx.stroke(); // Arms
+        ctx.strokeStyle = "#ec536a";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(-12, -35);
+        ctx.lineTo(-27, -20);
+        ctx.moveTo(12, -35);
+        ctx.lineTo(27, -20);
+        ctx.stroke();
+
+        // Gloves
+        ctx.fillStyle = "#172d4d";
+        ctx.beginPath();
+        ctx.arc(-28, -19, 5, 0, Math.PI * 2);
+        ctx.arc(28, -19, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Helmet
+        ctx.fillStyle = "#172d4d";
+        ctx.beginPath();
+        ctx.arc(0, -49, 13, Math.PI, 0);
+        ctx.lineTo(13, -45);
+        ctx.lineTo(-13, -45);
+        ctx.closePath();
+        ctx.fill();
+
+        // Goggles
+        ctx.fillStyle = "#64d9e7";
+        ctx.beginPath();
+        ctx.roundRect(-10, -51, 20, 7, 3);
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    function addSnow(x, y, amount) {
+        for (let i = 0; i < amount; i++) {
+            particles.push({
+                x: x + rand(-12, 12),
+                y: y + rand(-4, 4),
+                vx: rand(-2, 2),
+                vy: rand(-3, 1),
+                life: rand(15, 35),
+                size: rand(2, 5)
+            });
+        }
+    }
+
+    function drawParticles() {
+        particles = particles.filter(p => p.life > 0);
+
+        particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life--;
+
+            ctx.globalAlpha = Math.min(1, p.life / 20);
+            ctx.fillStyle = "#ffffff";
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        ctx.globalAlpha = 1;
+    }
+
+    function spawnObstacle() {
+        obstacles.push({
+            x: rand(300, 600),
+            y: 190,
+            type: Math.random() > .65 ? "ramp" : "rock",
+            passed: false
+        });
+    }
+
+    function endGame() {
+        if (!running) return;
+
+        running = false;
+        cancelAnimationFrame(animation);
+
+        document.getElementById("snowFinal").textContent = score;
+        document.getElementById("snowOver").style.display = "block";
+    }
+
+    function loop() {
+        if (!running) return;
+
+        frame++;
+
+        drawSky();
+        drawMountains();
+        drawScenery();
+        drawSlope();
+
+        speed = Math.min(13, 5 + score / 350);
+
+        if (left) player.vx -= .65;
+        if (right) player.vx += .65;
+
+        player.vx *= .92;
+        player.x += player.vx;
+
+        player.x = Math.max(260, Math.min(640, player.x));
+
+        player.tilt = player.vx * .025;
+        player.rotation += (player.tilt - player.rotation) * .15;
+
+        // Jump
+        if (jump && !jumpPressed && player.air === 0) {
+            player.vy = 13;
+            jumpPressed = true;
+        }
+
+        if (!jump) jumpPressed = false;
+
+        if (player.air > 0 || player.vy > 0) {
+            player.air += player.vy;
+            player.vy -= .55;
+
+            if (player.air <= 0) {
+                player.air = 0;
                 player.vy = 0;
-                player.rotation = 0;
+                addSnow(player.x, player.y, 15);
             }
         }
 
-        if (frame % 75 === 0) spawnObstacle();
+        if (Math.abs(player.vx) > .5 && frame % 3 === 0) {
+            addSnow(player.x, player.y + 15, 2);
+        }
+
+        if (frame % 85 === 0) spawnObstacle();
 
         obstacles.forEach(o => {
             o.y += speed;
             drawObstacle(o);
 
-            if (
-                o.type === "rock" &&
-                Math.abs(o.x - player.x) < 30 &&
-                Math.abs(o.y - player.y) < 25 &&
-                player.air < 20
-            ) endGame();
+            const hitX = Math.abs(o.x - player.x) < (o.type === "rock" ? 28 : 35);
+            const hitY = Math.abs(o.y - player.y) < 25;
 
-            if (
-                o.type === "ramp" &&
-                Math.abs(o.x - player.x) < 35 &&
-                Math.abs(o.y - player.y) < 20 &&
-                player.air === 0
-            ) player.vy = 13;
+            if (hitX && hitY && player.air < 25) {
+                if (o.type === "rock") {
+                    endGame();
+                } else if (!o.passed) {
+                    player.vy = 13;
+                    o.passed = true;
+                }
+            }
         });
 
-        obstacles = obstacles.filter(o => o.y < H + 50);
+        obstacles = obstacles.filter(o => o.y < H + 60);
 
         drawPlayer();
+        drawParticles();
 
         score++;
+
         document.getElementById("snowScore").textContent = score;
         document.getElementById("snowSpeed").textContent = speed.toFixed(1);
 
-        if (running) animation = requestAnimationFrame(loop);
+        if (running) {
+            animation = requestAnimationFrame(loop);
+        }
     }
 
     function bindHold(id, callback) {
@@ -1459,10 +1906,11 @@ document.addEventListener('keydown',event => {
 
         button.addEventListener("pointerdown", e => {
             e.preventDefault();
+            button.setPointerCapture(e.pointerId);
             callback(true);
         });
 
-        ["pointerup", "pointerleave", "pointercancel"].forEach(event => {
+        ["pointerup", "pointercancel", "lostpointercapture"].forEach(event => {
             button.addEventListener(event, () => callback(false));
         });
     }
@@ -1473,24 +1921,26 @@ document.addEventListener('keydown',event => {
 
     document.addEventListener("keydown", e => {
         if (!document.getElementById("snowboard").classList.contains("active")) return;
-        if (e.key === "ArrowLeft" || e.key === "a") left = true;
-        if (e.key === "ArrowRight" || e.key === "d") right = true;
+
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", " "].includes(e.key)) {
+            e.preventDefault();
+        }
+
+        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") left = true;
+        if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") right = true;
         if (e.key === " " || e.key === "ArrowUp") jump = true;
     });
 
     document.addEventListener("keyup", e => {
-        if (!document.getElementById("snowboard").classList.contains("active")) return;
-        if (e.key === "ArrowLeft" || e.key === "a") left = false;
-        if (e.key === "ArrowRight" || e.key === "d") right = false;
+        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") left = false;
+        if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") right = false;
         if (e.key === " " || e.key === "ArrowUp") jump = false;
     });
 
     window.startSnowboard = startSnowboard;
     window.stopSnowboard = stopSnowboard;
 })();
-
-/* INITIALIZE */
-
+                /*INITIALIZE*/
 new2048();
 </script>
 
