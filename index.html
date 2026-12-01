@@ -1,22 +1,69 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071321">
 <title>Flade Games</title>
 
 <style>
-/* FLADE GAMES v1.3.0 — BASE */
-
 :root {
     color-scheme: dark;
-    --bg: #090a12;
-    --panel: rgba(255,255,255,.075);
-    --line: rgba(255,255,255,.13);
-    --muted: #a8adc2;
-    --a: #9b7bff;
-    --b: #54e2d0;
+    --bg: #071321;
+    --panel: rgba(15, 35, 54, .88);
+    --card: rgba(20, 45, 67, .82);
+    --text: #edf6ff;
+    --muted: #9db2c5;
+    --line: rgba(255,255,255,.12);
+    --accent: #55d6c2;
+    --accent2: #5da9ff;
+    --shadow: 0 15px 40px rgba(0,0,0,.25);
+}
+
+body[data-theme="dark"] {
+    --bg: #101018;
+    --panel: rgba(30,30,42,.92);
+    --card: rgba(35,35,49,.9);
+    --text: #f2f2f7;
+    --muted: #a4a4b5;
+    --line: rgba(255,255,255,.1);
+    --accent: #a78bfa;
+    --accent2: #60a5fa;
+}
+
+body[data-theme="light"] {
+    color-scheme: light;
+    --bg: #edf2f8;
+    --panel: rgba(255,255,255,.94);
+    --card: rgba(255,255,255,.9);
+    --text: #182333;
+    --muted: #65758a;
+    --line: rgba(20,40,60,.13);
+    --accent: #168b9a;
+    --accent2: #3978d6;
+    --shadow: 0 15px 40px rgba(30,50,80,.1);
+}
+
+body[data-theme="purple"] {
+    --bg: #170f29;
+    --panel: rgba(39,25,62,.92);
+    --card: rgba(48,31,76,.88);
+    --text: #f6efff;
+    --muted: #c1afd9;
+    --line: rgba(255,255,255,.12);
+    --accent: #d49aff;
+    --accent2: #9b8cff;
+}
+
+body[data-theme="ocean"] {
+    --bg: #061b29;
+    --panel: rgba(8,43,59,.92);
+    --card: rgba(10,55,72,.88);
+    --text: #e7fbff;
+    --muted: #9cc9d4;
+    --line: rgba(255,255,255,.12);
+    --accent: #43d9d0;
+    --accent2: #389cff;
 }
 
 * {
@@ -26,160 +73,189 @@
 body {
     margin: 0;
     min-height: 100vh;
-    background:
-        radial-gradient(ellipse at 15% 0%,#30205b 0,transparent 38%),
-        radial-gradient(ellipse at 90% 35%,#123b48 0,transparent 35%),
-        var(--bg);
-    color: #f5f5fb;
-    font: 16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    transition: background .25s, color .25s;
     overflow-x: hidden;
 }
 
-.wrap {
-    position: relative;
-    z-index: 1;
-    max-width: 1050px;
-    margin: auto;
-    padding: 28px 18px 60px;
+body[data-theme="newyear"] {
+    background:
+        radial-gradient(ellipse at 50% -20%, #17486a 0%, transparent 65%),
+        linear-gradient(145deg,#071321,#0b2031 55%,#102b3c);
 }
 
-/* HEADER */
+button, select {
+    font: inherit;
+}
 
-.top {
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.snow {
+    position: fixed;
+    inset: -20px 0 0;
+    pointer-events: none;
+    z-index: 5;
+    opacity: .7;
+    background-image:
+        radial-gradient(3px 3px at 40px 60px,#fff 50%,transparent),
+        radial-gradient(2px 2px at 120px 180px,#fff 50%,transparent),
+        radial-gradient(3px 3px at 220px 90px,#fff 50%,transparent),
+        radial-gradient(2px 2px at 300px 240px,#fff 50%,transparent),
+        radial-gradient(2px 2px at 380px 130px,#fff 50%,transparent);
+    background-size: 420px 300px;
+    animation: snowfall 12s linear infinite;
+}
+
+@keyframes snowfall {
+    from { background-position: 0 -300px; }
+    to { background-position: 0 300px; }
+}
+
+.wrap {
+    width: min(1100px, calc(100% - 32px));
+    margin: auto;
+    position: relative;
+    z-index: 2;
+}
+
+header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 42px;
+    padding: 22px 0;
 }
 
 .logo {
-    font-size: 22px;
-    font-weight: 850;
-    letter-spacing: -1px;
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 1px;
 }
 
 .logo span {
-    color: var(--b);
+    color: var(--accent);
 }
 
 .header-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 9px;
 }
 
-.theme-select,
-.about-btn {
+select, .small-btn {
     background: var(--panel);
-    color: inherit;
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 9px 12px;
-    font: inherit;
+    color: var(--text);
+    border-radius: 11px;
+    padding: 10px 12px;
     cursor: pointer;
 }
 
-.theme-select option {
-    background: #171827;
-    color: white;
+select option {
+    background: var(--bg);
+    color: var(--text);
 }
-
-.about-btn:hover,
-.theme-select:hover {
-    border-color: var(--b);
-}
-
-/* HERO */
 
 .hero {
-    margin-bottom: 30px;
+    text-align: center;
+    padding: 58px 12px 42px;
 }
 
 .eyebrow {
-    color: var(--b);
+    color: var(--accent);
     font-size: 12px;
     font-weight: 800;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin-bottom: 15px;
 }
 
 .hero h1 {
     font-size: clamp(38px,8vw,68px);
-    line-height: 1.02;
-    letter-spacing: -3px;
-    margin: 10px 0;
+    margin: 0;
+    letter-spacing: -2px;
+    font-weight: 900;
+}
+
+.hero h1 span {
+    color: var(--accent);
 }
 
 .hero p {
     color: var(--muted);
-    max-width: 560px;
-    margin: 0;
+    font-size: 16px;
+    margin: 15px 0 0;
 }
 
-/* GAME CARDS */
-
-.grid {
+.games-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
-    gap: 16px;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 17px;
+    padding-bottom: 35px;
 }
 
 .card {
-    background: var(--panel);
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 22px;
-    padding: 20px;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 12px 40px #0003;
+    border-radius: 20px;
+    padding: 23px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
 }
 
-.card .emoji {
-    font-size: 28px;
+.game-card {
+    transition: transform .2s, border-color .2s;
+}
+
+.game-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+}
+
+.emoji {
+    font-size: 36px;
+    margin-bottom: 15px;
 }
 
 .card h2 {
-    margin: 8px 0 4px;
-    font-size: 20px;
+    margin: 0 0 9px;
+    font-size: 22px;
 }
 
 .card p {
-    margin: 0 0 18px;
     color: var(--muted);
-    font-size: 14px;
+    line-height: 1.5;
+    min-height: 42px;
+    margin: 0 0 18px;
 }
 
 .btn {
     border: 0;
-    border-radius: 12px;
-    padding: 11px 16px;
-    color: #0b0c14;
-    background: linear-gradient(110deg,var(--b),#a9f5e9);
+    background: linear-gradient(120deg,var(--accent),var(--accent2));
+    color: #071321;
     font-weight: 800;
+    border-radius: 12px;
+    padding: 12px 19px;
     cursor: pointer;
+    transition: transform .15s, opacity .15s;
+}
+
+.btn:active {
+    transform: scale(.96);
 }
 
 .btn.secondary {
-    background: rgba(255,255,255,.1);
-    color: white;
+    background: var(--panel);
+    color: var(--text);
     border: 1px solid var(--line);
 }
 
-button:active {
-    transform: scale(.98);
-}
-
-/* GAMES */
-
-.game {
+#gamePanel {
     display: none;
-    margin-top: 22px;
-}
-
-.game.active {
-    display: block;
+    margin: 15px 0 35px;
 }
 
 .gamehead {
@@ -187,417 +263,256 @@ button:active {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 20px;
 }
 
 .gamehead h2 {
     margin: 0;
 }
 
-.stage {
-    min-height: 290px;
-    display: grid;
-    place-items: center;
+.center {
     text-align: center;
 }
 
 .hint {
     color: var(--muted);
-    font-size: 13px;
-    margin-top: 12px;
-}
-
-.snakecanvas {
-    width: min(100%,420px);
-    aspect-ratio: 1;
-    background: #080b13;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    touch-action: none;
-}
-
-.board {
-    display: grid;
-    grid-template-columns: repeat(4,minmax(55px,76px));
-    gap: 8px;
-    touch-action: none;
-    overscroll-behavior: contain;
-    user-select: none;
-    -webkit-user-select: none;
-}
-
-.tile {
-    width: 100%;
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    background: #ffffff16;
-    font-size: 24px;
-    font-weight: 850;
-}
-
-.tile:not(:empty) {
-    background: linear-gradient(135deg,#7054bd99,#42cdbb66);
-}
-
-.reaction {
-    width: min(100%,440px);
-    min-height: 180px;
-    border-radius: 20px;
-    border: 1px solid var(--line);
-    background: #292c3c;
-    color: white;
-    font-size: 22px;
-    font-weight: 800;
-}
-
-.reaction.go {
-    background: #138b64;
-}
-
-.reaction.bad {
-    background: #a53a53;
-}
-
-.dodge {
-    width: min(100%,440px);
-    height: 250px;
-    border-radius: 16px;
-    border: 1px solid var(--line);
-    background: #080b13;
-    position: relative;
-    overflow: hidden;
-    touch-action: none;
-}
-
-.player {
-    position: absolute;
-    bottom: 15px;
-    left: 50%;
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    background: var(--b);
-    transform: translateX(-50%);
-}
-
-.obstacle {
-    position: absolute;
-    width: 26px;
-    height: 26px;
-    background: #a27cff;
-    border-radius: 7px;
-    top: -30px;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 14px 0;
 }
 
 .score {
-    color: var(--b);
-    font-weight: 800;
+    color: var(--accent);
+    font-weight: 900;
 }
 
-.footer {
-    margin-top: 34px;
-    color: #777d94;
-    font-size: 12px;
-    text-align: center;
+canvas {
+    display: block;
+    max-width: 100%;
+    margin: 15px auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(0,0,0,.18);
+    touch-action: none;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 15px auto;
+}
+
+.control-btn {
+    min-width: 54px;
+    min-height: 45px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+    background: var(--panel);
+    font-size: 19px;
+    cursor: pointer;
+}
+
+/* SNAKE */
+
+#snakeCanvas {
+    width: min(100%,400px);
+    aspect-ratio: 1;
+}
+
+.snake-score {
+    font-size: 18px;
+    margin: 10px;
+}
+
+/* 2048 */
+
+.board2048 {
+    width: min(100%,380px);
+    aspect-ratio: 1;
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 9px;
+    padding: 10px;
+    margin: 18px auto;
+    border-radius: 17px;
+    background: rgba(0,0,0,.18);
+}
+
+.tile2048 {
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: rgba(255,255,255,.09);
+    font-size: clamp(18px,5vw,29px);
+    font-weight: 900;
+}
+
+.tile2048[data-v="2"] { background:#b9d8d5; color:#18333a; }
+.tile2048[data-v="4"] { background:#91c7c7; color:#18333a; }
+.tile2048[data-v="8"] { background:#64b7ba; color:#102c32; }
+.tile2048[data-v="16"] { background:#4e9ec4; color:white; }
+.tile2048[data-v="32"] { background:#397fc1; color:white; }
+.tile2048[data-v="64"] { background:#4265b2; color:white; }
+.tile2048[data-v="128"] { background:#8066c5; color:white; }
+.tile2048[data-v="256"] { background:#9b63c2; color:white; }
+.tile2048[data-v="512"] { background:#bd66b6; color:white; }
+.tile2048[data-v="1024"] { background:#d46b9c; color:white; }
+.tile2048[data-v="2048"] { background:#e9a34e; color:#33200c; }
+
+/* MEMORY MATCH */
+
+.memory-info {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 12px 0 18px;
+    font-size: 14px;
+}
+
+.memory-board {
+    width: min(100%,420px);
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 9px;
+}
+
+.memory-card {
+    aspect-ratio: 1;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255,255,255,.09);
+    color: white;
+    font-size: clamp(23px,7vw,36px);
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.memory-card.flipped {
+    background: linear-gradient(135deg,#7054bd,#42cdbb);
+    transform: scale(.97);
+}
+
+.memory-card.matched {
+    background: rgba(60,200,150,.25);
+    border-color: #54d6a0;
+    cursor: default;
+}
+
+.memory-card:disabled {
+    opacity: 1;
+}
+
+/* ORBIT DODGE */
+
+#dodgeCanvas {
+    width: min(100%,500px);
+    aspect-ratio: 1.5;
 }
 
 /* ABOUT */
 
-.about-overlay {
+.modal {
+    display: none;
     position: fixed;
     inset: 0;
-    z-index: 9999;
-    display: flex;
+    z-index: 20;
+    background: rgba(0,0,0,.7);
     align-items: center;
     justify-content: center;
     padding: 18px;
-    background: rgba(0,0,0,.72);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
 }
 
-.about-overlay[hidden] {
-    display: none;
-}
-
-.about-window {
-    width: 100%;
-    max-width: 520px;
-    max-height: 85vh;
-    overflow-y: auto;
-    padding: 25px;
+.modal-content {
+    width: min(450px,100%);
+    background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 22px;
-    background: #171827;
-    color: #fff;
-    box-shadow: 0 25px 80px #0008;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: var(--shadow);
 }
 
-.about-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 20px;
+.modal-content h2 {
+    margin-top: 0;
 }
 
-.about-title {
-    font-size: 25px;
-    font-weight: 800;
-}
-
-.about-close {
-    border: 1px solid #ffffff25;
-    background: #ffffff10;
-    color: white;
-    border-radius: 10px;
-    padding: 7px 12px;
-    font-size: 20px;
-    cursor: pointer;
-}
-
-.about-version {
-    color: var(--b);
-    font-weight: 700;
-    margin-bottom: 14px;
-}
-
-.about-section {
-    margin-top: 20px;
-}
-
-.about-section h3 {
-    font-size: 15px;
-    margin-bottom: 8px;
-}
-
-.about-section p,
-.about-section li {
-    color: #b9bdcc;
-    font-size: 14px;
+.modal-content p, .modal-content li {
+    color: var(--muted);
     line-height: 1.6;
 }
 
-.about-section ul {
-    padding-left: 20px;
-    margin: 8px 0 0;
-}
-
-.about-github {
-    display: inline-block;
-    margin-top: 18px;
-    color: var(--b);
-    text-decoration: none;
-    font-weight: 700;
-}
-
-/* LIGHT THEME */
-
-body[data-theme="light"] {
-    color-scheme: light;
-    --bg: #edf0f7;
-    --panel: rgba(255,255,255,.75);
-    --line: rgba(30,40,70,.15);
-    --muted: #626b80;
-    --a: #7054bd;
-    --b: #168d87;
-    background: #edf0f7;
-    color: #202438;
-}
-
-body[data-theme="light"] .card {
-    box-shadow: 0 12px 40px #26304b12;
-}
-
-body[data-theme="light"] .btn.secondary {
-    color: #202438;
-    background: #ffffff;
-}
-
-body[data-theme="light"] .reaction {
-    color: white;
-}
-
-/* PURPLE THEME */
-
-body[data-theme="purple"] {
-    --b: #c18aff;
-    --a: #e58bff;
-    background:
-        radial-gradient(ellipse at 15% 0%,#48205f 0,transparent 40%),
-        radial-gradient(ellipse at 90% 35%,#32154d 0,transparent 40%),
-        #100817;
-}
-
-/* OCEAN THEME */
-
-body[data-theme="ocean"] {
-    --b: #48c8ff;
-    --a: #568bff;
-    background:
-        radial-gradient(ellipse at 15% 0%,#123e69 0,transparent 40%),
-        radial-gradient(ellipse at 90% 35%,#07535b 0,transparent 40%),
-        #07131e;
-}
-
-/* NEW YEAR THEME */
-
-body[data-theme="newyear"] {
-    color-scheme: dark;
-    --bg: #071321;
-    --panel: rgba(190,220,255,.09);
-    --line: rgba(190,220,255,.2);
-    --muted: #b0c5da;
-    --a: #a9d8ff;
-    --b: #72d5ff;
-
-    background:
-        radial-gradient(ellipse at 15% 0%,#17446b 0,transparent 42%),
-        radial-gradient(ellipse at 90% 35%,#173c55 0,transparent 40%),
-        #071321;
-
-    color: #f2f8ff;
-}
-
-body[data-theme="newyear"] .card {
-    border-color: rgba(160,210,255,.22);
-    box-shadow: 0 12px 40px rgba(0,20,50,.35);
-}
-
-body[data-theme="newyear"] .btn {
-    background: linear-gradient(110deg,#9edaff,#e5f6ff);
-    color: #10243a;
-}
-
-body[data-theme="newyear"] .logo span,
-body[data-theme="newyear"] .eyebrow {
-    color: #9edaff;
-}
-
-body[data-theme="newyear"] .score {
-    color: #9edaff;
-}
-/* SNOWFALL — YANDEX FIX */
-
-body[data-theme="newyear"]::before,
-body[data-theme="newyear"]::after {
-    content: "";
-    position: fixed;
-    top: -100%;
-    left: 0;
-    width: 100%;
-    height: 200%;
-    display: block;
-    pointer-events: none;
-    z-index: 2;
-    background-repeat: repeat;
-    will-change: transform;
-}
-
-body[data-theme="newyear"]::before {
-    opacity: .8;
-    background-image:
-        radial-gradient(circle, #fff 1.5px, transparent 2px),
-        radial-gradient(circle, #dff4ff 2px, transparent 2.5px),
-        radial-gradient(circle, #fff 1px, transparent 1.5px);
-    background-size: 120px 140px, 190px 180px, 80px 100px;
-    animation: snowFall 10s linear infinite;
-}
-
-body[data-theme="newyear"]::after {
-    opacity: .45;
-    background-image:
-        radial-gradient(circle, #fff 2px, transparent 2.5px),
-        radial-gradient(circle, #dff4ff 1.5px, transparent 2px);
-    background-size: 220px 200px, 150px 160px;
-    animation: snowFall 16s linear infinite;
-}
-
-@keyframes snowFall {
-    from {
-        transform: translate3d(0, 0, 0);
-    }
-    to {
-        transform: translate3d(30px, 50%, 0);
-    }
-}
-@media(max-width:520px) {
-    .wrap {
-    
-        padding-top: 18px;
-    }
-
-    .top {
-        margin-bottom: 34px;
-    }
-
-    .tag {
-        font-size: 11px;
-    }
-
-    .card {
-        padding: 17px;
-    }
-}
-/* SNOWBOARD GAME */
-
-#snowboardGame {
-    width: 100%;
+.footer {
     text-align: center;
-}
-
-#snowCanvas {
-    width: 100%;
-    max-width: 900px;
-    aspect-ratio: 16 / 9;
-    background: linear-gradient(#9edcff, #eefaff 65%, #fff);
-    border-radius: 18px;
-    border: 1px solid rgba(255,255,255,.2);
-    display: block;
-    margin: 15px auto;
-    touch-action: none;
-}
-
-.snowboard-info {
-    display: flex;
-    justify-content: space-around;
-    margin: 12px 0;
-    font-size: 14px;
-}
-
-.snow-controls {
-    display: flex;
-    justify-content: center;
-    gap: 14px;
+    padding: 25px 10px 30px;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--line);
     margin-top: 15px;
 }
 
-.snow-controls button {
-    border: 1px solid rgba(255,255,255,.2);
-    background: rgba(255,255,255,.12);
-    color: inherit;
-    padding: 16px 25px;
-    border-radius: 14px;
-    font-size: 18px;
-    touch-action: none;
+@media(max-width:600px) {
+    .games-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 42px 8px 30px;
+    }
+
+    .hero p {
+        font-size: 14px;
+    }
+
+    header {
+        flex-wrap: wrap;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .gamehead h2 {
+        font-size: 19px;
+    }
+
+    .card {
+        padding: 19px;
+    }
+}
+
+@media(max-width:380px) {
+    .memory-board {
+        gap: 6px;
+    }
+
+    .memory-card {
+        border-radius: 10px;
+    }
 }
 </style>
 </head>
 
 <body data-theme="newyear">
 
-<main class="wrap">
+<div class="snow"></div>
 
-<header class="top">
-    <div class="logo">FLADE<span> GAMES</span></div>
+<div class="wrap">
+
+<header>
+    <div class="logo">FLADE <span>GAMES</span></div>
 
     <div class="header-actions">
-        <button class="about-btn" id="aboutOpen">About</button>
+        <button class="small-btn" onclick="showAbout()">About</button>
 
-        <select id="themeSelect" class="theme-select">
-            <option value="newyear">🎄 New Year</option>
+        <select id="themeSelect" aria-label="Тема оформления">
+            <option value="newyear">❄ New Year</option>
             <option value="dark">Dark</option>
             <option value="light">Light</option>
             <option value="purple">Purple</option>
@@ -606,261 +521,191 @@ body[data-theme="newyear"]::after {
     </div>
 </header>
 
-<section class="hero">
+<section class="hero" id="hero">
     <div class="eyebrow">YOUR MINI ARCADE</div>
-    <h1>Играй. <span style="color:var(--b)">Побеждай.</span></h1>
-    <p>Небольшая игровая площадка Flade Games. Выбирай игру и устанавливай личные рекорды.</p>
+    <h1>Играй. <span>Побеждай.</span></h1>
+    <p>Выбирай игру и начинай прямо сейчас.</p>
 </section>
 
-<section class="grid" id="catalog">
+<main>
 
-    <article class="card">
+<div class="games-grid" id="gamesGrid">
+
+    <article class="card game-card">
         <div class="emoji">🐍</div>
         <h2>Neon Snake</h2>
-        <p>Собирай точки, расти и не врезайся в себя.</p>
+        <p>Классическая змейка в неоновом стиле. Собирай еду и увеличивай счёт.</p>
         <button class="btn" onclick="openGame('snake')">Играть</button>
     </article>
 
-    <article class="card">
+    <article class="card game-card">
         <div class="emoji">🔢</div>
         <h2>2048</h2>
-        <p>Объединяй одинаковые плитки и собери 2048.</p>
+        <p>Объединяй одинаковые числа и доберись до плитки 2048.</p>
         <button class="btn" onclick="openGame('2048')">Играть</button>
     </article>
 
-    <article class="card">
-        <div class="emoji">⚡</div>
-        <h2>Reaction</h2>
-        <p>Проверь скорость реакции. Нажми, когда экран станет зелёным.</p>
-        <button class="btn" onclick="openGame('reaction')">Играть</button>
+    <article class="card game-card">
+        <div class="emoji">🧠</div>
+        <h2>Memory Match</h2>
+        <p>Находи одинаковые карточки и проверь свою память.</p>
+        <button class="btn" onclick="openGame('memory')">Играть</button>
     </article>
 
-    <article class="card">
+    <article class="card game-card">
         <div class="emoji">🪐</div>
         <h2>Orbit Dodge</h2>
-        <p>Уклоняйся от падающих препятствий как можно дольше.</p>
+        <p>Уклоняйся от препятствий и продержись как можно дольше.</p>
         <button class="btn" onclick="openGame('dodge')">Играть</button>
     </article>
 
-    <article class="card">
-    <div class="eyebrow" style="opacity:.55">SNOWBOARD GAME</div>
-    <div class="emoji">🏂</div>
-    <h2>Snowboard</h2>
-    <p>Спускайся по склону, перепрыгивай препятствия и набирай очки.</p>
-    <button class="btn" onclick="openGame('snowboard')">Играть</button>
-    </article>
-</section>
+</div>
 
-<!-- SNAKE -->
-
-<section class="game card" id="snake">
-    <div class="gamehead">
-        <h2>🐍 Neon Snake</h2>
-        <button class="btn secondary" onclick="back()">← Назад</button>
-    </div>
-
-    <div class="stage">
-        <div>
-            <canvas class="snakecanvas" id="snakeCanvas" width="400" height="400"></canvas>
-            <div class="hint">Стрелки / WASD или свайпы · <span class="score" id="snakeScore">0</span> очков</div>
-            <button class="btn" onclick="startSnake()">Начать заново</button>
-        </div>
-    </div>
-</section>
-
-<!-- 2048 -->
-
-<section class="game card" id="2048">
-    <div class="gamehead">
-        <h2>🔢 2048</h2>
-        <button class="btn secondary" onclick="back()">← Назад</button>
-    </div>
-
-    <div class="stage">
-        <div>
-            <div class="board" id="board"></div>
-            <p class="hint">Стрелки / WASD или свайпы · Счёт: <b class="score" id="tileScore">0</b></p>
-            <button class="btn" onclick="new2048()">Новая игра</button>
-        </div>
-    </div>
-</section>
-
-<!-- REACTION -->
-
-<section class="game card" id="reaction">
-    <div class="gamehead">
-        <h2>⚡ Reaction</h2>
-        <button class="btn secondary" onclick="back()">← Назад</button>
-    </div>
-
-    <div class="stage">
-        <div style="width:100%">
-            <button class="reaction" id="reactBtn" onclick="reactClick()">Нажми «Старт»</button>
-            <p class="hint" id="reactInfo">Проверь скорость реакции</p>
-            <button class="btn" onclick="reactionStart()">Старт</button>
-        </div>
-    </div>
-</section>
-
-<!-- ORBIT DODGE -->
-
-<section class="game card" id="dodge">
-    <div class="gamehead">
-        <h2>🪐 Orbit Dodge</h2>
-        <button class="btn secondary" onclick="back()">← Назад</button>
-    </div>
-
-    <div class="stage">
-        <div style="width:100%">
-            <div class="dodge" id="dodgeArea">
-                <div class="player" id="player"></div>
-            </div>
-            <p class="hint">Двигай пальцем по полю или используй ← → · Счёт: <b class="score" id="dodgeScore">0</b></p>
-            <button class="btn" onclick="startDodge()">Начать</button>
-        </div>
-    </div>
-</section>
-<!-- SNOWBOARD -->
-<section class="game card" id="snowboard">
-    <div class="gamehead">
-        <h2>🏂 Snowboard</h2>
-        <button class="btn secondary" onclick="back()">← Назад</button>
-    </div>
-
-    <div id="snowboardGame">
-        <div class="snowboard-info">
-            <span>Очки: <b class="score" id="snowScore">0</b></span>
-            <span>Скорость: <b id="snowSpeed">5.0</b></span>
-        </div>
-
-        <canvas id="snowCanvas" width="900" height="506"></canvas>
-
-        <div class="snow-controls">
-            <button id="snowLeft" type="button">←</button>
-            <button id="snowJump" type="button">↑</button>
-            <button id="snowRight" type="button">→</button>
-        </div>
-
-        <div id="snowOver" style="display:none">
-            <h3>Заезд завершён!</h3>
-            <p>Твой счёт: <b id="snowFinal">0</b></p>
-            <button class="btn" onclick="startSnowboard()">Ещё раз</button>
-        </div>
-
-        <p class="hint">Стрелки / A-D — движение · Пробел / ↑ — прыжок</p>
-    </div>
-</section>
-<div class="footer">FLADE GAMES © 2026 · v1.5.0 · Разработано: Kap Team</div>
+<div id="gamePanel" class="card"></div>
 
 </main>
 
-<!-- ABOUT MODAL -->
+<div class="footer">
+    FLADE GAMES © 2026 · v1.5.0 · Разработано: Kap Team
+</div>
 
-<div class="about-overlay" id="aboutModal" hidden>
-    <div class="about-window">
+</div>
 
-        <div class="about-top">
-            <div class="about-title">About Flade Games</div>
-            <button class="about-close" id="aboutClose" aria-label="Close">×</button>
-        </div>
-
-        <div class="about-version">VERSION 1.5.0</div>
-
-        <div class="about-section">
-            <h3>About the project</h3>
-            <p>
-                Flade Games is a mini arcade with simple,
-                fun and addictive games. Play anywhere,
-                anytime.
-            </p>
-        </div>
-
-        <div class="about-section">
-            <h3>Games</h3>
-            <ul>
-                <li>Neon Snake</li>
-                <li>2048</li>
-                <li>Reaction</li>
-                <li>Orbit Dodge</li>
-                <li>Snowboard</li>
-            </ul>
-        </div>
-
-        <div class="about-section">
-            <h3>Developer</h3>
-            <p>Kap Team</p>
-        </div>
-
-        <div class="about-section">
-            <h3>Changelog</h3>
-            <p><b>v1.5.0</b> — Graphics fixes, snowboard. <p>
-            <p><b>v1.3.0</b> — Added Snowboard game.</p>
-            <p><b>v1.2.0</b> — New Year Edition, snowfall and seasonal theme.</p>
-            <p><b>v1.1.1</b> — Added About page.</p>
-            <p><b>v1.1.0</b> — Added themes and improved mobile controls.</p>
-            <p><b>v1.0.0</b> — Initial release.</p>
-        </div>
-
-        <a class="about-github"
-           href="https://github.com/kapibar0/Flade-games"
-           target="_blank" rel="noopener noreferrer">
-            GitHub Repository →
-        </a>
-
+<div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
+    <div class="modal-content">
+        <h2>About Flade Games</h2>
+        <p>Flade Games — небольшая коллекция мини-игр, созданная Kap Team.</p>
+        <p><b>Игры:</b></p>
+        <ul>
+            <li>Neon Snake</li>
+            <li>2048</li>
+            <li>Memory Match</li>
+            <li>Orbit Dodge</li>
+        </ul>
+        <p><b>Version:</b> 1.5.0</p>
+        <p>Обновление: Memory Match вместо Reaction и новая механика змейки с переходом через границы.</p>
+        <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
 
 <script>
-/* GAME NAVIGATION */
+const $ = id => document.getElementById(id);
 
-const games = ['snake','2048','reaction','dodge','snowboard'];
+let activeGame = null;
+let cleanupGame = null;
+
+function showAbout() {
+    $('aboutModal').style.display = 'flex';
+}
+
+function hideAbout() {
+    $('aboutModal').style.display = 'none';
+}
+
+const themeSelect = $('themeSelect');
+
+function setTheme(theme) {
+    document.body.dataset.theme = theme;
+    themeSelect.value = theme;
+
+    try {
+        localStorage.setItem('flade-theme-v150',theme);
+    } catch(e) {}
+}
+
+try {
+    const savedTheme = localStorage.getItem('flade-theme-v150');
+    if (savedTheme && ['newyear','dark','light','purple','ocean'].includes(savedTheme)) {
+        setTheme(savedTheme);
+    }
+} catch(e) {}
+
+themeSelect.addEventListener('change', () => {
+    setTheme(themeSelect.value);
+});
+
+function stopCurrentGame() {
+    if (typeof cleanupGame === 'function') {
+        cleanupGame();
+    }
+
+    cleanupGame = null;
+}
 
 function openGame(id) {
-    if (id !== 'dodge') stopDodge();
-    if (id !== 'snake') stopSnake();
-    if (id !== 'snowboard') stopSnowboard();
+    stopCurrentGame();
+    activeGame = id;
 
-    document.getElementById('catalog').style.display = 'none';
-
-    games.forEach(x => {
-        document.getElementById(x).classList.toggle('active',x === id);
-    });
+    $('hero').style.display = 'none';
+    $('gamesGrid').style.display = 'none';
+    $('gamePanel').style.display = 'block';
 
     if (id === 'snake') startSnake();
-    if (id === '2048') new2048();
-    if (id === 'snowboard') startSnowboard();
+    if (id === '2048') start2048();
+    if (id === 'memory') startMemory();
+    if (id === 'dodge') startDodge();
+
+    window.scrollTo({top:0,behavior:'smooth'});
 }
 
 function back() {
-    stopSnake();
-    stopDodge();
-    stopSnowboard();
+    stopCurrentGame();
+    activeGame = null;
 
-    games.forEach(x => {
-        document.getElementById(x).classList.remove('active');
-    });
+    $('gamePanel').style.display = 'none';
+    $('hero').style.display = 'block';
+    $('gamesGrid').style.display = 'grid';
 
-    document.getElementById('catalog').style.display = 'grid';
+    window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function stopSnake() {
-    clearInterval(snakeTimer);
-    snakeTimer = null;
-}
+/* =========================
+   NEON SNAKE
+========================= */
 
-/* SNAKE */
-
+let snakeInterval = null;
 let snake = [];
-let dir = {x:1,y:0};
-let food = {x:5,y:5};
-let snakeTimer = null;
-let snakePts = 0;
-
-const sc = document.getElementById('snakeCanvas');
-const cx = sc.getContext('2d');
+let snakeDir = {x:1,y:0};
+let snakeNextDir = {x:1,y:0};
+let snakeFood = {x:10,y:10};
+let snakeScore = 0;
+let snakeOver = false;
+let snakeCanvas = null;
+let snakeCtx = null;
+const SNAKE_SIZE = 20;
+const SNAKE_CELL = 20;
 
 function startSnake() {
-    stopSnake();
+    $('gamePanel').innerHTML = `
+        <div class="gamehead">
+            <h2>🐍 Neon Snake</h2>
+            <button class="btn secondary" onclick="back()">← Назад</button>
+        </div>
+
+        <div class="center">
+            <div class="snake-score">
+                Счёт: <span class="score" id="snakeScore">0</span>
+            </div>
+
+            <canvas id="snakeCanvas" width="400" height="400"></canvas>
+
+            <p class="hint" id="snakeHint">Стрелки или WASD — управление. Через стены можно проходить!</p>
+
+            <div class="controls">
+                <button class="control-btn" onclick="changeSnakeDir(0,-1)">↑</button>
+            </div>
+            <div class="controls">
+                <button class="control-btn" onclick="changeSnakeDir(-1,0)">←</button>
+                <button class="control-btn" onclick="changeSnakeDir(0,1)">↓</button>
+                <button class="control-btn" onclick="changeSnakeDir(1,0)">→</button>
+            </div>
+
+            <button class="btn" onclick="startSnake()">Начать заново</button>
+        </div>
+    `;
+
+    snakeCanvas = $('snakeCanvas');
+    snakeCtx = snakeCanvas.getContext('2d');
 
     snake = [
         {x:8,y:10},
@@ -868,59 +713,83 @@ function startSnake() {
         {x:6,y:10}
     ];
 
-    dir = {x:1,y:0};
-    snakePts = 0;
-    food = {x:14,y:10};
+    snakeDir = {x:1,y:0};
+    snakeNextDir = {x:1,y:0};
+    snakeScore = 0;
+    snakeOver = false;
 
-    document.getElementById('snakeScore').textContent = 0;
+    placeSnakeFood();
+    $('snakeScore').textContent = 0;
+    $('snakeHint').textContent = 'Стрелки или WASD — управление. Через стены можно проходить!';
 
     drawSnake();
-    snakeTimer = setInterval(stepSnake,125);
+
+    snakeInterval = setInterval(stepSnake,115);
+
+    cleanupGame = () => {
+        clearInterval(snakeInterval);
+        window.removeEventListener('keydown',snakeKeyHandler);
+    };
+
+    window.addEventListener('keydown',snakeKeyHandler);
 }
 
-function drawSnake() {
-    cx.fillStyle = '#080b13';
-    cx.fillRect(0,0,400,400);
+function snakeKeyHandler(e) {
+    const keys = {
+        ArrowUp:[0,-1], w:[0,-1], W:[0,-1],
+        ArrowDown:[0,1], s:[0,1], S:[0,1],
+        ArrowLeft:[-1,0], a:[-1,0], A:[-1,0],
+        ArrowRight:[1,0], d:[1,0], D:[1,0]
+    };
 
-    cx.fillStyle = '#54e2d0';
+    if (keys[e.key]) {
+        e.preventDefault();
+        changeSnakeDir(...keys[e.key]);
+    }
+}
 
-    snake.forEach((p,i) => {
-        cx.globalAlpha = i ? 0.75 : 1;
-        cx.fillRect(p.x*20+2,p.y*20+2,16,16);
-    });
+function changeSnakeDir(x,y) {
+    if (x === -snakeDir.x && y === -snakeDir.y) return;
+    snakeNextDir = {x,y};
+}
 
-    cx.globalAlpha = 1;
-    cx.fillStyle = '#a27cff';
-    cx.beginPath();
-    cx.arc(food.x*20+10,food.y*20+10,7,0,Math.PI*2);
-    cx.fill();
+function placeSnakeFood() {
+    do {
+        snakeFood = {
+            x:Math.floor(Math.random()*SNAKE_SIZE),
+            y:Math.floor(Math.random()*SNAKE_SIZE)
+        };
+    } while (snake.some(p => p.x === snakeFood.x && p.y === snakeFood.y));
 }
 
 function stepSnake() {
+    if (snakeOver) return;
+
+    snakeDir = {...snakeNextDir};
+
     let h = {
-        x:snake[0].x+dir.x,
-        y:snake[0].y+dir.y
+        x:(snake[0].x + snakeDir.x + SNAKE_SIZE) % SNAKE_SIZE,
+        y:(snake[0].y + snakeDir.y + SNAKE_SIZE) % SNAKE_SIZE
     };
 
-    if (
-        h.x < 0 || h.y < 0 ||
-        h.x >= 20 || h.y >= 20 ||
-        snake.some(p => p.x === h.x && p.y === h.y)
-    ) {
-        stopSnake();
+    const eating = h.x === snakeFood.x && h.y === snakeFood.y;
+
+    const bodyToCheck = eating ? snake : snake.slice(0,-1);
+
+    if (bodyToCheck.some(p => p.x === h.x && p.y === h.y)) {
+        snakeOver = true;
+        clearInterval(snakeInterval);
+        $('snakeHint').textContent = 'Игра окончена! Твой счёт: ' + snakeScore;
+        drawSnake();
         return;
     }
 
     snake.unshift(h);
 
-    if (h.x === food.x && h.y === food.y) {
-        snakePts++;
-        document.getElementById('snakeScore').textContent = snakePts;
-
-        food = {
-            x:Math.floor(Math.random()*20),
-            y:Math.floor(Math.random()*20)
-        };
+    if (eating) {
+        snakeScore++;
+        $('snakeScore').textContent = snakeScore;
+        placeSnakeFood();
     } else {
         snake.pop();
     }
@@ -928,1020 +797,565 @@ function stepSnake() {
     drawSnake();
 }
 
-function setDir(x,y) {
-    if (x !== -dir.x || y !== -dir.y) {
-        dir = {x,y};
+function drawSnake() {
+    if (!snakeCtx) return;
+
+    const ctx = snakeCtx;
+    ctx.clearRect(0,0,400,400);
+
+    ctx.fillStyle = 'rgba(0,0,0,.16)';
+    ctx.fillRect(0,0,400,400);
+
+    ctx.strokeStyle = 'rgba(255,255,255,.035)';
+    ctx.lineWidth = 1;
+
+    for (let i=0;i<=20;i++) {
+        ctx.beginPath();
+        ctx.moveTo(i*20,0);
+        ctx.lineTo(i*20,400);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0,i*20);
+        ctx.lineTo(400,i*20);
+        ctx.stroke();
+    }
+
+    ctx.fillStyle = '#ff647c';
+    ctx.shadowColor = '#ff647c';
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(snakeFood.x*20+10,snakeFood.y*20+10,7,0,Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    snake.forEach((p,i) => {
+        ctx.fillStyle = i === 0 ? '#b5fff1' : '#42d6b7';
+        ctx.shadowColor = '#42d6b7';
+        ctx.shadowBlur = i === 0 ? 13 : 7;
+
+        ctx.beginPath();
+        ctx.roundRect(p.x*20+2,p.y*20+2,16,16,5);
+        ctx.fill();
+    });
+
+    ctx.shadowBlur = 0;
+
+    if (snakeOver) {
+        ctx.fillStyle = 'rgba(0,0,0,.6)';
+        ctx.fillRect(0,0,400,400);
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 27px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('GAME OVER',200,190);
     }
 }
 
-/* 2048 */
+/* =========================
+   2048
+========================= */
 
-let cells = [];
-let tileScore = 0;
+let grid2048 = [];
+let score2048 = 0;
 
-function new2048() {
-    cells = Array(16).fill(0);
-    tileScore = 0;
-    addTile();
-    addTile();
+function start2048() {
+    $('gamePanel').innerHTML = `
+        <div class="gamehead">
+            <h2>🔢 2048</h2>
+            <button class="btn secondary" onclick="back()">← Назад</button>
+        </div>
+
+        <div class="center">
+            <p>Счёт: <b class="score" id="score2048">0</b></p>
+            <div class="board2048" id="board2048"></div>
+
+            <div class="controls">
+                <button class="control-btn" onclick="move2048('up')">↑</button>
+            </div>
+            <div class="controls">
+                <button class="control-btn" onclick="move2048('left')">←</button>
+                <button class="control-btn" onclick="move2048('down')">↓</button>
+                <button class="control-btn" onclick="move2048('right')">→</button>
+            </div>
+
+            <p class="hint">Используй стрелки на клавиатуре или кнопки.</p>
+            <button class="btn" onclick="start2048()">Новая игра</button>
+        </div>
+    `;
+
+    grid2048 = Array.from({length:4},()=>[0,0,0,0]);
+    score2048 = 0;
+
+    addTile2048();
+    addTile2048();
     render2048();
+
+    cleanupGame = () => {
+        window.removeEventListener('keydown',key2048);
+    };
+
+    window.addEventListener('keydown',key2048);
 }
 
-function addTile() {
-    let a = cells.map((v,i) => v ? null : i).filter(v => v !== null);
+function addTile2048() {
+    const empty = [];
 
-    if (a.length) {
-        cells[a[Math.floor(Math.random()*a.length)]] =
-            Math.random() < .9 ? 2 : 4;
+    for (let r=0;r<4;r++) {
+        for (let c=0;c<4;c++) {
+            if (grid2048[r][c] === 0) empty.push([r,c]);
+        }
     }
+
+    if (!empty.length) return;
+
+    const [r,c] = empty[Math.floor(Math.random()*empty.length)];
+    grid2048[r][c] = Math.random() < .9 ? 2 : 4;
 }
 
 function render2048() {
-    let b = document.getElementById('board');
-    b.innerHTML = '';
+    const board = $('board2048');
+    if (!board) return;
 
-    cells.forEach(v => {
-        let d = document.createElement('div');
-        d.className = 'tile';
-        d.textContent = v || '';
-        b.appendChild(d);
+    board.innerHTML = '';
+
+    grid2048.flat().forEach(value => {
+        const tile = document.createElement('div');
+        tile.className = 'tile2048';
+        tile.textContent = value || '';
+        if (value) tile.dataset.v = value;
+        board.appendChild(tile);
     });
 
-    document.getElementById('tileScore').textContent = tileScore;
+    $('score2048').textContent = score2048;
 }
 
-function move2048(key) {
-    let old = cells.join(',');
+function key2048(e) {
+    const map = {
+        ArrowUp:'up',
+        ArrowDown:'down',
+        ArrowLeft:'left',
+        ArrowRight:'right'
+    };
 
-    for (let n=0;n<4;n++) {
-        let ids = [];
+    if (map[e.key]) {
+        e.preventDefault();
+        move2048(map[e.key]);
+    }
+}
 
-        for (let i=0;i<4;i++) {
-            let idx =
-                key === 'ArrowLeft' || key === 'a' ? n*4+i :
-                key === 'ArrowRight' || key === 'd' ? n*4+3-i :
-                key === 'ArrowUp' || key === 'w' ? i*4+n :
-                (3-i)*4+n;
+function move2048(direction) {
+    let old = JSON.stringify(grid2048);
 
-            ids.push(idx);
-        }
+    for (let i=0;i<4;i++) {
+        let line = [];
 
-        let vals = ids.map(i => cells[i]).filter(Boolean);
-        let out = [];
-
-        for (let i=0;i<vals.length;i++) {
-            if (vals[i] === vals[i+1]) {
-                out.push(vals[i]*2);
-                tileScore += vals[i]*2;
-                i++;
+        for (let j=0;j<4;j++) {
+            if (direction === 'left' || direction === 'right') {
+                line.push(grid2048[i][j]);
             } else {
-                out.push(vals[i]);
+                line.push(grid2048[j][i]);
             }
         }
 
-        while (out.length < 4) out.push(0);
+        if (direction === 'right' || direction === 'down') line.reverse();
 
-        ids.forEach((id,j) => {
-            cells[id] = out[j];
-        });
+        line = line.filter(v=>v!==0);
+
+        for (let j=0;j<line.length-1;j++) {
+            if (line[j] === line[j+1]) {
+                line[j] *= 2;
+                score2048 += line[j];
+                line.splice(j+1,1);
+            }
+        }
+
+        while (line.length<4) line.push(0);
+
+        if (direction === 'right' || direction === 'down') line.reverse();
+
+        for (let j=0;j<4;j++) {
+            if (direction === 'left' || direction === 'right') {
+                grid2048[i][j] = line[j];
+            } else {
+                grid2048[j][i] = line[j];
+            }
+        }
     }
 
-    if (old !== cells.join(',')) {
-        addTile();
+    if (old !== JSON.stringify(grid2048)) {
+        addTile2048();
         render2048();
     }
 }
 
-/* REACTION */
+/* =========================
+   MEMORY MATCH
+========================= */
 
-let reactionState = 'idle';
-let reactStartTime = 0;
-let reactTimeout;
+const memoryEmojis = [
+    '🚀','🐱','🎮','🌙',
+    '🍕','⚽','🎧','⭐'
+];
 
-function reactionStart() {
-    clearTimeout(reactTimeout);
+let memoryDeck = [];
+let memoryOpen = [];
+let memoryMoves = 0;
+let memoryMatched = 0;
+let memorySeconds = 0;
+let memoryTimer = null;
+let memoryFlipTimeout = null;
+let memoryLock = false;
+let memoryStarted = false;
 
-    reactionState = 'wait';
+function startMemory() {
+    stopMemory();
 
-    let b = document.getElementById('reactBtn');
-    b.className = 'reaction';
-    b.textContent = 'Жди зелёного…';
+    $('gamePanel').innerHTML = `
+        <div class="gamehead">
+            <h2>🧠 Memory Match</h2>
+            <button class="btn secondary" onclick="back()">← Назад</button>
+        </div>
 
-    document.getElementById('reactInfo').textContent =
-        'Не нажимай раньше времени';
+        <div class="center">
+            <div class="memory-info">
+                <span>Ходы: <b class="score" id="memoryMoves">0</b></span>
+                <span>Пары: <b class="score" id="memoryPairs">0/8</b></span>
+                <span>Время: <b class="score" id="memoryTime">00:00</b></span>
+            </div>
 
-    reactTimeout = setTimeout(() => {
-        reactionState = 'go';
-        reactStartTime = performance.now();
+            <div class="memory-board" id="memoryBoard"></div>
 
-        b.className = 'reaction go';
-        b.textContent = 'ЖМИ!';
-    },1000+Math.random()*3000);
+            <p class="hint" id="memoryHint">Найди все 8 пар одинаковых карточек</p>
+            <button class="btn" onclick="startMemory()">Новая игра</button>
+        </div>
+    `;
+
+    memoryDeck = [...memoryEmojis,...memoryEmojis]
+        .sort(() => Math.random() - .5);
+
+    memoryOpen = [];
+    memoryMoves = 0;
+    memoryMatched = 0;
+    memorySeconds = 0;
+    memoryLock = false;
+    memoryStarted = false;
+
+    renderMemory();
+
+    cleanupGame = stopMemory;
 }
 
-function reactClick() {
-    let b = document.getElementById('reactBtn');
+function renderMemory() {
+    const board = $('memoryBoard');
+    if (!board) return;
 
-    if (reactionState === 'go') {
-        let ms = Math.round(performance.now()-reactStartTime);
+    board.innerHTML = '';
 
-        b.className = 'reaction';
-        b.textContent = ms+' мс';
+    memoryDeck.forEach((emoji,index) => {
+        const card = document.createElement('button');
+        card.className = 'memory-card';
+        card.type = 'button';
+        card.textContent = '?';
 
-        document.getElementById('reactInfo').textContent =
-            'Твоя реакция';
+        card.addEventListener('click',() => {
+            flipMemoryCard(index,card);
+        });
 
-        reactionState = 'idle';
+        board.appendChild(card);
+    });
+}
 
-    } else if (reactionState === 'wait') {
-        clearTimeout(reactTimeout);
+function flipMemoryCard(index,card) {
+    if (
+        memoryLock ||
+        card.classList.contains('flipped') ||
+        card.classList.contains('matched')
+    ) return;
 
-        b.className = 'reaction bad';
-        b.textContent = 'Слишком рано!';
+    if (!memoryStarted) {
+        memoryStarted = true;
 
-        document.getElementById('reactInfo').textContent =
-            'Попробуй ещё раз';
+        memoryTimer = setInterval(() => {
+            memorySeconds++;
 
-        reactionState = 'idle';
+            const minutes = Math.floor(memorySeconds/60);
+            const seconds = memorySeconds%60;
+
+            $('memoryTime').textContent =
+                String(minutes).padStart(2,'0') + ':' +
+                String(seconds).padStart(2,'0');
+        },1000);
+    }
+
+    card.classList.add('flipped');
+    card.textContent = memoryDeck[index];
+
+    memoryOpen.push({index,card});
+
+    if (memoryOpen.length < 2) return;
+
+    memoryMoves++;
+    $('memoryMoves').textContent = memoryMoves;
+
+    const first = memoryOpen[0];
+    const second = memoryOpen[1];
+
+    if (memoryDeck[first.index] === memoryDeck[second.index]) {
+        first.card.classList.add('matched');
+        second.card.classList.add('matched');
+
+        first.card.disabled = true;
+        second.card.disabled = true;
+
+        memoryMatched++;
+        $('memoryPairs').textContent = memoryMatched + '/8';
+
+        memoryOpen = [];
+
+        if (memoryMatched === 8) {
+            clearInterval(memoryTimer);
+
+            $('memoryHint').textContent =
+                'Победа! Все пары найдены за ' + memoryMoves + ' ходов.';
+        }
+    } else {
+        memoryLock = true;
+
+        memoryFlipTimeout = setTimeout(() => {
+            first.card.classList.remove('flipped');
+            second.card.classList.remove('flipped');
+
+            first.card.textContent = '?';
+            second.card.textContent = '?';
+
+            memoryOpen = [];
+            memoryLock = false;
+            memoryFlipTimeout = null;
+        },750);
     }
 }
 
-/* ORBIT DODGE */
+function stopMemory() {
+    clearInterval(memoryTimer);
+    memoryTimer = null;
 
-let dodgeLoop = null;
+    clearTimeout(memoryFlipTimeout);
+    memoryFlipTimeout = null;
+
+    memoryOpen = [];
+    memoryLock = false;
+}
+
+/* =========================
+   ORBIT DODGE
+========================= */
+
+let dodgeCanvas = null;
+let dodgeCtx = null;
+let dodgeAnimation = null;
+let dodgeLastTime = 0;
+let dodgePlayer = {x:250,y:145};
+let dodgeObstacles = [];
 let dodgeScore = 0;
-let px = 50;
-let obs = [];
+let dodgeOver = false;
+let dodgeKeys = {};
+let dodgeSpawn = 0;
 
 function startDodge() {
-    stopDodge();
+    $('gamePanel').innerHTML = `
+        <div class="gamehead">
+            <h2>🪐 Orbit Dodge</h2>
+            <button class="btn secondary" onclick="back()">← Назад</button>
+        </div>
 
-    obs = [];
+        <div class="center">
+            <p>Счёт: <b class="score" id="dodgeScore">0</b></p>
+            <canvas id="dodgeCanvas" width="600" height="400"></canvas>
+            <p class="hint" id="dodgeHint">Управляй кораблём стрелками или кнопками и уклоняйся от объектов.</p>
+
+            <div class="controls">
+                <button class="control-btn" onpointerdown="dodgeKeys.left=true" onpointerup="dodgeKeys.left=false" onpointerleave="dodgeKeys.left=false">←</button>
+                <button class="control-btn" onpointerdown="dodgeKeys.up=true" onpointerup="dodgeKeys.up=false" onpointerleave="dodgeKeys.up=false">↑</button>
+                <button class="control-btn" onpointerdown="dodgeKeys.down=true" onpointerup="dodgeKeys.down=false" onpointerleave="dodgeKeys.down=false">↓</button>
+                <button class="control-btn" onpointerdown="dodgeKeys.right=true" onpointerup="dodgeKeys.right=false" onpointerleave="dodgeKeys.right=false">→</button>
+            </div>
+
+            <button class="btn" onclick="startDodge()">Начать заново</button>
+        </div>
+    `;
+
+    dodgeCanvas = $('dodgeCanvas');
+    dodgeCtx = dodgeCanvas.getContext('2d');
+
+    dodgePlayer = {x:300,y:200};
+    dodgeObstacles = [];
     dodgeScore = 0;
-    px = 50;
+    dodgeOver = false;
+    dodgeSpawn = 0;
+    dodgeLastTime = 0;
+    dodgeKeys = {};
 
-    document.getElementById('dodgeScore').textContent = 0;
+    $('dodgeScore').textContent = 0;
+    $('dodgeHint').textContent = 'Уклоняйся от препятствий!';
 
-    let area = document.getElementById('dodgeArea');
+    cleanupGame = () => {
+        cancelAnimationFrame(dodgeAnimation);
+        window.removeEventListener('keydown',dodgeKeyDown);
+        window.removeEventListener('keyup',dodgeKeyUp);
+        dodgeKeys = {};
+    };
 
-    area.querySelectorAll('.obstacle').forEach(e => e.remove());
+    window.addEventListener('keydown',dodgeKeyDown);
+    window.addEventListener('keyup',dodgeKeyUp);
 
-    dodgeLoop = setInterval(() => {
-        dodgeScore++;
-
-        document.getElementById('dodgeScore').textContent = dodgeScore;
-
-        let p = document.getElementById('player');
-        p.style.left = px+'%';
-
-        if (dodgeScore % 18 === 0) {
-            let e = document.createElement('div');
-            e.className = 'obstacle';
-            e.style.left = Math.random()*90+'%';
-            area.appendChild(e);
-            obs.push(e);
-        }
-
-        obs = obs.filter(e => {
-            let y = (parseFloat(e.style.top)||-30)+7;
-            e.style.top = y+'px';
-
-            if (y > 220) {
-                e.remove();
-                return false;
-            }
-
-            let ex = parseFloat(e.style.left);
-
-            if (y > 185 && y < 230 && Math.abs(ex-px) < 9) {
-                stopDodge();
-                return false;
-            }
-
-            return true;
-        });
-
-    },70);
+    dodgeAnimation = requestAnimationFrame(dodgeLoop);
 }
 
-function stopDodge() {
-    clearInterval(dodgeLoop);
-    dodgeLoop = null;
-}
+function dodgeKeyDown(e) {
+    const map = {
+        ArrowLeft:'left',
+        ArrowRight:'right',
+        ArrowUp:'up',
+        ArrowDown:'down',
+        a:'left',
+        d:'right',
+        w:'up',
+        s:'down'
+    };
 
-function movePlayer(x) {
-    px = Math.max(5,Math.min(95,x));
-}
-
-/* KEYBOARD CONTROLS */
-
-document.addEventListener('keydown',e => {
-    let k = e.key;
-    let snakeActive = document.getElementById('snake').classList.contains('active');
-    let boardActive = document.getElementById('2048').classList.contains('active');
-    let dodgeActive = document.getElementById('dodge').classList.contains('active');
-
-    if (boardActive && [
-        'ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
-        'w','a','s','d'
-    ].includes(k)) {
+    if (map[e.key]) {
         e.preventDefault();
-        move2048(k);
-        return;
-    }
-
-    if (snakeActive) {
-        if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)) {
-            e.preventDefault();
-        }
-
-        if (k === 'ArrowLeft' || k === 'a') setDir(-1,0);
-        if (k === 'ArrowRight' || k === 'd') setDir(1,0);
-        if (k === 'ArrowUp' || k === 'w') setDir(0,-1);
-        if (k === 'ArrowDown' || k === 's') setDir(0,1);
-
-        return;
-    }
-
-    if (dodgeActive) {
-        if (k === 'ArrowLeft' || k === 'a') {
-            e.preventDefault();
-            movePlayer(px-6);
-        }
-
-        if (k === 'ArrowRight' || k === 'd') {
-            e.preventDefault();
-            movePlayer(px+6);
-        }
-    }
-});
-
-/* TOUCH CONTROLS */
-
-let touchX = 0;
-let touchY = 0;
-
-sc.addEventListener('touchstart',e => {
-    touchX = e.touches[0].clientX;
-    touchY = e.touches[0].clientY;
-},{passive:true});
-
-sc.addEventListener('touchend',e => {
-    let dx = e.changedTouches[0].clientX-touchX;
-    let dy = e.changedTouches[0].clientY-touchY;
-
-    if (Math.abs(dx) > Math.abs(dy)) {
-        setDir(Math.sign(dx),0);
-    } else {
-        setDir(0,Math.sign(dy));
-    }
-},{passive:true});
-
-document.getElementById('board').addEventListener('touchstart',e => {
-    touchX = e.touches[0].clientX;
-    touchY = e.touches[0].clientY;
-},{passive:true});
-
-document.getElementById('board').addEventListener('touchend',e => {
-    let dx = e.changedTouches[0].clientX-touchX;
-    let dy = e.changedTouches[0].clientY-touchY;
-
-    move2048(
-        Math.abs(dx)>Math.abs(dy)
-        ? (dx>0?'ArrowRight':'ArrowLeft')
-        : (dy>0?'ArrowDown':'ArrowUp')
-    );
-},{passive:true});
-
-document.getElementById('dodgeArea').addEventListener('pointermove',e => {
-    if (e.buttons || e.pointerType === 'touch') {
-        let r = e.currentTarget.getBoundingClientRect();
-        movePlayer((e.clientX-r.left)/r.width*100);
-    }
-});
-
-/* THEME SYSTEM */
-
-const themeSelect = document.getElementById('themeSelect');
-
-function setTheme(theme) {
-    const allowedThemes = [
-        'newyear','dark','light','purple','ocean'
-    ];
-
-    if (!allowedThemes.includes(theme)) {
-        theme = 'newyear';
-    }
-
-    document.body.dataset.theme = theme;
-    themeSelect.value = theme;
-
-    try {
-        localStorage.setItem('flade-theme-v120',theme);
-    } catch (error) {
-        console.warn('Не удалось сохранить тему:',error);
+        dodgeKeys[map[e.key]] = true;
     }
 }
 
-themeSelect.addEventListener('change',() => {
-    setTheme(themeSelect.value);
-});
+function dodgeKeyUp(e) {
+    const map = {
+        ArrowLeft:'left',
+        ArrowRight:'right',
+        ArrowUp:'up',
+        ArrowDown:'down',
+        a:'left',
+        d:'right',
+        w:'up',
+        s:'down'
+    };
 
-let savedTheme = 'newyear';
-
-try {
-    savedTheme = localStorage.getItem('flade-theme-v120') || 'newyear';
-} catch (error) {
-    console.warn('Не удалось загрузить тему:',error);
+    if (map[e.key]) dodgeKeys[map[e.key]] = false;
 }
 
-setTheme(savedTheme);
+function dodgeLoop(time) {
+    if (activeGame !== 'dodge' || dodgeOver) return;
 
-/* ABOUT SYSTEM */
+    if (!dodgeLastTime) dodgeLastTime = time;
 
-const aboutModal = document.getElementById('aboutModal');
-const aboutOpen = document.getElementById('aboutOpen');
-const aboutClose = document.getElementById('aboutClose');
+    const delta = Math.min((time-dodgeLastTime)/16.67,2);
+    dodgeLastTime = time;
 
-aboutOpen.addEventListener('click',() => {
-    aboutModal.hidden = false;
-});
+    updateDodge(delta);
+    drawDodge();
 
-aboutClose.addEventListener('click',() => {
-    aboutModal.hidden = true;
-});
+    dodgeAnimation = requestAnimationFrame(dodgeLoop);
+}
 
-aboutModal.addEventListener('click',event => {
-    if (event.target === aboutModal) {
-        aboutModal.hidden = true;
-    }
-});
+function updateDodge(delta) {
+    const speed = 4.5*delta;
 
-document.addEventListener('keydown',event => {
-    if (event.key === 'Escape') {
-        aboutModal.hidden = true;
-    }
-});
+    if (dodgeKeys.left) dodgePlayer.x -= speed;
+    if (dodgeKeys.right) dodgePlayer.x += speed;
+    if (dodgeKeys.up) dodgePlayer.y -= speed;
+    if (dodgeKeys.down) dodgePlayer.y += speed;
 
-    /* SNOWBOARD GAME */
+    dodgePlayer.x = Math.max(13,Math.min(587,dodgePlayer.x));
+    dodgePlayer.y = Math.max(13,Math.min(387,dodgePlayer.y));
 
-(() => {
-    const canvas = document.getElementById("snowCanvas");
-    const ctx = canvas.getContext("2d");
+    dodgeSpawn += delta;
 
-    const W = canvas.width;
-    const H = canvas.height;
+    if (dodgeSpawn > 32) {
+        dodgeSpawn = 0;
 
-    let player, obstacles, score, speed;
-    let running = false;
-    let animation;
-    let frame = 0;
-    let left = false;
-    let right = false;
-    let jump = false;
-
-    function startSnowboard() {
-        cancelAnimationFrame(animation);
-
-        player = {
-            x: W / 2, y: 350,
-            vx: 0, vy: 0,
-            air: 0, rotation: 0
-        };
-
-        obstacles = [];
-        score = 0;
-        speed = 5;
-        frame = 0;
-        running = true;
-
-        document.getElementById("snowOver").style.display = "none";
-        loop();
-    }
-
-    function stopSnowboard() {
-        running = false;
-        cancelAnimationFrame(animation);
-        left = right = jump = false;
-    }
-
-    function drawMountain() {
-        ctx.fillStyle = "#dceeff";
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, H);
-
-        for (let x = 0; x <= W; x += 20) {
-            const y = 180 + Math.sin(x * .012 + frame * .015) * 25;
-            ctx.lineTo(x, y);
-        }
-
-        ctx.lineTo(W, 0);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(0, 180, W, H - 180);
-    }
-
-    function drawPlayer() {
-        ctx.save();
-        ctx.translate(player.x, player.y - player.air);
-        ctx.rotate(player.rotation);
-
-        ctx.fillStyle = "#172b45";
-        ctx.fillRect(-30, 0, 60, 9);
-
-        ctx.fillStyle = "#e34d65";
-        ctx.fillRect(-9, -28, 18, 27);
-
-        ctx.fillStyle = "#172b45";
-        ctx.beginPath();
-        ctx.arc(0, -36, 10, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-    }
-
-    function spawnObstacle() {
-        obstacles.push({
-            x: 100 + Math.random() * (W - 200),
-            y: -30,
-            type: Math.random() > .5 ? "rock" : "ramp"
+        dodgeObstacles.push({
+            x:Math.random()*580+10,
+            y:-20,
+            r:Math.random()*10+8,
+            speed:2.5+Math.random()*2+dodgeScore*.015
         });
     }
 
-    function drawObstacle(o) {
-        if (o.type === "rock") {
-            ctx.fillStyle = "#667788";
-            ctx.beginPath();
-            ctx.arc(o.x, o.y, 18, 0, Math.PI * 2);
-            ctx.fill();
-        } else {
-            ctx.fillStyle = "#f0a43c";
-            ctx.beginPath();
-            ctx.moveTo(o.x - 30, o.y);
-            ctx.lineTo(o.x + 30, o.y);
-            ctx.lineTo(o.x + 30, o.y - 25);
-            ctx.closePath();
-            ctx.fill();
-        }
-    }
-
-    function endGame() {
-        running = false;
-        document.getElementById("snowFinal").textContent = score;
-        document.getElementById("snowOver").style.display = "block";
-    }
-
-    function loop() {
-        if (!running) return;
-
-        frame++;
-        ctx.clearRect(0, 0, W, H);
-        drawMountain();
-
-        speed = Math.min(12, 5 + score / 300);
-
-        if (left) player.vx -= .7;
-        if (right) player.vx += .7;
-
-        player.vx *= .92;
-        player.x += player.vx;
-        player.x = Math.max(35, Math.min(W - 35, player.x));
-
-        if (jump && player.air === 0) player.vy = 13;
-
-        if (player.vy || player.air > 0) {
-            player.air += player.vy;
-            player.vy -= .6;
-
-            if (player.air < 0) {
-                player.air = 0;
-/* SNOWBOARD GAME v1.4.0 — NEW GRAPHICS */
-
-(() => {
-    const canvas = document.getElementById("snowCanvas");
-    const ctx = canvas.getContext("2d");
-
-    const W = canvas.width;
-    const H = canvas.height;
-
-    let player, obstacles, particles;
-    let score = 0;
-    let speed = 5;
-    let running = false;
-    let animation = null;
-    let frame = 0;
-
-    let left = false;
-    let right = false;
-    let jump = false;
-    let jumpPressed = false;
-
-    let scenery = [];
-
-    function rand(min, max) {
-        return min + Math.random() * (max - min);
-    }
-
-    function startSnowboard() {
-        cancelAnimationFrame(animation);
-
-        player = {
-            x: W / 2,
-            y: 390,
-            vx: 0,
-            air: 0,
-            vy: 0,
-            rotation: 0,
-            tilt: 0
-        };
-
-        obstacles = [];
-        particles = [];
-        score = 0;
-        speed = 5;
-        frame = 0;
-        running = true;
-
-        left = right = jump = jumpPressed = false;
-
-        scenery = Array.from({length: 35}, () => ({
-            x: rand(-100, W + 100),
-            y: rand(80, H + 100),
-            size: rand(.5, 1.4)
-        }));
-
-        document.getElementById("snowOver").style.display = "none";
-
-        loop();
-    }
-
-    function stopSnowboard() {
-        running = false;
-        cancelAnimationFrame(animation);
-        left = right = jump = false;
-    }
-
-    function drawSky() {
-        const sky = ctx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, "#65b9ed");
-        sky.addColorStop(.55, "#b8e4fa");
-        sky.addColorStop(1, "#edfaff");
-
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, H);
-
-        // Sun
-        const glow = ctx.createRadialGradient(700, 75, 5, 700, 75, 100);
-        glow.addColorStop(0, "#fffde0aa");
-        glow.addColorStop(1, "#fffde000");
-
-        ctx.fillStyle = glow;
-        ctx.fillRect(590, 0, 220, 190);
-
-        ctx.fillStyle = "#fff8d9";
-        ctx.beginPath();
-        ctx.arc(700, 75, 27, 0, Math.PI * 2);
-        ctx.fill();
-    }
-
-    function drawMountains() {
-        // Far mountains
-        ctx.fillStyle = "#8bbbd6";
-        ctx.beginPath();
-        ctx.moveTo(0, 210);
-
-        for (let x = 0; x <= W; x += 45) {
-            let y = 155 + Math.sin(x * .009) * 40;
-            ctx.lineTo(x, y);
-        }
-
-        ctx.lineTo(W, 290);
-        ctx.lineTo(0, 290);
-        ctx.closePath();
-        ctx.fill();
-
-        // Snow caps
-        ctx.fillStyle = "#f3fbff";
-
-        for (let x = 20; x < W; x += 120) {
-            const y = 150 + Math.sin(x * .009) * 40;
-
-            ctx.beginPath();
-            ctx.moveTo(x - 35, y + 25);
-            ctx.lineTo(x, y - 35);
-            ctx.lineTo(x + 40, y + 25);
-            ctx.closePath();
-            ctx.fill();
-        }
-
-        // Near mountains
-        ctx.fillStyle = "#d5ebf8";
-        ctx.beginPath();
-        ctx.moveTo(0, 235);
-        ctx.lineTo(120, 165);
-        ctx.lineTo(250, 245);
-        ctx.lineTo(390, 175);
-        ctx.lineTo(540, 250);
-        ctx.lineTo(710, 165);
-        ctx.lineTo(900, 250);
-        ctx.lineTo(900, H);
-        ctx.lineTo(0, H);
-        ctx.closePath();
-        ctx.fill();
-    }
-
-    function drawTree(x, y, size) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(size, size);
-
-        // Shadow
-        ctx.fillStyle = "#537d9b35";
-        ctx.beginPath();
-        ctx.ellipse(8, 5, 22, 8, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Trunk
-        ctx.fillStyle = "#72533e";
-        ctx.fillRect(-4, -20, 8, 30);
-
-        // Branches
-        for (let i = 0; i < 3; i++) {
-            const yy = -25 - i * 22;
-            const width = 29 - i * 6;
-
-            ctx.fillStyle = i % 2 ? "#176b63" : "#12574f";
-
-            ctx.beginPath();
-            ctx.moveTo(0, yy - 25);
-            ctx.lineTo(-width, yy + 15);
-            ctx.lineTo(width, yy + 15);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = "#eafaff";
-            ctx.beginPath();
-            ctx.moveTo(0, yy - 25);
-            ctx.lineTo(-width * .35, yy - 2);
-            ctx.lineTo(width * .35, yy - 2);
-            ctx.closePath();
-            ctx.fill();
-        }
-
-        ctx.restore();
-    }
-
-    function drawSlope() {
-        // Main slope
-        const slope = ctx.createLinearGradient(0, 190, 0, H);
-        slope.addColorStop(0, "#f5fcff");
-        slope.addColorStop(.5, "#e5f5ff");
-        slope.addColorStop(1, "#c8e5f7");
-
-        ctx.fillStyle = slope;
-        ctx.beginPath();
-        ctx.moveTo(260, 190);
-        ctx.lineTo(640, 190);
-        ctx.lineTo(900, H);
-        ctx.lineTo(0, H);
-        ctx.closePath();
-        ctx.fill();
-
-        // Slope edges
-        ctx.strokeStyle = "#ffffffaa";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(260, 190);
-        ctx.lineTo(0, H);
-        ctx.moveTo(640, 190);
-        ctx.lineTo(900, H);
-        ctx.stroke();
-
-        // Snow tracks
-        for (let i = 0; i < 12; i++) {
-            let y = 210 + ((i * 47 + frame * speed) % 340);
-            let spread = (y - 190) * .65;
-
-            ctx.strokeStyle = "#9ccce522";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(450 - spread, y);
-            ctx.lineTo(450 + spread, y);
-            ctx.stroke();
-        }
-    }
-
-    function drawScenery() {
-        scenery.forEach(t => {
-            t.y += speed * .55 * t.size;
-
-            if (t.y > H + 50) {
-                t.y = rand(-70, 150);
-                t.x = rand(-100, W + 100);
-                t.size = rand(.5, 1.4);
-            }
-
-            const scale = .35 + (t.y / H) * .9;
-            drawTree(t.x, t.y, scale * t.size);
-        });
-    }
-
-    function drawObstacle(o) {
-        const scale = .4 + Math.max(0, o.y) / H * .7;
-
-        ctx.save();
-        ctx.translate(o.x, o.y);
-        ctx.scale(scale, scale);
-
-        if (o.type === "rock") {
-            ctx.fillStyle = "#7894a5";
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 24, 17, -.2, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = "#b7cbd6";
-            ctx.beginPath();
-            ctx.ellipse(-6, -7, 11, 5, -.3, 0, Math.PI * 2);
-            ctx.fill();
-        } else {
-            ctx.fillStyle = "#e68b35";
-            ctx.beginPath();
-            ctx.moveTo(-38, 15);
-            ctx.lineTo(38, 15);
-            ctx.lineTo(25, -23);
-            ctx.lineTo(-18, -23);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = "#fff";
-            ctx.fillRect(-18, -20, 36, 5);
-        }
-
-        ctx.restore();
-    }
-
-    function drawPlayer() {
-        ctx.save();
-
-        ctx.translate(player.x, player.y - player.air);
-        ctx.rotate(player.rotation);
-
-        // Shadow
-        ctx.fillStyle = "#507b9930";
-        ctx.beginPath();
-        ctx.ellipse(0, 35 + player.air * .15, 42, 9, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Snowboard
-        const board = ctx.createLinearGradient(-40, 0, 40, 0);
-        board.addColorStop(0, "#172d4d");
-        board.addColorStop(.5, "#38d5d0");
-        board.addColorStop(1, "#172d4d");
-
-        ctx.fillStyle = board;
-        ctx.beginPath();
-        ctx.roundRect(-39, 13, 78, 10, 6);
-        ctx.fill();
-
-        // Board bindings
-        ctx.fillStyle = "#182c48";
-        ctx.fillRect(-19, 10, 12, 8);
-        ctx.fillRect(8, 10, 12, 8);
-
-        // Legs
-        ctx.strokeStyle = "#263d59";
-        ctx.lineWidth = 10;
-        ctx.lineCap = "round";
-
-        ctx.beginPath();
-        ctx.moveTo(-7, -12);
-        ctx.lineTo(-17, 10);
-        ctx.moveTo(7, -12);
-        ctx.lineTo(17, 10);
-        ctx.stroke();
-
-        // Jacket
-        ctx.fillStyle = "#ec536a";
-        ctx.beginPath();
-        ctx.roundRect(-14, -42, 28, 35, 8);
-        ctx.fill();
-
-        // Jacket details
-        ctx.strokeStyle = "#ffb2bd";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(0, -38);
-        ctx.lineTo(0, -10);
-        ctx.stroke(); // Arms
-        ctx.strokeStyle = "#ec536a";
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(-12, -35);
-        ctx.lineTo(-27, -20);
-        ctx.moveTo(12, -35);
-        ctx.lineTo(27, -20);
-        ctx.stroke();
-
-        // Gloves
-        ctx.fillStyle = "#172d4d";
-        ctx.beginPath();
-        ctx.arc(-28, -19, 5, 0, Math.PI * 2);
-        ctx.arc(28, -19, 5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Helmet
-        ctx.fillStyle = "#172d4d";
-        ctx.beginPath();
-        ctx.arc(0, -49, 13, Math.PI, 0);
-        ctx.lineTo(13, -45);
-        ctx.lineTo(-13, -45);
-        ctx.closePath();
-        ctx.fill();
-
-        // Goggles
-        ctx.fillStyle = "#64d9e7";
-        ctx.beginPath();
-        ctx.roundRect(-10, -51, 20, 7, 3);
-        ctx.fill();
-
-        ctx.restore();
-    }
-
-    function addSnow(x, y, amount) {
-        for (let i = 0; i < amount; i++) {
-            particles.push({
-                x: x + rand(-12, 12),
-                y: y + rand(-4, 4),
-                vx: rand(-2, 2),
-                vy: rand(-3, 1),
-                life: rand(15, 35),
-                size: rand(2, 5)
-            });
-        }
-    }
-
-    function drawParticles() {
-        particles = particles.filter(p => p.life > 0);
-
-        particles.forEach(p => {
-            p.x += p.vx;
-            p.y += p.vy;
-            p.life--;
-
-            ctx.globalAlpha = Math.min(1, p.life / 20);
-            ctx.fillStyle = "#ffffff";
-
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-        });
-
-        ctx.globalAlpha = 1;
-    }
-
-    function spawnObstacle() {
-        obstacles.push({
-            x: rand(300, 600),
-            y: 190,
-            type: Math.random() > .65 ? "ramp" : "rock",
-            passed: false
-        });
-    }
-
-    function endGame() {
-        if (!running) return;
-
-        running = false;
-        cancelAnimationFrame(animation);
-
-        document.getElementById("snowFinal").textContent = score;
-        document.getElementById("snowOver").style.display = "block";
-    }
-
-    function loop() {
-        if (!running) return;
-
-        frame++;
-
-        drawSky();
-        drawMountains();
-        drawScenery();
-        drawSlope();
-
-        speed = Math.min(13, 5 + score / 350);
-
-        if (left) player.vx -= .65;
-        if (right) player.vx += .65;
-
-        player.vx *= .92;
-        player.x += player.vx;
-
-        player.x = Math.max(260, Math.min(640, player.x));
-
-        player.tilt = player.vx * .025;
-        player.rotation += (player.tilt - player.rotation) * .15;
-
-        // Jump
-        if (jump && !jumpPressed && player.air === 0) {
-            player.vy = 13;
-            jumpPressed = true;
-        }
-
-        if (!jump) jumpPressed = false;
-
-        if (player.air > 0 || player.vy > 0) {
-            player.air += player.vy;
-            player.vy -= .55;
-
-            if (player.air <= 0) {
-                player.air = 0;
-                player.vy = 0;
-                addSnow(player.x, player.y, 15);
-            }
-        }
-
-        if (Math.abs(player.vx) > .5 && frame % 3 === 0) {
-            addSnow(player.x, player.y + 15, 2);
-        }
-
-        if (frame % 85 === 0) spawnObstacle();
-
-        obstacles.forEach(o => {
-            o.y += speed;
-            drawObstacle(o);
-
-            const hitX = Math.abs(o.x - player.x) < (o.type === "rock" ? 28 : 35);
-            const hitY = Math.abs(o.y - player.y) < 25;
-
-            if (hitX && hitY && player.air < 25) {
-                if (o.type === "rock") {
-                    endGame();
-                } else if (!o.passed) {
-                    player.vy = 13;
-                    o.passed = true;
-                }
-            }
-        });
-
-        obstacles = obstacles.filter(o => o.y < H + 60);
-
-        drawPlayer();
-        drawParticles();
-
-        score++;
-
-        document.getElementById("snowScore").textContent = score;
-        document.getElementById("snowSpeed").textContent = speed.toFixed(1);
-
-        if (running) {
-            animation = requestAnimationFrame(loop);
-        }
-    }
-
-    function bindHold(id, callback) {
-        const button = document.getElementById(id);
-
-        button.addEventListener("pointerdown", e => {
-            e.preventDefault();
-            button.setPointerCapture(e.pointerId);
-            callback(true);
-        });
-
-        ["pointerup", "pointercancel", "lostpointercapture"].forEach(event => {
-            button.addEventListener(event, () => callback(false));
-        });
-    }
-
-    bindHold("snowLeft", v => left = v);
-    bindHold("snowRight", v => right = v);
-    bindHold("snowJump", v => jump = v);
-
-    document.addEventListener("keydown", e => {
-        if (!document.getElementById("snowboard").classList.contains("active")) return;
-
-        if (["ArrowLeft", "ArrowRight", "ArrowUp", " "].includes(e.key)) {
-            e.preventDefault();
-        }
-
-        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") left = true;
-        if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") right = true;
-        if (e.key === " " || e.key === "ArrowUp") jump = true;
+    dodgeObstacles.forEach(o => {
+        o.y += o.speed*delta;
     });
 
-    document.addEventListener("keyup", e => {
-        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") left = false;
-        if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") right = false;
-        if (e.key === " " || e.key === "ArrowUp") jump = false;
+    dodgeObstacles = dodgeObstacles.filter(o => o.y < 430);
+
+    dodgeScore += delta*.08;
+    $('dodgeScore').textContent = Math.floor(dodgeScore);
+
+    for (const o of dodgeObstacles) {
+        const dx = dodgePlayer.x-o.x;
+        const dy = dodgePlayer.y-o.y;
+
+        if (Math.sqrt(dx*dx+dy*dy) < o.r+10) {
+            dodgeOver = true;
+            $('dodgeHint').textContent =
+                'Столкновение! Твой счёт: ' + Math.floor(dodgeScore);
+            break;
+        }
+    }
+}
+
+function drawDodge() {
+    const ctx = dodgeCtx;
+    ctx.clearRect(0,0,600,400);
+
+    ctx.fillStyle = 'rgba(0,0,0,.16)';
+    ctx.fillRect(0,0,600,400);
+
+    for (let i=0;i<45;i++) {
+        const x = (i*97)%600;
+        const y = (i*53)%400;
+
+        ctx.fillStyle = 'rgba(255,255,255,.35)';
+        ctx.fillRect(x,y,2,2);
+    }
+
+    dodgeObstacles.forEach(o => {
+        ctx.beginPath();
+        ctx.fillStyle = '#ff647c';
+        ctx.shadowColor = '#ff647c';
+        ctx.shadowBlur = 12;
+        ctx.arc(o.x,o.y,o.r,0,Math.PI*2);
+        ctx.fill();
     });
 
-    window.startSnowboard = startSnowboard;
-    window.stopSnowboard = stopSnowboard;
-})();
-                /*INITIALIZE*/
-new2048();
+    ctx.shadowBlur = 0;
+
+    ctx.beginPath();
+    ctx.fillStyle = '#63e5d0';
+    ctx.shadowColor = '#63e5d0';
+    ctx.shadowBlur = 16;
+
+    ctx.moveTo(dodgePlayer.x,dodgePlayer.y-13);
+    ctx.lineTo(dodgePlayer.x-11,dodgePlayer.y+11);
+    ctx.lineTo(dodgePlayer.x+11,dodgePlayer.y+11);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+    if (dodgeOver) {
+        ctx.fillStyle = 'rgba(0,0,0,.65)';
+        ctx.fillRect(0,0,600,400);
+
+        ctx.fillStyle = 'white';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 30px Arial';
+        ctx.fillText('GAME OVER',300,190);
+
+        ctx.font = '17px Arial';
+        ctx.fillText('Счёт: '+Math.floor(dodgeScore),300,225);
+    }
+}
 </script>
 
 </body>
