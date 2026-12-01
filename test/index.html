@@ -1,285 +1,366 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090a12"><title>Flade Games</title>
-<style>/* FLADE GAMES v1.1.0 — THEMES */
-
-.theme-select {
-    background: var(--panel);
-    color: inherit;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 9px 12px;
-    font: inherit;
-    cursor: pointer;
+<!doctype html>  <html lang="ru">  
+<head>  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">  
+<meta name="theme-color" content="#090a12"><title>Flade Games</title>  
+<style>/* FLADE GAMES v1.1.0 — THEMES */  .theme-select {
+background: var(--panel);
+color: inherit;
+border: 1px solid var(--line);
+border-radius: 12px;
+padding: 9px 12px;
+font: inherit;
+cursor: pointer;
 }
 
 .theme-select option {
-    background: #171827;
-    color: white;
+background: #171827;
+color: white;
 }
 
 body[data-theme="light"] {
-    color-scheme: light;
-    --bg: #edf0f7;
-    --panel: rgba(255,255,255,.75);
-    --line: rgba(30,40,70,.15);
-    --muted: #626b80;
-    --b: #168d87;
-    background: #edf0f7;
-    color: #202438;
+color-scheme: light;
+--bg: #edf0f7;
+--panel: rgba(255,255,255,.75);
+--line: rgba(30,40,70,.15);
+--muted: #626b80;
+--b: #168d87;
+background: #edf0f7;
+color: #202438;
 }
 
 body[data-theme="light"] .card {
-    box-shadow: 0 12px 40px #26304b12;
+box-shadow: 0 12px 40px #26304b12;
 }
 
 body[data-theme="light"] .btn.secondary {
-    color: #202438;
-    background: #ffffff;
+color: #202438;
+background: #ffffff;
 }
 
 body[data-theme="light"] .reaction {
-    color: white;
+color: white;
 }
 
 body[data-theme="purple"] {
-    --b: #c18aff;
-    --a: #e58bff;
-    background:
-        radial-gradient(ellipse at 15% 0%, #48205f 0, transparent 40%),
-        radial-gradient(ellipse at 90% 35%, #32154d 0, transparent 40%),
-        #100817;
+--b: #c18aff;
+--a: #e58bff;
+background:
+radial-gradient(ellipse at 15% 0%, #48205f 0, transparent 40%),
+radial-gradient(ellipse at 90% 35%, #32154d 0, transparent 40%),
+#100817;
 }
 
 body[data-theme="ocean"] {
-    --b: #48c8ff;
-    --a: #568bff;
-    background:
-        radial-gradient(ellipse at 15% 0%, #123e69 0, transparent 40%),
-        radial-gradient(ellipse at 90% 35%, #07535b 0, transparent 40%),
-        #07131e;
+--b: #48c8ff;
+--a: #568bff;
+background:
+radial-gradient(ellipse at 15% 0%, #123e69 0, transparent 40%),
+radial-gradient(ellipse at 90% 35%, #07535b 0, transparent 40%),
+#07131e;
 }
-:root{color-scheme:dark;--bg:#090a12;--panel:rgba(255,255,255,.075);--line:rgba(255,255,255,.13);--muted:#a8adc2;--a:#9b7bff;--b:#54e2d0}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#30205b 0,transparent 38%),radial-gradient(ellipse at 90% 35%,#123b48 0,transparent 35%),var(--bg);color:#f5f5fb;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1050px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:42px}.logo{font-size:22px;font-weight:850;letter-spacing:-1px}.logo span{color:var(--b)}.tag{color:var(--muted);font-size:13px;border:1px solid var(--line);border-radius:99px;padding:7px 12px}.hero{margin-bottom:30px}.eyebrow{color:var(--b);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(38px,8vw,68px);line-height:1.02;letter-spacing:-3px;margin:10px 0}.hero p{color:var(--muted);max-width:560px;margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(18px);box-shadow:0 12px 40px #0003}.card .emoji{font-size:28px}.card h2{margin:8px 0 4px;font-size:20px}.card p{margin:0 0 18px;color:var(--muted);font-size:14px}.btn{border:0;border-radius:12px;padding:11px 16px;color:#0b0c14;background:linear-gradient(110deg,var(--b),#a9f5e9);font-weight:800;cursor:pointer}.btn.secondary{background:rgba(255,255,255,.1);color:white;border:1px solid var(--line)}button:active{transform:scale(.98)}.game{display:none;margin-top:22px}.game.active{display:block}.gamehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.gamehead h2{margin:0}.stage{min-height:290px;display:grid;place-items:center;text-align:center}.hint{color:var(--muted);font-size:13px;margin-top:12px}.snakecanvas{width:min(100%,420px);aspect-ratio:1;background:#080b13;border:1px solid var(--line);border-radius:14px;touch-action:none}.board{display:grid;grid-template-columns:repeat(4, minmax(55px,76px));gap:8px}.tile{width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;background:#ffffff16;font-size:24px;font-weight:850}.tile:not(:empty){background:linear-gradient(135deg,#7054bd99,#42cdbb66)}.reaction{width:min(100%,440px);min-height:180px;border-radius:20px;border:1px solid var(--line);background:#292c3c;color:white;font-size:22px;font-weight:800}.reaction.go{background:#138b64}.reaction.bad{background:#a53a53}.dodge{width:min(100%,440px);height:250px;border-radius:16px;border:1px solid var(--line);background:#080b13;position:relative;overflow:hidden;touch-action:none}.player{position:absolute;bottom:15px;left:50%;width:30px;height:30px;border-radius:9px;background:var(--b);transform:translateX(-50%)}.obstacle{position:absolute;width:26px;height:26px;background:#a27cff;border-radius:7px;top:-30px}.score{color:var(--b);font-weight:800}.footer{margin-top:34px;color:#777d94;font-size:12px;text-align:center}@media(max-width:520px){.wrap{padding-top:18px}.top{margin-bottom:34px}.tag{font-size:11px}.card{padding:17px}}
-/* FLADE GAMES — GAME TOUCH ISOLATION */
+:root{color-scheme:dark;--bg:#090a12;--panel:rgba(255,255,255,.075);--line:rgba(255,255,255,.13);--muted:#a8adc2;--a:#9b7bff;--b:#54e2d0}{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#30205b 0,transparent 38%),radial-gradient(ellipse at 90% 35%,#123b48 0,transparent 35%),var(--bg);color:#f5f5fb;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1050px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:42px}.logo{font-size:22px;font-weight:850;letter-spacing:-1px}.logo span{color:var(--b)}.tag{color:var(--muted);font-size:13px;border:1px solid var(--line);border-radius:99px;padding:7px 12px}.hero{margin-bottom:30px}.eyebrow{color:var(--b);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(38px,8vw,68px);line-height:1.02;letter-spacing:-3px;margin:10px 0}.hero p{color:var(--muted);max-width:560px;margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(18px);box-shadow:0 12px 40px #0003}.card .emoji{font-size:28px}.card h2{margin:8px 0 4px;font-size:20px}.card p{margin:0 0 18px;color:var(--muted);font-size:14px}.btn{border:0;border-radius:12px;padding:11px 16px;color:#0b0c14;background:linear-gradient(110deg,var(--b),#a9f5e9);font-weight:800;cursor:pointer}.btn.secondary{background:rgba(255,255,255,.1);color:white;border:1px solid var(--line)}button:active{transform:scale(.98)}.game{display:none;margin-top:22px}.game.active{display:block}.gamehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.gamehead h2{margin:0}.stage{min-height:290px;display:grid;place-items:center;text-align:center}.hint{color:var(--muted);font-size:13px;margin-top:12px}.snakecanvas{width:min(100%,420px);aspect-ratio:1;background:#080b13;border:1px solid var(--line);border-radius:14px;touch-action:none}.board{display:grid;grid-template-columns:repeat(4, minmax(55px,76px));gap:8px}.tile{width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;background:#ffffff16;font-size:24px;font-weight:850}.tile:not(:empty){background:linear-gradient(135deg,#7054bd99,#42cdbb66)}.reaction{width:min(100%,440px);min-height:180px;border-radius:20px;border:1px solid var(--line);background:#292c3c;color:white;font-size:22px;font-weight:800}.reaction.go{background:#138b64}.reaction.bad{background:#a53a53}.dodge{width:min(100%,440px);height:250px;border-radius:16px;border:1px solid var(--line);background:#080b13;position:relative;overflow:hidden;touch-action:none}.player{position:absolute;bottom:15px;left:50%;width:30px;height:30px;border-radius:9px;background:var(--b);transform:translateX(-50%)}.obstacle{position:absolute;width:26px;height:26px;background:#a27cff;border-radius:7px;top:-30px}.score{color:var(--b);font-weight:800}.footer{margin-top:34px;color:#777d94;font-size:12px;text-align:center}@media(max-width:520px){.wrap{padding-top:18px}.top{margin-bottom:34px}.tag{font-size:11px}.card{padding:17px}}
+/ FLADE GAMES — GAME TOUCH ISOLATION */
 
 .board,
 .snakecanvas {
-    touch-action: none;
-    overscroll-behavior: contain;
-    user-select: none;
-    -webkit-user-select: none;
+touch-action: none;
+overscroll-behavior: contain;
+user-select: none;
+-webkit-user-select: none;
 }/* FLADE GAMES v1.1.1 — ABOUT */
 
 .about-btn {
-    background: var(--panel);
-    color: inherit;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 9px 14px;
-    font: inherit;
-    cursor: pointer;
+background: var(--panel);
+color: inherit;
+border: 1px solid var(--line);
+border-radius: 12px;
+padding: 9px 14px;
+font: inherit;
+cursor: pointer;
 }
 
 .about-btn:hover {
-    border-color: var(--b);
+border-color: var(--b);
 }
 
 .about-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    background: rgba(0,0,0,.72);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+position: fixed;
+inset: 0;
+z-index: 9999;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 18px;
+background: rgba(0,0,0,.72);
+backdrop-filter: blur(10px);
+-webkit-backdrop-filter: blur(10px);
 }
 
 .about-overlay[hidden] {
-    display: none;
+display: none;
 }
 
 .about-window {
-    width: 100%;
-    max-width: 520px;
-    max-height: 85vh;
-    overflow-y: auto;
-    padding: 25px;
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    background: #171827;
-    color: #fff;
-    box-shadow: 0 25px 80px #0008;
+width: 100%;
+max-width: 520px;
+max-height: 85vh;
+overflow-y: auto;
+padding: 25px;
+border: 1px solid var(--line);
+border-radius: 22px;
+background: #171827;
+color: #fff;
+box-shadow: 0 25px 80px #0008;
 }
 
 .about-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 20px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+margin-bottom: 20px;
 }
 
 .about-title {
-    font-size: 25px;
-    font-weight: 800;
+font-size: 25px;
+font-weight: 800;
 }
 
 .about-close {
-    border: 1px solid #ffffff25;
-    background: #ffffff10;
-    color: white;
-    border-radius: 10px;
-    padding: 7px 12px;
-    font-size: 20px;
-    cursor: pointer;
+border: 1px solid #ffffff25;
+background: #ffffff10;
+color: white;
+border-radius: 10px;
+padding: 7px 12px;
+font-size: 20px;
+cursor: pointer;
 }
 
 .about-version {
-    color: var(--b);
-    font-weight: 700;
-    margin-bottom: 14px;
+color: var(--b);
+font-weight: 700;
+margin-bottom: 14px;
 }
 
 .about-section {
-    margin-top: 20px;
+margin-top: 20px;
 }
 
 .about-section h3 {
-    font-size: 15px;
-    margin-bottom: 8px;
+font-size: 15px;
+margin-bottom: 8px;
 }
 
 .about-section p,
 .about-section li {
-    color: #b9bdcc;
-    font-size: 14px;
-    line-height: 1.6;
+color: #b9bdcc;
+font-size: 14px;
+line-height: 1.6;
 }
 
 .about-section ul {
-    padding-left: 20px;
-    margin: 8px 0 0;
+padding-left: 20px;
+margin: 8px 0 0;
 }
 
 .about-github {
-    display: inline-block;
-    margin-top: 18px;
-    color: var(--b);
-    text-decoration: none;
-    font-weight: 700;
+display: inline-block;
+margin-top: 18px;
+color: var(--b);
+text-decoration: none;
+font-weight: 700;
+}/* FLADE GAMES v1.2.0 — NEW YEAR EDITION */
+
+body[data-theme="newyear"] {
+color-scheme: dark;
+--bg: #071321;
+--panel: rgba(190, 220, 255, .09);
+--line: rgba(190, 220, 255, .19);
+--muted: #a9bfd5;
+--a: #a9d8ff;
+--b: #72d5ff;
+
+background:  
+    radial-gradient(ellipse at 15% 0%, #17446b 0, transparent 42%),  
+    radial-gradient(ellipse at 90% 35%, #173c55 0, transparent 40%),  
+    #071321;  
+
+color: #f2f8ff;
+
+}
+
+body[data-theme="newyear"] .card {
+border-color: rgba(150, 210, 255, .2);
+box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
+}
+
+body[data-theme="newyear"] .btn {
+color: #071321;
+background: linear-gradient(110deg, #8bdcff, #e4f5ff);
+}
+
+body[data-theme="newyear"] .logo span,
+body[data-theme="newyear"] .eyebrow {
+color: #8bdcff;
+}
+
+/* Snowfall */
+
+body[data-theme="newyear"]::before,
+body[data-theme="newyear"]::after {
+content: "";
+position: fixed;
+inset: -100px 0 0;
+pointer-events: none;
+z-index: 0;
+background-repeat: repeat;
+}
+
+body[data-theme="newyear"]::before {
+opacity: .55;
+background-image:
+radial-gradient(3px 3px at 40px 60px, #fff 98%, transparent),
+radial-gradient(2px 2px at 120px 150px, #d9f1ff 98%, transparent),
+radial-gradient(3px 3px at 200px 250px, #fff 98%, transparent),
+radial-gradient(2px 2px at 300px 100px, #d9f1ff 98%, transparent);
+background-size: 350px 350px;
+animation: snowFall 18s linear infinite;
+}
+
+body[data-theme="newyear"]::after {
+opacity: .3;
+background-image:
+radial-gradient(2px 2px at 80px 90px, #fff 98%, transparent),
+radial-gradient(3px 3px at 240px 180px, #d9f1ff 98%, transparent),
+radial-gradient(2px 2px at 170px 300px, #fff 98%, transparent);
+background-size: 280px 280px;
+animation: snowFall 28s linear infinite;
+}
+
+@keyframes snowFall {
+from {
+transform: translateY(0);
+}
+to {
+transform: translateY(350px);
+}
+}
+
+/* Keep content above snow */
+
+.wrap {
+position: relative;
+z-index: 1;
 }
 </style></head>
-<body><main class="wrap"><header class="top">
-    <div class="logo">FLADE<span> GAMES</span></div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <button class="about-btn" id="aboutOpen">About</button><select id="themeSelect" class="theme-select">
-            <option value="dark">Dark</option>
-            <option value="light">Light</option>
-            <option value="purple">Purple</option>
-            <option value="ocean">Ocean</option>
-        </select>
-    </div>
-</header>
-<section class="hero"><div class="eyebrow">YOUR MINI ARCADE</div><h1>Играй. <span style="color:var(--b)">Побеждай.</span></h1><p>Небольшая игровая площадка Flade Games. Выбирай игру и устанавливай личные рекорды.</p></section>
-<section class="grid" id="catalog">
-<article class="card"><div class="emoji">🐍</div><h2>Neon Snake</h2><p>Собирай точки, расти и не врезайся в себя.</p><button class="btn" onclick="openGame('snake')">Играть</button></article>
-<article class="card"><div class="emoji">🔢</div><h2>2048</h2><p>Объединяй одинаковые плитки и собери 2048.</p><button class="btn" onclick="openGame('2048')">Играть</button></article>
-<article class="card"><div class="emoji">⚡</div><h2>Reaction</h2><p>Проверь скорость реакции. Нажми, когда экран станет зелёным.</p><button class="btn" onclick="openGame('reaction')">Играть</button></article>
-<article class="card"><div class="emoji">🪐</div><h2>Orbit Dodge</h2><p>Уклоняйся от падающих препятствий как можно дольше.</p><button class="btn" onclick="openGame('dodge')">Играть</button></article>
-</section>
-<section class="game card" id="snake"><div class="gamehead"><h2>🐍 Neon Snake</h2><button class="btn secondary" onclick="back()">← Назад</button></div><div class="stage"><div><canvas class="snakecanvas" id="snakeCanvas" width="400" height="400"></canvas><div class="hint">Стрелки / WASD или свайпы · <span class="score" id="snakeScore">0</span> очков</div><button class="btn" onclick="startSnake()">Начать заново</button></div></div></section>
-<section class="game card" id="2048"><div class="gamehead"><h2>🔢 2048</h2><button class="btn secondary" onclick="back()">← Назад</button></div><div class="stage"><div><div class="board" id="board"></div><p class="hint">Стрелки / WASD или свайпы · Счёт: <b class="score" id="tileScore">0</b></p><button class="btn" onclick="new2048()">Новая игра</button></div></div></section>
-<section class="game card" id="reaction"><div class="gamehead"><h2>⚡ Reaction</h2><button class="btn secondary" onclick="back()">← Назад</button></div><div class="stage"><div style="width:100%"><button class="reaction" id="reactBtn" onclick="reactClick()">Нажми «Старт»</button><p class="hint" id="reactInfo">Проверь скорость реакции</p><button class="btn" onclick="reactionStart()">Старт</button></div></div></section>
-<section class="game card" id="dodge"><div class="gamehead"><h2>🪐 Orbit Dodge</h2><button class="btn secondary" onclick="back()">← Назад</button></div><div class="stage"><div style="width:100%"><div class="dodge" id="dodgeArea"><div class="player" id="player"></div></div><p class="hint">Двигай пальцем по полю или используй ← → · Счёт: <b class="score" id="dodgeScore">0</b></p><button class="btn" onclick="startDodge()">Начать</button></div></div></section>
-<div class="footer">FLADE GAMES © 2026 · v1.1.1 · Разработано: Kap Team</div></main>
-<div class="about-overlay" id="aboutModal" hidden>
-    <div class="about-window">
-        <div class="about-top">
-            <div class="about-title">About Flade Games</div>
-            <button class="about-close" id="aboutClose" aria-label="Close">×</button>
-        </div>
 
-        <div class="about-version">VERSION 1.1.1</div>
+<body><main class="wrap"><header class="top">  
+    <div class="logo">FLADE<span> GAMES</span></div>  
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">  
+                <button class="about-btn" id="aboutOpen">About</button><select id="themeSelect" class="theme-select">  
+            <option value="newyear">🎄 New Year</option>  
+            <option value="dark">Dark</option>  
+            <option value="light">Light</option>  
+            <option value="purple">Purple</option>  
+            <option value="ocean">Ocean</option>  
+        </select>  
+    </div>  
+</header>  
+<section class="hero"><div class="eyebrow">YOUR MINI ARCADE</div><h1>Играй. <span style="color:var(--b)">Побеждай.</span></h1><p>Небольшая игровая площадка Flade Games. Выбирай игру и устанавливай личные рекорды.</p></section>  
+<section class="grid" id="catalog">  
+<article class="card"><div class="emoji">🐍</div><h2>Neon Snake</h2><p>Собирай точки, расти и не врезайся в себя.</p><button class="btn" onclick="openGame('snake')">Играть</button></article>  
+<article class="card"><div class="emoji">🔢</div><h2>2048</h2><p>Объединяй одинаковые плитки и собери 2048.</p><button class="btn" onclick="openGame('2048')">Играть</button></article>  
+<article class="card"><div class="emoji">⚡</div><h2>Reaction</h2><p>Проверь скорость реакции. Нажми, когда экран станет зелёным.</p><button class="btn" onclick="openGame('reaction')">Играть</button></article>  
+<article class="card"><div class="emoji">🪐</div><h2>Orbit Dodge</h2><p>Уклоняйся от падающих препятствий как можно дольше.</p><button class="btn" onclick="openGame('dodge')">Играть</button></article>  
+</section>  
+<section class="game card" id="snake"><div class="gamehead"><h2>🐍 Neon Snake</h2><button class="btn secondary" onclick="back()">← Назад</button></div><div class="stage"><div><canvas class="snakecanvas" id="snakeCanvas" width="400" height="400"></canvas><div class="hint">Стрелки / WASD или свайпы · <span class="score" id="snakeScore">0</span> очков</div><button class="btn" onclick="startSnake()">Начать заново</button></div></div></section>  
+<section class="game card" id="2048"><div class="gamehead"><h2>🔢 2048</h2><button class="btn secondary" onclick="back()">← Назад</button></div><div class="stage"><div><div class="board" id="board"></div><p class="hint">Стрелки / WASD или свайпы · Счёт: <b class="score" id="tileScore">0</b></p><button class="btn" onclick="new2048()">Новая игра</button></div></div></section>  
+<section class="game card" id="reaction"><div class="gamehead"><h2>⚡ Reaction</h2><button class="btn secondary" onclick="back()">← Назад</button></div><div class="stage"><div style="width:100%"><button class="reaction" id="reactBtn" onclick="reactClick()">Нажми «Старт»</button><p class="hint" id="reactInfo">Проверь скорость реакции</p><button class="btn" onclick="reactionStart()">Старт</button></div></div></section>  
+<section class="game card" id="dodge"><div class="gamehead"><h2>🪐 Orbit Dodge</h2><button class="btn secondary" onclick="back()">← Назад</button></div><div class="stage"><div style="width:100%"><div class="dodge" id="dodgeArea"><div class="player" id="player"></div></div><p class="hint">Двигай пальцем по полю или используй ← → · Счёт: <b class="score" id="dodgeScore">0</b></p><button class="btn" onclick="startDodge()">Начать</button></div></div></section>  
+<div class="footer">FLADE GAMES © 2026 · v1.2.0 · Разработано: Kap Team</div></main>  
+<div class="about-overlay" id="aboutModal" hidden>  
+    <div class="about-window">  
+        <div class="about-top">  
+            <div class="about-title">About Flade Games</div>  
+            <button class="about-close" id="aboutClose" aria-label="Close">×</button>  
+        </div>  <div class="about-version">VERSION 1.2.0</div>  
 
-        <div class="about-section">
-            <h3>About the project</h3>
-            <p>
-                Flade Games is a mini arcade with simple,
-                fun and addictive games. Play anywhere,
-                anytime.
-            </p>
-        </div>
+    <div class="about-section">  
+        <h3>About the project</h3>  
+        <p>  
+            Flade Games is a mini arcade with simple,  
+            fun and addictive games. Play anywhere,  
+            anytime.  
+        </p>  
+    </div>  
 
-        <div class="about-section">
-            <h3>Games</h3>
-            <ul>
-                <li>Neon Snake</li>
-                <li>2048</li>
-                <li>Reaction</li>
-                <li>Orbit Dodge</li>
-            </ul>
-        </div>
+    <div class="about-section">  
+        <h3>Games</h3>  
+        <ul>  
+            <li>Neon Snake</li>  
+            <li>2048</li>  
+            <li>Reaction</li>  
+            <li>Orbit Dodge</li>  
+        </ul>  
+    </div>  
 
-        <div class="about-section">
-            <h3>Developer</h3>
-            <p>Kap Team</p>
-        </div>
+    <div class="about-section">  
+        <h3>Developer</h3>  
+        <p>Kap Team</p>  
+    </div>  
 
-        <div class="about-section">
-            <h3>Changelog</h3>
-            <p><b>v1.1.1</b> — Added About page.</p>
-            <p><b>v1.1.0</b> — Added themes and improved mobile controls.</p>
-            <p><b>v1.0.0</b> — Initial release.</p>
-        </div>
+    <div class="about-section">  
+        <h3>Changelog</h3>  
+        <p><b>v1.2.0</b> — New Year Edition: winter theme and animated snowfall.</p>  
+        <p><b>v1.1.1</b> — Added About page.</p>  
+        <p><b>v1.1.0</b> — Added themes and improved mobile controls.</p>  
+        <p><b>v1.0.0</b> — Initial release.</p>  
+    </div>  
 
-        <a class="about-github"
-           href="https://github.com/kapibar0/Flade-games"
-           target="_blank" rel="noopener noreferrer">
-            GitHub Repository →
-        </a>
-    </div>
-</div><script>
-const games=['snake','2048','reaction','dodge'];function openGame(id){document.getElementById('catalog').style.display='none';games.forEach(x=>document.getElementById(x).classList.toggle('active',x===id));if(id==='snake')startSnake();if(id==='2048')new2048();if(id==='dodge'){} }function back(){games.forEach(x=>document.getElementById(x).classList.remove('active'));document.getElementById('catalog').style.display='grid';stopDodge()}
-let snake=[],dir={x:1,y:0},food={x:5,y:5},snakeTimer=null,snakePts=0;const sc=document.getElementById('snakeCanvas'),cx=sc.getContext('2d');function startSnake(){clearInterval(snakeTimer);snake=[{x:8,y:10},{x:7,y:10},{x:6,y:10}];dir={x:1,y:0};snakePts=0;food={x:14,y:10};document.getElementById('snakeScore').textContent=0;drawSnake();snakeTimer=setInterval(stepSnake,125)}function drawSnake(){cx.fillStyle='#080b13';cx.fillRect(0,0,400,400);cx.fillStyle='#54e2d0';snake.forEach((p,i)=>{cx.globalAlpha=i?0.75:1;cx.fillRect(p.x*20+2,p.y*20+2,16,16)});cx.globalAlpha=1;cx.fillStyle='#a27cff';cx.beginPath();cx.arc(food.x*20+10,food.y*20+10,7,0,7);cx.fill()}function stepSnake(){let h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(h.x<0||h.y<0||h.x>=20||h.y>=20||snake.some(p=>p.x===h.x&&p.y===h.y)){clearInterval(snakeTimer);return}snake.unshift(h);if(h.x===food.x&&h.y===food.y){snakePts++;document.getElementById('snakeScore').textContent=snakePts;food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)}}else snake.pop();drawSnake()}function setDir(x,y){if(x!==-dir.x||y!==-dir.y)dir={x,y}}
-let cells=[],tileScore=0;function new2048(){cells=Array(16).fill(0);tileScore=0;addTile();addTile();render2048()}function addTile(){let a=cells.map((v,i)=>v?null:i).filter(v=>v!==null);if(a.length)cells[a[Math.floor(Math.random()*a.length)]]=Math.random()<.9?2:4}function render2048(){let b=document.getElementById('board');b.innerHTML='';cells.forEach(v=>{let d=document.createElement('div');d.className='tile';d.textContent=v||'';b.appendChild(d)});document.getElementById('tileScore').textContent=tileScore}function move2048(key){let old=cells.join(',');for(let n=0;n<4;n++){let ids=[];for(let i=0;i<4;i++){let idx=key==='ArrowLeft'||key==='a'?n*4+i:key==='ArrowRight'||key==='d'?n*4+3-i:key==='ArrowUp'||key==='w'?i*4+n:(3-i)*4+n;ids.push(idx)}let vals=ids.map(i=>cells[i]).filter(Boolean),out=[];for(let i=0;i<vals.length;i++){if(vals[i]===vals[i+1]){out.push(vals[i]*2);tileScore+=vals[i]*2;i++}else out.push(vals[i])}while(out.length<4)out.push(0);ids.forEach((id,j)=>cells[id]=out[j])}if(old!==cells.join(',')){addTile();render2048()}}
-let reactionState='idle',reactStartTime=0,reactTimeout;function reactionStart(){clearTimeout(reactTimeout);reactionState='wait';let b=document.getElementById('reactBtn');b.className='reaction';b.textContent='Жди зелёного…';document.getElementById('reactInfo').textContent='Не нажимай раньше времени';reactTimeout=setTimeout(()=>{reactionState='go';reactStartTime=performance.now();b.className='reaction go';b.textContent='ЖМИ!'},1000+Math.random()*3000)}function reactClick(){let b=document.getElementById('reactBtn');if(reactionState==='go'){let ms=Math.round(performance.now()-reactStartTime);b.className='reaction';b.textContent=ms+' мс';document.getElementById('reactInfo').textContent='Твоя реакция';reactionState='idle'}else if(reactionState==='wait'){clearTimeout(reactTimeout);b.className='reaction bad';b.textContent='Слишком рано!';document.getElementById('reactInfo').textContent='Попробуй ещё раз';reactionState='idle'}}
-let dodgeLoop=null,dodgeScore=0,px=50,obs=[];function startDodge(){stopDodge();obs=[];dodgeScore=0;px=50;document.getElementById('dodgeScore').textContent=0;let area=document.getElementById('dodgeArea');area.querySelectorAll('.obstacle').forEach(e=>e.remove());let last=0;dodgeLoop=setInterval(()=>{dodgeScore++;document.getElementById('dodgeScore').textContent=dodgeScore;let p=document.getElementById('player');p.style.left=px+'%';if(dodgeScore%18===0){let e=document.createElement('div');e.className='obstacle';e.style.left=Math.random()*90+'%';area.appendChild(e);obs.push(e)}obs=obs.filter(e=>{let y=(parseFloat(e.style.top)||-30)+7;e.style.top=y+'px';if(y>220){e.remove();return false}let ex=parseFloat(e.style.left);if(y>185&&y<230&&Math.abs(ex-px)<9){stopDodge();return false}return true})},70)}function stopDodge(){clearInterval(dodgeLoop);dodgeLoop=null}
-function movePlayer(x){px=Math.max(5,Math.min(95,x))}document.addEventListener('keydown',e=>{let k=e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();if(k==='ArrowLeft'||k==='a') {if(document.getElementById('snake').classList.contains('active'))setDir(-1,0);else movePlayer(px-6)}if(k==='ArrowRight'||k==='d'){if(document.getElementById('snake').classList.contains('active'))setDir(1,0);else movePlayer(px+6)}if(k==='ArrowUp'||k==='w')setDir(0,-1);if(k==='ArrowDown'||k==='s')setDir(0,1);if(document.getElementById('2048').classList.contains('active'))move2048(k)});let touchX=0,touchY=0;sc.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;touchY=e.touches[0].clientY},{passive:true});sc.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)>Math.abs(dy))setDir(Math.sign(dx),0);else setDir(0,Math.sign(dy))},{passive:true});document.getElementById('board').addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;touchY=e.touches[0].clientY},{passive:true});document.getElementById('board').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?'ArrowRight':'ArrowLeft'):(dy>0?'ArrowDown':'ArrowUp'))},{passive:true});document.getElementById('dodgeArea').addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'){let r=e.currentTarget.getBoundingClientRect();movePlayer((e.clientX-r.left)/r.width*100)}});new2048();// FLADE GAMES v1.1.0 — THEME SYSTEM
+    <a class="about-github"  
+       href="https://github.com/kapibar0/Flade-games"  
+       target="_blank" rel="noopener noreferrer">  
+        GitHub Repository →  
+    </a>  
+</div>
 
-const themeSelect = document.getElementById('themeSelect');
+</div><script>  
+const games=['snake','2048','reaction','dodge'];function openGame(id){document.getElementById('catalog').style.display='none';games.forEach(x=>document.getElementById(x).classList.toggle('active',x===id));if(id==='snake')startSnake();if(id==='2048')new2048();if(id==='dodge'){} }function back(){games.forEach(x=>document.getElementById(x).classList.remove('active'));document.getElementById('catalog').style.display='grid';stopDodge()}  
+let snake=[],dir={x:1,y:0},food={x:5,y:5},snakeTimer=null,snakePts=0;const sc=document.getElementById('snakeCanvas'),cx=sc.getContext('2d');function startSnake(){clearInterval(snakeTimer);snake=[{x:8,y:10},{x:7,y:10},{x:6,y:10}];dir={x:1,y:0};snakePts=0;food={x:14,y:10};document.getElementById('snakeScore').textContent=0;drawSnake();snakeTimer=setInterval(stepSnake,125)}function drawSnake(){cx.fillStyle='#080b13';cx.fillRect(0,0,400,400);cx.fillStyle='#54e2d0';snake.forEach((p,i)=>{cx.globalAlpha=i?0.75:1;cx.fillRect(p.x*20+2,p.y*20+2,16,16)});cx.globalAlpha=1;cx.fillStyle='#a27cff';cx.beginPath();cx.arc(food.x*20+10,food.y*20+10,7,0,7);cx.fill()}function stepSnake(){let h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(h.x<0||h.y<0||h.x>=20||h.y>=20||snake.some(p=>p.x===h.x&&p.y===h.y)){clearInterval(snakeTimer);return}snake.unshift(h);if(h.x===food.x&&h.y===food.y){snakePts++;document.getElementById('snakeScore').textContent=snakePts;food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)}}else snake.pop();drawSnake()}function setDir(x,y){if(x!==-dir.x||y!==-dir.y)dir={x,y}}  
+let cells=[],tileScore=0;function new2048(){cells=Array(16).fill(0);tileScore=0;addTile();addTile();render2048()}function addTile(){let a=cells.map((v,i)=>v?null:i).filter(v=>v!==null);if(a.length)cells[a[Math.floor(Math.random()*a.length)]]=Math.random()<.9?2:4}function render2048(){let b=document.getElementById('board');b.innerHTML='';cells.forEach(v=>{let d=document.createElement('div');d.className='tile';d.textContent=v||'';b.appendChild(d)});document.getElementById('tileScore').textContent=tileScore}function move2048(key){let old=cells.join(',');for(let n=0;n<4;n++){let ids=[];for(let i=0;i<4;i++){let idx=key==='ArrowLeft'||key==='a'?n*4+i:key==='ArrowRight'||key==='d'?n*4+3-i:key==='ArrowUp'||key==='w'?i*4+n:(3-i)*4+n;ids.push(idx)}let vals=ids.map(i=>cells[i]).filter(Boolean),out=[];for(let i=0;i<vals.length;i++){if(vals[i]===vals[i+1]){out.push(vals[i]*2);tileScore+=vals[i]*2;i++}else out.push(vals[i])}while(out.length<4)out.push(0);ids.forEach((id,j)=>cells[id]=out[j])}if(old!==cells.join(',')){addTile();render2048()}}  
+let reactionState='idle',reactStartTime=0,reactTimeout;function reactionStart(){clearTimeout(reactTimeout);reactionState='wait';let b=document.getElementById('reactBtn');b.className='reaction';b.textContent='Жди зелёного…';document.getElementById('reactInfo').textContent='Не нажимай раньше времени';reactTimeout=setTimeout(()=>{reactionState='go';reactStartTime=performance.now();b.className='reaction go';b.textContent='ЖМИ!'},1000+Math.random()*3000)}function reactClick(){let b=document.getElementById('reactBtn');if(reactionState==='go'){let ms=Math.round(performance.now()-reactStartTime);b.className='reaction';b.textContent=ms+' мс';document.getElementById('reactInfo').textContent='Твоя реакция';reactionState='idle'}else if(reactionState==='wait'){clearTimeout(reactTimeout);b.className='reaction bad';b.textContent='Слишком рано!';document.getElementById('reactInfo').textContent='Попробуй ещё раз';reactionState='idle'}}  
+let dodgeLoop=null,dodgeScore=0,px=50,obs=[];function startDodge(){stopDodge();obs=[];dodgeScore=0;px=50;document.getElementById('dodgeScore').textContent=0;let area=document.getElementById('dodgeArea');area.querySelectorAll('.obstacle').forEach(e=>e.remove());let last=0;dodgeLoop=setInterval(()=>{dodgeScore++;document.getElementById('dodgeScore').textContent=dodgeScore;let p=document.getElementById('player');p.style.left=px+'%';if(dodgeScore%18===0){let e=document.createElement('div');e.className='obstacle';e.style.left=Math.random()*90+'%';area.appendChild(e);obs.push(e)}obs=obs.filter(e=>{let y=(parseFloat(e.style.top)||-30)+7;e.style.top=y+'px';if(y>220){e.remove();return false}let ex=parseFloat(e.style.left);if(y>185&&y<230&&Math.abs(ex-px)<9){stopDodge();return false}return true})},70)}function stopDodge(){clearInterval(dodgeLoop);dodgeLoop=null}  
+function movePlayer(x){px=Math.max(5,Math.min(95,x))}document.addEventListener('keydown',e=>{let k=e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();if(k==='ArrowLeft'||k==='a') {if(document.getElementById('snake').classList.contains('active'))setDir(-1,0);else movePlayer(px-6)}if(k==='ArrowRight'||k==='d'){if(document.getElementById('snake').classList.contains('active'))setDir(1,0);else movePlayer(px+6)}if(k==='ArrowUp'||k==='w')setDir(0,-1);if(k==='ArrowDown'||k==='s')setDir(0,1);if(document.getElementById('2048').classList.contains('active'))move2048(k)});let touchX=0,touchY=0;sc.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;touchY=e.touches[0].clientY},{passive:true});sc.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)>Math.abs(dy))setDir(Math.sign(dx),0);else setDir(0,Math.sign(dy))},{passive:true});document.getElementById('board').addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;touchY=e.touches[0].clientY},{passive:true});document.getElementById('board').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?'ArrowRight':'ArrowLeft'):(dy>0?'ArrowDown':'ArrowUp'))},{passive:true});document.getElementById('dodgeArea').addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'){let r=e.currentTarget.getBoundingClientRect();movePlayer((e.clientX-r.left)/r.width*100)}});new2048();// FLADE GAMES v1.1.0 — THEME SYSTEM  
+// FLADE GAMES v1.2.0 — THEME SYSTEM  const themeSelect = document.getElementById('themeSelect');
 
 function setTheme(theme) {
-    const allowedThemes = ['dark', 'light', 'purple', 'ocean'];
+const allowedThemes = ['newyear', 'dark', 'light', 'purple', 'ocean'];
 
-    if (!allowedThemes.includes(theme)) {
-        theme = 'dark';
-    }
+if (!allowedThemes.includes(theme)) {  
+    theme = 'newyear';  
+}  
 
-    document.body.dataset.theme = theme;
-    themeSelect.value = theme;
+document.body.dataset.theme = theme;  
+themeSelect.value = theme;  
 
-    try {
-        localStorage.setItem('flade-theme', theme);
-    } catch (error) {
-        console.warn('Не удалось сохранить тему:', error);
-    }
+try {  
+    localStorage.setItem('flade-theme-v120', theme);  
+} catch (error) {  
+    console.warn('Не удалось сохранить тему:', error);  
+}
+
 }
 
 themeSelect.addEventListener('change', () => {
-    setTheme(themeSelect.value);
+setTheme(themeSelect.value);
 });
 
-let savedTheme = 'dark';
+let savedTheme = 'newyear';
 
 try {
-    savedTheme = localStorage.getItem('flade-theme') || 'dark';
+savedTheme = localStorage.getItem('flade-theme-v120') || 'newyear';
 } catch (error) {
-    console.warn('Не удалось загрузить тему:', error);
+console.warn('Не удалось загрузить тему:', error);
 }
 
 setTheme(savedTheme);
@@ -290,21 +371,21 @@ const aboutOpen = document.getElementById('aboutOpen');
 const aboutClose = document.getElementById('aboutClose');
 
 aboutOpen.addEventListener('click', () => {
-    aboutModal.hidden = false;
+aboutModal.hidden = false;
 });
 
 aboutClose.addEventListener('click', () => {
-    aboutModal.hidden = true;
+aboutModal.hidden = true;
 });
 
 aboutModal.addEventListener('click', (event) => {
-    if (event.target === aboutModal) {
-        aboutModal.hidden = true;
-    }
+if (event.target === aboutModal) {
+aboutModal.hidden = true;
+}
 });
 
 document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-        aboutModal.hidden = true;
-    }
+if (event.key === 'Escape') {
+aboutModal.hidden = true;
+}
 });</script></body></html>
