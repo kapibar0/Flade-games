@@ -283,4 +283,28 @@ try {
 }
 
 setTheme(savedTheme);
-</script></body></html>
+// FLADE GAMES v1.1.1 — ABOUT SYSTEM
+
+const aboutModal = document.getElementById('aboutModal');
+const aboutOpen = document.getElementById('aboutOpen');
+const aboutClose = document.getElementById('aboutClose');
+
+aboutOpen.addEventListener('click', () => {
+    aboutModal.hidden = false;
+});
+
+aboutClose.addEventListener('click', () => {
+    aboutModal.hidden = true;
+});
+
+aboutModal.addEventListener('click', (event) => {
+    if (event.target === aboutModal) {
+        aboutModal.hidden = true;
+    }
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        aboutModal.hidden = true;
+    }
+});</script></body></html>
