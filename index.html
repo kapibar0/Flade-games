@@ -1248,7 +1248,7 @@ function tttFinish(result) {
     else { $('tttHint').textContent = 'Ничья!'; Sound.flip(); }
 }
 
-/* PONG (с инверсией управления) */
+/* PONG (с инверсией управления и сменой надписей кнопок) */
 let pongCanvas=null, pongCtx=null, pongAnimation=null, pongLastTime=0;
 let pongPlayer={y:150,h:70}, pongAI={y:150,h:70}, pongBall={x:280,y:180,vx:3.2,vy:2.2,r:9}, pongPlayerScore=0, pongAIScore=0, pongOver=false, pongKeys={}, pongServing=false, pongInvert=false;
 const PONG_W=560, PONG_H=360, PONG_PADDLE_W=12, PONG_MAX=7;
@@ -1261,8 +1261,8 @@ function startPong() {
             <canvas id="pongCanvas" width="560" height="360"></canvas>
             <p class="hint" id="pongHint">Стрелки вверх/вниз или кнопки. Первый до ${PONG_MAX} очков побеждает.</p>
             <div class="pong-controls">
-                <button class="control-btn" onpointerdown="setPongKey('up',true)" onpointerup="setPongKey('up',false)" onpointercancel="setPongKey('up',false)" onpointerleave="setPongKey('up',false)">↑</button>
-                <button class="control-btn" onpointerdown="setPongKey('down',true)" onpointerup="setPongKey('down',false)" onpointercancel="setPongKey('down',false)" onpointerleave="setPongKey('down',false)">↓</button>
+                <button class="control-btn" id="pongBtnUp" onpointerdown="setPongKey('up',true)" onpointerup="setPongKey('up',false)" onpointercancel="setPongKey('up',false)" onpointerleave="setPongKey('up',false)">↑</button>
+                <button class="control-btn" id="pongBtnDown" onpointerdown="setPongKey('down',true)" onpointerup="setPongKey('down',false)" onpointercancel="setPongKey('down',false)" onpointerleave="setPongKey('down',false)">↓</button>
             </div>
             <div class="controls">
                 <button class="btn secondary" id="pongInvertBtn" onclick="togglePongInvert()">Управление: обычное</button>
@@ -1283,6 +1283,10 @@ function startPong() {
 function updatePongInvertBtn() {
     const btn = $('pongInvertBtn');
     if (btn) btn.textContent = pongInvert ? 'Управление: инвертированное' : 'Управление: обычное';
+    const upBtn = $('pongBtnUp');
+    const downBtn = $('pongBtnDown');
+    if (upBtn) upBtn.textContent = pongInvert ? '↓' : '↑';
+    if (downBtn) downBtn.textContent = pongInvert ? '↑' : '↓';
 }
 function togglePongInvert() {
     pongInvert = !pongInvert;
@@ -1364,7 +1368,7 @@ function drawPong() {
         ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial';
         ctx.fillText(pongPlayerScore >= PONG_MAX ? 'YOU WIN!' : 'GAME OVER', PONG_W/2, PONG_H/2);
     }
-    }
-    </script>
+}
+</script>
 </body>
 </html>
