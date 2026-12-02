@@ -310,12 +310,16 @@ canvas {
 .game-stats { display:flex; justify-content:center; gap:24px; flex-wrap:wrap; margin:10px 0; }
 
 /* TETRIS */
-.tetris-layout { display:flex; justify-content:center; align-items:flex-start; gap:18px; flex-wrap:wrap; }
+.tetris-layout {
+    display:flex; justify-content:center; align-items:flex-start;
+    gap:18px; flex-wrap:wrap; margin-bottom: 0;
+}
 #tetrisCanvas { width:min(100%,300px); aspect-ratio: 1/2; margin:0; }
 .tetris-side { min-width:130px; text-align:left; }
-.tetris-side p { margin:8px 0; }
+.tetris-side p { margin:6px 0; }
 .tetris-next { width:100px; height:100px; border:1px solid var(--line); border-radius:12px; background:rgba(0,0,0,.16); }
-.tetris-controls { max-width:320px; }
+.tetris-controls { max-width:320px; margin: 10px auto 8px; }
+.tetris-newgame { margin-top: 4px; }
 
 /* PROFILE */
 .profile-top { display:flex; align-items:center; gap:16px; margin-bottom:20px; }
@@ -452,7 +456,7 @@ canvas {
         <div id="gamePanel" class="card"></div>
     </main>
 
-    <div class="footer">FLADE GAMES © 2026 · v2.0.0 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v2.0.1 · Разработано: Kap Team</div>
 </div>
 
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
@@ -468,7 +472,7 @@ canvas {
             <li>Flappy Bird</li>
             <li>Tetris</li>
         </ul>
-        <p><b>Version:</b> 2.0.0</p>
+        <p><b>Version:</b> 2.0.1</p>
         <p>Обновление: две новые игры, профиль игрока, три размера Memory Match, новогоднее оформление и обновлённое управление Orbit Dodge.</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
@@ -1143,7 +1147,7 @@ function drawDodge() {
 }
 
 /* =========================================================
-   FLAPPY BIRD
+   FLAPPY BIRD — уменьшена задержка, сила прыжка и увеличены пролёты
 ========================================================= */
 let flappyCanvas = null;
 let flappyCtx = null;
@@ -1155,8 +1159,8 @@ let flappyScore = 0;
 let flappyStarted = false;
 let flappyOver = false;
 let flappySpawn = 0;
-const FLAPPY_GRAVITY = .34;
-const FLAPPY_FLAP = -6.2;
+const FLAPPY_GRAVITY = .26;    // было .34 — птица падает плавнее, меньше задержка
+const FLAPPY_FLAP = -5.2;      // было -6.2 — сила прыжка чуть меньше
 
 function startFlappy() {
     cancelAnimationFrame(flappyAnimation);
@@ -1207,7 +1211,8 @@ function flappyAction() {
 function flappyLoop(time) {
     if (activeGame !== 'flappy' || flappyOver) return;
     if (!flappyLastTime) flappyLastTime = time;
-    const delta = Math.min((time-flappyLastTime)/16.67,2);
+    // ограничение дельты уменьшено до 1.6 — меньше рывков и задержки
+    const delta = Math.min((time-flappyLastTime)/16.67,1.6);
     flappyLastTime = time;
     updateFlappy(delta);
     drawFlappy();
@@ -1217,13 +1222,15 @@ function updateFlappy(delta) {
     flappyBird.velocity += FLAPPY_GRAVITY*delta;
     flappyBird.y += flappyBird.velocity*delta;
     flappySpawn += delta;
-    if (flappySpawn > 92) {
+    // трубы появляются реже (110 вместо 92)
+    if (flappySpawn > 110) {
         flappySpawn = 0;
-        const gap = 104;
-        const top = 35+Math.random()*115;
+        const gap = 140; // было 104 — проход шире
+        const top = 35+Math.random()*105;
         flappyPipes.push({x:500,top,gap,passed:false});
     }
-    flappyPipes.forEach(pipe => pipe.x -= 2.6*delta);
+    // скорость труб чуть снижена (2.2 вместо 2.6)
+    flappyPipes.forEach(pipe => pipe.x -= 2.2*delta);
     flappyPipes = flappyPipes.filter(pipe => pipe.x > -65);
     for (const pipe of flappyPipes) {
         if (!pipe.passed && pipe.x+55 < flappyBird.x) {
@@ -1278,7 +1285,7 @@ function drawFlappy() {
 }
 
 /* =========================================================
-   TETRIS
+   TETRIS — кнопки под полем, без лишних строк
 ========================================================= */
 const TETRIS_COLS = 10;
 const TETRIS_ROWS = 20;
@@ -1332,14 +1339,14 @@ function startTetris() {
                     <button class="btn secondary" onclick="toggleTetrisPause()" id="tetrisPause">Пауза</button>
                 </div>
             </div>
-            <p class="hint" id="tetrisHint">← → движение · ↑ поворот · ↓ ускорить · Пробел — сбросить</p>
+            <p class="hint" id="tetrisHint" style="margin:8px 0 4px;">← → движение · ↑ поворот · ↓ ускорить · Пробел — сбросить</p>
             <div class="controls tetris-controls">
                 <button class="control-btn" onclick="moveTetris(-1)">←</button>
                 <button class="control-btn" onclick="rotateTetris()">↻</button>
                 <button class="control-btn" onclick="softDropTetris()">↓</button>
                 <button class="control-btn" onclick="moveTetris(1)">→</button>
             </div>
-            <button class="btn" onclick="startTetris()">Новая игра</button>
+            <button class="btn tetris-newgame" onclick="startTetris()">Новая игра</button>
         </div>`;
     tetrisCanvas = $('tetrisCanvas');
     tetrisCtx = tetrisCanvas.getContext('2d');
@@ -1499,4 +1506,4 @@ function toggleTetrisPause() {
 }
 </script>
 </body>
-</html>
+    </html>
