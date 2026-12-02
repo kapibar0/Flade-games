@@ -966,7 +966,7 @@ function tetrisKeyHandler(event) {
 }
 function toggleTetrisPause() { if (tetrisOver) return; tetrisPaused = !tetrisPaused; $('tetrisPause').textContent = tetrisPaused?'Продолжить':'Пауза'; drawTetris(); }
 
-/* DOODLE JUMP */
+/* DOODLE JUMP — с движущимися и ломающимися платформами */
 let doodleCanvas=null, doodleCtx=null, doodleAnimation=null, doodleLastTime=0;
 let doodlePlayer={x:170,y:420,vx:0,vy:0,w:28,h:30}, doodlePlatforms=[], doodleCamera=0, doodleScore=0, doodleOver=false, doodleKeys={}, doodleStarted=false;
 const DOODLE_W=340, DOODLE_H=560, DOODLE_GRAVITY=.55, DOODLE_JUMP=-13, DOODLE_MOVE=5.5;
@@ -977,7 +977,7 @@ function startDoodle() {
         <div class="center">
             <div class="game-stats"><span>Высота: <b class="score" id="doodleScore">0</b></span></div>
             <canvas id="doodleCanvas" width="340" height="560"></canvas>
-            <p class="hint" id="doodleHint">Стрелки влево/вправо или A/D. Прыгай по платформам вверх!</p>
+            <p class="hint" id="doodleHint">Стрелки влево/вправо или A/D. Прыгай по платформам вверх! Движущиеся платформы — синие, ломающиеся — красные.</p>
             <div class="dodge-controls">
                 <button class="control-btn" onpointerdown="setDoodleKey('left',true)" onpointerup="setDoodleKey('left',false)" onpointercancel="setDoodleKey('left',false)" onpointerleave="setDoodleKey('left',false)">←</button>
                 <button class="control-btn" onpointerdown="setDoodleKey('right',true)" onpointerup="setDoodleKey('right',false)" onpointercancel="setDoodleKey('right',false)" onpointerleave="setDoodleKey('right',false)">→</button>
@@ -987,11 +987,29 @@ function startDoodle() {
     doodleCanvas = $('doodleCanvas'); doodleCtx = doodleCanvas.getContext('2d');
     doodlePlayer = {x:DOODLE_W/2-14,y:DOODLE_H-90,vx:0,vy:DOODLE_JUMP,w:28,h:30};
     doodlePlatforms = []; doodleCamera = 0; doodleScore = 0; doodleOver = false; doodleStarted = true; doodleKeys = {}; doodleLastTime = 0;
-    for (let i=0;i<10;i++) doodlePlatforms.push({x:Math.random()*(DOODLE_W-80),y:DOODLE_H-40-i*55,w:70,h:12,type:'normal'});
+    for (let i=0;i<10;i++) doodlePlatforms.push(makeDoodlePlatform(DOODLE_H-40-i*55));
     $('doodleScore').textContent = 0;
     cleanupGame = () => { cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp); doodleKeys = {}; };
     window.addEventListener('keydown',doodleKeyDown); window.addEventListener('keyup',doodleKeyUp);
     doodleAnimation = requestAnimationFrame(doodleLoop);
+}
+function makeDoodlePlatform(y) {
+    const r = Math.random();
+    let type = 'normal';
+    if (y < DOODLE_H - 200) { // первые платформы всегда обычные, чтобы не было слишком сложно
+        if (r < 0.25) type = 'moving';
+        else if (r < 0.4) type = 'breaking';
+    }
+    return {
+        x: Math.random()*(DOODLE_W-70),
+        y,
+        w: 70, h: 12,
+        type,
+        dir: Math.random() < .5 ? -1 : 1,
+        speed: 0.8 + Math.random()*0.9,
+        broken: false,
+        breakTimer: 0
+    };
 }
 function setDoodleKey(k,pressed){ doodleKeys[k] = pressed; }
 function doodleKeyDown(e){ const m={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (m[e.key]) { e.preventDefault(); doodleKeys[m[e.key]] = true; } }
@@ -1011,13 +1029,39 @@ function updateDoodle(delta) {
     if (doodlePlayer.x > DOODLE_W) doodlePlayer.x = -doodlePlayer.w;
     doodlePlayer.vy += DOODLE_GRAVITY*delta;
     doodlePlayer.y += doodlePlayer.vy*delta;
+
+    // движение платформ
     for (const p of doodlePlatforms) {
-        if (doodlePlayer.vy > 0 &&
-            doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w &&
-            doodlePlayer.y+doodlePlayer.h > p.y && doodlePlayer.y+doodlePlayer.h < p.y+p.h+15) {
-            doodlePlayer.vy = DOODLE_JUMP; Sound.flap();
+        if (p.type === 'moving' && !p.broken) {
+            p.x += p.dir * p.speed * delta;
+            if (p.x < 0) { p.x = 0; p.dir = 1; }
+            if (p.x + p.w > DOODLE_W) { p.x = DOODLE_W - p.w; p.dir = -1; }
+        }
+        if (p.broken) {
+            p.breakTimer -= delta;
         }
     }
+
+    // столкновение с платформами (только если падаем)
+    if (doodlePlayer.vy > 0) {
+        for (const p of doodlePlatforms) {
+            if (p.broken) continue;
+            if (doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w &&
+                doodlePlayer.y+doodlePlayer.h > p.y && doodlePlayer.y+doodlePlayer.h < p.y+p.h+15) {
+                if (p.type === 'breaking') {
+                    p.broken = true;
+                    p.breakTimer = 18; // платформа исчезнет через ~18 кадров
+                    Sound.move();
+                    // не отпрыгиваем — проваливаемся
+                } else {
+                    doodlePlayer.vy = DOODLE_JUMP;
+                    Sound.flap();
+                }
+            }
+        }
+    }
+
+    // камера
     if (doodlePlayer.y < DOODLE_H*0.35) {
         const shift = DOODLE_H*0.35 - doodlePlayer.y;
         doodlePlayer.y += shift;
@@ -1026,11 +1070,16 @@ function updateDoodle(delta) {
         doodleScore = Math.floor(doodleCamera/10);
         $('doodleScore').textContent = doodleScore;
     }
-    doodlePlatforms = doodlePlatforms.filter(p => p.y < DOODLE_H+40);
+
+    // удаляем ушедшие вниз и сломанные
+    doodlePlatforms = doodlePlatforms.filter(p => p.y < DOODLE_H+40 && !(p.broken && p.breakTimer <= 0));
+
+    // добавляем новые сверху
     while (doodlePlatforms.length < 10) {
         const topY = Math.min(...doodlePlatforms.map(p => p.y), DOODLE_H);
-        doodlePlatforms.push({x:Math.random()*(DOODLE_W-70),y:topY-55,w:70,h:12,type:'normal'});
+        doodlePlatforms.push(makeDoodlePlatform(topY-55));
     }
+
     if (doodlePlayer.y > DOODLE_H+50) {
         doodleOver = true; updateRecord('doodle',doodleScore); Sound.gameover();
         $('doodleHint').textContent = 'Упал! Высота: '+doodleScore+'. Нажми «Начать заново».';
@@ -1041,21 +1090,49 @@ function drawDoodle() {
     const g = ctx.createLinearGradient(0,0,0,DOODLE_H); g.addColorStop(0,'#0e2a42'); g.addColorStop(1,'#17486a');
     ctx.fillStyle = g; ctx.fillRect(0,0,DOODLE_W,DOODLE_H);
     for (let i=0;i<30;i++){ ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect((i*73)%DOODLE_W,(i*47)%DOODLE_H,2,2); }
+
+    // платформы
     doodlePlatforms.forEach(p => {
-        ctx.fillStyle = '#55d6c2'; ctx.shadowColor = '#55d6c2'; ctx.shadowBlur = 8;
-        ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0;
+        if (p.broken) {
+            // ломающаяся — мигает и исчезает
+            const alpha = Math.max(0, p.breakTimer / 18);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = '#ff647c';
+            ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.globalAlpha = 1;
+        } else if (p.type === 'moving') {
+            ctx.fillStyle = '#5da9ff';
+            ctx.shadowColor = '#5da9ff'; ctx.shadowBlur = 8;
+            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill();
+            ctx.shadowBlur = 0;
+        } else if (p.type === 'breaking') {
+            ctx.fillStyle = '#ff647c';
+            ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 6;
+            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill();
+            ctx.shadowBlur = 0;
+        } else {
+            ctx.fillStyle = '#55d6c2';
+            ctx.shadowColor = '#55d6c2'; ctx.shadowBlur = 8;
+            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill();
+            ctx.shadowBlur = 0;
+        }
     });
+
+    // игрок
     ctx.fillStyle = '#f4d35e'; ctx.shadowColor = '#f4d35e'; ctx.shadowBlur = 12;
     ctx.beginPath(); ctx.roundRect(doodlePlayer.x,doodlePlayer.y,doodlePlayer.w,doodlePlayer.h,8); ctx.fill(); ctx.shadowBlur = 0;
     ctx.fillStyle = '#222';
     ctx.beginPath(); ctx.arc(doodlePlayer.x+9,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill();
     ctx.beginPath(); ctx.arc(doodlePlayer.x+19,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill();
+
     if (doodleOver) {
         ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0,0,DOODLE_W,DOODLE_H);
         ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 26px Arial'; ctx.fillText('GAME OVER',DOODLE_W/2,DOODLE_H/2-10);
         ctx.font = '18px Arial'; ctx.fillText('Высота: '+doodleScore,DOODLE_W/2,DOODLE_H/2+22);
     }
-}
+        }
 
 /* TIC-TAC-TOE (ход блокируется, пока ИИ думает) */
 let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, tttWins=0, tttBusy=false;
