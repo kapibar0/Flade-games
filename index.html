@@ -1287,6 +1287,7 @@ function updatePongInvertBtn() {
 function togglePongInvert() {
     pongInvert = !pongInvert;
     try { localStorage.setItem('flade-pong-invert', pongInvert ? '1' : '0'); } catch(e){}
+    pongKeys = {};
     updatePongInvertBtn();
     Sound.click();
 }
