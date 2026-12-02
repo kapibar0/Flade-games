@@ -837,8 +837,7 @@ function drawFlappy() {
     if (!flappyStarted) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 23px Arial'; ctx.fillText('Нажми, чтобы начать',240,150); }
     if (flappyOver) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial'; ctx.fillText('GAME OVER',240,145); ctx.font = '18px Arial'; ctx.fillText('Счёт: '+flappyScore,240,178); }
 }
-
-/* TETRIS 15 ROWS */
+    /* TETRIS 15 ROWS */
 const TETRIS_COLS=10, TETRIS_ROWS=15, TETRIS_BLOCK=24;
 const TETRIS_SHAPES = [
     {matrix:[[1,1,1,1]],color:'#55d6c2'},{matrix:[[1,1],[1,1]],color:'#f4d35e'},{matrix:[[0,1,0],[1,1,1]],color:'#b58cff'},
@@ -1058,10 +1057,10 @@ function drawDoodle() {
     }
 }
 
-/* TIC-TAC-TOE */
-let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, tttWins=0;
+/* TIC-TAC-TOE (с фиксом: ход блокируется, пока ИИ думает) */
+let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, tttWins=0, tttBusy=false;
 function startTTT() {
-    tttBoardArr = Array(9).fill(''); tttOver = false;
+    tttBoardArr = Array(9).fill(''); tttOver = false; tttBusy = false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>❌⭕ Крестики-нолики</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
         <div class="center">
@@ -1086,13 +1085,14 @@ function renderTTT() {
         const cell = document.createElement('button');
         cell.className = 'ttt-cell' + (v==='X'?' x':v==='O'?' o':'');
         cell.textContent = v;
-        cell.disabled = !!v || tttOver;
+        cell.disabled = !!v || tttOver || tttBusy;
         cell.onclick = () => tttHumanMove(i);
         board.appendChild(cell);
     });
 }
 function tttHumanMove(i) {
-    if (tttOver || tttBoardArr[i]) return;
+    if (tttOver || tttBusy || tttBoardArr[i]) return;
+    tttBusy = true;
     tttBoardArr[i] = tttHuman; Sound.click();
     const win = tttWinner(tttBoardArr);
     if (win) { tttFinish(win); return; }
@@ -1101,16 +1101,17 @@ function tttHumanMove(i) {
     setTimeout(tttAIMove, 320);
 }
 function tttAIMove() {
-    if (tttOver) return;
+    if (tttOver) { tttBusy = false; return; }
     let idx;
     if (tttLevel === 'easy') idx = tttRandomMove();
     else if (tttLevel === 'medium') idx = tttHeuristicMove();
     else idx = tttBestMove();
-    if (idx == null) return;
+    if (idx == null) { tttBusy = false; return; }
     tttBoardArr[idx] = tttAI; Sound.move();
     const win = tttWinner(tttBoardArr);
     if (win) { tttFinish(win); return; }
     if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; }
+    tttBusy = false;
     renderTTT();
 }
 function tttRandomMove() {
@@ -1164,7 +1165,7 @@ function tttWinner(b) {
     return null;
 }
 function tttFinish(result) {
-    tttOver = true; renderTTT();
+    tttOver = true; tttBusy = false; renderTTT();
     if (result === tttHuman) { $('tttHint').textContent = 'Ты победил! 🎉'; tttWins++; updateRecord('ttt', tttWins); Sound.score(); }
     else if (result === tttAI) { $('tttHint').textContent = 'ИИ победил. Попробуй ещё!'; Sound.gameover(); }
     else { $('tttHint').textContent = 'Ничья!'; Sound.flip(); }
@@ -1258,7 +1259,7 @@ function drawPong() {
         ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial';
         ctx.fillText(pongPlayerScore >= PONG_MAX ? 'YOU WIN!' : 'GAME OVER', PONG_W/2, PONG_H/2);
     }
-}
-</script>
+                                                      }
+    </script>
 </body>
-    </html>
+</html>
