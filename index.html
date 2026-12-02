@@ -837,7 +837,32 @@ function drawFlappy() {
     if (!flappyStarted) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 23px Arial'; ctx.fillText('Нажми, чтобы начать',240,150); }
     if (flappyOver) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial'; ctx.fillText('GAME OVER',240,145); ctx.font = '18px Arial'; ctx.fillText('Счёт: '+flappyScore,240,178); }
 }
-    /* TETRIS 15 ROWS */
+
+function tetrisCollides(piece,offsetX=0,offsetY=0,matrix=piece.matrix) {
+    for (let y=0;y<matrix.length;y++) for (let x=0;x<matrix[y].length;x++) {
+        if (!matrix[y][x]) continue;
+        const bx = piece.x+x+offsetX, by = piece.y+y+offsetY;
+        if (bx<0 || bx>=TETRIS_COLS || by>=TETRIS_ROWS) return true;
+        if (by>=0 && tetrisBoard[by][bx]) return true;
+    }
+    return false;
+}
+function moveTetris(direction) { if (tetrisOver || tetrisPaused) return; if (!tetrisCollides(tetrisPiece,direction,0)) { tetrisPiece.x += direction; Sound.move(); } drawTetris(); }
+function rotateMatrix(matrix) { return matrix[0].map((_,i) => matrix.map(row => row[i]).reverse()); }
+function rotateTetris() {
+    if (tetrisOver || tetrisPaused) return;
+    const rotated = rotateMatrix(tetrisPiece.matrix);
+    if (!tetrisCollides(tetrisPiece,0,0,rotated)) tetrisPiece.matrix = rotated;
+    else if (!tetrisCollides(tetrisPiece,-1,0,rotated)) { tetrisPiece.x--; tetrisPiece.matrix = rotated; }
+    else if (!tetrisCollides(tetrisPiece,1,0,rotated)) { tetrisPiece.x++; tetrisPiece.matrix = rotated; }
+    Sound.move(); drawTetris();
+}
+function softDropTetris() {
+    if (tetrisOver || tetrisPaused) return;
+    if (!tetrisCollides(tetrisPiece,0,1)) { tetrisPiece.y++; tetrisScore++; Sound.move(); } else lockTetrisPiece();
+    updateTetrisStats(); drawTetris();
+}
+/* TETRIS 15 ROWS (с тенью по контуру) */
 const TETRIS_COLS=10, TETRIS_ROWS=15, TETRIS_BLOCK=24;
 const TETRIS_SHAPES = [
     {matrix:[[1,1,1,1]],color:'#55d6c2'},{matrix:[[1,1],[1,1]],color:'#f4d35e'},{matrix:[[0,1,0],[1,1,1]],color:'#b58cff'},
@@ -891,6 +916,13 @@ function tetrisCollides(piece,offsetX=0,offsetY=0,matrix=piece.matrix) {
     }
     return false;
 }
+function getGhostY() {
+    let ghostY = tetrisPiece.y;
+    while (!tetrisCollides(tetrisPiece, 0, ghostY - tetrisPiece.y + 1)) {
+        ghostY++;
+    }
+    return ghostY;
+}
 function moveTetris(direction) { if (tetrisOver || tetrisPaused) return; if (!tetrisCollides(tetrisPiece,direction,0)) { tetrisPiece.x += direction; Sound.move(); } drawTetris(); }
 function rotateMatrix(matrix) { return matrix[0].map((_,i) => matrix.map(row => row[i]).reverse()); }
 function rotateTetris() {
@@ -934,7 +966,24 @@ function drawTetris() {
     for (let x=0;x<=TETRIS_COLS;x++){ ctx.beginPath(); ctx.moveTo(x*TETRIS_BLOCK,0); ctx.lineTo(x*TETRIS_BLOCK,H); ctx.stroke(); }
     for (let y=0;y<=TETRIS_ROWS;y++){ ctx.beginPath(); ctx.moveTo(0,y*TETRIS_BLOCK); ctx.lineTo(240,y*TETRIS_BLOCK); ctx.stroke(); }
     tetrisBoard.forEach((row,y) => row.forEach((color,x) => { if (color) drawTetrisCell(ctx,x,y,color,TETRIS_BLOCK); }));
-    if (tetrisPiece) tetrisPiece.matrix.forEach((row,y) => row.forEach((v,x) => { if (v && tetrisPiece.y+y>=0) drawTetrisCell(ctx,tetrisPiece.x+x,tetrisPiece.y+y,tetrisPiece.color,TETRIS_BLOCK); }));
+    if (tetrisPiece) {
+        if (!tetrisOver && !tetrisPaused) {
+            const ghostY = getGhostY();
+            ctx.globalAlpha = 0.5;
+            ctx.strokeStyle = tetrisPiece.color;
+            ctx.lineWidth = 2;
+            tetrisPiece.matrix.forEach((row,y) => row.forEach((v,x) => {
+                if (v) {
+                    const gy = ghostY + y;
+                    if (gy >= 0) {
+                        ctx.strokeRect((tetrisPiece.x+x)*TETRIS_BLOCK+1, gy*TETRIS_BLOCK+1, TETRIS_BLOCK-2, TETRIS_BLOCK-2);
+                    }
+                }
+            }));
+            ctx.globalAlpha = 1;
+        }
+        tetrisPiece.matrix.forEach((row,y) => row.forEach((v,x) => { if (v && tetrisPiece.y+y>=0) drawTetrisCell(ctx,tetrisPiece.x+x,tetrisPiece.y+y,tetrisPiece.color,TETRIS_BLOCK); }));
+    }
     const nextCanvas = $('tetrisNext');
     if (nextCanvas && tetrisNext) {
         const nextCtx = nextCanvas.getContext('2d'); nextCtx.clearRect(0,0,100,100);
@@ -965,7 +1014,6 @@ function tetrisKeyHandler(event) {
     if (event.key==='p' || event.key==='P') toggleTetrisPause();
 }
 function toggleTetrisPause() { if (tetrisOver) return; tetrisPaused = !tetrisPaused; $('tetrisPause').textContent = tetrisPaused?'Продолжить':'Пауза'; drawTetris(); }
-
 /* DOODLE JUMP — с движущимися и ломающимися платформами */
 let doodleCanvas=null, doodleCtx=null, doodleAnimation=null, doodleLastTime=0;
 let doodlePlayer={x:170,y:420,vx:0,vy:0,w:28,h:30}, doodlePlatforms=[], doodleCamera=0, doodleScore=0, doodleOver=false, doodleKeys={}, doodleStarted=false;
