@@ -1057,7 +1057,7 @@ function drawDoodle() {
     }
 }
 
-/* TIC-TAC-TOE (с фиксом: ход блокируется, пока ИИ думает) */
+/* TIC-TAC-TOE (ход блокируется, пока ИИ думает) */
 let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, tttWins=0, tttBusy=false;
 function startTTT() {
     tttBoardArr = Array(9).fill(''); tttOver = false; tttBusy = false;
@@ -1171,9 +1171,9 @@ function tttFinish(result) {
     else { $('tttHint').textContent = 'Ничья!'; Sound.flip(); }
 }
 
-/* PONG */
+/* PONG (с инверсией управления) */
 let pongCanvas=null, pongCtx=null, pongAnimation=null, pongLastTime=0;
-let pongPlayer={y:150,h:70}, pongAI={y:150,h:70}, pongBall={x:280,y:180,vx:3.2,vy:2.2,r:9}, pongPlayerScore=0, pongAIScore=0, pongOver=false, pongKeys={}, pongServing=false;
+let pongPlayer={y:150,h:70}, pongAI={y:150,h:70}, pongBall={x:280,y:180,vx:3.2,vy:2.2,r:9}, pongPlayerScore=0, pongAIScore=0, pongOver=false, pongKeys={}, pongServing=false, pongInvert=false;
 const PONG_W=560, PONG_H=360, PONG_PADDLE_W=12, PONG_MAX=7;
 function startPong() {
     cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp);
@@ -1187,20 +1187,45 @@ function startPong() {
                 <button class="control-btn" onpointerdown="setPongKey('up',true)" onpointerup="setPongKey('up',false)" onpointercancel="setPongKey('up',false)" onpointerleave="setPongKey('up',false)">↑</button>
                 <button class="control-btn" onpointerdown="setPongKey('down',true)" onpointerup="setPongKey('down',false)" onpointercancel="setPongKey('down',false)" onpointerleave="setPongKey('down',false)">↓</button>
             </div>
+            <div class="controls">
+                <button class="btn secondary" id="pongInvertBtn" onclick="togglePongInvert()">Управление: обычное</button>
+            </div>
             <button class="btn" onclick="startPong()">Начать заново</button>
         </div>`;
     pongCanvas = $('pongCanvas'); pongCtx = pongCanvas.getContext('2d');
     pongPlayer = {y:PONG_H/2-35,h:70}; pongAI = {y:PONG_H/2-35,h:70};
     pongBall = {x:PONG_W/2,y:PONG_H/2,vx:3.2,vy:2.2,r:9};
     pongPlayerScore = 0; pongAIScore = 0; pongOver = false; pongKeys = {}; pongLastTime = 0; pongServing = false;
+    try { pongInvert = localStorage.getItem('flade-pong-invert') === '1'; } catch(e){ pongInvert = false; }
     $('pongPlayer').textContent = 0; $('pongAI').textContent = 0;
+    updatePongInvertBtn();
     cleanupGame = () => { cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp); pongKeys = {}; };
     window.addEventListener('keydown',pongKeyDown); window.addEventListener('keyup',pongKeyUp);
     pongAnimation = requestAnimationFrame(pongLoop);
 }
+function updatePongInvertBtn() {
+    const btn = $('pongInvertBtn');
+    if (btn) btn.textContent = pongInvert ? 'Управление: инвертированное' : 'Управление: обычное';
+}
+function togglePongInvert() {
+    pongInvert = !pongInvert;
+    try { localStorage.setItem('flade-pong-invert', pongInvert ? '1' : '0'); } catch(e){}
+    updatePongInvertBtn();
+    Sound.click();
+}
 function setPongKey(k,pressed){ pongKeys[k] = pressed; }
-function pongKeyDown(e){ const m={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'}; if (m[e.key]) { e.preventDefault(); pongKeys[m[e.key]] = true; } }
-function pongKeyUp(e){ const m={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'}; if (m[e.key]) pongKeys[m[e.key]] = false; }
+function pongKeyDown(e){
+    const m = pongInvert
+        ? {ArrowUp:'down',w:'down',W:'down',ArrowDown:'up',s:'up',S:'up'}
+        : {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
+    if (m[e.key]) { e.preventDefault(); pongKeys[m[e.key]] = true; }
+}
+function pongKeyUp(e){
+    const m = pongInvert
+        ? {ArrowUp:'down',w:'down',W:'down',ArrowDown:'up',s:'up',S:'up'}
+        : {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
+    if (m[e.key]) pongKeys[m[e.key]] = false;
+}
 function pongLoop(time) {
     if (activeGame !== 'pong' || pongOver) return;
     if (!pongLastTime) pongLastTime = time;
@@ -1209,8 +1234,10 @@ function pongLoop(time) {
 }
 function updatePong(delta) {
     const speed = 6*delta;
-    if (pongKeys.up) pongPlayer.y -= speed;
-    if (pongKeys.down) pongPlayer.y += speed;
+    const upKey = pongInvert ? 'down' : 'up';
+    const downKey = pongInvert ? 'up' : 'down';
+    if (pongKeys[upKey]) pongPlayer.y -= speed;
+    if (pongKeys[downKey]) pongPlayer.y += speed;
     pongPlayer.y = Math.max(0,Math.min(PONG_H-pongPlayer.h,pongPlayer.y));
     const aiCenter = pongAI.y + pongAI.h/2;
     const target = pongBall.y;
@@ -1259,7 +1286,7 @@ function drawPong() {
         ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial';
         ctx.fillText(pongPlayerScore >= PONG_MAX ? 'YOU WIN!' : 'GAME OVER', PONG_W/2, PONG_H/2);
     }
-                                                      }
+    }
     </script>
 </body>
 </html>
