@@ -396,6 +396,7 @@ canvas {
     <header>
         <div class="logo">FLADE <span>GAMES</span></div>
         <div class="header-actions">
+            <button class="small-btn" id="soundBtn" onclick="toggleSound()" aria-label="Звук">🔊</button>
             <button class="profile-button" id="profileButton" onclick="openProfile()" aria-label="Профиль">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
                     <circle cx="12" cy="8" r="4"></circle>
@@ -461,7 +462,7 @@ canvas {
         <div id="gamePanel" class="card"></div>
     </main>
 
-    <div class="footer">FLADE GAMES © 2026 · v2.0.1 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v2.5.0 · Разработано: Kap Team</div>
 </div>
 
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
@@ -477,7 +478,7 @@ canvas {
             <li>Flappy Bird</li>
             <li>Tetris</li>
         </ul>
-        <p><b>Version:</b> 2.0.1</p>
+        <p><b>Version:</b> 2.5.0</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
@@ -516,6 +517,74 @@ canvas {
 const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
+
+/* =========================================================
+   ЗВУК — Web Audio API, без внешних файлов
+========================================================= */
+const Sound = (() => {
+    let ctx = null;
+    let enabled = true;
+
+    function ensure() {
+        if (!ctx) {
+            try {
+                ctx = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) { ctx = null; }
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+    }
+
+    function beep(freq = 440, duration = 0.08, type = 'sine', volume = 0.08) {
+        if (!enabled) return;
+        const ac = ensure();
+        if (!ac) return;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(volume, ac.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + duration);
+        osc.connect(gain).connect(ac.destination);
+        osc.start();
+        osc.stop(ac.currentTime + duration);
+    }
+
+    function chord(freqs = [440, 554, 659], duration = 0.18, volume = 0.07) {
+        if (!enabled) return;
+        freqs.forEach((f, i) => setTimeout(() => beep(f, duration, 'triangle', volume), i * 30));
+    }
+
+    return {
+        enable() { enabled = true; ensure(); },
+        disable() { enabled = false; },
+        toggle() { enabled = !enabled; if (enabled) ensure(); return enabled; },
+        isEnabled() { return enabled; },
+        eat()      { beep(880, 0.06, 'square', 0.06); },
+        move()     { beep(300, 0.04, 'sine', 0.04); },
+        flip()     { beep(520, 0.05, 'triangle', 0.05); },
+        match()    { chord([660, 880], 0.12, 0.07); },
+        flap()     { beep(660, 0.05, 'square', 0.05); },
+        score()    { beep(990, 0.07, 'sine', 0.06); },
+        line()     { chord([523, 659, 784], 0.14, 0.07); },
+        gameover() { beep(180, 0.35, 'sawtooth', 0.08); },
+        click()    { beep(440, 0.04, 'sine', 0.05); }
+    };
+})();
+
+function toggleSound() {
+    const on = Sound.toggle();
+    const btn = $('soundBtn');
+    if (btn) btn.textContent = on ? '🔊' : '🔇';
+    try { localStorage.setItem('flade-sound', on ? '1' : '0'); } catch(e) {}
+}
+
+try {
+    if (localStorage.getItem('flade-sound') === '0') {
+        Sound.disable();
+        const btn = $('soundBtn'); if (btn) btn.textContent = '🔇';
+    }
+} catch(e) {}
 
 /* -------------------------
    ПРОФИЛЬ И СОХРАНЕНИЯ
@@ -666,6 +735,7 @@ function openGame(id) {
     $('gamesGrid').style.display = 'none';
     $('gamePanel').style.display = 'block';
     registerGameLaunch();
+    Sound.click();
     if (id === 'snake') startSnake();
     if (id === '2048') start2048();
     if (id === 'memory') startMemory(4);
@@ -766,6 +836,7 @@ function stepSnake() {
         clearInterval(snakeInterval);
         $('snakeHint').textContent = 'Игра окончена! Твой счёт: ' + snakeScore;
         updateRecord('snake',snakeScore);
+        Sound.gameover();
         drawSnake();
         return;
     }
@@ -773,6 +844,7 @@ function stepSnake() {
     if (eating) {
         snakeScore++;
         $('snakeScore').textContent = snakeScore;
+        Sound.eat();
         placeSnakeFood();
     } else snake.pop();
     drawSnake();
@@ -866,13 +938,14 @@ function key2048(event) {
 function move2048(direction) {
     if (gameOver2048) return;
     const old = JSON.stringify(grid2048);
+    let merged = false;
     for (let i=0;i<4;i++) {
         let line = [];
         for (let j=0;j<4;j++) line.push(direction === 'left' || direction === 'right' ? grid2048[i][j] : grid2048[j][i]);
         if (direction === 'right' || direction === 'down') line.reverse();
         line = line.filter(value => value !== 0);
         for (let j=0;j<line.length-1;j++) {
-            if (line[j] === line[j+1]) { line[j] *= 2; score2048 += line[j]; line.splice(j+1,1); }
+            if (line[j] === line[j+1]) { line[j] *= 2; score2048 += line[j]; line.splice(j+1,1); merged = true; }
         }
         while (line.length < 4) line.push(0);
         if (direction === 'right' || direction === 'down') line.reverse();
@@ -883,6 +956,7 @@ function move2048(direction) {
     }
     if (old !== JSON.stringify(grid2048)) {
         addTile2048(); render2048();
+        if (merged) Sound.score();
         if (grid2048.flat().includes(2048)) {
             $('hint2048').textContent = 'Победа! Ты собрал 2048. Можно продолжить игру.';
             updateRecord('2048',score2048);
@@ -890,6 +964,7 @@ function move2048(direction) {
             gameOver2048 = true;
             $('hint2048').textContent = 'Ходы закончились. Итоговый счёт: ' + score2048;
             updateRecord('2048',score2048);
+            Sound.gameover();
         }
     }
 }
@@ -987,6 +1062,7 @@ function flipMemoryCard(index,card) {
     card.classList.add('flipped');
     card.textContent = memoryDeck[index];
     card.setAttribute('aria-label',memoryDeck[index]);
+    Sound.flip();
     memoryOpen.push({index,card});
     if (memoryOpen.length < 2) return;
     memoryMoves++;
@@ -1000,11 +1076,13 @@ function flipMemoryCard(index,card) {
         second.card.disabled = true;
         memoryMatched++;
         $('memoryPairs').textContent = memoryMatched+'/'+memoryPairsTotal;
+        Sound.match();
         memoryOpen = [];
         if (memoryMatched === memoryPairsTotal) {
             clearInterval(memoryTimer);
             $('memoryHint').textContent = 'Победа! Все пары найдены за '+memoryMoves+' ходов.';
             updateMemoryRecord(memoryMoves);
+            Sound.score();
         }
     } else {
         memoryLock = true;
@@ -1119,6 +1197,7 @@ function updateDodge(delta) {
             dodgeOver = true;
             $('dodgeHint').textContent = 'Столкновение! Твой счёт: '+Math.floor(dodgeScore);
             updateRecord('dodge',Math.floor(dodgeScore));
+            Sound.gameover();
             break;
         }
     }
@@ -1210,6 +1289,7 @@ function flappyAction() {
         flappyAnimation = requestAnimationFrame(flappyLoop);
     }
     flappyBird.velocity = FLAPPY_FLAP;
+    Sound.flap();
 }
 function flappyLoop(time) {
     if (activeGame !== 'flappy' || flappyOver) return;
@@ -1237,6 +1317,7 @@ function updateFlappy(delta) {
             pipe.passed = true;
             flappyScore++;
             $('flappyScore').textContent = flappyScore;
+            Sound.score();
         }
         const withinX = flappyBird.x+13 > pipe.x && flappyBird.x-13 < pipe.x+55;
         const outsideGap = flappyBird.y-11 < pipe.top || flappyBird.y+11 > pipe.top+pipe.gap;
@@ -1250,6 +1331,7 @@ function endFlappy() {
     $('flappyHint').textContent = 'Игра окончена! Твой счёт: '+flappyScore+'. Нажми «Начать заново». ';
     updateRecord('flappy',flappyScore);
     $('flappyBest').textContent = profile.records.flappy || 0;
+    Sound.gameover();
     cancelAnimationFrame(flappyAnimation);
 }
 function drawFlappy() {
@@ -1377,7 +1459,7 @@ function tetrisCollides(piece,offsetX=0,offsetY=0,matrix=piece.matrix) {
 }
 function moveTetris(direction) {
     if (tetrisOver || tetrisPaused) return;
-    if (!tetrisCollides(tetrisPiece,direction,0)) tetrisPiece.x += direction;
+    if (!tetrisCollides(tetrisPiece,direction,0)) { tetrisPiece.x += direction; Sound.move(); }
     drawTetris();
 }
 function rotateMatrix(matrix) {
@@ -1389,11 +1471,12 @@ function rotateTetris() {
     if (!tetrisCollides(tetrisPiece,0,0,rotated)) tetrisPiece.matrix = rotated;
     else if (!tetrisCollides(tetrisPiece,-1,0,rotated)) { tetrisPiece.x--; tetrisPiece.matrix = rotated; }
     else if (!tetrisCollides(tetrisPiece,1,0,rotated)) { tetrisPiece.x++; tetrisPiece.matrix = rotated; }
+    Sound.move();
     drawTetris();
 }
 function softDropTetris() {
     if (tetrisOver || tetrisPaused) return;
-    if (!tetrisCollides(tetrisPiece,0,1)) { tetrisPiece.y++; tetrisScore++; }
+    if (!tetrisCollides(tetrisPiece,0,1)) { tetrisPiece.y++; tetrisScore++; Sound.move(); }
     else lockTetrisPiece();
     updateTetrisStats(); drawTetris();
 }
@@ -1415,6 +1498,7 @@ function lockTetrisPiece() {
         tetrisOver = true;
         $('tetrisHint').textContent = 'Игра окончена! Итоговый счёт: '+tetrisScore;
         updateRecord('tetris',tetrisScore);
+        Sound.gameover();
         cancelAnimationFrame(tetrisAnimation);
     }
 }
@@ -1432,6 +1516,7 @@ function clearTetrisLines() {
         tetrisScore += [0,100,300,500,800][cleared] * tetrisLevel;
         tetrisLevel = Math.floor(tetrisLines/10)+1;
         updateRecord('tetris',tetrisScore);
+        Sound.line();
     }
     updateTetrisStats();
 }
