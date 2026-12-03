@@ -39,16 +39,6 @@ select option{background:var(--bg);color:var(--text)}
 .hero h1{font-size:clamp(38px,8vw,68px);margin:0;letter-spacing:-2px;font-weight:900}
 .hero h1 span{color:var(--accent)}
 .hero p{color:var(--muted);font-size:16px;margin:15px 0 0}
-.game-section{margin-bottom:22px}
-.game-section-header{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;user-select:none;transition:border-color .2s}
-.game-section-header:hover{border-color:var(--accent)}
-.game-section-title{display:flex;flex-direction:column;gap:4px}
-.game-section-title h2{margin:0;font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px}
-.game-section-title small{color:var(--muted);font-size:12px;font-weight:400}
-.game-section-header .arrow{transition:transform .25s;font-size:14px;color:var(--accent)}
-.game-section.collapsed .game-section-header .arrow{transform:rotate(-90deg)}
-.game-section.collapsed .games-grid{display:none}
-.games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;padding:17px 0 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
 .game-card{transition:transform .2s,border-color .2s}
 .game-card:hover{transform:translateY(-4px);border-color:var(--accent)}
@@ -140,6 +130,16 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .modal-content h2{margin-top:0}
 .modal-content p,.modal-content li{color:var(--muted);line-height:1.6}
 .footer{text-align:center;padding:25px 10px 30px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:15px}
+/* --- Категории --- */
+.categories-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin:25px 0}
+.category-card{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:22px;color:var(--text);cursor:pointer;box-shadow:var(--shadow);transition:transform .2s,border-color .2s;padding:16px}
+.category-card:hover{transform:translateY(-5px);border-color:var(--accent)}
+.category-emoji{font-size:44px}
+.category-title{font-size:18px;font-weight:900}
+.category-sub{font-size:12px;color:var(--muted)}
+.category-header{display:flex;align-items:center;gap:12px;margin:15px 0 5px;flex-wrap:wrap}
+.category-header h2{margin:0;font-size:22px}
+.games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;padding:17px 0 0}
 @media(max-width:600px){
 .games-grid{grid-template-columns:1fr}
 .hero{padding:42px 8px 30px}
@@ -149,11 +149,14 @@ header{flex-wrap:wrap}
 .gamehead h2{font-size:19px}
 .card{padding:19px}
 .profile-stats{grid-template-columns:1fr 1fr}
+.categories-grid{grid-template-columns:repeat(2,1fr);gap:12px}
 }
 @media(max-width:380px){
 .memory-board{gap:6px}
 .memory-card{border-radius:10px}
 .memory-board.level-8{gap:3px}
+.category-emoji{font-size:36px}
+.category-title{font-size:15px}
 }
 </style>
 </head>
@@ -187,96 +190,40 @@ header{flex-wrap:wrap}
     <section class="hero" id="hero">
         <div class="eyebrow">YOUR MINI ARCADE</div>
         <h1>Играй. <span>Побеждай.</span></h1>
-        <p>Выбирай игру и начинай прямо сейчас.</p>
+        <p>Выбери категорию и начни играть.</p>
     </section>
     <main>
-        <div class="game-section" data-section="arcade">
-            <div class="game-section-header" onclick="toggleSection(this)">
-                <div class="game-section-title">
-                    <h2>🕹️ Аркады</h2>
-                    <small>Neon Snake · Flappy Bird · Doodle Jump · Orbit Dodge</small>
-                </div>
-                <span class="arrow">▼</span>
-            </div>
-            <div class="games-grid">
-                <article class="card game-card">
-                    <div class="emoji">🐍</div>
-                    <h2>Neon Snake</h2>
-                    <p>Классическая змейка в неоновом стиле. Собирай еду и увеличивай счёт.</p>
-                    <button class="btn" onclick="openGame('snake')">Играть</button>
-                </article>
-                <article class="card game-card">
-                    <div class="emoji">🐤</div>
-                    <h2>Flappy Bird</h2>
-                    <p>Пролетай между трубами, нажимая на экран или пробел.</p>
-                    <button class="btn" onclick="openGame('flappy')">Играть</button>
-                </article>
-                <article class="card game-card">
-                    <div class="emoji">🦘</div>
-                    <h2>Doodle Jump</h2>
-                    <p>Прыгай по платформам вверх. Пружины подбрасывают выше, пропеллер даёт плавный полёт!</p>
-                    <button class="btn" onclick="openGame('doodle')">Играть</button>
-                </article>
-                <article class="card game-card">
-                    <div class="emoji">🪐</div>
-                    <h2>Orbit Dodge</h2>
-                    <p>Уклоняйся от препятствий и продержись как можно дольше.</p>
-                    <button class="btn" onclick="openGame('dodge')">Играть</button>
-                </article>
+        <!-- Экран категорий -->
+        <div id="categoriesScreen">
+            <div class="categories-grid">
+                <button class="category-card" onclick="openCategory('arcade')">
+                    <div class="category-emoji">🕹️</div>
+                    <div class="category-title">Аркады</div>
+                    <div class="category-sub">4 игры</div>
+                </button>
+                <button class="category-card" onclick="openCategory('puzzle')">
+                    <div class="category-emoji">🧩</div>
+                    <div class="category-title">Головоломки</div>
+                    <div class="category-sub">4 игры</div>
+                </button>
+                <button class="category-card" onclick="openCategory('classic')">
+                    <div class="category-emoji">🎯</div>
+                    <div class="category-title">Классика</div>
+                    <div class="category-sub">1 игра</div>
+                </button>
             </div>
         </div>
-        <div class="game-section" data-section="puzzle">
-            <div class="game-section-header" onclick="toggleSection(this)">
-                <div class="game-section-title">
-                    <h2>🧩 Головоломки</h2>
-                    <small>2048 · Memory Match · Tetris · Крестики-нолики</small>
-                </div>
-                <span class="arrow">▼</span>
+
+        <!-- Экран игр категории -->
+        <div id="categoryScreen" style="display:none">
+            <div class="category-header">
+                <button class="btn secondary" onclick="backToCategories()">← Категории</button>
+                <h2 id="categoryTitle">Категория</h2>
             </div>
-            <div class="games-grid">
-                <article class="card game-card">
-                    <div class="emoji">🔢</div>
-                    <h2>2048</h2>
-                    <p>Объединяй одинаковые числа и доберись до плитки 2048.</p>
-                    <button class="btn" onclick="openGame('2048')">Играть</button>
-                </article>
-                <article class="card game-card">
-                    <div class="emoji">🧠</div>
-                    <h2>Memory Match</h2>
-                    <p>Находи одинаковые карточки. Три размера поля: 4×4, 6×6 и 8×8.</p>
-                    <button class="btn" onclick="openGame('memory')">Играть</button>
-                </article>
-                <article class="card game-card">
-                    <div class="emoji">🧱</div>
-                    <h2>Tetris</h2>
-                    <p>Собирай заполненные линии из падающих фигур и набирай очки.</p>
-                    <button class="btn" onclick="openGame('tetris')">Играть</button>
-                </article>
-                <article class="card game-card">
-                    <div class="emoji">❌⭕</div>
-                    <h2>Крестики-нолики</h2>
-                    <p>Сыграй против ИИ. Три уровня сложности.</p>
-                    <button class="btn" onclick="openGame('ttt')">Играть</button>
-                </article>
-            </div>
+            <div class="games-grid" id="categoryGames"></div>
         </div>
-        <div class="game-section" data-section="classic">
-            <div class="game-section-header" onclick="toggleSection(this)">
-                <div class="game-section-title">
-                    <h2>🎯 Классика</h2>
-                    <small>Пинг понг</small>
-                </div>
-                <span class="arrow">▼</span>
-            </div>
-            <div class="games-grid">
-                <article class="card game-card">
-                    <div class="emoji">🏓</div>
-                    <h2>Пинг понг</h2>
-                    <p>Классический пинг-понг против ИИ. Отбивай мяч и набирай очки.</p>
-                    <button class="btn" onclick="openGame('pong')">Играть</button>
-                </article>
-            </div>
-        </div>
+
+        <!-- Экран игры -->
         <div id="gamePanel" class="card"></div>
     </main>
     <div class="footer">FLADE GAMES © 2026 · v2.5.3 · Разработано: Kap Team</div>
@@ -468,21 +415,76 @@ try {
 themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
 updateProfileButton();
 
-function toggleSection(header) {
-    const section = header.closest('.game-section'); if (!section) return;
-    section.classList.toggle('collapsed');
-    try { localStorage.setItem('flade-section-' + section.dataset.section, section.classList.contains('collapsed') ? '1' : '0'); } catch(e){}
+/* ---- Навигация по категориям ---- */
+const CATEGORIES = {
+    arcade: {
+        title: '🕹️ Аркады',
+        games: [
+            {id:'snake',  emoji:'🐍', name:'Neon Snake',    desc:'Классическая змейка в неоновом стиле.'},
+            {id:'flappy', emoji:'🐤', name:'Flappy Bird',   desc:'Пролетай между трубами.'},
+            {id:'doodle', emoji:'🦘', name:'Doodle Jump',   desc:'Прыгай вверх. Пружины и пропеллер помогают!'},
+            {id:'dodge',  emoji:'🪐', name:'Orbit Dodge',   desc:'Уклоняйся от препятствий.'}
+        ]
+    },
+    puzzle: {
+        title: '🧩 Головоломки',
+        games: [
+            {id:'2048',   emoji:'🔢', name:'2048',             desc:'Собери плитку 2048.'},
+            {id:'memory', emoji:'🧠', name:'Memory Match',     desc:'Найди все пары. 4×4 / 6×6 / 8×8.'},
+            {id:'tetris', emoji:'🧱', name:'Tetris',           desc:'Собирай линии.'},
+            {id:'ttt',    emoji:'❌⭕', name:'Крестики-нолики', desc:'Сыграй против ИИ.'}
+        ]
+    },
+    classic: {
+        title: '🎯 Классика',
+        games: [
+            {id:'pong', emoji:'🏓', name:'Пинг понг', desc:'Классика против ИИ.'}
+        ]
+    }
+};
+
+let activeGameCategory = null;
+
+function showScreen(screen) {
+    $('categoriesScreen').style.display = screen === 'categories' ? 'block' : 'none';
+    $('categoryScreen').style.display   = screen === 'category'   ? 'block' : 'none';
+    $('gamePanel').style.display        = screen === 'game'       ? 'block' : 'none';
+    $('hero').style.display             = screen === 'categories' ? 'block' : 'none';
 }
-document.querySelectorAll('.game-section').forEach(section => {
-    try { if (localStorage.getItem('flade-section-' + section.dataset.section) === '1') section.classList.add('collapsed'); } catch(e){}
-});
+
+function openCategory(key) {
+    const cat = CATEGORIES[key];
+    if (!cat) return;
+    $('categoryTitle').textContent = cat.title;
+    const grid = $('categoryGames');
+    grid.innerHTML = '';
+    cat.games.forEach(g => {
+        const card = document.createElement('article');
+        card.className = 'card game-card';
+        card.innerHTML = `
+            <div class="emoji">${g.emoji}</div>
+            <h2>${g.name}</h2>
+            <p>${g.desc}</p>
+            <button class="btn">Играть</button>`;
+        card.querySelector('button').onclick = () => openGame(g.id, key);
+        grid.appendChild(card);
+    });
+    showScreen('category');
+    Sound.click();
+}
+
+function backToCategories() {
+    stopCurrentGame(); activeGame = null;
+    showScreen('categories');
+    window.scrollTo({top:0,behavior:'smooth'});
+}
 
 function stopCurrentGame() { if (typeof cleanupGame === 'function') cleanupGame(); cleanupGame = null; }
-function openGame(id) {
+
+function openGame(id, categoryKey) {
     stopCurrentGame(); activeGame = id;
-    $('hero').style.display = 'none';
-    document.querySelectorAll('.game-section').forEach(s => s.style.display = 'none');
-    $('gamePanel').style.display = 'block';
+    showScreen('game');
+    activeGameCategory = categoryKey || null;
     registerGameLaunch(); Sound.click();
     if (id === 'snake') startSnake();
     if (id === '2048') start2048();
@@ -495,14 +497,14 @@ function openGame(id) {
     if (id === 'pong') startPong();
     window.scrollTo({top:0,behavior:'smooth'});
 }
+
 function back() {
     stopCurrentGame(); activeGame = null;
-    $('gamePanel').style.display = 'none';
-    $('hero').style.display = 'block';
-    document.querySelectorAll('.game-section').forEach(s => s.style.display = 'block');
+    if (activeGameCategory) openCategory(activeGameCategory);
+    else backToCategories();
     window.scrollTo({top:0,behavior:'smooth'});
 }
-    /* NEON SNAKE */
+</script> /* NEON SNAKE */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
 function startSnake() {
@@ -895,9 +897,7 @@ function tetrisCollides(piece,offsetX=0,offsetY=0,matrix=piece.matrix) {
 }
 function getGhostY() {
     let ghostY = tetrisPiece.y;
-    while (!tetrisCollides(tetrisPiece, 0, ghostY - tetrisPiece.y + 1)) {
-        ghostY++;
-    }
+    while (!tetrisCollides(tetrisPiece, 0, ghostY - tetrisPiece.y + 1)) ghostY++;
     return ghostY;
 }
 function moveTetris(direction) { if (tetrisOver || tetrisPaused) return; if (!tetrisCollides(tetrisPiece,direction,0)) { tetrisPiece.x += direction; Sound.move(); } drawTetris(); }
@@ -946,16 +946,9 @@ function drawTetris() {
     if (tetrisPiece) {
         if (!tetrisOver && !tetrisPaused) {
             const ghostY = getGhostY();
-            ctx.globalAlpha = 0.5;
-            ctx.strokeStyle = tetrisPiece.color;
-            ctx.lineWidth = 2;
+            ctx.globalAlpha = 0.5; ctx.strokeStyle = tetrisPiece.color; ctx.lineWidth = 2;
             tetrisPiece.matrix.forEach((row,y) => row.forEach((v,x) => {
-                if (v) {
-                    const gy = ghostY + y;
-                    if (gy >= 0) {
-                        ctx.strokeRect((tetrisPiece.x+x)*TETRIS_BLOCK+1, gy*TETRIS_BLOCK+1, TETRIS_BLOCK-2, TETRIS_BLOCK-2);
-                    }
-                }
+                if (v) { const gy = ghostY + y; if (gy >= 0) ctx.strokeRect((tetrisPiece.x+x)*TETRIS_BLOCK+1, gy*TETRIS_BLOCK+1, TETRIS_BLOCK-2, TETRIS_BLOCK-2); }
             }));
             ctx.globalAlpha = 1;
         }
@@ -992,7 +985,7 @@ function tetrisKeyHandler(event) {
 }
 function toggleTetrisPause() { if (tetrisOver) return; tetrisPaused = !tetrisPaused; $('tetrisPause').textContent = tetrisPaused?'Продолжить':'Пауза'; drawTetris(); }
 
-/* DOODLE JUMP — с пружинами, пропеллером и исчезающими платформами */
+/* DOODLE JUMP */
 let doodleCanvas=null, doodleCtx=null, doodleAnimation=null, doodleLastTime=0;
 let doodlePlayer={x:170,y:420,vx:0,vy:0,w:28,h:30}, doodlePlatforms=[], doodleCamera=0, doodleScore=0, doodleOver=false, doodleKeys={}, doodleStarted=false;
 let doodlePropeller=0;
@@ -1056,15 +1049,9 @@ function updateDoodle(delta) {
     doodlePlayer.x += doodlePlayer.vx*delta;
     if (doodlePlayer.x < -doodlePlayer.w) doodlePlayer.x = DOODLE_W;
     if (doodlePlayer.x > DOODLE_W) doodlePlayer.x = -doodlePlayer.w;
-
-    if (doodlePropeller > 0) {
-        doodlePropeller -= delta;
-        doodlePlayer.vy = -7;
-    } else {
-        doodlePlayer.vy += DOODLE_GRAVITY*delta;
-    }
+    if (doodlePropeller > 0) { doodlePropeller -= delta; doodlePlayer.vy = -7; }
+    else { doodlePlayer.vy += DOODLE_GRAVITY*delta; }
     doodlePlayer.y += doodlePlayer.vy*delta;
-
     for (const p of doodlePlatforms) {
         if (p.type === 'moving' && !p.broken) {
             p.x += p.dir * p.speed * delta;
@@ -1073,40 +1060,26 @@ function updateDoodle(delta) {
         }
         if (p.broken) p.breakTimer -= delta;
     }
-
     if (doodlePlayer.vy > 0 && doodlePropeller <= 0) {
         for (const p of doodlePlatforms) {
             if (p.broken || p.used) continue;
             if (doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w &&
                 doodlePlayer.y+doodlePlayer.h > p.y && doodlePlayer.y+doodlePlayer.h < p.y+p.h+15) {
-                if (p.type === 'disappearing') {
-                    p.used = true;
-                    doodlePlayer.vy = DOODLE_JUMP;
-                    Sound.flap();
-                } else if (p.type === 'breaking') {
-                    p.broken = true; p.breakTimer = 18; Sound.move();
-                } else if (p.hasSpring) {
-                    doodlePlayer.vy = DOODLE_JUMP * 1.6;
-                    Sound.spring();
-                } else {
-                    doodlePlayer.vy = DOODLE_JUMP;
-                    Sound.flap();
-                }
+                if (p.type === 'disappearing') { p.used = true; doodlePlayer.vy = DOODLE_JUMP; Sound.flap(); }
+                else if (p.type === 'breaking') { p.broken = true; p.breakTimer = 18; Sound.move(); }
+                else if (p.hasSpring) { doodlePlayer.vy = DOODLE_JUMP * 1.6; Sound.spring(); }
+                else { doodlePlayer.vy = DOODLE_JUMP; Sound.flap(); }
             }
         }
     }
-
     for (const p of doodlePlatforms) {
         if (p.hasPropeller && !p.propellerTaken && !p.broken) {
             if (doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w &&
                 doodlePlayer.y+doodlePlayer.h > p.y-20 && doodlePlayer.y < p.y+p.h) {
-                p.propellerTaken = true;
-                doodlePropeller = 180;
-                Sound.propeller();
+                p.propellerTaken = true; doodlePropeller = 180; Sound.propeller();
             }
         }
     }
-
     if (doodlePlayer.y < DOODLE_H*0.35) {
         const shift = DOODLE_H*0.35 - doodlePlayer.y;
         doodlePlayer.y += shift;
@@ -1115,13 +1088,11 @@ function updateDoodle(delta) {
         doodleScore = Math.floor(doodleCamera/10);
         $('doodleScore').textContent = doodleScore;
     }
-
     doodlePlatforms = doodlePlatforms.filter(p => p.y < DOODLE_H+40 && !(p.broken && p.breakTimer <= 0));
     while (doodlePlatforms.length < 10) {
         const topY = Math.min(...doodlePlatforms.map(p => p.y), DOODLE_H);
         doodlePlatforms.push(makeDoodlePlatform(topY-55));
     }
-
     if (doodlePlayer.y > DOODLE_H+50) {
         doodleOver = true; updateRecord('doodle',doodleScore); Sound.gameover();
         $('doodleHint').textContent = 'Упал! Высота: '+doodleScore+'. Нажми «Начать заново».';
@@ -1132,7 +1103,6 @@ function drawDoodle() {
     const g = ctx.createLinearGradient(0,0,0,DOODLE_H); g.addColorStop(0,'#0e2a42'); g.addColorStop(1,'#17486a');
     ctx.fillStyle = g; ctx.fillRect(0,0,DOODLE_W,DOODLE_H);
     for (let i=0;i<30;i++){ ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect((i*73)%DOODLE_W,(i*47)%DOODLE_H,2,2); }
-
     doodlePlatforms.forEach(p => {
         if (p.broken) {
             const alpha = Math.max(0, p.breakTimer / 18);
@@ -1154,7 +1124,6 @@ function drawDoodle() {
             ctx.fillStyle = '#55d6c2'; ctx.shadowColor = '#55d6c2'; ctx.shadowBlur = 8;
             ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0;
         }
-
         if (p.hasSpring && !p.broken) {
             ctx.fillStyle = '#f4d35e'; ctx.fillRect(p.x + p.w/2 - 4, p.y - 8, 8, 8);
             ctx.strokeStyle = '#f4d35e'; ctx.lineWidth = 2;
@@ -1168,19 +1137,16 @@ function drawDoodle() {
             ctx.shadowBlur = 0;
         }
     });
-
     ctx.fillStyle = '#f4d35e'; ctx.shadowColor = '#f4d35e'; ctx.shadowBlur = 12;
     ctx.beginPath(); ctx.roundRect(doodlePlayer.x,doodlePlayer.y,doodlePlayer.w,doodlePlayer.h,8); ctx.fill(); ctx.shadowBlur = 0;
     ctx.fillStyle = '#222';
     ctx.beginPath(); ctx.arc(doodlePlayer.x+9,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill();
     ctx.beginPath(); ctx.arc(doodlePlayer.x+19,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill();
-
     if (doodlePropeller > 0) {
         ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3;
         const wobble = Math.sin(Date.now()/60) * 6;
         ctx.beginPath(); ctx.moveTo(doodlePlayer.x + doodlePlayer.w/2 - 10 + wobble, doodlePlayer.y - 8); ctx.lineTo(doodlePlayer.x + doodlePlayer.w/2 + 10 - wobble, doodlePlayer.y - 8); ctx.stroke();
     }
-
     if (doodleOver) {
         ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0,0,DOODLE_W,DOODLE_H);
         ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 26px Arial'; ctx.fillText('GAME OVER',DOODLE_W/2,DOODLE_H/2-10);
@@ -1223,13 +1189,11 @@ function renderTTT() {
 }
 function tttHumanMove(i) {
     if (tttOver || tttBusy || tttBoardArr[i]) return;
-    tttBusy = true;
-    tttBoardArr[i] = tttHuman; Sound.click();
+    tttBusy = true; tttBoardArr[i] = tttHuman; Sound.click();
     const win = tttWinner(tttBoardArr);
     if (win) { tttFinish(win); return; }
     if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; }
-    renderTTT();
-    setTimeout(tttAIMove, 320);
+    renderTTT(); setTimeout(tttAIMove, 320);
 }
 function tttAIMove() {
     if (tttOver) { tttBusy = false; return; }
@@ -1242,8 +1206,7 @@ function tttAIMove() {
     const win = tttWinner(tttBoardArr);
     if (win) { tttFinish(win); return; }
     if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; }
-    tttBusy = false;
-    renderTTT();
+    tttBusy = false; renderTTT();
 }
 function tttRandomMove() {
     const empty = tttBoardArr.map((v,i)=>v?null:i).filter(v=>v!=null);
@@ -1253,9 +1216,7 @@ function tttHeuristicMove() {
     for (const who of [tttAI, tttHuman]) {
         for (let i=0;i<9;i++) {
             if (!tttBoardArr[i]) {
-                tttBoardArr[i] = who;
-                const w = tttWinner(tttBoardArr);
-                tttBoardArr[i] = '';
+                tttBoardArr[i] = who; const w = tttWinner(tttBoardArr); tttBoardArr[i] = '';
                 if (w === who) return i;
             }
         }
@@ -1267,9 +1228,7 @@ function tttBestMove() {
     let bestScore = -Infinity, best = null;
     for (let i=0;i<9;i++) {
         if (!tttBoardArr[i]) {
-            tttBoardArr[i] = tttAI;
-            const score = tttMinimax(tttBoardArr, false);
-            tttBoardArr[i] = '';
+            tttBoardArr[i] = tttAI; const score = tttMinimax(tttBoardArr, false); tttBoardArr[i] = '';
             if (score > bestScore) { bestScore = score; best = i; }
         }
     }
@@ -1318,9 +1277,7 @@ function startPong() {
                 <button class="control-btn" id="pongBtnUp" onpointerdown="setPongKey('up',true)" onpointerup="setPongKey('up',false)" onpointercancel="setPongKey('up',false)" onpointerleave="setPongKey('up',false)">↑</button>
                 <button class="control-btn" id="pongBtnDown" onpointerdown="setPongKey('down',true)" onpointerup="setPongKey('down',false)" onpointercancel="setPongKey('down',false)" onpointerleave="setPongKey('down',false)">↓</button>
             </div>
-            <div class="controls">
-                <button class="btn secondary" id="pongInvertBtn" onclick="togglePongInvert()">Управление: обычное</button>
-            </div>
+            <div class="controls"><button class="btn secondary" id="pongInvertBtn" onclick="togglePongInvert()">Управление: обычное</button></div>
             <button class="btn" onclick="startPong()">Начать заново</button>
         </div>`;
     pongCanvas = $('pongCanvas'); pongCtx = pongCanvas.getContext('2d');
@@ -1337,29 +1294,22 @@ function startPong() {
 function updatePongInvertBtn() {
     const btn = $('pongInvertBtn');
     if (btn) btn.textContent = pongInvert ? 'Управление: инвертированное' : 'Управление: обычное';
-    const upBtn = $('pongBtnUp');
-    const downBtn = $('pongBtnDown');
+    const upBtn = $('pongBtnUp'); const downBtn = $('pongBtnDown');
     if (upBtn) upBtn.textContent = pongInvert ? '↓' : '↑';
     if (downBtn) downBtn.textContent = pongInvert ? '↑' : '↓';
 }
 function togglePongInvert() {
     pongInvert = !pongInvert;
     try { localStorage.setItem('flade-pong-invert', pongInvert ? '1' : '0'); } catch(e){}
-    pongKeys = {};
-    updatePongInvertBtn();
-    Sound.click();
+    pongKeys = {}; updatePongInvertBtn(); Sound.click();
 }
 function setPongKey(k,pressed){ pongKeys[k] = pressed; }
 function pongKeyDown(e){
-    const m = pongInvert
-        ? {ArrowUp:'down',w:'down',W:'down',ArrowDown:'up',s:'up',S:'up'}
-        : {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
+    const m = pongInvert ? {ArrowUp:'down',w:'down',W:'down',ArrowDown:'up',s:'up',S:'up'} : {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
     if (m[e.key]) { e.preventDefault(); pongKeys[m[e.key]] = true; }
 }
 function pongKeyUp(e){
-    const m = pongInvert
-        ? {ArrowUp:'down',w:'down',W:'down',ArrowDown:'up',s:'up',S:'up'}
-        : {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
+    const m = pongInvert ? {ArrowUp:'down',w:'down',W:'down',ArrowDown:'up',s:'up',S:'up'} : {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
     if (m[e.key]) pongKeys[m[e.key]] = false;
 }
 function pongLoop(time) {
@@ -1423,6 +1373,9 @@ function drawPong() {
         ctx.fillText(pongPlayerScore >= PONG_MAX ? 'YOU WIN!' : 'GAME OVER', PONG_W/2, PONG_H/2);
     }
 }
+
+/* Запуск стартового экрана */
+showScreen('categories');
 </script>
 </body>
-</html>
+    </html>
