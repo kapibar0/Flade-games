@@ -217,7 +217,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
     </header>
     <section class="hero" id="hero">
         <div class="eyebrow">YOUR MINI ARCADE</div>
-        <h1>Играй. <span>Веселись.</span></h1>
+        <h1>Играй. <span>Побеждай.</span></h1>
         <p>Выбери категорию и начни играть.</p>
     </section>
     <main>
@@ -254,7 +254,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
         <h2>About Flade Games</h2>
-        <p>Flade Games — коллекция мини-игр, созданная Kap Team.</p>
+        <p>Flade Games — небольшая коллекция мини-игр, созданная Kap Team.</p>
         <p><b>Игры:</b></p>
         <ul>
             <li>Neon Snake</li>
@@ -297,11 +297,11 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
         <div class="records-list" id="recordsList"></div>
     </div>
 </div>
-<script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
 
+/* ---------- Звук ---------- */
 const Sound = (() => {
     let ctx = null, enabled = true;
     function ensure() {
@@ -327,7 +327,6 @@ const Sound = (() => {
         enable(){ enabled = true; ensure(); },
         disable(){ enabled = false; },
         toggle(){ enabled = !enabled; if (enabled) ensure(); return enabled; },
-        isEnabled(){ return enabled; },
         eat(){ beep(880,.06,'square',.06); },
         move(){ beep(300,.04,'sine',.04); },
         flip(){ beep(520,.05,'triangle',.05); },
@@ -343,22 +342,17 @@ const Sound = (() => {
         brick(){ beep(1000,.04,'triangle',.05); }
     };
 })();
-
 function toggleSound() {
     const on = Sound.toggle();
-    const btn = $('soundBtn'); if (btn) btn.textContent = on ? '🔊' : '🔇';
-    btn?.classList.toggle('active', on);
+    const btn = $('soundBtn'); if (btn) { btn.textContent = on ? '🔊' : '🔇'; btn.classList.toggle('active', on); }
     try { localStorage.setItem('flade-sound', on ? '1' : '0'); } catch(e){}
 }
 try {
-    if (localStorage.getItem('flade-sound') === '0') {
-        Sound.disable();
-        const btn = $('soundBtn'); if (btn) { btn.textContent = '🔇'; btn.classList.remove('active'); }
-    } else {
-        const btn = $('soundBtn'); if (btn) btn.classList.add('active');
-    }
+    if (localStorage.getItem('flade-sound') === '0') { Sound.disable(); const b=$('soundBtn'); if(b){b.textContent='🔇';b.classList.remove('active');} }
+    else { const b=$('soundBtn'); if(b) b.classList.add('active'); }
 } catch(e){}
 
+/* ---------- Локализация ---------- */
 const I18N = {
     ru: {
         heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Играй.', heroTitle2:'Побеждай.',
@@ -401,41 +395,34 @@ let currentLang = 'ru';
 try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru') currentLang = l; } catch(e){}
 const t = k => I18N[currentLang][k];
 
+/* ---------- Профиль ---------- */
 const PROFILE_KEY = 'flade-profile-v200';
 const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{} };
 let profile = loadProfile();
-
 function loadProfile() {
     try {
-        const saved = JSON.parse(localStorage.getItem(PROFILE_KEY));
-        if (saved && typeof saved === 'object') {
-            return {
-                nickname: typeof saved.nickname === 'string' && saved.nickname.trim() ? saved.nickname : 'Игрок',
-                gamesPlayed: Number.isFinite(saved.gamesPlayed) ? saved.gamesPlayed : 0,
-                records: saved.records && typeof saved.records === 'object' ? saved.records : {}
-            };
-        }
+        const s = JSON.parse(localStorage.getItem(PROFILE_KEY));
+        if (s && typeof s === 'object') return {
+            nickname: typeof s.nickname === 'string' && s.nickname.trim() ? s.nickname : 'Игрок',
+            gamesPlayed: Number.isFinite(s.gamesPlayed) ? s.gamesPlayed : 0,
+            records: s.records && typeof s.records === 'object' ? s.records : {}
+        };
     } catch(e){}
     return {...defaultProfile, records:{}};
 }
-function saveProfile() {
-    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch(e){}
-    updateProfileButton();
-}
+function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch(e){} updateProfileButton(); }
 function updateProfileButton() {
-    const button = $('profileButton'); if (!button) return;
+    const b = $('profileButton'); if (!b) return;
     const first = profile.nickname.trim().charAt(0).toUpperCase();
-    if (profile.nickname !== 'Игрок' && profile.nickname !== 'Player') button.innerHTML = `<span>${escapeHTML(first||'И')}</span>`;
-    else button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21c.7-4.1 3.3-6.2 7.5-6.2s6.8 2.1 7.5 6.2"></path></svg>`;
+    if (profile.nickname !== 'Игрок' && profile.nickname !== 'Player') b.innerHTML = `<span>${escapeHTML(first||'И')}</span>`;
+    else b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21c.7-4.1 3.3-6.2 7.5-6.2s6.8 2.1 7.5 6.2"></path></svg>`;
 }
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+function escapeHTML(v) { return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function openProfile(){ renderProfile(); $('profileModal').style.display='flex'; }
 function hideProfile(){ $('profileModal').style.display='none'; }
 function renderProfile() {
-    const defaultName = currentLang === 'en' ? 'Player' : 'Игрок';
-    if (!profile.nickname || profile.nickname === 'Игрок' || profile.nickname === 'Player') profile.nickname = defaultName;
+    const defName = currentLang === 'en' ? 'Player' : 'Игрок';
+    if (!profile.nickname || profile.nickname === 'Игрок' || profile.nickname === 'Player') profile.nickname = defName;
     $('profileName').textContent = profile.nickname;
     $('profileSubtitle').textContent = t('profileSub');
     $('profileAvatar').textContent = profile.nickname.trim().charAt(0).toUpperCase() || '?';
@@ -450,79 +437,53 @@ function renderProfile() {
     const h3 = document.querySelector('#profileModal h3'); if (h3) h3.textContent = t('myRecords');
     const saveBtn = document.querySelector('#profileModal .profile-edit .btn'); if (saveBtn) saveBtn.textContent = t('save');
     const h2 = document.querySelector('#profileModal h2'); if (h2) h2.textContent = t('profile');
-    const names = {snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt: currentLang==='en'?'Tic-tac-toe':'Крестики-нолики',pong: currentLang==='en'?'Pong':'Пинг понг',breakout:'Arkanoid'};
+    const names = {snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:currentLang==='en'?'Tic-tac-toe':'Крестики-нолики',pong:currentLang==='en'?'Pong':'Пинг понг',breakout:'Arkanoid'};
     const list = $('recordsList'); list.innerHTML = '';
     if (!entries.length) { list.innerHTML = `<div class="empty-records">${t('noRecords')}</div>`; return; }
     entries.sort((a,b) => {
         if (a[0]==='memory') return 1; if (b[0]==='memory') return -1;
         if (a[0]==='ttt') return 1; if (b[0]==='ttt') return -1;
         return b[1]-a[1];
-    }).forEach(([key,value]) => {
+    }).forEach(([k,v]) => {
         const row = document.createElement('div'); row.className = 'record-row';
-        const label = document.createElement('span'); const score = document.createElement('span');
-        label.textContent = names[key] || key;
-        score.textContent = key === 'memory' ? value+' '+t('moves') : (key === 'ttt' ? value+' '+t('wins') : value);
-        row.append(label,score); list.appendChild(row);
+        const l = document.createElement('span'); const s = document.createElement('span');
+        l.textContent = names[k] || k;
+        s.textContent = k === 'memory' ? v+' '+t('moves') : (k === 'ttt' ? v+' '+t('wins') : v);
+        row.append(l,s); list.appendChild(row);
     });
 }
-function saveNickname() {
-    const value = $('nicknameInput').value.trim().slice(0,20);
-    if (!value) return;
-    profile.nickname = value; saveProfile(); renderProfile();
-}
+function saveNickname() { const v = $('nicknameInput').value.trim().slice(0,20); if (!v) return; profile.nickname = v; saveProfile(); renderProfile(); }
 function registerGameLaunch(){ profile.gamesPlayed++; saveProfile(); }
-function updateRecord(game, value) {
-    const score = Math.floor(Number(value) || 0);
-    if (score <= 0) return;
-    const previous = Number(profile.records[game]) || 0;
-    if (score > previous) { profile.records[game] = score; saveProfile(); }
-}
-function updateMemoryRecord(moves) {
-    const result = Math.max(1,Math.floor(Number(moves)||0));
-    const previous = Number(profile.records.memory);
-    if (!previous || result < previous) { profile.records.memory = result; saveProfile(); }
-}
+function updateRecord(game, value) { const s = Math.floor(Number(value)||0); if (s<=0) return; const p = Number(profile.records[game])||0; if (s>p) { profile.records[game]=s; saveProfile(); } }
+function updateMemoryRecord(moves) { const r = Math.max(1,Math.floor(Number(moves)||0)); const p = Number(profile.records.memory); if (!p || r<p) { profile.records.memory=r; saveProfile(); } }
 function showAbout(){ $('aboutModal').style.display='flex'; }
 function hideAbout(){ $('aboutModal').style.display='none'; }
+
+/* ---------- Тема ---------- */
 const themeSelect = $('themeSelect');
-function setTheme(theme) {
-    document.body.dataset.theme = theme; themeSelect.value = theme;
-    try { localStorage.setItem('flade-theme-v200',theme); } catch(e){}
-}
-try {
-    const savedTheme = localStorage.getItem('flade-theme-v200');
-    if (savedTheme && ['newyear','dark','light','purple','ocean'].includes(savedTheme)) setTheme(savedTheme);
-} catch(e){}
+function setTheme(theme) { document.body.dataset.theme = theme; themeSelect.value = theme; try { localStorage.setItem('flade-theme-v200',theme); } catch(e){} }
+try { const s = localStorage.getItem('flade-theme-v200'); if (s && ['newyear','dark','light','purple','ocean'].includes(s)) setTheme(s); } catch(e){}
 themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
 
+/* ---------- Категории ---------- */
 const CATEGORIES = {
-    arcade: {
-        icon:'🕹️', titleKey:'catArcade',
-        games: [
-            {id:'snake',  emoji:'🐍', name:'Neon Snake',    descRu:'Классическая змейка в неоновом стиле.', descEn:'Classic neon snake.'},
-            {id:'flappy', emoji:'🐤', name:'Flappy Bird',   descRu:'Пролетай между трубами.', descEn:'Fly through pipes.'},
-            {id:'doodle', emoji:'🦘', name:'Doodle Jump',   descRu:'Прыгай вверх. Пружины и пропеллер помогают!', descEn:'Jump up. Springs and propellers help!'},
-            {id:'dodge',  emoji:'🪐', name:'Orbit Dodge',   descRu:'Уклоняйся от препятствий.', descEn:'Dodge obstacles.'},
-            {id:'breakout', emoji:'🧱', name:'Arkanoid',    descRu:'Разбей все блоки, не потеряв мяч. Тапни по полю для запуска.', descEn:'Break all blocks. Tap the field to launch.'}
-        ]
-    },
-    puzzle: {
-        icon:'🧩', titleKey:'catPuzzle',
-        games: [
-            {id:'2048',   emoji:'🔢', name:'2048',             descRu:'Собери плитку 2048.', descEn:'Reach the 2048 tile.'},
-            {id:'memory', emoji:'🧠', name:'Memory Match',     descRu:'Найди все пары. 4×4 / 6×6 / 8×8.', descEn:'Find all pairs. 4×4 / 6×6 / 8×8.'},
-            {id:'tetris', emoji:'🧱', name:'Tetris',           descRu:'Собирай линии.', descEn:'Clear lines.'},
-            {id:'ttt',    emoji:'❌⭕', name:'Tic-tac-toe',    descRu:'Сыграй против ИИ.', descEn:'Play vs AI.'}
-        ]
-    },
-    classic: {
-        icon:'🎯', titleKey:'catClassic',
-        games: [
-            {id:'pong', emoji:'🏓', name:'Pong', descRu:'Классика против ИИ.', descEn:'Classic vs AI.'}
-        ]
-    }
+    arcade: { icon:'🕹️', titleKey:'catArcade', games: [
+        {id:'snake',  emoji:'🐍', name:'Neon Snake',  descRu:'Классическая змейка в неоновом стиле.', descEn:'Classic neon snake.'},
+        {id:'flappy', emoji:'🐤', name:'Flappy Bird', descRu:'Пролетай между трубами.', descEn:'Fly through pipes.'},
+        {id:'doodle', emoji:'🦘', name:'Doodle Jump', descRu:'Прыгай вверх. Пружины и пропеллер помогают!', descEn:'Jump up. Springs and propellers help!'},
+        {id:'dodge',  emoji:'🪐', name:'Orbit Dodge', descRu:'Уклоняйся от препятствий.', descEn:'Dodge obstacles.'},
+        {id:'breakout',emoji:'🧱', name:'Arkanoid',   descRu:'Разбей все блоки. Тапни по полю для запуска.', descEn:'Break all blocks. Tap the field to launch.'}
+    ]},
+    puzzle: { icon:'🧩', titleKey:'catPuzzle', games: [
+        {id:'2048',   emoji:'🔢', name:'2048',            descRu:'Собери плитку 2048.', descEn:'Reach the 2048 tile.'},
+        {id:'memory', emoji:'🧠', name:'Memory Match',    descRu:'Найди все пары. 4×4 / 6×6 / 8×8.', descEn:'Find all pairs. 4×4 / 6×6 / 8×8.'},
+        {id:'tetris', emoji:'🧱', name:'Tetris',          descRu:'Собирай линии.', descEn:'Clear lines.'},
+        {id:'ttt',    emoji:'❌⭕',name:'Tic-tac-toe',    descRu:'Сыграй против ИИ.', descEn:'Play vs AI.'}
+    ]},
+    classic: { icon:'🎯', titleKey:'catClassic', games: [
+        {id:'pong', emoji:'🏓', name:'Pong', descRu:'Классика против ИИ.', descEn:'Classic vs AI.'}
+    ]}
 };
-
 let activeGameCategory = null;
 let lastOpenedCategory = null;
 
@@ -532,42 +493,26 @@ function showScreen(screen) {
     $('gamePanel').style.display        = screen === 'game'       ? 'block' : 'none';
     $('hero').style.display             = screen === 'categories' ? 'block' : 'none';
 }
-
 function openCategory(key) {
-    const cat = CATEGORIES[key];
-    if (!cat) return;
+    const cat = CATEGORIES[key]; if (!cat) return;
     lastOpenedCategory = key;
     $('categoryTitle').textContent = `${cat.icon} ${t(cat.titleKey)}`;
-    const grid = $('categoryGames');
-    grid.innerHTML = '';
-    grid.classList.remove('animate-in');
-    void grid.offsetWidth;
-    grid.classList.add('animate-in');
+    const grid = $('categoryGames'); grid.innerHTML = '';
+    grid.classList.remove('animate-in'); void grid.offsetWidth; grid.classList.add('animate-in');
     cat.games.forEach((g, idx) => {
         const card = document.createElement('article');
         card.className = 'card game-card stagger-item';
         card.style.animationDelay = (idx * 70) + 'ms';
         const desc = currentLang === 'en' ? g.descEn : g.descRu;
-        card.innerHTML = `
-            <div class="emoji">${g.emoji}</div>
-            <h2>${g.name}</h2>
-            <p>${desc}</p>
-            <button class="btn">${t('play')}</button>`;
+        card.innerHTML = `<div class="emoji">${g.emoji}</div><h2>${g.name}</h2><p>${desc}</p><button class="btn">${t('play')}</button>`;
         card.querySelector('button').onclick = () => openGame(g.id, key);
         grid.appendChild(card);
     });
     showScreen('category');
     Sound.click();
 }
-
-function backToCategories() {
-    stopCurrentGame(); activeGame = null;
-    showScreen('categories');
-    window.scrollTo({top:0,behavior:'smooth'});
-}
-
+function backToCategories() { stopCurrentGame(); activeGame = null; showScreen('categories'); window.scrollTo({top:0,behavior:'smooth'}); }
 function stopCurrentGame() { if (typeof cleanupGame === 'function') cleanupGame(); cleanupGame = null; }
-
 function openGame(id, categoryKey) {
     stopCurrentGame(); activeGame = id;
     showScreen('game');
@@ -585,29 +530,20 @@ function openGame(id, categoryKey) {
     if (id === 'breakout') startBreakout();
     window.scrollTo({top:0,behavior:'smooth'});
 }
-
-function back() {
-    stopCurrentGame(); activeGame = null;
-    if (activeGameCategory) openCategory(activeGameCategory);
-    else backToCategories();
-    window.scrollTo({top:0,behavior:'smooth'});
-}
+function back() { stopCurrentGame(); activeGame = null; if (activeGameCategory) openCategory(activeGameCategory); else backToCategories(); window.scrollTo({top:0,behavior:'smooth'}); }
 
 function applyLanguage() {
     const hero = document.querySelector('.hero');
     if (hero) {
-        const eyebrow = hero.querySelector('.eyebrow'); if (eyebrow) eyebrow.textContent = t('heroEyebrow');
-        const h1 = hero.querySelector('h1');
-        if (h1) h1.innerHTML = `${t('heroTitle1')} <span>${t('heroTitle2')}</span>`;
+        const e = hero.querySelector('.eyebrow'); if (e) e.textContent = t('heroEyebrow');
+        const h = hero.querySelector('h1'); if (h) h.innerHTML = `${t('heroTitle1')} <span>${t('heroTitle2')}</span>`;
         const p = hero.querySelector('p'); if (p) p.textContent = t('heroSub');
     }
     document.querySelectorAll('.category-card').forEach(card => {
-        const key = card.dataset.cat;
-        const cat = CATEGORIES[key];
-        const titleEl = card.querySelector('.category-title');
-        const subEl = card.querySelector('.category-sub');
-        if (titleEl) titleEl.textContent = t(cat.titleKey);
-        if (subEl) subEl.textContent = t('gamesCount')(cat.games.length);
+        const key = card.dataset.cat; const cat = CATEGORIES[key];
+        const tEl = card.querySelector('.category-title'); const sEl = card.querySelector('.category-sub');
+        if (tEl) tEl.textContent = t(cat.titleKey);
+        if (sEl) sEl.textContent = t('gamesCount')(cat.games.length);
     });
     const aboutModal = $('aboutModal');
     if (aboutModal) {
@@ -616,30 +552,30 @@ function applyLanguage() {
         if (ps[0]) ps[0].textContent = t('aboutText');
         if (ps[1]) ps[1].innerHTML = `<b>${t('aboutGames')}</b>`;
         if (ps[2]) ps[2].innerHTML = `<b>${t('version')}:</b> 2.5.5`;
-        const closeBtn = aboutModal.querySelector('.btn'); if (closeBtn) closeBtn.textContent = t('close');
+        const cBtn = aboutModal.querySelector('.btn'); if (cBtn) cBtn.textContent = t('close');
     }
     const backToCatBtn = document.querySelector('#categoryScreen .category-header .btn');
     if (backToCatBtn) backToCatBtn.textContent = t('backToCategories');
     if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') openCategory(lastOpenedCategory);
     if ($('profileModal').style.display === 'flex') renderProfile();
 }
-
 const langSelect = $('langSelect');
 if (langSelect) {
     langSelect.value = currentLang;
-    langSelect.addEventListener('change', () => {
-        currentLang = langSelect.value;
-        try { localStorage.setItem('flade-lang', currentLang); } catch(e){}
-        applyLanguage();
-    });
+    langSelect.addEventListener('change', () => { currentLang = langSelect.value; try { localStorage.setItem('flade-lang', currentLang); } catch(e){} applyLanguage(); });
 }
 updateProfileButton();
 applyLanguage();
-    /* NEON SNAKE */
+
+/* ---------- Переменные пауз ---------- */
+let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
+
+/* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
 function startSnake() {
     clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler);
+    snakePaused = false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🐍 Neon Snake</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -653,6 +589,7 @@ function startSnake() {
                 <button class="control-btn" onclick="changeSnakeDir(1,0)">→</button>
             </div>
             <button class="btn" onclick="startSnake()">${t('restart')}</button>
+            <button class="btn secondary" id="snakePauseBtn" onclick="toggleSnakePause()">${t('pause')}</button>
         </div>`;
     snakeCanvas = $('snakeCanvas'); snakeCtx = snakeCanvas.getContext('2d');
     snake = [{x:8,y:10},{x:7,y:10},{x:6,y:10}];
@@ -662,14 +599,22 @@ function startSnake() {
     cleanupGame = () => { clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler); };
     window.addEventListener('keydown',snakeKeyHandler);
 }
+function toggleSnakePause() {
+    if (snakeOver) return;
+    snakePaused = !snakePaused;
+    if (snakePaused) clearInterval(snakeInterval);
+    else snakeInterval = setInterval(stepSnake,115);
+    const b = $('snakePauseBtn'); if (b) b.textContent = snakePaused ? t('resume') : t('pause');
+}
 function snakeKeyHandler(event) {
+    if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggleSnakePause(); return; }
     const keys = {ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
     if (keys[event.key]) { event.preventDefault(); changeSnakeDir(...keys[event.key]); }
 }
 function changeSnakeDir(x,y){ if (x === -snakeDir.x && y === -snakeDir.y) return; snakeNextDir = {x,y}; }
 function placeSnakeFood(){ do { snakeFood = {x:Math.floor(Math.random()*SNAKE_SIZE),y:Math.floor(Math.random()*SNAKE_SIZE)}; } while (snake.some(p => p.x===snakeFood.x && p.y===snakeFood.y)); }
 function stepSnake() {
-    if (snakeOver) return;
+    if (snakeOver || snakePaused) return;
     snakeDir = {...snakeNextDir};
     const head = {x:(snake[0].x+snakeDir.x+SNAKE_SIZE)%SNAKE_SIZE,y:(snake[0].y+snakeDir.y+SNAKE_SIZE)%SNAKE_SIZE};
     const eating = head.x === snakeFood.x && head.y === snakeFood.y;
@@ -692,94 +637,65 @@ function drawSnake() {
     for (let i=0;i<=20;i++){ ctx.beginPath(); ctx.moveTo(i*20,0); ctx.lineTo(i*20,400); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,i*20); ctx.lineTo(400,i*20); ctx.stroke(); }
     ctx.fillStyle = '#ff647c'; ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 14;
     ctx.beginPath(); ctx.arc(snakeFood.x*20+10,snakeFood.y*20+10,7,0,Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
-    snake.forEach((part,index) => {
-        ctx.fillStyle = index===0 ? '#b5fff1' : '#42d6b7'; ctx.shadowColor = '#42d6b7'; ctx.shadowBlur = index===0 ? 13 : 7;
-        ctx.beginPath(); ctx.roundRect(part.x*20+2,part.y*20+2,16,16,5); ctx.fill();
-    });
+    snake.forEach((part,index) => { ctx.fillStyle = index===0?'#b5fff1':'#42d6b7'; ctx.shadowColor='#42d6b7'; ctx.shadowBlur=index===0?13:7; ctx.beginPath(); ctx.roundRect(part.x*20+2,part.y*20+2,16,16,5); ctx.fill(); });
     ctx.shadowBlur = 0;
+    if (snakePaused && !snakeOver) { ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,400,400); ctx.fillStyle='white'; ctx.font='bold 27px Arial'; ctx.textAlign='center'; ctx.fillText(t('pause').toUpperCase(),200,200); }
     if (snakeOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,400,400); ctx.fillStyle='white'; ctx.font='bold 27px Arial'; ctx.textAlign='center'; ctx.fillText('GAME OVER',200,190); }
 }
 
-/* 2048 */
+/* ---------- 2048 ---------- */
 let grid2048=[], score2048=0, gameOver2048=false;
 function start2048() {
-    window.removeEventListener('keydown',key2048);
+    window.removeEventListener('keydown',key2048); grid2048Paused = false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🔢 2048</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
             <p>${t('score')}: <b class="score" id="score2048">0</b></p>
             <div class="board2048" id="board2048"></div>
             <div class="controls"><button class="control-btn" onclick="move2048('up')">↑</button></div>
-            <div class="controls">
-                <button class="control-btn" onclick="move2048('left')">←</button>
-                <button class="control-btn" onclick="move2048('down')">↓</button>
-                <button class="control-btn" onclick="move2048('right')">→</button>
-            </div>
+            <div class="controls"><button class="control-btn" onclick="move2048('left')">←</button><button class="control-btn" onclick="move2048('down')">↓</button><button class="control-btn" onclick="move2048('right')">→</button></div>
             <p class="hint" id="hint2048">Используй стрелки на клавиатуре или кнопки.</p>
             <button class="btn" onclick="start2048()">${t('newGame')}</button>
+            <button class="btn secondary" id="2048PauseBtn" onclick="toggle2048Pause()">${t('pause')}</button>
         </div>`;
     grid2048 = Array.from({length:4},()=>[0,0,0,0]); score2048 = 0; gameOver2048 = false;
     addTile2048(); addTile2048(); render2048();
     cleanupGame = () => window.removeEventListener('keydown',key2048);
     window.addEventListener('keydown',key2048);
 }
-function addTile2048() {
-    const empty = [];
-    for (let r=0;r<4;r++) for (let c=0;c<4;c++) if (grid2048[r][c]===0) empty.push([r,c]);
-    if (!empty.length) return;
-    const [r,c] = empty[Math.floor(Math.random()*empty.length)];
-    grid2048[r][c] = Math.random() < .9 ? 2 : 4;
-}
-function render2048() {
-    const board = $('board2048'); if (!board) return;
-    board.innerHTML = '';
-    grid2048.flat().forEach(value => {
-        const tile = document.createElement('div'); tile.className = 'tile2048'; tile.textContent = value||''; if (value) tile.dataset.v = value; board.appendChild(tile);
-    });
-    $('score2048').textContent = score2048;
-}
+function toggle2048Pause() { grid2048Paused = !grid2048Paused; const b=$('2048PauseBtn'); if (b) b.textContent = grid2048Paused ? t('resume') : t('pause'); }
+function addTile2048() { const e=[]; for(let r=0;r<4;r++)for(let c=0;c<4;c++) if(grid2048[r][c]===0) e.push([r,c]); if(!e.length)return; const [r,c]=e[Math.floor(Math.random()*e.length)]; grid2048[r][c]=Math.random()<.9?2:4; }
+function render2048() { const b=$('board2048'); if(!b)return; b.innerHTML=''; grid2048.flat().forEach(v=>{ const tile=document.createElement('div'); tile.className='tile2048'; tile.textContent=v||''; if(v)tile.dataset.v=v; b.appendChild(tile); }); $('score2048').textContent = score2048; }
 function key2048(event) {
+    if (event.key==='p'||event.key==='P'||event.key==='Escape') { event.preventDefault(); toggle2048Pause(); return; }
     const map = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
     if (map[event.key]) { event.preventDefault(); move2048(map[event.key]); }
 }
-function move2048(direction) {
-    if (gameOver2048) return;
-    const old = JSON.stringify(grid2048); let merged = false;
+function move2048(dir) {
+    if (gameOver2048 || grid2048Paused) return;
+    const old = JSON.stringify(grid2048); let merged=false;
     for (let i=0;i<4;i++) {
-        let line = [];
-        for (let j=0;j<4;j++) line.push(direction==='left'||direction==='right' ? grid2048[i][j] : grid2048[j][i]);
-        if (direction==='right'||direction==='down') line.reverse();
-        line = line.filter(v => v !== 0);
-        for (let j=0;j<line.length-1;j++) {
-            if (line[j]===line[j+1]) { line[j]*=2; score2048+=line[j]; line.splice(j+1,1); merged = true; }
-        }
+        let line=[]; for(let j=0;j<4;j++) line.push(dir==='left'||dir==='right'?grid2048[i][j]:grid2048[j][i]);
+        if (dir==='right'||dir==='down') line.reverse();
+        line = line.filter(v => v!==0);
+        for (let j=0;j<line.length-1;j++) if (line[j]===line[j+1]) { line[j]*=2; score2048+=line[j]; line.splice(j+1,1); merged=true; }
         while (line.length<4) line.push(0);
-        if (direction==='right'||direction==='down') line.reverse();
-        for (let j=0;j<4;j++) {
-            if (direction==='left'||direction==='right') grid2048[i][j] = line[j]; else grid2048[j][i] = line[j];
-        }
+        if (dir==='right'||dir==='down') line.reverse();
+        for (let j=0;j<4;j++) { if (dir==='left'||dir==='right') grid2048[i][j]=line[j]; else grid2048[j][i]=line[j]; }
     }
     if (old !== JSON.stringify(grid2048)) {
-        addTile2048(); render2048();
-        if (merged) Sound.score();
+        addTile2048(); render2048(); if (merged) Sound.score();
         if (grid2048.flat().includes(2048)) { $('hint2048').textContent = 'Победа! 2048!'; updateRecord('2048',score2048); }
         else if (is2048GameOver()) { gameOver2048 = true; $('hint2048').textContent = t('gameOver')+': '+score2048; updateRecord('2048',score2048); Sound.gameover(); }
     }
 }
-function is2048GameOver() {
-    for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
-        if (grid2048[r][c]===0) return false;
-        if (r<3 && grid2048[r][c]===grid2048[r+1][c]) return false;
-        if (c<3 && grid2048[r][c]===grid2048[r][c+1]) return false;
-    }
-    return true;
-}
+function is2048GameOver() { for(let r=0;r<4;r++)for(let c=0;c<4;c++){ if(grid2048[r][c]===0)return false; if(r<3&&grid2048[r][c]===grid2048[r+1][c])return false; if(c<3&&grid2048[r][c]===grid2048[r][c+1])return false; } return true; }
 
-/* MEMORY */
+/* ---------- MEMORY ---------- */
 const memoryEmojis = ['🚀','🐱','🎮','🌙','🍕','⚽','🎧','⭐','🦊','🍀','🎸','🌈','🐼','🍉','🏀','🛸','🦄','🍩','🎲','🌻','🐸','🧩','🍓','🚲','🐙','🎯','🪁','🦋','🥝','🎹','🌍','🧸'];
 let memoryDeck=[], memoryOpen=[], memoryMoves=0, memoryMatched=0, memorySeconds=0, memoryTimer=null, memoryFlipTimeout=null, memoryLock=false, memoryStarted=false, memoryPairsTotal=8, memoryLevel=4;
 function startMemory(level=4) {
-    stopMemory(); memoryLevel = [4,6,8].includes(level) ? level : 4; memoryPairsTotal = memoryLevel*memoryLevel/2;
+    stopMemory(); memoryLevel=[4,6,8].includes(level)?level:4; memoryPairsTotal=memoryLevel*memoryLevel/2; memoryPaused = false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🧠 Memory Match</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -796,55 +712,47 @@ function startMemory(level=4) {
             <div class="memory-board level-${memoryLevel}" id="memoryBoard"></div>
             <p class="hint" id="memoryHint">${currentLang==='en'?'Find all '+memoryPairsTotal+' pairs':'Найди все '+memoryPairsTotal+' пар'}</p>
             <button class="btn" onclick="startMemory(${memoryLevel})">${t('newGame')}</button>
+            <button class="btn secondary" id="memoryPauseBtn" onclick="toggleMemoryPause()">${t('pause')}</button>
         </div>`;
-    memoryDeck = memoryEmojis.slice(0,memoryPairsTotal); memoryDeck = [...memoryDeck,...memoryDeck].sort(() => Math.random()-.5);
-    memoryOpen = []; memoryMoves = 0; memoryMatched = 0; memorySeconds = 0; memoryLock = false; memoryStarted = false;
+    memoryDeck = memoryEmojis.slice(0,memoryPairsTotal); memoryDeck = [...memoryDeck,...memoryDeck].sort(()=>Math.random()-.5);
+    memoryOpen=[]; memoryMoves=0; memoryMatched=0; memorySeconds=0; memoryLock=false; memoryStarted=false;
     renderMemory(); cleanupGame = stopMemory;
 }
-function renderMemory() {
-    const board = $('memoryBoard'); if (!board) return;
-    board.innerHTML = '';
-    memoryDeck.forEach((emoji,index) => {
-        const card = document.createElement('button');
-        card.className = 'memory-card'; card.type = 'button'; card.textContent = '?';
-        card.addEventListener('click', () => flipMemoryCard(index,card));
-        board.appendChild(card);
-    });
+function toggleMemoryPause() {
+    memoryPaused = !memoryPaused;
+    if (memoryPaused) clearInterval(memoryTimer);
+    else if (memoryStarted) { memoryTimer = setInterval(() => { memorySeconds++; const tt = $('memoryTime'); if (tt) tt.textContent = String(Math.floor(memorySeconds/60)).padStart(2,'0')+':'+String(memorySeconds%60).padStart(2,'0'); },1000); }
+    const b = $('memoryPauseBtn'); if (b) b.textContent = memoryPaused ? t('resume') : t('pause');
 }
+function renderMemory() { const board=$('memoryBoard'); if(!board)return; board.innerHTML=''; memoryDeck.forEach((emoji,index)=>{ const c=document.createElement('button'); c.className='memory-card'; c.type='button'; c.textContent='?'; c.addEventListener('click',()=>flipMemoryCard(index,c)); board.appendChild(c); }); }
 function flipMemoryCard(index,card) {
-    if (memoryLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
-    if (!memoryStarted) {
-        memoryStarted = true;
-        memoryTimer = setInterval(() => {
-            memorySeconds++;
-            const time = $('memoryTime');
-            if (time) time.textContent = String(Math.floor(memorySeconds/60)).padStart(2,'0')+':'+String(memorySeconds%60).padStart(2,'0');
-        },1000);
-    }
+    if (memoryPaused || memoryLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+    if (!memoryStarted) { memoryStarted = true; memoryTimer = setInterval(() => { memorySeconds++; const tt=$('memoryTime'); if (tt) tt.textContent = String(Math.floor(memorySeconds/60)).padStart(2,'0')+':'+String(memorySeconds%60).padStart(2,'0'); },1000); }
     card.classList.add('flipped'); card.textContent = memoryDeck[index]; Sound.flip();
     memoryOpen.push({index,card});
     if (memoryOpen.length < 2) return;
     memoryMoves++; $('memoryMoves').textContent = memoryMoves;
     const first = memoryOpen[0], second = memoryOpen[1];
     if (memoryDeck[first.index] === memoryDeck[second.index]) {
-        first.card.classList.add('matched'); second.card.classList.add('matched'); first.card.disabled = true; second.card.disabled = true;
-        memoryMatched++; $('memoryPairs').textContent = memoryMatched+'/'+memoryPairsTotal; Sound.match(); memoryOpen = [];
+        first.card.classList.add('matched'); second.card.classList.add('matched'); first.card.disabled=true; second.card.disabled=true;
+        memoryMatched++; $('memoryPairs').textContent = memoryMatched+'/'+memoryPairsTotal; Sound.match(); memoryOpen=[];
         if (memoryMatched === memoryPairsTotal) { clearInterval(memoryTimer); $('memoryHint').textContent = 'Win! '+memoryMoves+' '+t('moves'); updateMemoryRecord(memoryMoves); Sound.score(); }
     } else {
         memoryLock = true;
         memoryFlipTimeout = setTimeout(() => {
             first.card.classList.remove('flipped'); second.card.classList.remove('flipped');
-            first.card.textContent = '?'; second.card.textContent = '?';
-            memoryOpen = []; memoryLock = false; memoryFlipTimeout = null;
+            first.card.textContent='?'; second.card.textContent='?';
+            memoryOpen=[]; memoryLock=false; memoryFlipTimeout=null;
         },750);
     }
 }
-function stopMemory(){ clearInterval(memoryTimer); memoryTimer = null; clearTimeout(memoryFlipTimeout); memoryFlipTimeout = null; memoryOpen = []; memoryLock = false; }
+function stopMemory(){ clearInterval(memoryTimer); memoryTimer=null; clearTimeout(memoryFlipTimeout); memoryFlipTimeout=null; memoryOpen=[]; memoryLock=false; }
 
-/* ORBIT DODGE */
+/* ---------- ORBIT DODGE ---------- */
 let dodgeCanvas=null, dodgeCtx=null, dodgeAnimation=null, dodgeLastTime=0, dodgePlayer={x:250,y:350}, dodgeObstacles=[], dodgeScore=0, dodgeOver=false, dodgeKeys={}, dodgeSpawn=0;
 function startDodge() {
     cancelAnimationFrame(dodgeAnimation); window.removeEventListener('keydown',dodgeKeyDown); window.removeEventListener('keyup',dodgeKeyUp);
+    dodgePaused = false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🪐 Orbit Dodge</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -856,19 +764,32 @@ function startDodge() {
                 <button class="control-btn" onpointerdown="setDodgeDirection('right',true)" onpointerup="setDodgeDirection('right',false)" onpointercancel="setDodgeDirection('right',false)" onpointerleave="setDodgeDirection('right',false)">→</button>
             </div>
             <button class="btn" onclick="startDodge()">${t('restart')}</button>
+            <button class="btn secondary" id="dodgePauseBtn" onclick="toggleDodgePause()">${t('pause')}</button>
         </div>`;
     dodgeCanvas = $('dodgeCanvas'); dodgeCtx = dodgeCanvas.getContext('2d');
-    dodgePlayer = {x:300,y:350}; dodgeObstacles = []; dodgeScore = 0; dodgeOver = false; dodgeSpawn = 0; dodgeLastTime = 0; dodgeKeys = {};
+    dodgePlayer = {x:300,y:350}; dodgeObstacles=[]; dodgeScore=0; dodgeOver=false; dodgeSpawn=0; dodgeLastTime=0; dodgeKeys={};
     $('dodgeScore').textContent = 0;
-    cleanupGame = () => { cancelAnimationFrame(dodgeAnimation); window.removeEventListener('keydown',dodgeKeyDown); window.removeEventListener('keyup',dodgeKeyUp); dodgeKeys = {}; };
+    cleanupGame = () => { cancelAnimationFrame(dodgeAnimation); window.removeEventListener('keydown',dodgeKeyDown); window.removeEventListener('keyup',dodgeKeyUp); dodgeKeys={}; };
     window.addEventListener('keydown',dodgeKeyDown); window.addEventListener('keyup',dodgeKeyUp);
     dodgeAnimation = requestAnimationFrame(dodgeLoop);
 }
+function toggleDodgePause() {
+    if (dodgeOver) return;
+    dodgePaused = !dodgePaused;
+    if (dodgePaused) cancelAnimationFrame(dodgeAnimation);
+    else { dodgeLastTime = 0; dodgeAnimation = requestAnimationFrame(dodgeLoop); }
+    const b = $('dodgePauseBtn'); if (b) b.textContent = dodgePaused ? t('resume') : t('pause');
+    drawDodge();
+}
 function setDodgeDirection(direction,pressed){ dodgeKeys[direction] = pressed; }
-function dodgeKeyDown(event){ const map = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (map[event.key]) { event.preventDefault(); dodgeKeys[map[event.key]] = true; } }
+function dodgeKeyDown(event){
+    if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggleDodgePause(); return; }
+    const map = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
+    if (map[event.key]) { event.preventDefault(); dodgeKeys[map[event.key]] = true; }
+}
 function dodgeKeyUp(event){ const map = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (map[event.key]) dodgeKeys[map[event.key]] = false; }
 function dodgeLoop(time) {
-    if (activeGame !== 'dodge' || dodgeOver) return;
+    if (activeGame !== 'dodge' || dodgeOver || dodgePaused) return;
     if (!dodgeLastTime) dodgeLastTime = time;
     const delta = Math.min((time-dodgeLastTime)/16.67,2); dodgeLastTime = time;
     updateDodge(delta); drawDodge(); dodgeAnimation = requestAnimationFrame(dodgeLoop);
@@ -885,25 +806,27 @@ function updateDodge(delta) {
     dodgeScore += delta*.08; $('dodgeScore').textContent = Math.floor(dodgeScore);
     for (const o of dodgeObstacles) {
         const dx = dodgePlayer.x-o.x, dy = dodgePlayer.y-o.y;
-        if (Math.sqrt(dx*dx+dy*dy) < o.r+10) { dodgeOver = true; $('dodgeHint').textContent = t('gameOver')+': '+Math.floor(dodgeScore); updateRecord('dodge',Math.floor(dodgeScore)); Sound.gameover(); break; }
+        if (Math.sqrt(dx*dx+dy*dy) < o.r+10) { dodgeOver=true; $('dodgeHint').textContent = t('gameOver')+': '+Math.floor(dodgeScore); updateRecord('dodge',Math.floor(dodgeScore)); Sound.gameover(); break; }
     }
 }
 function drawDodge() {
     const ctx = dodgeCtx; ctx.clearRect(0,0,600,400);
     ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(0,0,600,400);
-    for (let i=0;i<45;i++){ ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect((i*97)%600,(i*53)%400,2,2); }
-    dodgeObstacles.forEach(o => { ctx.beginPath(); ctx.fillStyle = '#ff647c'; ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 12; ctx.arc(o.x,o.y,o.r,0,Math.PI*2); ctx.fill(); });
+    for (let i=0;i<45;i++){ ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fillRect((i*97)%600,(i*53)%400,2,2); }
+    dodgeObstacles.forEach(o => { ctx.beginPath(); ctx.fillStyle='#ff647c'; ctx.shadowColor='#ff647c'; ctx.shadowBlur=12; ctx.arc(o.x,o.y,o.r,0,Math.PI*2); ctx.fill(); });
     ctx.shadowBlur = 0;
-    ctx.beginPath(); ctx.fillStyle = '#63e5d0'; ctx.shadowColor = '#63e5d0'; ctx.shadowBlur = 16;
-    ctx.moveTo(dodgePlayer.x,dodgePlayer.y-13); ctx.lineTo(dodgePlayer.x-11,dodgePlayer.y+11); ctx.lineTo(dodgePlayer.x+11,dodgePlayer.y+11); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
-    if (dodgeOver) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0,0,600,400); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial'; ctx.fillText('GAME OVER',300,190); ctx.font = '17px Arial'; ctx.fillText(t('score')+': '+Math.floor(dodgeScore),300,225); }
+    ctx.beginPath(); ctx.fillStyle='#63e5d0'; ctx.shadowColor='#63e5d0'; ctx.shadowBlur=16;
+    ctx.moveTo(dodgePlayer.x,dodgePlayer.y-13); ctx.lineTo(dodgePlayer.x-11,dodgePlayer.y+11); ctx.lineTo(dodgePlayer.x+11,dodgePlayer.y+11); ctx.closePath(); ctx.fill(); ctx.shadowBlur=0;
+    if (dodgePaused && !dodgeOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,600,400); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 28px Arial'; ctx.fillText(t('pause').toUpperCase(),300,190); }
+    if (dodgeOver) { ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,600,400); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 30px Arial'; ctx.fillText('GAME OVER',300,190); ctx.font='17px Arial'; ctx.fillText(t('score')+': '+Math.floor(dodgeScore),300,225); }
 }
 
-/* FLAPPY */
+/* ---------- FLAPPY ---------- */
 let flappyCanvas=null, flappyCtx=null, flappyAnimation=null, flappyLastTime=0, flappyBird={x:95,y:170,velocity:0}, flappyPipes=[], flappyScore=0, flappyStarted=false, flappyOver=false, flappySpawn=0;
 const FLAPPY_GRAVITY=.26, FLAPPY_FLAP=-5.2;
 function startFlappy() {
     cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler);
+    flappyPaused = false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🐤 Flappy Bird</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -912,22 +835,34 @@ function startFlappy() {
             <p class="hint" id="flappyHint">${currentLang==='en'?'Tap, click or press Space to start.':'Нажми на экран, кнопку или пробел.'}</p>
             <div class="controls"><button class="btn" onclick="flappyAction()">${currentLang==='en'?'Flap!':'Взмах!'}</button></div>
             <button class="btn secondary" onclick="startFlappy()">${t('restart')}</button>
+            <button class="btn secondary" id="flappyPauseBtn" onclick="toggleFlappyPause()">${t('pause')}</button>
         </div>`;
     flappyCanvas = $('flappyCanvas'); flappyCtx = flappyCanvas.getContext('2d');
-    flappyBird = {x:95,y:150,velocity:0}; flappyPipes = []; flappyScore = 0; flappyStarted = false; flappyOver = false; flappySpawn = 0; flappyLastTime = 0;
+    flappyBird = {x:95,y:150,velocity:0}; flappyPipes=[]; flappyScore=0; flappyStarted=false; flappyOver=false; flappySpawn=0; flappyLastTime=0;
     flappyCanvas.addEventListener('pointerdown',flappyPointerHandler);
     cleanupGame = () => { cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler); if (flappyCanvas) flappyCanvas.removeEventListener('pointerdown',flappyPointerHandler); };
     window.addEventListener('keydown',flappyKeyHandler); drawFlappy();
 }
+function toggleFlappyPause() {
+    if (flappyOver) return;
+    flappyPaused = !flappyPaused;
+    if (flappyPaused) cancelAnimationFrame(flappyAnimation);
+    else if (flappyStarted) { flappyLastTime = 0; flappyAnimation = requestAnimationFrame(flappyLoop); }
+    const b = $('flappyPauseBtn'); if (b) b.textContent = flappyPaused ? t('resume') : t('pause');
+    drawFlappy();
+}
 function flappyPointerHandler(event){ event.preventDefault(); flappyAction(); }
-function flappyKeyHandler(event){ if (event.code==='Space'||event.key==='ArrowUp') { event.preventDefault(); if (activeGame==='flappy') flappyAction(); } }
+function flappyKeyHandler(event){
+    if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggleFlappyPause(); return; }
+    if (event.code==='Space'||event.key==='ArrowUp') { event.preventDefault(); if (activeGame==='flappy') flappyAction(); }
+}
 function flappyAction() {
-    if (activeGame !== 'flappy' || flappyOver) return;
-    if (!flappyStarted) { flappyStarted = true; flappyLastTime = 0; flappyAnimation = requestAnimationFrame(flappyLoop); }
+    if (activeGame !== 'flappy' || flappyOver || flappyPaused) return;
+    if (!flappyStarted) { flappyStarted=true; flappyLastTime=0; flappyAnimation = requestAnimationFrame(flappyLoop); }
     flappyBird.velocity = FLAPPY_FLAP; Sound.flap();
 }
 function flappyLoop(time) {
-    if (activeGame !== 'flappy' || flappyOver) return;
+    if (activeGame !== 'flappy' || flappyOver || flappyPaused) return;
     if (!flappyLastTime) flappyLastTime = time;
     const delta = Math.min((time-flappyLastTime)/16.67,1.6); flappyLastTime = time;
     updateFlappy(delta); drawFlappy(); if (!flappyOver) flappyAnimation = requestAnimationFrame(flappyLoop);
@@ -935,55 +870,45 @@ function flappyLoop(time) {
 function updateFlappy(delta) {
     flappyBird.velocity += FLAPPY_GRAVITY*delta; flappyBird.y += flappyBird.velocity*delta;
     flappySpawn += delta;
-    if (flappySpawn > 110) { flappySpawn = 0; const gap = 140; const top = 35+Math.random()*105; flappyPipes.push({x:500,top,gap,passed:false}); }
-    flappyPipes.forEach(p => p.x -= 2.2*delta);
-    flappyPipes = flappyPipes.filter(p => p.x > -65);
+    if (flappySpawn > 110) { flappySpawn=0; const gap=140; const top=35+Math.random()*105; flappyPipes.push({x:500,top,gap,passed:false}); }
+    flappyPipes.forEach(p => p.x -= 2.2*delta); flappyPipes = flappyPipes.filter(p => p.x > -65);
     for (const p of flappyPipes) {
-        if (!p.passed && p.x+55 < flappyBird.x) { p.passed = true; flappyScore++; $('flappyScore').textContent = flappyScore; Sound.score(); }
-        const withinX = flappyBird.x+13 > p.x && flappyBird.x-13 < p.x+55;
-        const outsideGap = flappyBird.y-11 < p.top || flappyBird.y+11 > p.top+p.gap;
-        if (withinX && outsideGap) endFlappy();
+        if (!p.passed && p.x+55 < flappyBird.x) { p.passed=true; flappyScore++; $('flappyScore').textContent = flappyScore; Sound.score(); }
+        const wX = flappyBird.x+13 > p.x && flappyBird.x-13 < p.x+55;
+        const oG = flappyBird.y-11 < p.top || flappyBird.y+11 > p.top+p.gap;
+        if (wX && oG) endFlappy();
     }
     if (flappyBird.y < 0 || flappyBird.y > 300) endFlappy();
 }
-function endFlappy() {
-    if (flappyOver) return;
-    flappyOver = true; $('flappyHint').textContent = t('gameOver')+': '+flappyScore;
-    updateRecord('flappy',flappyScore); $('flappyBest').textContent = profile.records.flappy||0; Sound.gameover(); cancelAnimationFrame(flappyAnimation);
-}
+function endFlappy() { if (flappyOver) return; flappyOver=true; $('flappyHint').textContent = t('gameOver')+': '+flappyScore; updateRecord('flappy',flappyScore); $('flappyBest').textContent = profile.records.flappy||0; Sound.gameover(); cancelAnimationFrame(flappyAnimation); }
 function drawFlappy() {
     const ctx = flappyCtx; ctx.clearRect(0,0,480,300);
     const sky = ctx.createLinearGradient(0,0,0,300); sky.addColorStop(0,'#83d8f5'); sky.addColorStop(1,'#d7f4ff');
     ctx.fillStyle = sky; ctx.fillRect(0,0,480,300);
-    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.fillStyle='rgba(255,255,255,.75)';
     [[65,55],[220,90],[390,45]].forEach(([x,y]) => { ctx.beginPath(); ctx.arc(x,y,17,0,Math.PI*2); ctx.arc(x+18,y+4,13,0,Math.PI*2); ctx.arc(x-16,y+7,12,0,Math.PI*2); ctx.fill(); });
-    flappyPipes.forEach(p => {
-        ctx.fillStyle = '#36a85b'; ctx.fillRect(p.x,0,55,p.top-8); ctx.fillRect(p.x-5,p.top-8,65,8);
-        ctx.fillRect(p.x,p.top+p.gap+8,55,300-(p.top+p.gap+8)); ctx.fillRect(p.x-5,p.top+p.gap,65,8);
-    });
-    ctx.fillStyle = '#e6b83f'; ctx.strokeStyle = '#9b6b22'; ctx.lineWidth = 2;
+    flappyPipes.forEach(p => { ctx.fillStyle='#36a85b'; ctx.fillRect(p.x,0,55,p.top-8); ctx.fillRect(p.x-5,p.top-8,65,8); ctx.fillRect(p.x,p.top+p.gap+8,55,300-(p.top+p.gap+8)); ctx.fillRect(p.x-5,p.top+p.gap,65,8); });
+    ctx.fillStyle='#e6b83f'; ctx.strokeStyle='#9b6b22'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.ellipse(flappyBird.x,flappyBird.y,14,11,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(flappyBird.x+5,flappyBird.y-4,4,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(flappyBird.x+6,flappyBird.y-4,1.8,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#ef8b32'; ctx.beginPath(); ctx.moveTo(flappyBird.x+12,flappyBird.y); ctx.lineTo(flappyBird.x+22,flappyBird.y+3); ctx.lineTo(flappyBird.x+12,flappyBird.y+6); ctx.fill();
-    ctx.fillStyle = '#c9a45b'; ctx.fillRect(0,286,480,14);
-    if (!flappyStarted) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 23px Arial'; ctx.fillText(currentLang==='en'?'Tap to start':'Нажми, чтобы начать',240,150); }
-    if (flappyOver) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial'; ctx.fillText('GAME OVER',240,145); ctx.font = '18px Arial'; ctx.fillText(t('score')+': '+flappyScore,240,178); }
+    ctx.fillStyle='white'; ctx.beginPath(); ctx.arc(flappyBird.x+5,flappyBird.y-4,4,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#222'; ctx.beginPath(); ctx.arc(flappyBird.x+6,flappyBird.y-4,1.8,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#ef8b32'; ctx.beginPath(); ctx.moveTo(flappyBird.x+12,flappyBird.y); ctx.lineTo(flappyBird.x+22,flappyBird.y+3); ctx.lineTo(flappyBird.x+12,flappyBird.y+6); ctx.fill();
+    ctx.fillStyle='#c9a45b'; ctx.fillRect(0,286,480,14);
+    if (!flappyStarted) { ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 23px Arial'; ctx.fillText(currentLang==='en'?'Tap to start':'Нажми, чтобы начать',240,150); }
+    if (flappyPaused && !flappyOver) { ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,480,300); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 28px Arial'; ctx.fillText(t('pause').toUpperCase(),240,155); }
+    if (flappyOver) { ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 30px Arial'; ctx.fillText('GAME OVER',240,145); ctx.font='18px Arial'; ctx.fillText(t('score')+': '+flappyScore,240,178); }
 }
 
-/* TETRIS */
+/* ---------- TETRIS ---------- */
 const TETRIS_COLS=10, TETRIS_ROWS=15, TETRIS_BLOCK=24;
 const TETRIS_SHAPES = [
     {matrix:[[1,1,1,1]],color:'#55d6c2'},{matrix:[[1,1],[1,1]],color:'#f4d35e'},{matrix:[[0,1,0],[1,1,1]],color:'#b58cff'},
     {matrix:[[1,0,0],[1,1,1]],color:'#5da9ff'},{matrix:[[0,0,1],[1,1,1]],color:'#ff9f5a'},{matrix:[[0,1,1],[1,1,0]],color:'#70d68a'},{matrix:[[1,1,0],[0,1,1]],color:'#ff718b'}
 ];
 let tetrisCanvas=null, tetrisCtx=null, tetrisBoard=[], tetrisPiece=null, tetrisNext=null, tetrisScore=0, tetrisLines=0, tetrisLevel=1, tetrisOver=false, tetrisPaused=false, tetrisAnimation=null, tetrisLastTime=0, tetrisDropCounter=0;
-function randomTetrisPiece() {
-    const source = TETRIS_SHAPES[Math.floor(Math.random()*TETRIS_SHAPES.length)];
-    return {matrix:source.matrix.map(r => [...r]),color:source.color,x:Math.floor(TETRIS_COLS/2)-Math.ceil(source.matrix[0].length/2),y:0};
-}
+function randomTetrisPiece() { const s = TETRIS_SHAPES[Math.floor(Math.random()*TETRIS_SHAPES.length)]; return {matrix:s.matrix.map(r=>[...r]),color:s.color,x:Math.floor(TETRIS_COLS/2)-Math.ceil(s.matrix[0].length/2),y:0}; }
 function startTetris() {
-    cancelAnimationFrame(tetrisAnimation); window.removeEventListener('keydown',tetrisKeyHandler);
+    cancelAnimationFrame(tetrisAnimation); window.removeEventListener('keydown',tetrisKeyHandler); tetrisPaused = false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🧱 Tetris</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -1011,7 +936,7 @@ function startTetris() {
         </div>`;
     tetrisCanvas = $('tetrisCanvas'); tetrisCtx = tetrisCanvas.getContext('2d');
     tetrisBoard = Array.from({length:TETRIS_ROWS},()=>Array(TETRIS_COLS).fill(0));
-    tetrisScore = 0; tetrisLines = 0; tetrisLevel = 1; tetrisOver = false; tetrisPaused = false; tetrisLastTime = 0; tetrisDropCounter = 0;
+    tetrisScore=0; tetrisLines=0; tetrisLevel=1; tetrisOver=false; tetrisPaused=false; tetrisLastTime=0; tetrisDropCounter=0;
     tetrisPiece = randomTetrisPiece(); tetrisNext = randomTetrisPiece(); updateTetrisStats();
     cleanupGame = () => { cancelAnimationFrame(tetrisAnimation); window.removeEventListener('keydown',tetrisKeyHandler); };
     window.addEventListener('keydown',tetrisKeyHandler); tetrisAnimation = requestAnimationFrame(tetrisLoop);
@@ -1025,33 +950,25 @@ function tetrisCollides(piece,offsetX=0,offsetY=0,matrix=piece.matrix) {
     }
     return false;
 }
-function getGhostY() { let ghostY = tetrisPiece.y; while (!tetrisCollides(tetrisPiece, 0, ghostY - tetrisPiece.y + 1)) ghostY++; return ghostY; }
-function moveTetris(direction) { if (tetrisOver || tetrisPaused) return; if (!tetrisCollides(tetrisPiece,direction,0)) { tetrisPiece.x += direction; Sound.move(); } drawTetris(); }
-function rotateMatrix(matrix) { return matrix[0].map((_,i) => matrix.map(row => row[i]).reverse()); }
+function getGhostY() { let g = tetrisPiece.y; while (!tetrisCollides(tetrisPiece,0,g - tetrisPiece.y + 1)) g++; return g; }
+function moveTetris(dir) { if (tetrisOver||tetrisPaused) return; if (!tetrisCollides(tetrisPiece,dir,0)) { tetrisPiece.x += dir; Sound.move(); } drawTetris(); }
+function rotateMatrix(m) { return m[0].map((_,i)=>m.map(row=>row[i]).reverse()); }
 function rotateTetris() {
-    if (tetrisOver || tetrisPaused) return;
-    const rotated = rotateMatrix(tetrisPiece.matrix);
-    if (!tetrisCollides(tetrisPiece,0,0,rotated)) tetrisPiece.matrix = rotated;
-    else if (!tetrisCollides(tetrisPiece,-1,0,rotated)) { tetrisPiece.x--; tetrisPiece.matrix = rotated; }
-    else if (!tetrisCollides(tetrisPiece,1,0,rotated)) { tetrisPiece.x++; tetrisPiece.matrix = rotated; }
+    if (tetrisOver||tetrisPaused) return;
+    const r = rotateMatrix(tetrisPiece.matrix);
+    if (!tetrisCollides(tetrisPiece,0,0,r)) tetrisPiece.matrix = r;
+    else if (!tetrisCollides(tetrisPiece,-1,0,r)) { tetrisPiece.x--; tetrisPiece.matrix = r; }
+    else if (!tetrisCollides(tetrisPiece,1,0,r)) { tetrisPiece.x++; tetrisPiece.matrix = r; }
     Sound.move(); drawTetris();
 }
-function softDropTetris() {
-    if (tetrisOver || tetrisPaused) return;
-    if (!tetrisCollides(tetrisPiece,0,1)) { tetrisPiece.y++; tetrisScore++; Sound.move(); } else lockTetrisPiece();
-    updateTetrisStats(); drawTetris();
-}
-function hardDropTetris() {
-    if (tetrisOver || tetrisPaused) return;
-    while (!tetrisCollides(tetrisPiece,0,1)) { tetrisPiece.y++; tetrisScore += 2; }
-    lockTetrisPiece(); updateTetrisStats(); drawTetris();
-}
+function softDropTetris() { if (tetrisOver||tetrisPaused) return; if (!tetrisCollides(tetrisPiece,0,1)) { tetrisPiece.y++; tetrisScore++; Sound.move(); } else lockTetrisPiece(); updateTetrisStats(); drawTetris(); }
+function hardDropTetris() { if (tetrisOver||tetrisPaused) return; while (!tetrisCollides(tetrisPiece,0,1)) { tetrisPiece.y++; tetrisScore+=2; } lockTetrisPiece(); updateTetrisStats(); drawTetris(); }
 function lockTetrisPiece() {
-    tetrisPiece.matrix.forEach((row,y) => row.forEach((v,x) => { if (v && tetrisPiece.y+y>=0) tetrisBoard[tetrisPiece.y+y][tetrisPiece.x+x] = tetrisPiece.color; }));
+    tetrisPiece.matrix.forEach((row,y)=>row.forEach((v,x)=>{ if (v && tetrisPiece.y+y>=0) tetrisBoard[tetrisPiece.y+y][tetrisPiece.x+x] = tetrisPiece.color; }));
     clearTetrisLines();
     tetrisPiece = tetrisNext; tetrisPiece.x = Math.floor(TETRIS_COLS/2)-Math.ceil(tetrisPiece.matrix[0].length/2); tetrisPiece.y = 0;
     tetrisNext = randomTetrisPiece();
-    if (tetrisCollides(tetrisPiece)) { tetrisOver = true; $('tetrisHint').textContent = t('gameOver')+': '+tetrisScore; updateRecord('tetris',tetrisScore); Sound.gameover(); cancelAnimationFrame(tetrisAnimation); }
+    if (tetrisCollides(tetrisPiece)) { tetrisOver=true; $('tetrisHint').textContent = t('gameOver')+': '+tetrisScore; updateRecord('tetris',tetrisScore); Sound.gameover(); cancelAnimationFrame(tetrisAnimation); }
 }
 function clearTetrisLines() {
     let cleared = 0;
@@ -1060,33 +977,26 @@ function clearTetrisLines() {
     updateTetrisStats();
 }
 function updateTetrisStats() { if ($('tetrisScore')) $('tetrisScore').textContent = tetrisScore; if ($('tetrisLines')) $('tetrisLines').textContent = tetrisLines; if ($('tetrisLevel')) $('tetrisLevel').textContent = tetrisLevel; }
-function drawTetrisCell(ctx,x,y,color,size) { ctx.fillStyle = color; ctx.fillRect(x*size+1,y*size+1,size-2,size-2); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x*size+3,y*size+3,size-6,3); }
+function drawTetrisCell(ctx,x,y,color,size) { ctx.fillStyle = color; ctx.fillRect(x*size+1,y*size+1,size-2,size-2); ctx.fillStyle='rgba(255,255,255,.18)'; ctx.fillRect(x*size+3,y*size+3,size-6,3); }
 function drawTetris() {
     if (!tetrisCtx) return;
     const ctx = tetrisCtx; const H = TETRIS_ROWS*TETRIS_BLOCK;
-    ctx.clearRect(0,0,240,H); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(0,0,240,H);
-    ctx.strokeStyle = 'rgba(255,255,255,.07)';
+    ctx.clearRect(0,0,240,H); ctx.fillStyle='rgba(0,0,0,.22)'; ctx.fillRect(0,0,240,H);
+    ctx.strokeStyle='rgba(255,255,255,.07)';
     for (let x=0;x<=TETRIS_COLS;x++){ ctx.beginPath(); ctx.moveTo(x*TETRIS_BLOCK,0); ctx.lineTo(x*TETRIS_BLOCK,H); ctx.stroke(); }
     for (let y=0;y<=TETRIS_ROWS;y++){ ctx.beginPath(); ctx.moveTo(0,y*TETRIS_BLOCK); ctx.lineTo(240,y*TETRIS_BLOCK); ctx.stroke(); }
-    tetrisBoard.forEach((row,y) => row.forEach((color,x) => { if (color) drawTetrisCell(ctx,x,y,color,TETRIS_BLOCK); }));
+    tetrisBoard.forEach((row,y)=>row.forEach((c,x)=>{ if (c) drawTetrisCell(ctx,x,y,c,TETRIS_BLOCK); }));
     if (tetrisPiece) {
         if (!tetrisOver && !tetrisPaused) {
-            const ghostY = getGhostY();
-            ctx.globalAlpha = 0.5; ctx.strokeStyle = tetrisPiece.color; ctx.lineWidth = 2;
-            tetrisPiece.matrix.forEach((row,y) => row.forEach((v,x) => {
-                if (v) { const gy = ghostY + y; if (gy >= 0) ctx.strokeRect((tetrisPiece.x+x)*TETRIS_BLOCK+1, gy*TETRIS_BLOCK+1, TETRIS_BLOCK-2, TETRIS_BLOCK-2); }
-            }));
+            const g = getGhostY(); ctx.globalAlpha=.5; ctx.strokeStyle=tetrisPiece.color; ctx.lineWidth=2;
+            tetrisPiece.matrix.forEach((row,y)=>row.forEach((v,x)=>{ if (v) { const gy=g+y; if (gy>=0) ctx.strokeRect((tetrisPiece.x+x)*TETRIS_BLOCK+1,gy*TETRIS_BLOCK+1,TETRIS_BLOCK-2,TETRIS_BLOCK-2); } }));
             ctx.globalAlpha = 1;
         }
-        tetrisPiece.matrix.forEach((row,y) => row.forEach((v,x) => { if (v && tetrisPiece.y+y>=0) drawTetrisCell(ctx,tetrisPiece.x+x,tetrisPiece.y+y,tetrisPiece.color,TETRIS_BLOCK); }));
+        tetrisPiece.matrix.forEach((row,y)=>row.forEach((v,x)=>{ if (v && tetrisPiece.y+y>=0) drawTetrisCell(ctx,tetrisPiece.x+x,tetrisPiece.y+y,tetrisPiece.color,TETRIS_BLOCK); }));
     }
-    const nextCanvas = $('tetrisNext');
-    if (nextCanvas && tetrisNext) {
-        const nextCtx = nextCanvas.getContext('2d'); nextCtx.clearRect(0,0,100,100);
-        const size = 20; const ox = (5-tetrisNext.matrix[0].length)/2, oy = (5-tetrisNext.matrix.length)/2;
-        tetrisNext.matrix.forEach((row,y) => row.forEach((v,x) => { if (v) drawTetrisCell(nextCtx,ox+x,oy+y,tetrisNext.color,size); }));
-    }
-    if (tetrisPaused || tetrisOver) { ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(0,0,240,H); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 23px Arial'; ctx.fillText(tetrisOver?'GAME OVER':t('pause').toUpperCase(),120,H/2); }
+    const nc = $('tetrisNext');
+    if (nc && tetrisNext) { const nctx = nc.getContext('2d'); nctx.clearRect(0,0,100,100); const size=20; const ox=(5-tetrisNext.matrix[0].length)/2, oy=(5-tetrisNext.matrix.length)/2; tetrisNext.matrix.forEach((row,y)=>row.forEach((v,x)=>{ if (v) drawTetrisCell(nctx,ox+x,oy+y,tetrisNext.color,size); })); }
+    if (tetrisPaused || tetrisOver) { ctx.fillStyle='rgba(0,0,0,.62)'; ctx.fillRect(0,0,240,H); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='bold 23px Arial'; ctx.fillText(tetrisOver?'GAME OVER':t('pause').toUpperCase(),120,H/2); }
 }
 function tetrisLoop(time) {
     if (activeGame !== 'tetris' || tetrisOver) return;
@@ -1095,7 +1005,7 @@ function tetrisLoop(time) {
     if (!tetrisPaused) {
         tetrisDropCounter += delta;
         const interval = Math.max(90,800-(tetrisLevel-1)*65);
-        if (tetrisDropCounter > interval) { tetrisDropCounter = 0; if (!tetrisCollides(tetrisPiece,0,1)) tetrisPiece.y++; else lockTetrisPiece(); }
+        if (tetrisDropCounter > interval) { tetrisDropCounter=0; if (!tetrisCollides(tetrisPiece,0,1)) tetrisPiece.y++; else lockTetrisPiece(); }
     }
     drawTetris(); tetrisAnimation = requestAnimationFrame(tetrisLoop);
 }
@@ -1107,63 +1017,67 @@ function tetrisKeyHandler(event) {
     if (event.key==='ArrowDown') softDropTetris();
     if (event.key==='ArrowUp') rotateTetris();
     if (event.code==='Space') hardDropTetris();
-    if (event.key==='p' || event.key==='P') toggleTetrisPause();
+    if (event.key==='p'||event.key==='P'||event.key==='Escape') toggleTetrisPause();
 }
-function toggleTetrisPause() { if (tetrisOver) return; tetrisPaused = !tetrisPaused; $('tetrisPause').textContent = tetrisPaused?t('resume'):t('pause'); drawTetris(); }
+function toggleTetrisPause() { if (tetrisOver) return; tetrisPaused = !tetrisPaused; const b=$('tetrisPause'); if (b) b.textContent = tetrisPaused?t('resume'):t('pause'); drawTetris(); }
 
-/* DOODLE JUMP */
+/* ---------- DOODLE JUMP ---------- */
 let doodleCanvas=null, doodleCtx=null, doodleAnimation=null, doodleLastTime=0;
 let doodlePlayer={x:170,y:420,vx:0,vy:0,w:28,h:30}, doodlePlatforms=[], doodleCamera=0, doodleScore=0, doodleOver=false, doodleKeys={}, doodleStarted=false;
 let doodlePropeller=0;
 const DOODLE_W=340, DOODLE_H=560, DOODLE_GRAVITY=.55, DOODLE_JUMP=-13, DOODLE_MOVE=5.5;
 function startDoodle() {
     cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp);
+    doodlePaused = false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🦘 Doodle Jump</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
             <div class="game-stats"><span>${currentLang==='en'?'Height':'Высота'}: <b class="score" id="doodleScore">0</b></span></div>
             <canvas id="doodleCanvas" width="340" height="560"></canvas>
-            <p class="hint" id="doodleHint">${currentLang==='en'?'Arrows or A/D. Blue = moving, red = breaking, spring = higher jump. Catch the propeller!':'Стрелки или A/D. Синие — движущиеся, красные — ломающиеся, с пружиной — выше. Лови пропеллер!'}</p>
+            <p class="hint" id="doodleHint">${currentLang==='en'?'Arrows or A/D. Springs + propellers help!':'Стрелки или A/D. Пружины и пропеллер помогают!'}</p>
             <div class="dodge-controls">
                 <button class="control-btn" onpointerdown="setDoodleKey('left',true)" onpointerup="setDoodleKey('left',false)" onpointercancel="setDoodleKey('left',false)" onpointerleave="setDoodleKey('left',false)">←</button>
                 <button class="control-btn" onpointerdown="setDoodleKey('right',true)" onpointerup="setDoodleKey('right',false)" onpointercancel="setDoodleKey('right',false)" onpointerleave="setDoodleKey('right',false)">→</button>
             </div>
             <button class="btn" onclick="startDoodle()">${t('restart')}</button>
+            <button class="btn secondary" id="doodlePauseBtn" onclick="toggleDoodlePause()">${t('pause')}</button>
         </div>`;
     doodleCanvas = $('doodleCanvas'); doodleCtx = doodleCanvas.getContext('2d');
     doodlePlayer = {x:DOODLE_W/2-14,y:DOODLE_H-90,vx:0,vy:DOODLE_JUMP,w:28,h:30};
-    doodlePlatforms = []; doodleCamera = 0; doodleScore = 0; doodleOver = false; doodleStarted = true; doodleKeys = {}; doodleLastTime = 0; doodlePropeller = 0;
+    doodlePlatforms=[]; doodleCamera=0; doodleScore=0; doodleOver=false; doodleKeys={}; doodleLastTime=0; doodlePropeller=0;
     for (let i=0;i<10;i++) doodlePlatforms.push(makeDoodlePlatform(DOODLE_H-40-i*55));
     $('doodleScore').textContent = 0;
-    cleanupGame = () => { cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp); doodleKeys = {}; };
+    cleanupGame = () => { cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp); doodleKeys={}; };
     window.addEventListener('keydown',doodleKeyDown); window.addEventListener('keyup',doodleKeyUp);
     doodleAnimation = requestAnimationFrame(doodleLoop);
 }
+function toggleDoodlePause() {
+    if (doodleOver) return;
+    doodlePaused = !doodlePaused;
+    if (doodlePaused) cancelAnimationFrame(doodleAnimation);
+    else { doodleLastTime = 0; doodleAnimation = requestAnimationFrame(doodleLoop); }
+    const b = $('doodlePauseBtn'); if (b) b.textContent = doodlePaused ? t('resume') : t('pause');
+    drawDoodle();
+}
 function makeDoodlePlatform(y) {
-    const r = Math.random();
-    let type = 'normal', hasSpring = false, hasPropeller = false, disappearing = false;
+    const r = Math.random(); let type='normal', hasSpring=false, hasPropeller=false, disappearing=false;
     if (y < DOODLE_H - 200) {
-        if (r < 0.22) type = 'moving';
-        else if (r < 0.36) type = 'breaking';
-        else if (r < 0.46) { disappearing = true; type = 'disappearing'; }
-        if (Math.random() < 0.12) hasSpring = true;
-        if (Math.random() < 0.05) hasPropeller = true;
+        if (r<0.22) type='moving'; else if (r<0.36) type='breaking'; else if (r<0.46) { disappearing=true; type='disappearing'; }
+        if (Math.random()<0.12) hasSpring=true; if (Math.random()<0.05) hasPropeller=true;
     }
-    return {x: Math.random()*(DOODLE_W-70), y, w: 70, h: 12, type, dir: Math.random()<.5?-1:1, speed: 0.8+Math.random()*0.9, broken: false, breakTimer: 0, used: false, hasSpring, hasPropeller, propellerTaken: false};
+    return {x:Math.random()*(DOODLE_W-70), y, w:70, h:12, type, dir: Math.random()<.5?-1:1, speed:.8+Math.random()*.9, broken:false, breakTimer:0, used:false, hasSpring, hasPropeller, propellerTaken:false};
 }
 function setDoodleKey(k,pressed){ doodleKeys[k] = pressed; }
-function doodleKeyDown(e){ const m={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (m[e.key]) { e.preventDefault(); doodleKeys[m[e.key]] = true; } }
-function doodleKeyUp(e){ const m={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (m[e.key]) doodleKeys[m[e.key]] = false; }
+function doodleKeyDown(e){ if (e.key==='p'||e.key==='P'||e.key==='Escape'){ e.preventDefault(); toggleDoodlePause(); return; } const m={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (m[e.key]) { e.preventDefault(); doodleKeys[m[e.key]]=true; } }
+function doodleKeyUp(e){ const m={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (m[e.key]) doodleKeys[m[e.key]]=false; }
 function doodleLoop(time) {
-    if (activeGame !== 'doodle' || doodleOver) return;
+    if (activeGame !== 'doodle' || doodleOver || doodlePaused) return;
     if (!doodleLastTime) doodleLastTime = time;
     const delta = Math.min((time-doodleLastTime)/16.67,1.6); doodleLastTime = time;
     updateDoodle(delta); drawDoodle(); doodleAnimation = requestAnimationFrame(doodleLoop);
 }
 function updateDoodle(delta) {
-    if (doodleKeys.left) doodlePlayer.vx = -DOODLE_MOVE;
-    else if (doodleKeys.right) doodlePlayer.vx = DOODLE_MOVE;
-    else doodlePlayer.vx = 0;
+    if (doodleKeys.left) doodlePlayer.vx = -DOODLE_MOVE; else if (doodleKeys.right) doodlePlayer.vx = DOODLE_MOVE; else doodlePlayer.vx = 0;
     doodlePlayer.x += doodlePlayer.vx*delta;
     if (doodlePlayer.x < -doodlePlayer.w) doodlePlayer.x = DOODLE_W;
     if (doodlePlayer.x > DOODLE_W) doodlePlayer.x = -doodlePlayer.w;
@@ -1171,111 +1085,63 @@ function updateDoodle(delta) {
     else doodlePlayer.vy += DOODLE_GRAVITY*delta;
     doodlePlayer.y += doodlePlayer.vy*delta;
     for (const p of doodlePlatforms) {
-        if (p.type === 'moving' && !p.broken) {
-            p.x += p.dir * p.speed * delta;
-            if (p.x < 0) { p.x = 0; p.dir = 1; }
-            if (p.x + p.w > DOODLE_W) { p.x = DOODLE_W - p.w; p.dir = -1; }
-        }
+        if (p.type==='moving' && !p.broken) { p.x += p.dir*p.speed*delta; if (p.x<0){p.x=0;p.dir=1;} if (p.x+p.w>DOODLE_W){p.x=DOODLE_W-p.w;p.dir=-1;} }
         if (p.broken) p.breakTimer -= delta;
     }
     if (doodlePlayer.vy > 0 && doodlePropeller <= 0) {
         for (const p of doodlePlatforms) {
             if (p.broken || p.used) continue;
-            if (doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w &&
-                doodlePlayer.y+doodlePlayer.h > p.y && doodlePlayer.y+doodlePlayer.h < p.y+p.h+15) {
-                if (p.type === 'disappearing') { p.used = true; doodlePlayer.vy = DOODLE_JUMP; Sound.flap(); }
-                else if (p.type === 'breaking') { p.broken = true; p.breakTimer = 18; Sound.move(); }
-                else if (p.hasSpring) { doodlePlayer.vy = DOODLE_JUMP * 1.6; Sound.spring(); }
+            if (doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w && doodlePlayer.y+doodlePlayer.h > p.y && doodlePlayer.y+doodlePlayer.h < p.y+p.h+15) {
+                if (p.type==='disappearing') { p.used=true; doodlePlayer.vy = DOODLE_JUMP; Sound.flap(); }
+                else if (p.type==='breaking') { p.broken=true; p.breakTimer=18; Sound.move(); }
+                else if (p.hasSpring) { doodlePlayer.vy = DOODLE_JUMP*1.6; Sound.spring(); }
                 else { doodlePlayer.vy = DOODLE_JUMP; Sound.flap(); }
             }
         }
     }
     for (const p of doodlePlatforms) {
         if (p.hasPropeller && !p.propellerTaken && !p.broken) {
-            if (doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w &&
-                doodlePlayer.y+doodlePlayer.h > p.y-20 && doodlePlayer.y < p.y+p.h) {
+            if (doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w && doodlePlayer.y+doodlePlayer.h > p.y-20 && doodlePlayer.y < p.y+p.h) {
                 p.propellerTaken = true; doodlePropeller = 180; Sound.propeller();
             }
         }
     }
     if (doodlePlayer.y < DOODLE_H*0.35) {
         const shift = DOODLE_H*0.35 - doodlePlayer.y;
-        doodlePlayer.y += shift;
-        doodlePlatforms.forEach(p => p.y += shift);
-        doodleCamera += shift;
-        doodleScore = Math.floor(doodleCamera/10);
-        $('doodleScore').textContent = doodleScore;
+        doodlePlayer.y += shift; doodlePlatforms.forEach(p => p.y += shift); doodleCamera += shift;
+        doodleScore = Math.floor(doodleCamera/10); $('doodleScore').textContent = doodleScore;
     }
     doodlePlatforms = doodlePlatforms.filter(p => p.y < DOODLE_H+40 && !(p.broken && p.breakTimer <= 0));
-    while (doodlePlatforms.length < 10) {
-        const topY = Math.min(...doodlePlatforms.map(p => p.y), DOODLE_H);
-        doodlePlatforms.push(makeDoodlePlatform(topY-55));
-    }
-    if (doodlePlayer.y > DOODLE_H+50) {
-        doodleOver = true; updateRecord('doodle',doodleScore); Sound.gameover();
-        $('doodleHint').textContent = t('gameOver')+': '+doodleScore;
-    }
+    while (doodlePlatforms.length < 10) { const topY = Math.min(...doodlePlatforms.map(p=>p.y), DOODLE_H); doodlePlatforms.push(makeDoodlePlatform(topY-55)); }
+    if (doodlePlayer.y > DOODLE_H+50) { doodleOver=true; updateRecord('doodle',doodleScore); Sound.gameover(); $('doodleHint').textContent = t('gameOver')+': '+doodleScore; }
 }
 function drawDoodle() {
     const ctx = doodleCtx; ctx.clearRect(0,0,DOODLE_W,DOODLE_H);
     const g = ctx.createLinearGradient(0,0,0,DOODLE_H); g.addColorStop(0,'#0e2a42'); g.addColorStop(1,'#17486a');
     ctx.fillStyle = g; ctx.fillRect(0,0,DOODLE_W,DOODLE_H);
-    for (let i=0;i<30;i++){ ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect((i*73)%DOODLE_W,(i*47)%DOODLE_H,2,2); }
+    for (let i=0;i<30;i++){ ctx.fillStyle='rgba(255,255,255,.18)'; ctx.fillRect((i*73)%DOODLE_W,(i*47)%DOODLE_H,2,2); }
     doodlePlatforms.forEach(p => {
-        if (p.broken) {
-            const alpha = Math.max(0, p.breakTimer / 18);
-            ctx.globalAlpha = alpha; ctx.fillStyle = '#ff647c'; ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 10;
-            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-        } else if (p.used) {
-            ctx.globalAlpha = 0.35; ctx.fillStyle = '#c1afd9';
-            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.globalAlpha = 1;
-        } else if (p.type === 'disappearing') {
-            ctx.fillStyle = '#c1afd9'; ctx.shadowColor = '#c1afd9'; ctx.shadowBlur = 6;
-            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0;
-        } else if (p.type === 'moving') {
-            ctx.fillStyle = '#5da9ff'; ctx.shadowColor = '#5da9ff'; ctx.shadowBlur = 8;
-            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0;
-        } else if (p.type === 'breaking') {
-            ctx.fillStyle = '#ff647c'; ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 6;
-            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0;
-        } else {
-            ctx.fillStyle = '#55d6c2'; ctx.shadowColor = '#55d6c2'; ctx.shadowBlur = 8;
-            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0;
-        }
-        if (p.hasSpring && !p.broken) {
-            ctx.fillStyle = '#f4d35e'; ctx.fillRect(p.x + p.w/2 - 4, p.y - 8, 8, 8);
-            ctx.strokeStyle = '#f4d35e'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(p.x + p.w/2 - 4, p.y - 8); ctx.lineTo(p.x + p.w/2 + 4, p.y - 4); ctx.lineTo(p.x + p.w/2 - 4, p.y); ctx.stroke();
-        }
-        if (p.hasPropeller && !p.propellerTaken && !p.broken) {
-            ctx.fillStyle = '#a78bfa'; ctx.shadowColor = '#a78bfa'; ctx.shadowBlur = 10;
-            ctx.beginPath(); ctx.arc(p.x + p.w/2, p.y - 14, 7, 0, Math.PI*2); ctx.fill();
-            ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(p.x + p.w/2 - 9, p.y - 18); ctx.lineTo(p.x + p.w/2 + 9, p.y - 18); ctx.stroke();
-            ctx.shadowBlur = 0;
-        }
+        if (p.broken) { const a = Math.max(0,p.breakTimer/18); ctx.globalAlpha=a; ctx.fillStyle='#ff647c'; ctx.shadowColor='#ff647c'; ctx.shadowBlur=10; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur=0; ctx.globalAlpha=1; }
+        else if (p.used) { ctx.globalAlpha=.35; ctx.fillStyle='#c1afd9'; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.globalAlpha=1; }
+        else if (p.type==='disappearing') { ctx.fillStyle='#c1afd9'; ctx.shadowColor='#c1afd9'; ctx.shadowBlur=6; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur=0; }
+        else if (p.type==='moving') { ctx.fillStyle='#5da9ff'; ctx.shadowColor='#5da9ff'; ctx.shadowBlur=8; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur=0; }
+        else if (p.type==='breaking') { ctx.fillStyle='#ff647c'; ctx.shadowColor='#ff647c'; ctx.shadowBlur=6; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur=0; }
+        else { ctx.fillStyle='#55d6c2'; ctx.shadowColor='#55d6c2'; ctx.shadowBlur=8; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur=0; }
+        if (p.hasSpring && !p.broken) { ctx.fillStyle='#f4d35e'; ctx.fillRect(p.x+p.w/2-4,p.y-8,8,8); ctx.strokeStyle='#f4d35e'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p.x+p.w/2-4,p.y-8); ctx.lineTo(p.x+p.w/2+4,p.y-4); ctx.lineTo(p.x+p.w/2-4,p.y); ctx.stroke(); }
+        if (p.hasPropeller && !p.propellerTaken && !p.broken) { ctx.fillStyle='#a78bfa'; ctx.shadowColor='#a78bfa'; ctx.shadowBlur=10; ctx.beginPath(); ctx.arc(p.x+p.w/2,p.y-14,7,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='#a78bfa'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p.x+p.w/2-9,p.y-18); ctx.lineTo(p.x+p.w/2+9,p.y-18); ctx.stroke(); ctx.shadowBlur=0; }
     });
-    ctx.fillStyle = '#f4d35e'; ctx.shadowColor = '#f4d35e'; ctx.shadowBlur = 12;
-    ctx.beginPath(); ctx.roundRect(doodlePlayer.x,doodlePlayer.y,doodlePlayer.w,doodlePlayer.h,8); ctx.fill(); ctx.shadowBlur = 0;
-    ctx.fillStyle = '#222';
-    ctx.beginPath(); ctx.arc(doodlePlayer.x+9,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(doodlePlayer.x+19,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill();
-    if (doodlePropeller > 0) {
-        ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3;
-        const wobble = Math.sin(Date.now()/60) * 6;
-        ctx.beginPath(); ctx.moveTo(doodlePlayer.x + doodlePlayer.w/2 - 10 + wobble, doodlePlayer.y - 8); ctx.lineTo(doodlePlayer.x + doodlePlayer.w/2 + 10 - wobble, doodlePlayer.y - 8); ctx.stroke();
-    }
-    if (doodleOver) {
-        ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0,0,DOODLE_W,DOODLE_H);
-        ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 26px Arial'; ctx.fillText('GAME OVER',DOODLE_W/2,DOODLE_H/2-10);
-        ctx.font = '18px Arial'; ctx.fillText(t('score')+': '+doodleScore,DOODLE_W/2,DOODLE_H/2+22);
-    }
+    ctx.fillStyle='#f4d35e'; ctx.shadowColor='#f4d35e'; ctx.shadowBlur=12;
+    ctx.beginPath(); ctx.roundRect(doodlePlayer.x,doodlePlayer.y,doodlePlayer.w,doodlePlayer.h,8); ctx.fill(); ctx.shadowBlur=0;
+    ctx.fillStyle='#222'; ctx.beginPath(); ctx.arc(doodlePlayer.x+9,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(doodlePlayer.x+19,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill();
+    if (doodlePropeller > 0) { ctx.strokeStyle='#a78bfa'; ctx.lineWidth=3; const w = Math.sin(Date.now()/60)*6; ctx.beginPath(); ctx.moveTo(doodlePlayer.x+doodlePlayer.w/2-10+w,doodlePlayer.y-8); ctx.lineTo(doodlePlayer.x+doodlePlayer.w/2+10-w,doodlePlayer.y-8); ctx.stroke(); }
+    if (doodlePaused && !doodleOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,DOODLE_W,DOODLE_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 26px Arial'; ctx.fillText(t('pause').toUpperCase(),DOODLE_W/2,DOODLE_H/2); }
+    if (doodleOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,DOODLE_W,DOODLE_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 26px Arial'; ctx.fillText('GAME OVER',DOODLE_W/2,DOODLE_H/2-10); ctx.font='18px Arial'; ctx.fillText(t('score')+': '+doodleScore,DOODLE_W/2,DOODLE_H/2+22); }
 }
 
-/* TIC-TAC-TOE */
+/* ---------- TIC-TAC-TOE ---------- */
 let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, tttWins=0, tttBusy=false;
 function startTTT() {
-    tttBoardArr = Array(9).fill(''); tttOver = false; tttBusy = false;
+    tttBoardArr=Array(9).fill(''); tttOver=false; tttBusy=false; tttPaused = false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>❌⭕ ${currentLang==='en'?'Tic-tac-toe':'Крестики-нолики'}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -1288,80 +1154,28 @@ function startTTT() {
             <div id="tttBoard"></div>
             <p class="hint" id="tttHint">${currentLang==='en'?'Your turn!':'Твой ход!'}</p>
             <button class="btn" onclick="startTTT()">${t('newGame')}</button>
+            <button class="btn secondary" id="tttPauseBtn" onclick="toggleTTTPause()">${t('pause')}</button>
         </div>`;
     renderTTT(); cleanupGame = () => {};
 }
+function toggleTTTPause() { tttPaused = !tttPaused; const b=$('tttPauseBtn'); if (b) b.textContent = tttPaused ? t('resume') : t('pause'); }
 function setTTTLevel(level){ tttLevel = level; startTTT(); }
-function renderTTT() {
-    const board = $('tttBoard'); if (!board) return;
-    board.innerHTML = '';
-    tttBoardArr.forEach((v,i) => {
-        const cell = document.createElement('button');
-        cell.className = 'ttt-cell' + (v==='X'?' x':v==='O'?' o':'');
-        cell.textContent = v;
-        cell.disabled = !!v || tttOver || tttBusy;
-        cell.onclick = () => tttHumanMove(i);
-        board.appendChild(cell);
-    });
-}
-function tttHumanMove(i) {
-    if (tttOver || tttBusy || tttBoardArr[i]) return;
-    tttBusy = true; tttBoardArr[i] = tttHuman; Sound.click();
-    const win = tttWinner(tttBoardArr);
-    if (win) { tttFinish(win); return; }
-    if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; }
-    renderTTT(); setTimeout(tttAIMove, 320);
-}
-function tttAIMove() {
-    if (tttOver) { tttBusy = false; return; }
-    let idx;
-    if (tttLevel === 'easy') idx = tttRandomMove();
-    else if (tttLevel === 'medium') idx = tttHeuristicMove();
-    else idx = tttBestMove();
-    if (idx == null) { tttBusy = false; return; }
-    tttBoardArr[idx] = tttAI; Sound.move();
-    const win = tttWinner(tttBoardArr);
-    if (win) { tttFinish(win); return; }
-    if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; }
-    tttBusy = false; renderTTT();
-}
-function tttRandomMove() { const empty = tttBoardArr.map((v,i)=>v?null:i).filter(v=>v!=null); return empty.length ? empty[Math.floor(Math.random()*empty.length)] : null; }
-function tttHeuristicMove() {
-    for (const who of [tttAI, tttHuman]) for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i] = who; const w = tttWinner(tttBoardArr); tttBoardArr[i] = ''; if (w === who) return i; }
-    if (!tttBoardArr[4]) return 4;
-    return tttRandomMove();
-}
-function tttBestMove() {
-    let bestScore = -Infinity, best = null;
-    for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i] = tttAI; const score = tttMinimax(tttBoardArr, false); tttBoardArr[i] = ''; if (score > bestScore) { bestScore = score; best = i; } }
-    return best;
-}
-function tttMinimax(board, isMax) {
-    const w = tttWinner(board);
-    if (w === tttAI) return 10;
-    if (w === tttHuman) return -10;
-    if (board.every(Boolean)) return 0;
-    if (isMax) { let best = -Infinity; for (let i=0;i<9;i++) if (!board[i]) { board[i] = tttAI; best = Math.max(best, tttMinimax(board,false)); board[i] = ''; } return best; }
-    else { let best = Infinity; for (let i=0;i<9;i++) if (!board[i]) { board[i] = tttHuman; best = Math.min(best, tttMinimax(board,true)); board[i] = ''; } return best; }
-}
-function tttWinner(b) {
-    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    for (const [a,b2,c] of lines) if (b[a] && b[a]===b[b2] && b[a]===b[c]) return b[a];
-    return null;
-}
-function tttFinish(result) {
-    tttOver = true; tttBusy = false; renderTTT();
-    if (result === tttHuman) { $('tttHint').textContent = currentLang==='en'?'You win! 🎉':'Ты победил! 🎉'; tttWins++; updateRecord('ttt', tttWins); Sound.score(); }
-    else if (result === tttAI) { $('tttHint').textContent = currentLang==='en'?'AI wins. Try again!':'ИИ победил. Попробуй ещё!'; Sound.gameover(); }
-    else { $('tttHint').textContent = currentLang==='en'?'Draw!':'Ничья!'; Sound.flip(); }
-}
+function renderTTT() { const b = $('tttBoard'); if (!b) return; b.innerHTML=''; tttBoardArr.forEach((v,i)=>{ const c=document.createElement('button'); c.className='ttt-cell'+(v==='X'?' x':v==='O'?' o':''); c.textContent=v; c.disabled=!!v||tttOver||tttBusy; c.onclick=()=>tttHumanMove(i); b.appendChild(c); }); }
+function tttHumanMove(i) { if (tttOver||tttBusy||tttPaused||tttBoardArr[i]) return; tttBusy=true; tttBoardArr[i]=tttHuman; Sound.click(); const w = tttWinner(tttBoardArr); if (w) { tttFinish(w); return; } if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; } renderTTT(); setTimeout(tttAIMove,320); }
+function tttAIMove() { if (tttOver||tttPaused) { tttBusy=false; return; } let idx; if (tttLevel==='easy') idx=tttRandomMove(); else if (tttLevel==='medium') idx=tttHeuristicMove(); else idx=tttBestMove(); if (idx==null){tttBusy=false;return;} tttBoardArr[idx]=tttAI; Sound.move(); const w = tttWinner(tttBoardArr); if (w) { tttFinish(w); return; } if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; } tttBusy=false; renderTTT(); }
+function tttRandomMove() { const e = tttBoardArr.map((v,i)=>v?null:i).filter(v=>v!=null); return e.length ? e[Math.floor(Math.random()*e.length)] : null; }
+function tttHeuristicMove() { for (const who of [tttAI,tttHuman]) for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i]=who; const w=tttWinner(tttBoardArr); tttBoardArr[i]=''; if (w===who) return i; } if (!tttBoardArr[4]) return 4; return tttRandomMove(); }
+function tttBestMove() { let bs=-Infinity,b=null; for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i]=tttAI; const s = tttMinimax(tttBoardArr,false); tttBoardArr[i]=''; if (s>bs) { bs=s; b=i; } } return b; }
+function tttMinimax(board,isMax) { const w = tttWinner(board); if (w===tttAI) return 10; if (w===tttHuman) return -10; if (board.every(Boolean)) return 0; if (isMax) { let b=-Infinity; for(let i=0;i<9;i++) if(!board[i]){ board[i]=tttAI; b=Math.max(b,tttMinimax(board,false)); board[i]=''; } return b; } else { let b=Infinity; for(let i=0;i<9;i++) if(!board[i]){ board[i]=tttHuman; b=Math.min(b,tttMinimax(board,true)); board[i]=''; } return b; } }
+function tttWinner(b) { const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for (const [a,c,d] of L) if (b[a] && b[a]===b[c] && b[a]===b[d]) return b[a]; return null; }
+function tttFinish(r) { tttOver=true; tttBusy=false; renderTTT(); if (r===tttHuman) { $('tttHint').textContent = currentLang==='en'?'You win! 🎉':'Ты победил! 🎉'; tttWins++; updateRecord('ttt',tttWins); Sound.score(); } else if (r===tttAI) { $('tttHint').textContent = currentLang==='en'?'AI wins. Try again!':'ИИ победил. Попробуй ещё!'; Sound.gameover(); } else { $('tttHint').textContent = currentLang==='en'?'Draw!':'Ничья!'; Sound.flip(); } }
 
-/* PONG */
+/* ---------- PONG ---------- */
 let pongCanvas=null, pongCtx=null, pongAnimation=null, pongLastTime=0;
-let pongPlayer={y:150,h:70}, pongAI={y:150,h:70}, pongBall={x:280,y:180,vx:3.2,vy:2.2,r:9}, pongPlayerScore=0, pongAIScore=0, pongOver=false, pongKeys={}, pongServing=false, pongInvert=false;
+let pongPlayer={y:150,h:70}, pongAI={y:150,h:70}, pongBall={x:280,y:180,vx:3.2,vy:2.2,r:9}, pongPlayerScore=0, pongAIScore=0, pongOver=false, pongKeys={}, pongInvert=false;
 const PONG_W=560, PONG_H=360, PONG_PADDLE_W=12, PONG_MAX=7;
 function startPong() {
-    cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp);
+    cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp); pongPaused = false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🏓 ${currentLang==='en'?'Pong':'Пинг понг'}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -1374,71 +1188,59 @@ function startPong() {
             </div>
             <div class="controls"><button class="btn secondary" id="pongInvertBtn" onclick="togglePongInvert()">${currentLang==='en'?'Control: normal':'Управление: обычное'}</button></div>
             <button class="btn" onclick="startPong()">${t('restart')}</button>
+            <button class="btn secondary" id="pongPauseBtn" onclick="togglePongPause()">${t('pause')}</button>
         </div>`;
     pongCanvas = $('pongCanvas'); pongCtx = pongCanvas.getContext('2d');
-    pongPlayer = {y:PONG_H/2-35,h:70}; pongAI = {y:PONG_H/2-35,h:70};
-    pongBall = {x:PONG_W/2,y:PONG_H/2,vx:3.2,vy:2.2,r:9};
-    pongPlayerScore = 0; pongAIScore = 0; pongOver = false; pongKeys = {}; pongLastTime = 0; pongServing = false;
+    pongPlayer = {y:PONG_H/2-35,h:70}; pongAI = {y:PONG_H/2-35,h:70}; pongBall = {x:PONG_W/2,y:PONG_H/2,vx:3.2,vy:2.2,r:9};
+    pongPlayerScore=0; pongAIScore=0; pongOver=false; pongKeys={}; pongLastTime=0;
     try { pongInvert = localStorage.getItem('flade-pong-invert') === '1'; } catch(e){ pongInvert = false; }
-    $('pongPlayer').textContent = 0; $('pongAI').textContent = 0;
-    updatePongInvertBtn();
-    cleanupGame = () => { cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp); pongKeys = {}; };
+    $('pongPlayer').textContent = 0; $('pongAI').textContent = 0; updatePongInvertBtn();
+    cleanupGame = () => { cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp); pongKeys={}; };
     window.addEventListener('keydown',pongKeyDown); window.addEventListener('keyup',pongKeyUp);
     pongAnimation = requestAnimationFrame(pongLoop);
 }
+function togglePongPause() {
+    if (pongOver) return;
+    pongPaused = !pongPaused;
+    if (pongPaused) cancelAnimationFrame(pongAnimation);
+    else { pongLastTime = 0; pongAnimation = requestAnimationFrame(pongLoop); }
+    const b = $('pongPauseBtn'); if (b) b.textContent = pongPaused ? t('resume') : t('pause');
+    drawPong();
+}
 function updatePongInvertBtn() {
-    const btn = $('pongInvertBtn');
-    if (btn) btn.textContent = pongInvert ? (currentLang==='en'?'Control: inverted':'Управление: инвертированное') : (currentLang==='en'?'Control: normal':'Управление: обычное');
-    const upBtn = $('pongBtnUp'); const downBtn = $('pongBtnDown');
-    if (upBtn) upBtn.textContent = pongInvert ? '↓' : '↑';
-    if (downBtn) downBtn.textContent = pongInvert ? '↑' : '↓';
+    const b = $('pongInvertBtn'); if (b) b.textContent = pongInvert ? (currentLang==='en'?'Control: inverted':'Управление: инвертированное') : (currentLang==='en'?'Control: normal':'Управление: обычное');
+    const u = $('pongBtnUp'); const d = $('pongBtnDown'); if (u) u.textContent = pongInvert?'↓':'↑'; if (d) d.textContent = pongInvert?'↑':'↓';
 }
-function togglePongInvert() {
-    pongInvert = !pongInvert;
-    try { localStorage.setItem('flade-pong-invert', pongInvert ? '1' : '0'); } catch(e){}
-    pongKeys = {}; updatePongInvertBtn(); Sound.click();
-}
-function setPongKey(k,pressed){ pongKeys[k] = pressed; }
+function togglePongInvert() { pongInvert = !pongInvert; try { localStorage.setItem('flade-pong-invert', pongInvert?'1':'0'); } catch(e){} pongKeys={}; updatePongInvertBtn(); Sound.click(); }
+function setPongKey(k,pressed){ pongKeys[k]=pressed; }
 function pongKeyDown(e){
+    if (e.key==='p'||e.key==='P'||e.key==='Escape'){ e.preventDefault(); togglePongPause(); return; }
     const m = pongInvert ? {ArrowUp:'down',w:'down',W:'down',ArrowDown:'up',s:'up',S:'up'} : {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
     if (m[e.key]) { e.preventDefault(); pongKeys[m[e.key]] = true; }
 }
-function pongKeyUp(e){
-    const m = pongInvert ? {ArrowUp:'down',w:'down',W:'down',ArrowDown:'up',s:'up',S:'up'} : {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
-    if (m[e.key]) pongKeys[m[e.key]] = false;
-}
+function pongKeyUp(e){ const m = pongInvert ? {ArrowUp:'down',w:'down',W:'down',ArrowDown:'up',s:'up',S:'up'} : {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'}; if (m[e.key]) pongKeys[m[e.key]] = false; }
 function pongLoop(time) {
-    if (activeGame !== 'pong' || pongOver) return;
+    if (activeGame !== 'pong' || pongOver || pongPaused) return;
     if (!pongLastTime) pongLastTime = time;
     const delta = Math.min((time-pongLastTime)/16.67,2); pongLastTime = time;
     updatePong(delta); drawPong(); pongAnimation = requestAnimationFrame(pongLoop);
 }
 function updatePong(delta) {
     const speed = 6*delta;
-    const upKey = pongInvert ? 'down' : 'up';
-    const downKey = pongInvert ? 'up' : 'down';
+    const upKey = pongInvert?'down':'up'; const downKey = pongInvert?'up':'down';
     if (pongKeys[upKey]) pongPlayer.y -= speed;
     if (pongKeys[downKey]) pongPlayer.y += speed;
     pongPlayer.y = Math.max(0,Math.min(PONG_H-pongPlayer.h,pongPlayer.y));
-    const aiCenter = pongAI.y + pongAI.h/2;
-    const target = pongBall.y;
-    const aiSpeed = 3.4*delta;
-    if (aiCenter < target-8) pongAI.y += aiSpeed;
-    else if (aiCenter > target+8) pongAI.y -= aiSpeed;
+    const c = pongAI.y + pongAI.h/2; const target = pongBall.y; const sp = 3.4*delta;
+    if (c < target-8) pongAI.y += sp; else if (c > target+8) pongAI.y -= sp;
     pongAI.y = Math.max(0,Math.min(PONG_H-pongAI.h,pongAI.y));
     pongBall.x += pongBall.vx*delta; pongBall.y += pongBall.vy*delta;
     if (pongBall.y-pongBall.r < 0) { pongBall.y = pongBall.r; pongBall.vy *= -1; Sound.move(); }
     if (pongBall.y+pongBall.r > PONG_H) { pongBall.y = PONG_H-pongBall.r; pongBall.vy *= -1; Sound.move(); }
     const px = 20;
-    if (pongBall.x-pongBall.r < px+PONG_PADDLE_W && pongBall.x > px && pongBall.y > pongPlayer.y && pongBall.y < pongPlayer.y+pongPlayer.h) {
-        pongBall.x = px+PONG_PADDLE_W+pongBall.r; pongBall.vx = Math.abs(pongBall.vx)*1.03;
-        pongBall.vy += (pongBall.y-(pongPlayer.y+pongPlayer.h/2))*0.08; Sound.flip();
-    }
+    if (pongBall.x-pongBall.r < px+PONG_PADDLE_W && pongBall.x > px && pongBall.y > pongPlayer.y && pongBall.y < pongPlayer.y+pongPlayer.h) { pongBall.x = px+PONG_PADDLE_W+pongBall.r; pongBall.vx = Math.abs(pongBall.vx)*1.03; pongBall.vy += (pongBall.y-(pongPlayer.y+pongPlayer.h/2))*0.08; Sound.flip(); }
     const ax = PONG_W-px-PONG_PADDLE_W;
-    if (pongBall.x+pongBall.r > ax && pongBall.x < ax+PONG_PADDLE_W && pongBall.y > pongAI.y && pongBall.y < pongAI.y+pongAI.h) {
-        pongBall.x = ax-pongBall.r; pongBall.vx = -Math.abs(pongBall.vx)*1.03;
-        pongBall.vy += (pongBall.y-(pongAI.y+pongAI.h/2))*0.08; Sound.flip();
-    }
+    if (pongBall.x+pongBall.r > ax && pongBall.x < ax+PONG_PADDLE_W && pongBall.y > pongAI.y && pongBall.y < pongAI.y+pongAI.h) { pongBall.x = ax-pongBall.r; pongBall.vx = -Math.abs(pongBall.vx)*1.03; pongBall.vy += (pongBall.y-(pongAI.y+pongAI.h/2))*0.08; Sound.flip(); }
     if (pongBall.x < -20) { pongAIScore++; $('pongAI').textContent = pongAIScore; Sound.gameover(); resetPongBall(); }
     if (pongBall.x > PONG_W+20) { pongPlayerScore++; $('pongPlayer').textContent = pongPlayerScore; Sound.score(); resetPongBall(); }
     if (pongPlayerScore >= PONG_MAX || pongAIScore >= PONG_MAX) {
@@ -1451,30 +1253,21 @@ function updatePong(delta) {
 function resetPongBall() { pongBall = {x:PONG_W/2,y:PONG_H/2,vx:(Math.random()<.5?-1:1)*3.2,vy:(Math.random()*2-1)*2.2,r:9}; }
 function drawPong() {
     const ctx = pongCtx; ctx.clearRect(0,0,PONG_W,PONG_H);
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0,0,PONG_W,PONG_H);
-    ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.setLineDash([8,10]);
-    ctx.beginPath(); ctx.moveTo(PONG_W/2,0); ctx.lineTo(PONG_W/2,PONG_H); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#55d6c2'; ctx.shadowColor = '#55d6c2'; ctx.shadowBlur = 12;
-    ctx.fillRect(20,pongPlayer.y,PONG_PADDLE_W,pongPlayer.h);
-    ctx.fillStyle = '#5da9ff'; ctx.shadowColor = '#5da9ff';
-    ctx.fillRect(PONG_W-20-PONG_PADDLE_W,pongAI.y,PONG_PADDLE_W,pongAI.h); ctx.shadowBlur = 0;
-    ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 14;
-    ctx.beginPath(); ctx.arc(pongBall.x,pongBall.y,pongBall.r,0,Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
-    if (pongOver) {
-        ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0,0,PONG_W,PONG_H);
-        ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial';
-        ctx.fillText(pongPlayerScore >= PONG_MAX ? 'YOU WIN!' : 'GAME OVER', PONG_W/2, PONG_H/2);
-    }
+    ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(0,0,PONG_W,PONG_H);
+    ctx.strokeStyle='rgba(255,255,255,.15)'; ctx.setLineDash([8,10]); ctx.beginPath(); ctx.moveTo(PONG_W/2,0); ctx.lineTo(PONG_W/2,PONG_H); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#55d6c2'; ctx.shadowColor='#55d6c2'; ctx.shadowBlur=12; ctx.fillRect(20,pongPlayer.y,PONG_PADDLE_W,pongPlayer.h);
+    ctx.fillStyle='#5da9ff'; ctx.shadowColor='#5da9ff'; ctx.fillRect(PONG_W-20-PONG_PADDLE_W,pongAI.y,PONG_PADDLE_W,pongAI.h); ctx.shadowBlur=0;
+    ctx.fillStyle='#fff'; ctx.shadowColor='#fff'; ctx.shadowBlur=14; ctx.beginPath(); ctx.arc(pongBall.x,pongBall.y,pongBall.r,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+    if (pongPaused && !pongOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,PONG_W,PONG_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 28px Arial'; ctx.fillText(t('pause').toUpperCase(),PONG_W/2,PONG_H/2); }
+    if (pongOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,PONG_W,PONG_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 30px Arial'; ctx.fillText(pongPlayerScore>=PONG_MAX?'YOU WIN!':'GAME OVER',PONG_W/2,PONG_H/2); }
 }
 
-/* ARKANOID (BREAKOUT) — тап по полю для запуска на телефоне */
+/* ---------- ARKANOID ---------- */
 let breakoutCanvas=null, breakoutCtx=null, breakoutAnimation=null, breakoutLastTime=0;
 let breakoutPaddle={x:230,w:100,h:14}, breakoutBall={x:280,y:300,vx:3.5,vy:-3.5,r:8}, breakoutBricks=[], breakoutScore=0, breakoutLives=3, breakoutOver=false, breakoutStarted=false, breakoutKeys={};
 const BREAKOUT_W=560, BREAKOUT_H=360;
 function startBreakout() {
-    cancelAnimationFrame(breakoutAnimation);
-    window.removeEventListener('keydown',breakoutKeyDown);
-    window.removeEventListener('keyup',breakoutKeyUp);
+    cancelAnimationFrame(breakoutAnimation); window.removeEventListener('keydown',breakoutKeyDown); window.removeEventListener('keyup',breakoutKeyUp); breakoutPaused = false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🧱 Arkanoid</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -1489,52 +1282,43 @@ function startBreakout() {
                 <button class="control-btn" onpointerdown="setBreakoutKey('right',true)" onpointerup="setBreakoutKey('right',false)" onpointercancel="setBreakoutKey('right',false)" onpointerleave="setBreakoutKey('right',false)">→</button>
             </div>
             <button class="btn" onclick="startBreakout()">${t('restart')}</button>
+            <button class="btn secondary" id="breakoutPauseBtn" onclick="toggleBreakoutPause()">${t('pause')}</button>
         </div>`;
     breakoutCanvas = $('breakoutCanvas'); breakoutCtx = breakoutCanvas.getContext('2d');
-    breakoutPaddle = {x:BREAKOUT_W/2-50,w:100,h:14};
-    breakoutBall = {x:BREAKOUT_W/2,y:BREAKOUT_H-40,vx:3.5,vy:-3.5,r:8};
-    breakoutScore = 0; breakoutLives = 3; breakoutOver = false; breakoutStarted = false; breakoutKeys = {}; breakoutLastTime = 0;
-    buildBreakoutBricks();
-    $('breakoutScore').textContent = 0; $('breakoutLives').textContent = 3;
+    breakoutPaddle = {x:BREAKOUT_W/2-50,w:100,h:14}; breakoutBall = {x:BREAKOUT_W/2,y:BREAKOUT_H-40,vx:3.5,vy:-3.5,r:8};
+    breakoutScore=0; breakoutLives=3; breakoutOver=false; breakoutStarted=false; breakoutKeys={}; breakoutLastTime=0;
+    buildBreakoutBricks(); $('breakoutScore').textContent = 0; $('breakoutLives').textContent = 3;
 
-    const tapHandler = (e) => {
-        e.preventDefault();
-        if (!breakoutStarted && !breakoutOver) breakoutStarted = true;
-    };
+    const tapHandler = (e) => { e.preventDefault(); if (!breakoutStarted && !breakoutOver && !breakoutPaused) breakoutStarted = true; };
     breakoutCanvas.addEventListener('pointerdown', tapHandler);
-
-    cleanupGame = () => {
-        cancelAnimationFrame(breakoutAnimation);
-        window.removeEventListener('keydown', breakoutKeyDown);
-        window.removeEventListener('keyup', breakoutKeyUp);
-        if (breakoutCanvas) breakoutCanvas.removeEventListener('pointerdown', tapHandler);
-        breakoutKeys = {};
-    };
-
-    window.addEventListener('keydown',breakoutKeyDown);
-    window.addEventListener('keyup',breakoutKeyUp);
+    cleanupGame = () => { cancelAnimationFrame(breakoutAnimation); window.removeEventListener('keydown',breakoutKeyDown); window.removeEventListener('keyup',breakoutKeyUp); if (breakoutCanvas) breakoutCanvas.removeEventListener('pointerdown',tapHandler); breakoutKeys={}; };
+    window.addEventListener('keydown',breakoutKeyDown); window.addEventListener('keyup',breakoutKeyUp);
     breakoutAnimation = requestAnimationFrame(breakoutLoop);
+}
+function toggleBreakoutPause() {
+    if (breakoutOver) return;
+    breakoutPaused = !breakoutPaused;
+    if (breakoutPaused) cancelAnimationFrame(breakoutAnimation);
+    else { breakoutLastTime = 0; breakoutAnimation = requestAnimationFrame(breakoutLoop); }
+    const b = $('breakoutPauseBtn'); if (b) b.textContent = breakoutPaused ? t('resume') : t('pause');
+    drawBreakout();
 }
 function buildBreakoutBricks() {
     breakoutBricks = [];
     const cols=8, rows=5, bw=62, bh=20, gap=6, offsetTop=40, offsetLeft=(BREAKOUT_W - (cols*bw + (cols-1)*gap))/2;
     const colors = ['#ff647c','#ff9f5a','#f4d35e','#70d68a','#5da9ff'];
-    for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) {
-        breakoutBricks.push({x:offsetLeft + c*(bw+gap), y:offsetTop + r*(bh+gap), w:bw, h:bh, color:colors[r%colors.length], alive:true});
-    }
+    for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) breakoutBricks.push({x:offsetLeft + c*(bw+gap), y:offsetTop + r*(bh+gap), w:bw, h:bh, color:colors[r%colors.length], alive:true});
 }
-function setBreakoutKey(k,pressed){ breakoutKeys[k] = pressed; }
-function breakoutKeyDown(e){
+function setBreakoutKey(k,pressed){ breakoutKeys[k]=pressed; }
+function breakoutKeyDown(e) {
+    if (e.key==='p'||e.key==='P'||e.key==='Escape'){ e.preventDefault(); toggleBreakoutPause(); return; }
     const m = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
     if (m[e.key]) { e.preventDefault(); breakoutKeys[m[e.key]] = true; }
-    if (e.code==='Space' || e.key===' ') { e.preventDefault(); if (!breakoutStarted && !breakoutOver && activeGame==='breakout') breakoutStarted = true; }
+    if (e.code==='Space' || e.key===' ') { e.preventDefault(); if (!breakoutStarted && !breakoutOver && !breakoutPaused && activeGame==='breakout') breakoutStarted = true; }
 }
-function breakoutKeyUp(e){
-    const m = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
-    if (m[e.key]) breakoutKeys[m[e.key]] = false;
-}
+function breakoutKeyUp(e){ const m = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (m[e.key]) breakoutKeys[m[e.key]] = false; }
 function breakoutLoop(time) {
-    if (activeGame !== 'breakout' || breakoutOver) return;
+    if (activeGame !== 'breakout' || breakoutOver || breakoutPaused) return;
     if (!breakoutLastTime) breakoutLastTime = time;
     const delta = Math.min((time-breakoutLastTime)/16.67,2); breakoutLastTime = time;
     updateBreakout(delta); drawBreakout(); breakoutAnimation = requestAnimationFrame(breakoutLoop);
@@ -1543,98 +1327,50 @@ function updateBreakout(delta) {
     const speed = 7*delta;
     if (breakoutKeys.left) breakoutPaddle.x -= speed;
     if (breakoutKeys.right) breakoutPaddle.x += speed;
-    breakoutPaddle.x = Math.max(0, Math.min(BREAKOUT_W - breakoutPaddle.w, breakoutPaddle.x));
-
-    if (!breakoutStarted) {
-        breakoutBall.x = breakoutPaddle.x + breakoutPaddle.w/2;
-        breakoutBall.y = BREAKOUT_H - 40;
-        return;
+    breakoutPaddle.x = Math.max(0,Math.min(BREAKOUT_W-breakoutPaddle.w,breakoutPaddle.x));
+    if (!breakoutStarted) { breakoutBall.x = breakoutPaddle.x + breakoutPaddle.w/2; breakoutBall.y = BREAKOUT_H-40; return; }
+    breakoutBall.x += breakoutBall.vx*delta; breakoutBall.y += breakoutBall.vy*delta;
+    if (breakoutBall.x-breakoutBall.r < 0) { breakoutBall.x = breakoutBall.r; breakoutBall.vx *= -1; Sound.bounce(); }
+    if (breakoutBall.x+breakoutBall.r > BREAKOUT_W) { breakoutBall.x = BREAKOUT_W-breakoutBall.r; breakoutBall.vx *= -1; Sound.bounce(); }
+    if (breakoutBall.y-breakoutBall.r < 0) { breakoutBall.y = breakoutBall.r; breakoutBall.vy *= -1; Sound.bounce(); }
+    if (breakoutBall.y+breakoutBall.r > BREAKOUT_H-breakoutPaddle.h && breakoutBall.x > breakoutPaddle.x && breakoutBall.x < breakoutPaddle.x+breakoutPaddle.w) {
+        breakoutBall.y = BREAKOUT_H-breakoutPaddle.h-breakoutBall.r;
+        const rel = (breakoutBall.x-(breakoutPaddle.x+breakoutPaddle.w/2))/(breakoutPaddle.w/2);
+        breakoutBall.vx = rel*5; breakoutBall.vy = -Math.abs(breakoutBall.vy); Sound.bounce();
     }
-
-    breakoutBall.x += breakoutBall.vx*delta;
-    breakoutBall.y += breakoutBall.vy*delta;
-
-    if (breakoutBall.x - breakoutBall.r < 0) { breakoutBall.x = breakoutBall.r; breakoutBall.vx *= -1; Sound.bounce(); }
-    if (breakoutBall.x + breakoutBall.r > BREAKOUT_W) { breakoutBall.x = BREAKOUT_W - breakoutBall.r; breakoutBall.vx *= -1; Sound.bounce(); }
-    if (breakoutBall.y - breakoutBall.r < 0) { breakoutBall.y = breakoutBall.r; breakoutBall.vy *= -1; Sound.bounce(); }
-
-    if (breakoutBall.y + breakoutBall.r > BREAKOUT_H - breakoutPaddle.h &&
-        breakoutBall.x > breakoutPaddle.x && breakoutBall.x < breakoutPaddle.x + breakoutPaddle.w) {
-        breakoutBall.y = BREAKOUT_H - breakoutPaddle.h - breakoutBall.r;
-        const rel = (breakoutBall.x - (breakoutPaddle.x + breakoutPaddle.w/2)) / (breakoutPaddle.w/2);
-        breakoutBall.vx = rel * 5;
-        breakoutBall.vy = -Math.abs(breakoutBall.vy);
-        Sound.bounce();
+    if (breakoutBall.y-breakoutBall.r > BREAKOUT_H) {
+        breakoutLives--; $('breakoutLives').textContent = breakoutLives; Sound.gameover();
+        if (breakoutLives <= 0) { breakoutOver=true; updateRecord('breakout',breakoutScore); $('breakoutHint').textContent = t('gameOver')+': '+breakoutScore; }
+        else { breakoutStarted=false; breakoutBall.x = breakoutPaddle.x+breakoutPaddle.w/2; breakoutBall.y = BREAKOUT_H-40; breakoutBall.vx = 3.5*(Math.random()<.5?-1:1); breakoutBall.vy = -3.5; }
     }
-
-    if (breakoutBall.y - breakoutBall.r > BREAKOUT_H) {
-        breakoutLives--; $('breakoutLives').textContent = breakoutLives;
-        Sound.gameover();
-        if (breakoutLives <= 0) {
-            breakoutOver = true; updateRecord('breakout', breakoutScore);
-            $('breakoutHint').textContent = t('gameOver')+': '+breakoutScore;
-        } else {
-            breakoutStarted = false;
-            breakoutBall.x = breakoutPaddle.x + breakoutPaddle.w/2;
-            breakoutBall.y = BREAKOUT_H - 40;
-            breakoutBall.vx = 3.5 * (Math.random()<.5?-1:1);
-            breakoutBall.vy = -3.5;
-        }
-    }
-
     let remaining = 0;
     for (const b of breakoutBricks) {
         if (!b.alive) continue;
         remaining++;
-        if (breakoutBall.x + breakoutBall.r > b.x && breakoutBall.x - breakoutBall.r < b.x + b.w &&
-            breakoutBall.y + breakoutBall.r > b.y && breakoutBall.y - breakoutBall.r < b.y + b.h) {
-            b.alive = false;
-            breakoutScore += 10; $('breakoutScore').textContent = breakoutScore;
-            Sound.brick();
-            const overlapLeft = breakoutBall.x + breakoutBall.r - b.x;
-            const overlapRight = (b.x + b.w) - (breakoutBall.x - breakoutBall.r);
-            const overlapTop = breakoutBall.y + breakoutBall.r - b.y;
-            const overlapBottom = (b.y + b.h) - (breakoutBall.y - breakoutBall.r);
-            const minOverlap = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
-            if (minOverlap === overlapLeft || minOverlap === overlapRight) breakoutBall.vx *= -1;
-            else breakoutBall.vy *= -1;
+        if (breakoutBall.x+breakoutBall.r > b.x && breakoutBall.x-breakoutBall.r < b.x+b.w && breakoutBall.y+breakoutBall.r > b.y && breakoutBall.y-breakoutBall.r < b.y+b.h) {
+            b.alive = false; breakoutScore += 10; $('breakoutScore').textContent = breakoutScore; Sound.brick();
+            const oL = breakoutBall.x+breakoutBall.r-b.x, oR = (b.x+b.w)-(breakoutBall.x-breakoutBall.r);
+            const oT = breakoutBall.y+breakoutBall.r-b.y, oB = (b.y+b.h)-(breakoutBall.y-breakoutBall.r);
+            const m = Math.min(oL,oR,oT,oB);
+            if (m===oL||m===oR) breakoutBall.vx *= -1; else breakoutBall.vy *= -1;
             break;
         }
     }
-    if (remaining === 1) {
-        breakoutOver = true;
-        updateRecord('breakout', breakoutScore);
-        $('breakoutHint').textContent = (currentLang==='en'?'You win! ':'Победа! ') + t('score') + ': ' + breakoutScore;
-        Sound.score();
-    }
+    if (remaining === 1) { breakoutOver=true; updateRecord('breakout',breakoutScore); $('breakoutHint').textContent = (currentLang==='en'?'You win! ':'Победа! ')+t('score')+': '+breakoutScore; Sound.score(); }
 }
 function drawBreakout() {
     const ctx = breakoutCtx; ctx.clearRect(0,0,BREAKOUT_W,BREAKOUT_H);
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H);
-    for (const b of breakoutBricks) {
-        if (!b.alive) continue;
-        ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 8;
-        ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 5); ctx.fill();
-    }
+    ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H);
+    for (const b of breakoutBricks) { if (!b.alive) continue; ctx.fillStyle=b.color; ctx.shadowColor=b.color; ctx.shadowBlur=8; ctx.beginPath(); ctx.roundRect(b.x,b.y,b.w,b.h,5); ctx.fill(); }
     ctx.shadowBlur = 0;
-    ctx.fillStyle = '#55d6c2'; ctx.shadowColor = '#55d6c2'; ctx.shadowBlur = 12;
-    ctx.beginPath(); ctx.roundRect(breakoutPaddle.x, BREAKOUT_H - breakoutPaddle.h - 5, breakoutPaddle.w, breakoutPaddle.h, 7); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 14;
-    ctx.beginPath(); ctx.arc(breakoutBall.x, breakoutBall.y, breakoutBall.r, 0, Math.PI*2); ctx.fill();
-    ctx.shadowBlur = 0;
-    if (!breakoutStarted && !breakoutOver) {
-        ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H);
-        ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 22px Arial';
-        ctx.fillText(currentLang==='en'?'Tap the field or press Space':'Тапни по полю или нажми Пробел', BREAKOUT_W/2, BREAKOUT_H/2);
-    }
-    if (breakoutOver) {
-        ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H);
-        ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial';
-        ctx.fillText('GAME OVER', BREAKOUT_W/2, BREAKOUT_H/2);
-    }
+    ctx.fillStyle='#55d6c2'; ctx.shadowColor='#55d6c2'; ctx.shadowBlur=12; ctx.beginPath(); ctx.roundRect(breakoutPaddle.x,BREAKOUT_H-breakoutPaddle.h-5,breakoutPaddle.w,breakoutPaddle.h,7); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.shadowColor='#fff'; ctx.shadowBlur=14; ctx.beginPath(); ctx.arc(breakoutBall.x,breakoutBall.y,breakoutBall.r,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+    if (!breakoutStarted && !breakoutOver && !breakoutPaused) { ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 22px Arial'; ctx.fillText(currentLang==='en'?'Tap the field or press Space':'Тапни по полю или нажми Пробел',BREAKOUT_W/2,BREAKOUT_H/2); }
+    if (breakoutPaused && !breakoutOver) { ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 28px Arial'; ctx.fillText(t('pause').toUpperCase(),BREAKOUT_W/2,BREAKOUT_H/2); }
+    if (breakoutOver) { ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 30px Arial'; ctx.fillText('GAME OVER',BREAKOUT_W/2,BREAKOUT_H/2); }
 }
 
 applyLanguage();
 </script>
 </body>
-</html>
+        </html>                                                                                                                                                            </html>
