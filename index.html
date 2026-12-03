@@ -1064,7 +1064,7 @@ function makeDoodlePlatform(y) {
     const r = Math.random(); let type='normal', hasSpring=false, hasPropeller=false, disappearing=false;
     if (y < DOODLE_H - 200) {
         if (r<0.22) type='moving'; else if (r<0.36) type='breaking'; else if (r<0.46) { disappearing=true; type='disappearing'; }
-        if (Math.random()<0.12) hasSpring=true; if (Math.random()<0.05) hasPropeller=true;
+        if (Math.random()<0.07) hasSpring=true; if (Math.random()<0.03) hasPropeller=true;
     }
     return {x:Math.random()*(DOODLE_W-70), y, w:70, h:12, type, dir: Math.random()<.5?-1:1, speed:.8+Math.random()*.9, broken:false, breakTimer:0, used:false, hasSpring, hasPropeller, propellerTaken:false};
 }
