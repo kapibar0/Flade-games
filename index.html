@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071321">
-<title>Flade Games v2.5.5</title>
+<title>Flade Games v3.0.0</title>
 <style>
 :root{color-scheme:dark;--bg:#071321;--panel:rgba(15,35,54,.88);--card:rgba(20,45,67,.82);--text:#edf6ff;--muted:#9db2c5;--line:rgba(255,255,255,.12);--accent:#55d6c2;--accent2:#5da9ff;--shadow:0 15px 40px rgba(0,0,0,.25)}
 body[data-theme="dark"]{--bg:#101018;--panel:rgba(30,30,42,.92);--card:rgba(35,35,49,.9);--text:#f2f2f7;--muted:#a4a4b5;--line:rgba(255,255,255,.1);--accent:#a78bfa;--accent2:#60a5fa}
@@ -164,6 +164,24 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 @keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
 #categoryScreen{animation:screenIn .3s ease}
 @keyframes screenIn{from{opacity:0;transform:translateX(15px)}to{opacity:1;transform:translateX(0)}}
+
+/* --- Громкость в профиле --- */
+.profile-volume{margin:14px 0 22px;padding:14px;background:rgba(0,0,0,.12);border:1px solid var(--line);border-radius:14px}
+.profile-volume label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:10px;gap:10px}
+.profile-volume label b{color:var(--accent);font-size:14px}
+.profile-volume input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+
+/* --- Экспорт/импорт --- */
+.profile-io{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.profile-io .btn{flex:1;min-width:140px;padding:10px 14px;font-size:14px}
+
+/* --- Тост о рекорде --- */
+.toast{position:fixed;top:20px;right:20px;z-index:50;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(85,214,194,.95),rgba(93,169,255,.95));color:#071321;padding:12px 16px;border-radius:14px;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translateX(140%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:min(90vw,340px)}
+.toast.show{transform:translateX(0)}
+.toast .toast-emoji{font-size:22px;flex-shrink:0}
+.toast .toast-text{display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.toast .toast-text small{font-weight:600;font-size:11px;opacity:.8}
+
 @media(max-width:600px){
 .games-grid{grid-template-columns:1fr}
 .hero{padding:42px 8px 30px}
@@ -172,6 +190,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .card{padding:19px}
 .profile-stats{grid-template-columns:1fr 1fr}
 .categories-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.toast{right:10px;top:10px;padding:10px 12px;font-size:13px}
 }
 @media(max-width:380px){
 .memory-board{gap:6px}
@@ -184,6 +203,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 </head>
 <body data-theme="newyear">
 <div class="snow"></div>
+<div class="toast" id="toast"><span class="toast-emoji">🏆</span><div class="toast-text"><span id="toastTitle">Новый рекорд!</span><small id="toastGame"></small></div></div>
 <div class="wrap">
     <div class="newyear-decor">
         <div class="garland"></div>
@@ -249,7 +269,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
         </div>
         <div id="gamePanel" class="card"></div>
     </main>
-    <div class="footer">FLADE GAMES © 2026 · v2.5.5 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v3.0.0 · Разработано: Kap Team</div>
 </div>
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
@@ -268,7 +288,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
             <li>Пинг понг</li>
             <li>Arkanoid</li>
         </ul>
-        <p><b>Version:</b> 2.5.5</p>
+        <p><b>Version:</b> 3.0.0</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
@@ -289,6 +309,15 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
             <input id="nicknameInput" maxlength="20" placeholder="Новый никнейм" autocomplete="off">
             <button class="btn" onclick="saveNickname()">Сохранить</button>
         </div>
+        <div class="profile-volume">
+            <label for="volumeRange"><span id="volumeLabel">Громкость</span><b id="volumeValue">100%</b></label>
+            <input id="volumeRange" type="range" min="0" max="100" step="1" value="100">
+        </div>
+        <div class="profile-io">
+            <button class="btn secondary" id="exportBtn" onclick="exportProfile()">⬇ Экспорт</button>
+            <button class="btn secondary" id="importBtn" onclick="importProfile()">⬆ Импорт</button>
+            <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+        </div>
         <div class="profile-stats">
             <div class="stat-box"><span class="stat-number" id="gamesPlayed">0</span><span class="stat-label">Запусков игр</span></div>
             <div class="stat-box"><span class="stat-number" id="recordsCount">0</span><span class="stat-label">Личных рекордов</span></div>
@@ -302,6 +331,10 @@ const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
 
+/* ---------- Громкость ---------- */
+let volumeLevel = 1;
+try { const v = parseFloat(localStorage.getItem('flade-volume')); if (Number.isFinite(v)) volumeLevel = Math.max(0, Math.min(1, v)); } catch(e){}
+
 /* ---------- Звук ---------- */
 const Sound = (() => {
     let ctx = null, enabled = true;
@@ -310,18 +343,19 @@ const Sound = (() => {
         if (ctx && ctx.state === 'suspended') ctx.resume();
         return ctx;
     }
-    function beep(freq=440, duration=.08, type='sine', volume=.08) {
-        if (!enabled) return;
+    function beep(freq=440, duration=.08, type='sine', baseVolume=.08) {
+        if (!enabled || volumeLevel <= 0) return;
         const ac = ensure(); if (!ac) return;
         const osc = ac.createOscillator(), gain = ac.createGain();
         osc.type = type; osc.frequency.value = freq;
-        gain.gain.setValueAtTime(volume, ac.currentTime);
+        const v = baseVolume * volumeLevel;
+        gain.gain.setValueAtTime(v, ac.currentTime);
         gain.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + duration);
         osc.connect(gain).connect(ac.destination);
         osc.start(); osc.stop(ac.currentTime + duration);
     }
     function chord(freqs=[440,554,659], duration=.18, volume=.07) {
-        if (!enabled) return;
+        if (!enabled || volumeLevel <= 0) return;
         freqs.forEach((f,i) => setTimeout(() => beep(f,duration,'triangle',volume), i*30));
     }
     return {
@@ -340,7 +374,8 @@ const Sound = (() => {
         spring(){ beep(1200,.12,'triangle',.08); },
         propeller(){ chord([784,1046,1318],.22,.07); },
         bounce(){ beep(600,.05,'square',.06); },
-        brick(){ beep(1000,.04,'triangle',.05); }
+        brick(){ beep(1000,.04,'triangle',.05); },
+        rec(){ chord([784,988,1318],.22,.09); }
     };
 })();
 function toggleSound() {
@@ -365,13 +400,18 @@ const I18N = {
         pause:'Пауза', resume:'Продолжить', gameOver:'Игра окончена',
         profile:'Профиль игрока', profileSub:'Профиль Flade Games',
         save:'Сохранить', nickname:'Новый никнейм',
+        volume:'Громкость',
+        exportBtn:'⬇ Экспорт', importBtn:'⬆ Импорт',
+        exportDone:'Профиль сохранён в файл', importDone:'Профиль загружен', importErr:'Не удалось загрузить файл',
         gamesPlayed:'Запусков игр', recordsCount:'Личных рекордов',
         myRecords:'Мои рекорды',
         noRecords:'Пока нет рекордов. Запусти игру и установи свой первый!',
         moves:'ходов', wins:'побед',
         aboutTitle:'About Flade Games',
         aboutText:'Flade Games — небольшая коллекция мини-игр, созданная Kap Team.',
-        aboutGames:'Игры:', close:'Закрыть', version:'Версия'
+        aboutGames:'Игры:', close:'Закрыть', version:'Версия',
+        newRecord:'Новый рекорд!', recordIn:'в игре',
+        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг',breakout:'Arkanoid'}
     },
     en: {
         heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Play.', heroTitle2:'Win.',
@@ -383,13 +423,18 @@ const I18N = {
         pause:'Pause', resume:'Resume', gameOver:'Game over',
         profile:'Player profile', profileSub:'Flade Games profile',
         save:'Save', nickname:'New nickname',
+        volume:'Volume',
+        exportBtn:'⬇ Export', importBtn:'⬆ Import',
+        exportDone:'Profile saved to file', importDone:'Profile loaded', importErr:'Could not load file',
         gamesPlayed:'Games launched', recordsCount:'Personal records',
         myRecords:'My records',
         noRecords:'No records yet. Launch a game and set your first one!',
         moves:'moves', wins:'wins',
         aboutTitle:'About Flade Games',
         aboutText:'Flade Games is a small mini-games collection by Kap Team.',
-        aboutGames:'Games:', close:'Close', version:'Version'
+        aboutGames:'Games:', close:'Close', version:'Version',
+        newRecord:'New record!', recordIn:'in',
+        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Tic-tac-toe',pong:'Pong',breakout:'Arkanoid'}
     }
 };
 let currentLang = 'ru';
@@ -397,12 +442,12 @@ try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru'
 const t = k => I18N[currentLang][k];
 
 /* ---------- Профиль ---------- */
-const PROFILE_KEY = 'flade-profile-v200';
+const PROFILE_KEY = 'flade-profile-v300';
 const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{} };
 let profile = loadProfile();
 function loadProfile() {
     try {
-        const s = JSON.parse(localStorage.getItem(PROFILE_KEY));
+        const s = JSON.parse(localStorage.getItem(PROFILE_KEY) || localStorage.getItem('flade-profile-v200'));
         if (s && typeof s === 'object') return {
             nickname: typeof s.nickname === 'string' && s.nickname.trim() ? s.nickname : 'Игрок',
             gamesPlayed: Number.isFinite(s.gamesPlayed) ? s.gamesPlayed : 0,
@@ -438,7 +483,12 @@ function renderProfile() {
     const h3 = document.querySelector('#profileModal h3'); if (h3) h3.textContent = t('myRecords');
     const saveBtn = document.querySelector('#profileModal .profile-edit .btn'); if (saveBtn) saveBtn.textContent = t('save');
     const h2 = document.querySelector('#profileModal h2'); if (h2) h2.textContent = t('profile');
-    const names = {snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:currentLang==='en'?'Tic-tac-toe':'Крестики-нолики',pong:currentLang==='en'?'Pong':'Пинг понг',breakout:'Arkanoid'};
+    const volLabel = $('volumeLabel'); if (volLabel) volLabel.textContent = t('volume');
+    const expBtn = $('exportBtn'); if (expBtn) expBtn.textContent = t('exportBtn');
+    const impBtn = $('importBtn'); if (impBtn) impBtn.textContent = t('importBtn');
+    const vv = $('volumeValue'); if (vv) vv.textContent = Math.round(volumeLevel*100)+'%';
+    const vr = $('volumeRange'); if (vr) vr.value = Math.round(volumeLevel*100);
+    const names = t('gameNames');
     const list = $('recordsList'); list.innerHTML = '';
     if (!entries.length) { list.innerHTML = `<div class="empty-records">${t('noRecords')}</div>`; return; }
     entries.sort((a,b) => {
@@ -455,8 +505,87 @@ function renderProfile() {
 }
 function saveNickname() { const v = $('nicknameInput').value.trim().slice(0,20); if (!v) return; profile.nickname = v; saveProfile(); renderProfile(); }
 function registerGameLaunch(){ profile.gamesPlayed++; saveProfile(); }
-function updateRecord(game, value) { const s = Math.floor(Number(value)||0); if (s<=0) return; const p = Number(profile.records[game])||0; if (s>p) { profile.records[game]=s; saveProfile(); } }
-function updateMemoryRecord(moves) { const r = Math.max(1,Math.floor(Number(moves)||0)); const p = Number(profile.records.memory); if (!p || r<p) { profile.records.memory=r; saveProfile(); } }
+
+/* ---------- Тост о рекорде ---------- */
+let toastTimer = null;
+function showToast(title, subtitle, emoji='🏆') {
+    const toast = $('toast'); if (!toast) return;
+    const em = toast.querySelector('.toast-emoji'); if (em) em.textContent = emoji;
+    const tt = $('toastTitle'); if (tt) tt.textContent = title;
+    const tg = $('toastGame'); if (tg) tg.textContent = subtitle || '';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+}
+
+function updateRecord(game, value) {
+    const score = Math.floor(Number(value) || 0);
+    if (score <= 0) return;
+    const previous = Number(profile.records[game]) || 0;
+    if (score > previous) {
+        profile.records[game] = score;
+        saveProfile();
+        const names = t('gameNames');
+        const gameName = names[game] || game;
+        showToast(t('newRecord'), `${gameName} — ${score}`);
+        Sound.rec();
+    }
+}
+function updateMemoryRecord(moves) {
+    const result = Math.max(1,Math.floor(Number(moves)||0));
+    const previous = Number(profile.records.memory);
+    if (!previous || result < previous) {
+        profile.records.memory = result;
+        saveProfile();
+        const names = t('gameNames');
+        showToast(t('newRecord'), `${names.memory} — ${result} ${t('moves')}`);
+        Sound.rec();
+    }
+}
+
+/* ---------- Экспорт / импорт ---------- */
+function exportProfile() {
+    const data = { version:'3.0.0', exportedAt:new Date().toISOString(), profile };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `flade-profile-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast(t('exportDone'), '', '💾');
+}
+function importProfile() {
+    const input = $('importFile');
+    if (!input) return;
+    input.value = '';
+    input.onchange = () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const parsed = JSON.parse(reader.result);
+                const src = parsed && parsed.profile ? parsed.profile : parsed;
+                if (!src || typeof src !== 'object') throw new Error('bad format');
+                if (typeof src.nickname === 'string' && src.nickname.trim()) profile.nickname = src.nickname.trim().slice(0,20);
+                if (Number.isFinite(src.gamesPlayed)) profile.gamesPlayed = src.gamesPlayed;
+                if (src.records && typeof src.records === 'object') {
+                    const clean = {};
+                    Object.entries(src.records).forEach(([k,v]) => { if (Number.isFinite(Number(v))) clean[k] = Math.floor(Number(v)); });
+                    profile.records = clean;
+                }
+                saveProfile(); renderProfile();
+                showToast(t('importDone'), '', '✅');
+            } catch(e) {
+                showToast(t('importErr'), '', '⚠️');
+            }
+        };
+        reader.readAsText(file);
+    };
+    input.click();
+}
+
 function showAbout(){ $('aboutModal').style.display='flex'; }
 function hideAbout(){ $('aboutModal').style.display='none'; }
 
@@ -465,6 +594,20 @@ const themeSelect = $('themeSelect');
 function setTheme(theme) { document.body.dataset.theme = theme; themeSelect.value = theme; try { localStorage.setItem('flade-theme-v200',theme); } catch(e){} }
 try { const s = localStorage.getItem('flade-theme-v200'); if (s && ['newyear','dark','light','purple','ocean'].includes(s)) setTheme(s); } catch(e){}
 themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
+
+/* ---------- Громкость UI ---------- */
+function initVolume() {
+    const vr = $('volumeRange'); const vv = $('volumeValue');
+    if (!vr) return;
+    vr.value = Math.round(volumeLevel*100);
+    if (vv) vv.textContent = Math.round(volumeLevel*100)+'%';
+    vr.addEventListener('input', () => {
+        volumeLevel = Math.max(0, Math.min(1, Number(vr.value)/100));
+        if (vv) vv.textContent = Math.round(volumeLevel*100)+'%';
+        try { localStorage.setItem('flade-volume', String(volumeLevel)); } catch(e){}
+    });
+}
+initVolume();
 
 /* ---------- Категории ---------- */
 const CATEGORIES = {
@@ -552,7 +695,7 @@ function applyLanguage() {
         const ps = aboutModal.querySelectorAll('p');
         if (ps[0]) ps[0].textContent = t('aboutText');
         if (ps[1]) ps[1].innerHTML = `<b>${t('aboutGames')}</b>`;
-        if (ps[2]) ps[2].innerHTML = `<b>${t('version')}:</b> 2.5.5`;
+        if (ps[2]) ps[2].innerHTML = `<b>${t('version')}:</b> 3.0.0`;
         const cBtn = aboutModal.querySelector('.btn'); if (cBtn) cBtn.textContent = t('close');
     }
     const backToCatBtn = document.querySelector('#categoryScreen .category-header .btn');
@@ -570,13 +713,11 @@ applyLanguage();
 
 /* ---------- Переменные пауз ---------- */
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
-
-/* ---------- NEON SNAKE ---------- */
+    /* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
 function startSnake() {
-    clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler);
-    snakePaused = false;
+    clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler); snakePaused=false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🐍 Neon Snake</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -584,11 +725,7 @@ function startSnake() {
             <canvas id="snakeCanvas" width="400" height="400"></canvas>
             <p class="hint" id="snakeHint">Стрелки или WASD — управление. Через стены можно проходить!</p>
             <div class="controls"><button class="control-btn" onclick="changeSnakeDir(0,-1)">↑</button></div>
-            <div class="controls">
-                <button class="control-btn" onclick="changeSnakeDir(-1,0)">←</button>
-                <button class="control-btn" onclick="changeSnakeDir(0,1)">↓</button>
-                <button class="control-btn" onclick="changeSnakeDir(1,0)">→</button>
-            </div>
+            <div class="controls"><button class="control-btn" onclick="changeSnakeDir(-1,0)">←</button><button class="control-btn" onclick="changeSnakeDir(0,1)">↓</button><button class="control-btn" onclick="changeSnakeDir(1,0)">→</button></div>
             <button class="btn" onclick="startSnake()">${t('restart')}</button>
             <button class="btn secondary" id="snakePauseBtn" onclick="toggleSnakePause()">${t('pause')}</button>
         </div>`;
@@ -600,13 +737,7 @@ function startSnake() {
     cleanupGame = () => { clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler); };
     window.addEventListener('keydown',snakeKeyHandler);
 }
-function toggleSnakePause() {
-    if (snakeOver) return;
-    snakePaused = !snakePaused;
-    if (snakePaused) clearInterval(snakeInterval);
-    else snakeInterval = setInterval(stepSnake,115);
-    const b = $('snakePauseBtn'); if (b) b.textContent = snakePaused ? t('resume') : t('pause');
-}
+function toggleSnakePause() { if (snakeOver) return; snakePaused=!snakePaused; if (snakePaused) clearInterval(snakeInterval); else snakeInterval=setInterval(stepSnake,115); const b=$('snakePauseBtn'); if (b) b.textContent = snakePaused?t('resume'):t('pause'); }
 function snakeKeyHandler(event) {
     if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggleSnakePause(); return; }
     const keys = {ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
@@ -647,7 +778,7 @@ function drawSnake() {
 /* ---------- 2048 ---------- */
 let grid2048=[], score2048=0, gameOver2048=false;
 function start2048() {
-    window.removeEventListener('keydown',key2048); grid2048Paused = false;
+    window.removeEventListener('keydown',key2048); grid2048Paused=false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🔢 2048</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -664,11 +795,11 @@ function start2048() {
     cleanupGame = () => window.removeEventListener('keydown',key2048);
     window.addEventListener('keydown',key2048);
 }
-function toggle2048Pause() { grid2048Paused = !grid2048Paused; const b=$('2048PauseBtn'); if (b) b.textContent = grid2048Paused ? t('resume') : t('pause'); }
+function toggle2048Pause() { grid2048Paused=!grid2048Paused; const b=$('2048PauseBtn'); if (b) b.textContent = grid2048Paused?t('resume'):t('pause'); }
 function addTile2048() { const e=[]; for(let r=0;r<4;r++)for(let c=0;c<4;c++) if(grid2048[r][c]===0) e.push([r,c]); if(!e.length)return; const [r,c]=e[Math.floor(Math.random()*e.length)]; grid2048[r][c]=Math.random()<.9?2:4; }
 function render2048() { const b=$('board2048'); if(!b)return; b.innerHTML=''; grid2048.flat().forEach(v=>{ const tile=document.createElement('div'); tile.className='tile2048'; tile.textContent=v||''; if(v)tile.dataset.v=v; b.appendChild(tile); }); $('score2048').textContent = score2048; }
 function key2048(event) {
-    if (event.key==='p'||event.key==='P'||event.key==='Escape') { event.preventDefault(); toggle2048Pause(); return; }
+    if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggle2048Pause(); return; }
     const map = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
     if (map[event.key]) { event.preventDefault(); move2048(map[event.key]); }
 }
@@ -696,7 +827,7 @@ function is2048GameOver() { for(let r=0;r<4;r++)for(let c=0;c<4;c++){ if(grid204
 const memoryEmojis = ['🚀','🐱','🎮','🌙','🍕','⚽','🎧','⭐','🦊','🍀','🎸','🌈','🐼','🍉','🏀','🛸','🦄','🍩','🎲','🌻','🐸','🧩','🍓','🚲','🐙','🎯','🪁','🦋','🥝','🎹','🌍','🧸'];
 let memoryDeck=[], memoryOpen=[], memoryMoves=0, memoryMatched=0, memorySeconds=0, memoryTimer=null, memoryFlipTimeout=null, memoryLock=false, memoryStarted=false, memoryPairsTotal=8, memoryLevel=4;
 function startMemory(level=4) {
-    stopMemory(); memoryLevel=[4,6,8].includes(level)?level:4; memoryPairsTotal=memoryLevel*memoryLevel/2; memoryPaused = false;
+    stopMemory(); memoryLevel=[4,6,8].includes(level)?level:4; memoryPairsTotal=memoryLevel*memoryLevel/2; memoryPaused=false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🧠 Memory Match</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -719,12 +850,7 @@ function startMemory(level=4) {
     memoryOpen=[]; memoryMoves=0; memoryMatched=0; memorySeconds=0; memoryLock=false; memoryStarted=false;
     renderMemory(); cleanupGame = stopMemory;
 }
-function toggleMemoryPause() {
-    memoryPaused = !memoryPaused;
-    if (memoryPaused) clearInterval(memoryTimer);
-    else if (memoryStarted) { memoryTimer = setInterval(() => { memorySeconds++; const tt = $('memoryTime'); if (tt) tt.textContent = String(Math.floor(memorySeconds/60)).padStart(2,'0')+':'+String(memorySeconds%60).padStart(2,'0'); },1000); }
-    const b = $('memoryPauseBtn'); if (b) b.textContent = memoryPaused ? t('resume') : t('pause');
-}
+function toggleMemoryPause() { memoryPaused=!memoryPaused; if (memoryPaused) clearInterval(memoryTimer); else if (memoryStarted) { memoryTimer = setInterval(() => { memorySeconds++; const tt=$('memoryTime'); if (tt) tt.textContent = String(Math.floor(memorySeconds/60)).padStart(2,'0')+':'+String(memorySeconds%60).padStart(2,'0'); },1000); } const b=$('memoryPauseBtn'); if (b) b.textContent = memoryPaused?t('resume'):t('pause'); }
 function renderMemory() { const board=$('memoryBoard'); if(!board)return; board.innerHTML=''; memoryDeck.forEach((emoji,index)=>{ const c=document.createElement('button'); c.className='memory-card'; c.type='button'; c.textContent='?'; c.addEventListener('click',()=>flipMemoryCard(index,c)); board.appendChild(c); }); }
 function flipMemoryCard(index,card) {
     if (memoryPaused || memoryLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
@@ -740,11 +866,7 @@ function flipMemoryCard(index,card) {
         if (memoryMatched === memoryPairsTotal) { clearInterval(memoryTimer); $('memoryHint').textContent = 'Win! '+memoryMoves+' '+t('moves'); updateMemoryRecord(memoryMoves); Sound.score(); }
     } else {
         memoryLock = true;
-        memoryFlipTimeout = setTimeout(() => {
-            first.card.classList.remove('flipped'); second.card.classList.remove('flipped');
-            first.card.textContent='?'; second.card.textContent='?';
-            memoryOpen=[]; memoryLock=false; memoryFlipTimeout=null;
-        },750);
+        memoryFlipTimeout = setTimeout(() => { first.card.classList.remove('flipped'); second.card.classList.remove('flipped'); first.card.textContent='?'; second.card.textContent='?'; memoryOpen=[]; memoryLock=false; memoryFlipTimeout=null; },750);
     }
 }
 function stopMemory(){ clearInterval(memoryTimer); memoryTimer=null; clearTimeout(memoryFlipTimeout); memoryFlipTimeout=null; memoryOpen=[]; memoryLock=false; }
@@ -752,8 +874,7 @@ function stopMemory(){ clearInterval(memoryTimer); memoryTimer=null; clearTimeou
 /* ---------- ORBIT DODGE ---------- */
 let dodgeCanvas=null, dodgeCtx=null, dodgeAnimation=null, dodgeLastTime=0, dodgePlayer={x:250,y:350}, dodgeObstacles=[], dodgeScore=0, dodgeOver=false, dodgeKeys={}, dodgeSpawn=0;
 function startDodge() {
-    cancelAnimationFrame(dodgeAnimation); window.removeEventListener('keydown',dodgeKeyDown); window.removeEventListener('keyup',dodgeKeyUp);
-    dodgePaused = false;
+    cancelAnimationFrame(dodgeAnimation); window.removeEventListener('keydown',dodgeKeyDown); window.removeEventListener('keyup',dodgeKeyUp); dodgePaused=false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🪐 Orbit Dodge</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -774,14 +895,7 @@ function startDodge() {
     window.addEventListener('keydown',dodgeKeyDown); window.addEventListener('keyup',dodgeKeyUp);
     dodgeAnimation = requestAnimationFrame(dodgeLoop);
 }
-function toggleDodgePause() {
-    if (dodgeOver) return;
-    dodgePaused = !dodgePaused;
-    if (dodgePaused) cancelAnimationFrame(dodgeAnimation);
-    else { dodgeLastTime = 0; dodgeAnimation = requestAnimationFrame(dodgeLoop); }
-    const b = $('dodgePauseBtn'); if (b) b.textContent = dodgePaused ? t('resume') : t('pause');
-    drawDodge();
-}
+function toggleDodgePause() { if (dodgeOver) return; dodgePaused=!dodgePaused; if (dodgePaused) cancelAnimationFrame(dodgeAnimation); else { dodgeLastTime=0; dodgeAnimation=requestAnimationFrame(dodgeLoop); } const b=$('dodgePauseBtn'); if (b) b.textContent = dodgePaused?t('resume'):t('pause'); drawDodge(); }
 function setDodgeDirection(direction,pressed){ dodgeKeys[direction] = pressed; }
 function dodgeKeyDown(event){
     if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggleDodgePause(); return; }
@@ -826,8 +940,7 @@ function drawDodge() {
 let flappyCanvas=null, flappyCtx=null, flappyAnimation=null, flappyLastTime=0, flappyBird={x:95,y:170,velocity:0}, flappyPipes=[], flappyScore=0, flappyStarted=false, flappyOver=false, flappySpawn=0;
 const FLAPPY_GRAVITY=.26, FLAPPY_FLAP=-5.2;
 function startFlappy() {
-    cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler);
-    flappyPaused = false;
+    cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler); flappyPaused=false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🐤 Flappy Bird</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -844,14 +957,7 @@ function startFlappy() {
     cleanupGame = () => { cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler); if (flappyCanvas) flappyCanvas.removeEventListener('pointerdown',flappyPointerHandler); };
     window.addEventListener('keydown',flappyKeyHandler); drawFlappy();
 }
-function toggleFlappyPause() {
-    if (flappyOver) return;
-    flappyPaused = !flappyPaused;
-    if (flappyPaused) cancelAnimationFrame(flappyAnimation);
-    else if (flappyStarted) { flappyLastTime = 0; flappyAnimation = requestAnimationFrame(flappyLoop); }
-    const b = $('flappyPauseBtn'); if (b) b.textContent = flappyPaused ? t('resume') : t('pause');
-    drawFlappy();
-}
+function toggleFlappyPause() { if (flappyOver) return; flappyPaused=!flappyPaused; if (flappyPaused) cancelAnimationFrame(flappyAnimation); else if (flappyStarted) { flappyLastTime=0; flappyAnimation=requestAnimationFrame(flappyLoop); } const b=$('flappyPauseBtn'); if (b) b.textContent = flappyPaused?t('resume'):t('pause'); drawFlappy(); }
 function flappyPointerHandler(event){ event.preventDefault(); flappyAction(); }
 function flappyKeyHandler(event){
     if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggleFlappyPause(); return; }
@@ -909,7 +1015,7 @@ const TETRIS_SHAPES = [
 let tetrisCanvas=null, tetrisCtx=null, tetrisBoard=[], tetrisPiece=null, tetrisNext=null, tetrisScore=0, tetrisLines=0, tetrisLevel=1, tetrisOver=false, tetrisPaused=false, tetrisAnimation=null, tetrisLastTime=0, tetrisDropCounter=0;
 function randomTetrisPiece() { const s = TETRIS_SHAPES[Math.floor(Math.random()*TETRIS_SHAPES.length)]; return {matrix:s.matrix.map(r=>[...r]),color:s.color,x:Math.floor(TETRIS_COLS/2)-Math.ceil(s.matrix[0].length/2),y:0}; }
 function startTetris() {
-    cancelAnimationFrame(tetrisAnimation); window.removeEventListener('keydown',tetrisKeyHandler); tetrisPaused = false;
+    cancelAnimationFrame(tetrisAnimation); window.removeEventListener('keydown',tetrisKeyHandler); tetrisPaused=false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🧱 Tetris</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -1028,8 +1134,7 @@ let doodlePlayer={x:170,y:420,vx:0,vy:0,w:28,h:30}, doodlePlatforms=[], doodleCa
 let doodlePropeller=0;
 const DOODLE_W=340, DOODLE_H=560, DOODLE_GRAVITY=.55, DOODLE_JUMP=-13, DOODLE_MOVE=5.5;
 function startDoodle() {
-    cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp);
-    doodlePaused = false;
+    cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp); doodlePaused=false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🦘 Doodle Jump</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -1052,19 +1157,12 @@ function startDoodle() {
     window.addEventListener('keydown',doodleKeyDown); window.addEventListener('keyup',doodleKeyUp);
     doodleAnimation = requestAnimationFrame(doodleLoop);
 }
-function toggleDoodlePause() {
-    if (doodleOver) return;
-    doodlePaused = !doodlePaused;
-    if (doodlePaused) cancelAnimationFrame(doodleAnimation);
-    else { doodleLastTime = 0; doodleAnimation = requestAnimationFrame(doodleLoop); }
-    const b = $('doodlePauseBtn'); if (b) b.textContent = doodlePaused ? t('resume') : t('pause');
-    drawDoodle();
-}
+function toggleDoodlePause() { if (doodleOver) return; doodlePaused=!doodlePaused; if (doodlePaused) cancelAnimationFrame(doodleAnimation); else { doodleLastTime=0; doodleAnimation=requestAnimationFrame(doodleLoop); } const b=$('doodlePauseBtn'); if (b) b.textContent = doodlePaused?t('resume'):t('pause'); drawDoodle(); }
 function makeDoodlePlatform(y) {
     const r = Math.random(); let type='normal', hasSpring=false, hasPropeller=false, disappearing=false;
     if (y < DOODLE_H - 200) {
         if (r<0.22) type='moving'; else if (r<0.36) type='breaking'; else if (r<0.46) { disappearing=true; type='disappearing'; }
-        if (Math.random()<0.07) hasSpring=true; if (Math.random()<0.03) hasPropeller=true;
+        if (Math.random()<0.12) hasSpring=true; if (Math.random()<0.03) hasPropeller=true;
     }
     return {x:Math.random()*(DOODLE_W-70), y, w:70, h:12, type, dir: Math.random()<.5?-1:1, speed:.8+Math.random()*.9, broken:false, breakTimer:0, used:false, hasSpring, hasPropeller, propellerTaken:false};
 }
@@ -1142,7 +1240,7 @@ function drawDoodle() {
 /* ---------- TIC-TAC-TOE ---------- */
 let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, tttWins=0, tttBusy=false;
 function startTTT() {
-    tttBoardArr=Array(9).fill(''); tttOver=false; tttBusy=false; tttPaused = false;
+    tttBoardArr=Array(9).fill(''); tttOver=false; tttBusy=false; tttPaused=false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>❌⭕ ${currentLang==='en'?'Tic-tac-toe':'Крестики-нолики'}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -1159,7 +1257,7 @@ function startTTT() {
         </div>`;
     renderTTT(); cleanupGame = () => {};
 }
-function toggleTTTPause() { tttPaused = !tttPaused; const b=$('tttPauseBtn'); if (b) b.textContent = tttPaused ? t('resume') : t('pause'); }
+function toggleTTTPause() { tttPaused=!tttPaused; const b=$('tttPauseBtn'); if (b) b.textContent = tttPaused?t('resume'):t('pause'); }
 function setTTTLevel(level){ tttLevel = level; startTTT(); }
 function renderTTT() { const b = $('tttBoard'); if (!b) return; b.innerHTML=''; tttBoardArr.forEach((v,i)=>{ const c=document.createElement('button'); c.className='ttt-cell'+(v==='X'?' x':v==='O'?' o':''); c.textContent=v; c.disabled=!!v||tttOver||tttBusy; c.onclick=()=>tttHumanMove(i); b.appendChild(c); }); }
 function tttHumanMove(i) { if (tttOver||tttBusy||tttPaused||tttBoardArr[i]) return; tttBusy=true; tttBoardArr[i]=tttHuman; Sound.click(); const w = tttWinner(tttBoardArr); if (w) { tttFinish(w); return; } if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; } renderTTT(); setTimeout(tttAIMove,320); }
@@ -1176,7 +1274,7 @@ let pongCanvas=null, pongCtx=null, pongAnimation=null, pongLastTime=0;
 let pongPlayer={y:150,h:70}, pongAI={y:150,h:70}, pongBall={x:280,y:180,vx:3.2,vy:2.2,r:9}, pongPlayerScore=0, pongAIScore=0, pongOver=false, pongKeys={}, pongInvert=false;
 const PONG_W=560, PONG_H=360, PONG_PADDLE_W=12, PONG_MAX=7;
 function startPong() {
-    cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp); pongPaused = false;
+    cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp); pongPaused=false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🏓 ${currentLang==='en'?'Pong':'Пинг понг'}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -1200,18 +1298,8 @@ function startPong() {
     window.addEventListener('keydown',pongKeyDown); window.addEventListener('keyup',pongKeyUp);
     pongAnimation = requestAnimationFrame(pongLoop);
 }
-function togglePongPause() {
-    if (pongOver) return;
-    pongPaused = !pongPaused;
-    if (pongPaused) cancelAnimationFrame(pongAnimation);
-    else { pongLastTime = 0; pongAnimation = requestAnimationFrame(pongLoop); }
-    const b = $('pongPauseBtn'); if (b) b.textContent = pongPaused ? t('resume') : t('pause');
-    drawPong();
-}
-function updatePongInvertBtn() {
-    const b = $('pongInvertBtn'); if (b) b.textContent = pongInvert ? (currentLang==='en'?'Control: inverted':'Управление: инвертированное') : (currentLang==='en'?'Control: normal':'Управление: обычное');
-    const u = $('pongBtnUp'); const d = $('pongBtnDown'); if (u) u.textContent = pongInvert?'↓':'↑'; if (d) d.textContent = pongInvert?'↑':'↓';
-}
+function togglePongPause() { if (pongOver) return; pongPaused=!pongPaused; if (pongPaused) cancelAnimationFrame(pongAnimation); else { pongLastTime=0; pongAnimation=requestAnimationFrame(pongLoop); } const b=$('pongPauseBtn'); if (b) b.textContent = pongPaused?t('resume'):t('pause'); drawPong(); }
+function updatePongInvertBtn() { const b=$('pongInvertBtn'); if (b) b.textContent = pongInvert ? (currentLang==='en'?'Control: inverted':'Управление: инвертированное') : (currentLang==='en'?'Control: normal':'Управление: обычное'); const u=$('pongBtnUp'); const d=$('pongBtnDown'); if (u) u.textContent = pongInvert?'↓':'↑'; if (d) d.textContent = pongInvert?'↑':'↓'; }
 function togglePongInvert() { pongInvert = !pongInvert; try { localStorage.setItem('flade-pong-invert', pongInvert?'1':'0'); } catch(e){} pongKeys={}; updatePongInvertBtn(); Sound.click(); }
 function setPongKey(k,pressed){ pongKeys[k]=pressed; }
 function pongKeyDown(e){
@@ -1243,7 +1331,8 @@ function updatePong(delta) {
     const ax = PONG_W-px-PONG_PADDLE_W;
     if (pongBall.x+pongBall.r > ax && pongBall.x < ax+PONG_PADDLE_W && pongBall.y > pongAI.y && pongBall.y < pongAI.y+pongAI.h) { pongBall.x = ax-pongBall.r; pongBall.vx = -Math.abs(pongBall.vx)*1.03; pongBall.vy += (pongBall.y-(pongAI.y+pongAI.h/2))*0.08; Sound.flip(); }
     if (pongBall.x < -20) { pongAIScore++; $('pongAI').textContent = pongAIScore; Sound.gameover(); resetPongBall(); }
-    if (pongBall.x > PONG_W+20) { pongPlayerScore++; $('pongPlayer').textContent = pongPlayerScore; Sound.score(); resetPongBall(); }
+    if (pongBall.x > PONG_W+20) { pongPlayerScore++; $('pongPlayer').textContent = pongPlayerScore; Sound.score
+        resetPongBall(); }
     if (pongPlayerScore >= PONG_MAX || pongAIScore >= PONG_MAX) {
         pongOver = true;
         const win = pongPlayerScore >= PONG_MAX;
@@ -1268,7 +1357,7 @@ let breakoutCanvas=null, breakoutCtx=null, breakoutAnimation=null, breakoutLastT
 let breakoutPaddle={x:230,w:100,h:14}, breakoutBall={x:280,y:300,vx:3.5,vy:-3.5,r:8}, breakoutBricks=[], breakoutScore=0, breakoutLives=3, breakoutOver=false, breakoutStarted=false, breakoutKeys={};
 const BREAKOUT_W=560, BREAKOUT_H=360;
 function startBreakout() {
-    cancelAnimationFrame(breakoutAnimation); window.removeEventListener('keydown',breakoutKeyDown); window.removeEventListener('keyup',breakoutKeyUp); breakoutPaused = false;
+    cancelAnimationFrame(breakoutAnimation); window.removeEventListener('keydown',breakoutKeyDown); window.removeEventListener('keyup',breakoutKeyUp); breakoutPaused=false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🧱 Arkanoid</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -1296,14 +1385,7 @@ function startBreakout() {
     window.addEventListener('keydown',breakoutKeyDown); window.addEventListener('keyup',breakoutKeyUp);
     breakoutAnimation = requestAnimationFrame(breakoutLoop);
 }
-function toggleBreakoutPause() {
-    if (breakoutOver) return;
-    breakoutPaused = !breakoutPaused;
-    if (breakoutPaused) cancelAnimationFrame(breakoutAnimation);
-    else { breakoutLastTime = 0; breakoutAnimation = requestAnimationFrame(breakoutLoop); }
-    const b = $('breakoutPauseBtn'); if (b) b.textContent = breakoutPaused ? t('resume') : t('pause');
-    drawBreakout();
-}
+function toggleBreakoutPause() { if (breakoutOver) return; breakoutPaused=!breakoutPaused; if (breakoutPaused) cancelAnimationFrame(breakoutAnimation); else { breakoutLastTime=0; breakoutAnimation=requestAnimationFrame(breakoutLoop); } const b=$('breakoutPauseBtn'); if (b) b.textContent = breakoutPaused?t('resume'):t('pause'); drawBreakout(); }
 function buildBreakoutBricks() {
     breakoutBricks = [];
     const cols=8, rows=5, bw=62, bh=20, gap=6, offsetTop=40, offsetLeft=(BREAKOUT_W - (cols*bw + (cols-1)*gap))/2;
@@ -1374,4 +1456,4 @@ function drawBreakout() {
 applyLanguage();
 </script>
 </body>
-</html>                                                                                                                                                            
+</html>
