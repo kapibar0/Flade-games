@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071321">
-<title>Flade Games v2.5.1</title>
+<title>Flade Games v2.5.3</title>
 <style>
 :root{color-scheme:dark;--bg:#071321;--panel:rgba(15,35,54,.88);--card:rgba(20,45,67,.82);--text:#edf6ff;--muted:#9db2c5;--line:rgba(255,255,255,.12);--accent:#55d6c2;--accent2:#5da9ff;--shadow:0 15px 40px rgba(0,0,0,.25)}
 body[data-theme="dark"]{--bg:#101018;--panel:rgba(30,30,42,.92);--card:rgba(35,35,49,.9);--text:#f2f2f7;--muted:#a4a4b5;--line:rgba(255,255,255,.1);--accent:#a78bfa;--accent2:#60a5fa}
@@ -214,7 +214,7 @@ header{flex-wrap:wrap}
                 <article class="card game-card">
                     <div class="emoji">🦘</div>
                     <h2>Doodle Jump</h2>
-                    <p>Прыгай по платформам вверх и поднимайся как можно выше.</p>
+                    <p>Прыгай по платформам вверх. Пружины подбрасывают выше, пропеллер даёт плавный полёт!</p>
                     <button class="btn" onclick="openGame('doodle')">Играть</button>
                 </article>
                 <article class="card game-card">
@@ -365,7 +365,9 @@ const Sound = (() => {
         score(){ beep(990,.07,'sine',.06); },
         line(){ chord([523,659,784],.14,.07); },
         gameover(){ beep(180,.35,'sawtooth',.08); },
-        click(){ beep(440,.04,'sine',.05); }
+        click(){ beep(440,.04,'sine',.05); },
+        spring(){ beep(1200,.12,'triangle',.08); },
+        propeller(){ chord([784,1046,1318],.22,.07); }
     };
 })();
 
@@ -500,8 +502,7 @@ function back() {
     document.querySelectorAll('.game-section').forEach(s => s.style.display = 'block');
     window.scrollTo({top:0,behavior:'smooth'});
 }
-
-/* NEON SNAKE */
+    /* NEON SNAKE */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
 function startSnake() {
@@ -838,31 +839,7 @@ function drawFlappy() {
     if (flappyOver) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial'; ctx.fillText('GAME OVER',240,145); ctx.font = '18px Arial'; ctx.fillText('Счёт: '+flappyScore,240,178); }
 }
 
-function tetrisCollides(piece,offsetX=0,offsetY=0,matrix=piece.matrix) {
-    for (let y=0;y<matrix.length;y++) for (let x=0;x<matrix[y].length;x++) {
-        if (!matrix[y][x]) continue;
-        const bx = piece.x+x+offsetX, by = piece.y+y+offsetY;
-        if (bx<0 || bx>=TETRIS_COLS || by>=TETRIS_ROWS) return true;
-        if (by>=0 && tetrisBoard[by][bx]) return true;
-    }
-    return false;
-}
-function moveTetris(direction) { if (tetrisOver || tetrisPaused) return; if (!tetrisCollides(tetrisPiece,direction,0)) { tetrisPiece.x += direction; Sound.move(); } drawTetris(); }
-function rotateMatrix(matrix) { return matrix[0].map((_,i) => matrix.map(row => row[i]).reverse()); }
-function rotateTetris() {
-    if (tetrisOver || tetrisPaused) return;
-    const rotated = rotateMatrix(tetrisPiece.matrix);
-    if (!tetrisCollides(tetrisPiece,0,0,rotated)) tetrisPiece.matrix = rotated;
-    else if (!tetrisCollides(tetrisPiece,-1,0,rotated)) { tetrisPiece.x--; tetrisPiece.matrix = rotated; }
-    else if (!tetrisCollides(tetrisPiece,1,0,rotated)) { tetrisPiece.x++; tetrisPiece.matrix = rotated; }
-    Sound.move(); drawTetris();
-}
-function softDropTetris() {
-    if (tetrisOver || tetrisPaused) return;
-    if (!tetrisCollides(tetrisPiece,0,1)) { tetrisPiece.y++; tetrisScore++; Sound.move(); } else lockTetrisPiece();
-    updateTetrisStats(); drawTetris();
-}
-/* TETRIS 15 ROWS (с тенью по контуру) */
+/* TETRIS */
 const TETRIS_COLS=10, TETRIS_ROWS=15, TETRIS_BLOCK=24;
 const TETRIS_SHAPES = [
     {matrix:[[1,1,1,1]],color:'#55d6c2'},{matrix:[[1,1],[1,1]],color:'#f4d35e'},{matrix:[[0,1,0],[1,1,1]],color:'#b58cff'},
@@ -1018,7 +995,7 @@ function toggleTetrisPause() { if (tetrisOver) return; tetrisPaused = !tetrisPau
 /* DOODLE JUMP — с пружинами, пропеллером и исчезающими платформами */
 let doodleCanvas=null, doodleCtx=null, doodleAnimation=null, doodleLastTime=0;
 let doodlePlayer={x:170,y:420,vx:0,vy:0,w:28,h:30}, doodlePlatforms=[], doodleCamera=0, doodleScore=0, doodleOver=false, doodleKeys={}, doodleStarted=false;
-let doodlePropeller=0; // сколько кадров действует пропеллер
+let doodlePropeller=0;
 const DOODLE_W=340, DOODLE_H=560, DOODLE_GRAVITY=.55, DOODLE_JUMP=-13, DOODLE_MOVE=5.5;
 function startDoodle() {
     cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp);
@@ -1082,7 +1059,7 @@ function updateDoodle(delta) {
 
     if (doodlePropeller > 0) {
         doodlePropeller -= delta;
-        doodlePlayer.vy = -7; // плавный подъём
+        doodlePlayer.vy = -7;
     } else {
         doodlePlayer.vy += DOODLE_GRAVITY*delta;
     }
@@ -1110,7 +1087,7 @@ function updateDoodle(delta) {
                     p.broken = true; p.breakTimer = 18; Sound.move();
                 } else if (p.hasSpring) {
                     doodlePlayer.vy = DOODLE_JUMP * 1.6;
-                    Sound.flap();
+                    Sound.spring();
                 } else {
                     doodlePlayer.vy = DOODLE_JUMP;
                     Sound.flap();
@@ -1119,14 +1096,13 @@ function updateDoodle(delta) {
         }
     }
 
-    // подбор пропеллера
     for (const p of doodlePlatforms) {
         if (p.hasPropeller && !p.propellerTaken && !p.broken) {
             if (doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w &&
                 doodlePlayer.y+doodlePlayer.h > p.y-20 && doodlePlayer.y < p.y+p.h) {
                 p.propellerTaken = true;
-                doodlePropeller = 180; // ~3 секунды
-                Sound.score();
+                doodlePropeller = 180;
+                Sound.propeller();
             }
         }
     }
@@ -1163,7 +1139,6 @@ function drawDoodle() {
             ctx.globalAlpha = alpha; ctx.fillStyle = '#ff647c'; ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 10;
             ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
         } else if (p.used) {
-            // исчезающая использованная — бледная
             ctx.globalAlpha = 0.35; ctx.fillStyle = '#c1afd9';
             ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.globalAlpha = 1;
         } else if (p.type === 'disappearing') {
@@ -1212,8 +1187,8 @@ function drawDoodle() {
         ctx.font = '18px Arial'; ctx.fillText('Высота: '+doodleScore,DOODLE_W/2,DOODLE_H/2+22);
     }
 }
-    
-/* TIC-TAC-TOE (ход блокируется, пока ИИ думает) */
+
+/* TIC-TAC-TOE */
 let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, tttWins=0, tttBusy=false;
 function startTTT() {
     tttBoardArr = Array(9).fill(''); tttOver = false; tttBusy = false;
@@ -1327,7 +1302,7 @@ function tttFinish(result) {
     else { $('tttHint').textContent = 'Ничья!'; Sound.flip(); }
 }
 
-/* PONG (с инверсией управления и сменой надписей кнопок) */
+/* PONG */
 let pongCanvas=null, pongCtx=null, pongAnimation=null, pongLastTime=0;
 let pongPlayer={y:150,h:70}, pongAI={y:150,h:70}, pongBall={x:280,y:180,vx:3.2,vy:2.2,r:9}, pongPlayerScore=0, pongAIScore=0, pongOver=false, pongKeys={}, pongServing=false, pongInvert=false;
 const PONG_W=560, PONG_H=360, PONG_PADDLE_W=12, PONG_MAX=7;
