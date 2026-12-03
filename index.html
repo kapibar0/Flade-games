@@ -112,7 +112,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 #pongCanvas{width:min(100%,560px);aspect-ratio:1.5}
 .pong-controls{display:flex;justify-content:center;gap:12px;margin:14px auto}
 .pong-controls .control-btn{width:76px}
-#breakoutCanvas{width:min(100%,560px);aspect-ratio:1.5}
+#breakoutCanvas{width:min(100%,560px);aspect-ratio:1.5;cursor:pointer}
 .breakout-controls{display:flex;justify-content:center;gap:12px;margin:14px auto}
 .breakout-controls .control-btn{width:76px}
 .profile-top{display:flex;align-items:center;gap:16px;margin-bottom:20px}
@@ -137,7 +137,6 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .modal-content h2{margin-top:0}
 .modal-content p,.modal-content li{color:var(--muted);line-height:1.6}
 .footer{text-align:center;padding:25px 10px 30px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:15px}
-/* --- Категории --- */
 .categories-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin:25px 0}
 .category-card{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:22px;color:var(--text);cursor:pointer;box-shadow:var(--shadow);transition:transform .25s,border-color .25s,box-shadow .25s;padding:16px;animation:catIn .45s cubic-bezier(.34,1.56,.64,1) backwards}
 .category-card:nth-child(1){animation-delay:.05s}
@@ -152,7 +151,6 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .category-header{display:flex;align-items:center;gap:12px;margin:15px 0 5px;flex-wrap:wrap}
 .category-header h2{margin:0;font-size:22px}
 .games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;padding:17px 0 0}
-/* stagger-анимация карточек игр */
 .games-grid.animate-in .stagger-item{animation:cardIn .4s cubic-bezier(.34,1.56,.64,1) backwards}
 @keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
 #categoryScreen{animation:screenIn .3s ease}
@@ -349,7 +347,6 @@ try {
     }
 } catch(e){}
 
-/* ---- Локализация ---- */
 const I18N = {
     ru: {
         heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Играй.', heroTitle2:'Побеждай.',
@@ -486,7 +483,6 @@ try {
 } catch(e){}
 themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
 
-/* ---- Категории ---- */
 const CATEGORIES = {
     arcade: {
         icon:'🕹️', titleKey:'catArcade',
@@ -495,7 +491,7 @@ const CATEGORIES = {
             {id:'flappy', emoji:'🐤', name:'Flappy Bird',   descRu:'Пролетай между трубами.', descEn:'Fly through pipes.'},
             {id:'doodle', emoji:'🦘', name:'Doodle Jump',   descRu:'Прыгай вверх. Пружины и пропеллер помогают!', descEn:'Jump up. Springs and propellers help!'},
             {id:'dodge',  emoji:'🪐', name:'Orbit Dodge',   descRu:'Уклоняйся от препятствий.', descEn:'Dodge obstacles.'},
-            {id:'breakout', emoji:'🧱', name:'Arkanoid',    descRu:'Разбей все блоки, не потеряв мяч.', descEn:'Break all blocks without losing the ball.'}
+            {id:'breakout', emoji:'🧱', name:'Arkanoid',    descRu:'Разбей все блоки, не потеряв мяч. Тапни по полю для запуска.', descEn:'Break all blocks. Tap the field to launch.'}
         ]
     },
     puzzle: {
@@ -585,7 +581,6 @@ function back() {
     window.scrollTo({top:0,behavior:'smooth'});
 }
 
-/* ---- Применение языка ---- */
 function applyLanguage() {
     const hero = document.querySelector('.hero');
     if (hero) {
@@ -1463,7 +1458,7 @@ function drawPong() {
     }
 }
 
-/* ARKANOID (BREAKOUT) */
+/* ARKANOID (BREAKOUT) — тап по полю для запуска на телефоне */
 let breakoutCanvas=null, breakoutCtx=null, breakoutAnimation=null, breakoutLastTime=0;
 let breakoutPaddle={x:230,w:100,h:14}, breakoutBall={x:280,y:300,vx:3.5,vy:-3.5,r:8}, breakoutBricks=[], breakoutScore=0, breakoutLives=3, breakoutOver=false, breakoutStarted=false, breakoutKeys={};
 const BREAKOUT_W=560, BREAKOUT_H=360;
@@ -1479,7 +1474,7 @@ function startBreakout() {
                 <span>${currentLang==='en'?'Lives':'Жизни'}: <b class="score" id="breakoutLives">3</b></span>
             </div>
             <canvas id="breakoutCanvas" width="560" height="360"></canvas>
-            <p class="hint" id="breakoutHint">${currentLang==='en'?'Arrows or buttons to move. Space to launch.':'Стрелки или кнопки. Пробел — запуск.'}</p>
+            <p class="hint" id="breakoutHint">${currentLang==='en'?'Arrows or buttons to move. Tap the field to launch.':'Стрелки или кнопки. Тапни по полю — запуск.'}</p>
             <div class="breakout-controls">
                 <button class="control-btn" onpointerdown="setBreakoutKey('left',true)" onpointerup="setBreakoutKey('left',false)" onpointercancel="setBreakoutKey('left',false)" onpointerleave="setBreakoutKey('left',false)">←</button>
                 <button class="control-btn" onpointerdown="setBreakoutKey('right',true)" onpointerup="setBreakoutKey('right',false)" onpointercancel="setBreakoutKey('right',false)" onpointerleave="setBreakoutKey('right',false)">→</button>
@@ -1492,8 +1487,23 @@ function startBreakout() {
     breakoutScore = 0; breakoutLives = 3; breakoutOver = false; breakoutStarted = false; breakoutKeys = {}; breakoutLastTime = 0;
     buildBreakoutBricks();
     $('breakoutScore').textContent = 0; $('breakoutLives').textContent = 3;
-    cleanupGame = () => { cancelAnimationFrame(breakoutAnimation); window.removeEventListener('keydown',breakoutKeyDown); window.removeEventListener('keyup',breakoutKeyUp); breakoutKeys = {}; };
-    window.addEventListener('keydown',breakoutKeyDown); window.addEventListener('keyup',breakoutKeyUp);
+
+    const tapHandler = (e) => {
+        e.preventDefault();
+        if (!breakoutStarted && !breakoutOver) breakoutStarted = true;
+    };
+    breakoutCanvas.addEventListener('pointerdown', tapHandler);
+
+    cleanupGame = () => {
+        cancelAnimationFrame(breakoutAnimation);
+        window.removeEventListener('keydown', breakoutKeyDown);
+        window.removeEventListener('keyup', breakoutKeyUp);
+        if (breakoutCanvas) breakoutCanvas.removeEventListener('pointerdown', tapHandler);
+        breakoutKeys = {};
+    };
+
+    window.addEventListener('keydown',breakoutKeyDown);
+    window.addEventListener('keyup',breakoutKeyUp);
     breakoutAnimation = requestAnimationFrame(breakoutLoop);
 }
 function buildBreakoutBricks() {
@@ -1508,7 +1518,7 @@ function setBreakoutKey(k,pressed){ breakoutKeys[k] = pressed; }
 function breakoutKeyDown(e){
     const m = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
     if (m[e.key]) { e.preventDefault(); breakoutKeys[m[e.key]] = true; }
-    if (e.code==='Space' || e.key===' ') { e.preventDefault(); if (!breakoutStarted && !breakoutOver && activeGame==='breakout') { breakoutStarted = true; } }
+    if (e.code==='Space' || e.key===' ') { e.preventDefault(); if (!breakoutStarted && !breakoutOver && activeGame==='breakout') breakoutStarted = true; }
 }
 function breakoutKeyUp(e){
     const m = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
@@ -1606,7 +1616,7 @@ function drawBreakout() {
     if (!breakoutStarted && !breakoutOver) {
         ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H);
         ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 22px Arial';
-        ctx.fillText(currentLang==='en'?'Press Space or tap → to start':'Нажми Пробел или → чтобы начать', BREAKOUT_W/2, BREAKOUT_H/2);
+        ctx.fillText(currentLang==='en'?'Tap the field or press Space':'Тапни по полю или нажми Пробел', BREAKOUT_W/2, BREAKOUT_H/2);
     }
     if (breakoutOver) {
         ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H);
@@ -1615,7 +1625,6 @@ function drawBreakout() {
     }
 }
 
-/* Перерисовать главную при смене языка */
 applyLanguage();
 </script>
 </body>
