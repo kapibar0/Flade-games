@@ -164,24 +164,17 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 @keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
 #categoryScreen{animation:screenIn .3s ease}
 @keyframes screenIn{from{opacity:0;transform:translateX(15px)}to{opacity:1;transform:translateX(0)}}
-
-/* --- Громкость в профиле --- */
 .profile-volume{margin:14px 0 22px;padding:14px;background:rgba(0,0,0,.12);border:1px solid var(--line);border-radius:14px}
 .profile-volume label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:10px;gap:10px}
 .profile-volume label b{color:var(--accent);font-size:14px}
 .profile-volume input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
-
-/* --- Экспорт/импорт --- */
 .profile-io{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
-.profile-io .btn{flex:1;min-width:140px;padding:10px 14px;font-size:14px}
-
-/* --- Тост о рекорде --- */
+.profile-io .btn{flex:1;min-width:120px;padding:10px 12px;font-size:14px}
 .toast{position:fixed;top:20px;right:20px;z-index:50;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(85,214,194,.95),rgba(93,169,255,.95));color:#071321;padding:12px 16px;border-radius:14px;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translateX(140%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:min(90vw,340px)}
 .toast.show{transform:translateX(0)}
 .toast .toast-emoji{font-size:22px;flex-shrink:0}
 .toast .toast-text{display:flex;flex-direction:column;gap:2px;line-height:1.2}
 .toast .toast-text small{font-weight:600;font-size:11px;opacity:.8}
-
 @media(max-width:600px){
 .games-grid{grid-template-columns:1fr}
 .hero{padding:42px 8px 30px}
@@ -315,6 +308,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
         </div>
         <div class="profile-io">
             <button class="btn secondary" id="exportBtn" onclick="exportProfile()">⬇ Экспорт</button>
+            <button class="btn secondary" id="copyBtn" onclick="copyProfile()">📋 В буфер</button>
             <button class="btn secondary" id="importBtn" onclick="importProfile()">⬆ Импорт</button>
             <input type="file" id="importFile" accept="application/json,.json" style="display:none">
         </div>
@@ -331,11 +325,9 @@ const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
 
-/* ---------- Громкость ---------- */
 let volumeLevel = 1;
 try { const v = parseFloat(localStorage.getItem('flade-volume')); if (Number.isFinite(v)) volumeLevel = Math.max(0, Math.min(1, v)); } catch(e){}
 
-/* ---------- Звук ---------- */
 const Sound = (() => {
     let ctx = null, enabled = true;
     function ensure() {
@@ -388,7 +380,6 @@ try {
     else { const b=$('soundBtn'); if(b) b.classList.add('active'); }
 } catch(e){}
 
-/* ---------- Локализация ---------- */
 const I18N = {
     ru: {
         heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Играй.', heroTitle2:'Побеждай.',
@@ -401,8 +392,9 @@ const I18N = {
         profile:'Профиль игрока', profileSub:'Профиль Flade Games',
         save:'Сохранить', nickname:'Новый никнейм',
         volume:'Громкость',
-        exportBtn:'⬇ Экспорт', importBtn:'⬆ Импорт',
-        exportDone:'Профиль сохранён в файл', importDone:'Профиль загружен', importErr:'Не удалось загрузить файл',
+        exportBtn:'⬇ Экспорт', copyBtn:'📋 В буфер', importBtn:'⬆ Импорт',
+        exportDone:'Профиль сохранён в файл', copyDone:'Скопировано в буфер', copyErr:'Не удалось скопировать',
+        importDone:'Профиль загружен', importErr:'Не удалось загрузить файл',
         gamesPlayed:'Запусков игр', recordsCount:'Личных рекордов',
         myRecords:'Мои рекорды',
         noRecords:'Пока нет рекордов. Запусти игру и установи свой первый!',
@@ -424,8 +416,9 @@ const I18N = {
         profile:'Player profile', profileSub:'Flade Games profile',
         save:'Save', nickname:'New nickname',
         volume:'Volume',
-        exportBtn:'⬇ Export', importBtn:'⬆ Import',
-        exportDone:'Profile saved to file', importDone:'Profile loaded', importErr:'Could not load file',
+        exportBtn:'⬇ Export', copyBtn:'📋 Copy', importBtn:'⬆ Import',
+        exportDone:'Profile saved to file', copyDone:'Copied to clipboard', copyErr:'Copy failed',
+        importDone:'Profile loaded', importErr:'Could not load file',
         gamesPlayed:'Games launched', recordsCount:'Personal records',
         myRecords:'My records',
         noRecords:'No records yet. Launch a game and set your first one!',
@@ -441,7 +434,6 @@ let currentLang = 'ru';
 try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru') currentLang = l; } catch(e){}
 const t = k => I18N[currentLang][k];
 
-/* ---------- Профиль ---------- */
 const PROFILE_KEY = 'flade-profile-v300';
 const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{} };
 let profile = loadProfile();
@@ -485,6 +477,7 @@ function renderProfile() {
     const h2 = document.querySelector('#profileModal h2'); if (h2) h2.textContent = t('profile');
     const volLabel = $('volumeLabel'); if (volLabel) volLabel.textContent = t('volume');
     const expBtn = $('exportBtn'); if (expBtn) expBtn.textContent = t('exportBtn');
+    const cpBtn = $('copyBtn'); if (cpBtn) cpBtn.textContent = t('copyBtn');
     const impBtn = $('importBtn'); if (impBtn) impBtn.textContent = t('importBtn');
     const vv = $('volumeValue'); if (vv) vv.textContent = Math.round(volumeLevel*100)+'%';
     const vr = $('volumeRange'); if (vr) vr.value = Math.round(volumeLevel*100);
@@ -506,7 +499,6 @@ function renderProfile() {
 function saveNickname() { const v = $('nicknameInput').value.trim().slice(0,20); if (!v) return; profile.nickname = v; saveProfile(); renderProfile(); }
 function registerGameLaunch(){ profile.gamesPlayed++; saveProfile(); }
 
-/* ---------- Тост о рекорде ---------- */
 let toastTimer = null;
 function showToast(title, subtitle, emoji='🏆') {
     const toast = $('toast'); if (!toast) return;
@@ -543,7 +535,6 @@ function updateMemoryRecord(moves) {
     }
 }
 
-/* ---------- Экспорт / импорт ---------- */
 function exportProfile() {
     const data = { version:'3.0.0', exportedAt:new Date().toISOString(), profile };
     const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
@@ -554,6 +545,31 @@ function exportProfile() {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     showToast(t('exportDone'), '', '💾');
+}
+function copyProfile() {
+    const data = { version:'3.0.0', exportedAt:new Date().toISOString(), profile };
+    const text = JSON.stringify(data, null, 2);
+    const done = () => showToast(t('copyDone'), '', '📋');
+    const fail = () => showToast(t('copyErr'), '', '⚠️');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => { if (copyViaTextarea(text)) done(); else fail(); });
+    } else {
+        if (copyViaTextarea(text)) done(); else fail();
+    }
+}
+function copyViaTextarea(text) {
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+    } catch(e) { return false; }
 }
 function importProfile() {
     const input = $('importFile');
@@ -589,13 +605,11 @@ function importProfile() {
 function showAbout(){ $('aboutModal').style.display='flex'; }
 function hideAbout(){ $('aboutModal').style.display='none'; }
 
-/* ---------- Тема ---------- */
 const themeSelect = $('themeSelect');
 function setTheme(theme) { document.body.dataset.theme = theme; themeSelect.value = theme; try { localStorage.setItem('flade-theme-v200',theme); } catch(e){} }
 try { const s = localStorage.getItem('flade-theme-v200'); if (s && ['newyear','dark','light','purple','ocean'].includes(s)) setTheme(s); } catch(e){}
 themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
 
-/* ---------- Громкость UI ---------- */
 function initVolume() {
     const vr = $('volumeRange'); const vv = $('volumeValue');
     if (!vr) return;
@@ -609,7 +623,6 @@ function initVolume() {
 }
 initVolume();
 
-/* ---------- Категории ---------- */
 const CATEGORIES = {
     arcade: { icon:'🕹️', titleKey:'catArcade', games: [
         {id:'snake',  emoji:'🐍', name:'Neon Snake',  descRu:'Классическая змейка в неоновом стиле.', descEn:'Classic neon snake.'},
@@ -711,9 +724,8 @@ if (langSelect) {
 updateProfileButton();
 applyLanguage();
 
-/* ---------- Переменные пауз ---------- */
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
-    /* ---------- NEON SNAKE ---------- */
+/* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
 function startSnake() {
@@ -797,7 +809,8 @@ function start2048() {
 }
 function toggle2048Pause() { grid2048Paused=!grid2048Paused; const b=$('2048PauseBtn'); if (b) b.textContent = grid2048Paused?t('resume'):t('pause'); }
 function addTile2048() { const e=[]; for(let r=0;r<4;r++)for(let c=0;c<4;c++) if(grid2048[r][c]===0) e.push([r,c]); if(!e.length)return; const [r,c]=e[Math.floor(Math.random()*e.length)]; grid2048[r][c]=Math.random()<.9?2:4; }
-function render2048() { const b=$('board2048'); if(!b)return; b.innerHTML=''; grid2048.flat().forEach(v=>{ const tile=document.createElement('div'); tile.className='tile2048'; tile.textContent=v||''; if(v)tile.dataset.v=v; b.appendChild(tile); }); $('score2048').textContent = score2048; }
+function render2048() { const b=$('board2048'); if(!b)return; b.innerHTML=''; grid2048.flat().forEach(v=>{ const tile=document.createElement('div'); tile.className='tile2048'; tile.textContent=v||''; if(v)tile.dataset.v=v;
+        b.appendChild(tile); }); $('score2048').textContent = score2048; }
 function key2048(event) {
     if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggle2048Pause(); return; }
     const map = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
@@ -1331,8 +1344,7 @@ function updatePong(delta) {
     const ax = PONG_W-px-PONG_PADDLE_W;
     if (pongBall.x+pongBall.r > ax && pongBall.x < ax+PONG_PADDLE_W && pongBall.y > pongAI.y && pongBall.y < pongAI.y+pongAI.h) { pongBall.x = ax-pongBall.r; pongBall.vx = -Math.abs(pongBall.vx)*1.03; pongBall.vy += (pongBall.y-(pongAI.y+pongAI.h/2))*0.08; Sound.flip(); }
     if (pongBall.x < -20) { pongAIScore++; $('pongAI').textContent = pongAIScore; Sound.gameover(); resetPongBall(); }
-    if (pongBall.x > PONG_W+20) { pongPlayerScore++; $('pongPlayer').textContent = pongPlayerScore; Sound.score
-        resetPongBall(); }
+    if (pongBall.x > PONG_W+20) { pongPlayerScore++; $('pongPlayer').textContent = pongPlayerScore; Sound.score(); resetPongBall(); }
     if (pongPlayerScore >= PONG_MAX || pongAIScore >= PONG_MAX) {
         pongOver = true;
         const win = pongPlayerScore >= PONG_MAX;
