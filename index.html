@@ -279,7 +279,7 @@ header{flex-wrap:wrap}
         </div>
         <div id="gamePanel" class="card"></div>
     </main>
-    <div class="footer">FLADE GAMES © 2026 · v2.5.3 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v2.5.2 · Разработано: Kap Team</div>
 </div>
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
@@ -297,7 +297,7 @@ header{flex-wrap:wrap}
             <li>Крестики-нолики</li>
             <li>Пинг понг</li>
         </ul>
-        <p><b>Version:</b> 2.5.3</p>
+        <p><b>Version:</b> 2.5.2</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
@@ -1139,203 +1139,49 @@ function drawDoodle() {
     ctx.fillStyle = g; ctx.fillRect(0,0,DOODLE_W,DOODLE_H);
     for (let i=0;i<30;i++){ ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect((i*73)%DOODLE_W,(i*47)%DOODLE_H,2,2); }
 
-/* DOODLE JUMP — с пружинами, пропеллером и исчезающими платформами */
-let doodleCanvas=null, doodleCtx=null, doodleAnimation=null, doodleLastTime=0;
-let doodlePlayer={x:170,y:420,vx:0,vy:0,w:28,h:30}, doodlePlatforms=[], doodleCamera=0, doodleScore=0, doodleOver=false, doodleKeys={}, doodleStarted=false;
-let doodlePropeller=0; // сколько кадров действует пропеллер
-const DOODLE_W=340, DOODLE_H=560, DOODLE_GRAVITY=.55, DOODLE_JUMP=-13, DOODLE_MOVE=5.5;
-function startDoodle() {
-    cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp);
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🦘 Doodle Jump</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
-        <div class="center">
-            <div class="game-stats"><span>Высота: <b class="score" id="doodleScore">0</b></span></div>
-            <canvas id="doodleCanvas" width="340" height="560"></canvas>
-            <p class="hint" id="doodleHint">Стрелки влево/вправо или A/D. Синие — движущиеся, красные — ломающиеся, с пружиной — подбрасывают выше. Лови пропеллер!</p>
-            <div class="dodge-controls">
-                <button class="control-btn" onpointerdown="setDoodleKey('left',true)" onpointerup="setDoodleKey('left',false)" onpointercancel="setDoodleKey('left',false)" onpointerleave="setDoodleKey('left',false)">←</button>
-                <button class="control-btn" onpointerdown="setDoodleKey('right',true)" onpointerup="setDoodleKey('right',false)" onpointercancel="setDoodleKey('right',false)" onpointerleave="setDoodleKey('right',false)">→</button>
-            </div>
-            <button class="btn" onclick="startDoodle()">Начать заново</button>
-        </div>`;
-    doodleCanvas = $('doodleCanvas'); doodleCtx = doodleCanvas.getContext('2d');
-    doodlePlayer = {x:DOODLE_W/2-14,y:DOODLE_H-90,vx:0,vy:DOODLE_JUMP,w:28,h:30};
-    doodlePlatforms = []; doodleCamera = 0; doodleScore = 0; doodleOver = false; doodleStarted = true; doodleKeys = {}; doodleLastTime = 0; doodlePropeller = 0;
-    for (let i=0;i<10;i++) doodlePlatforms.push(makeDoodlePlatform(DOODLE_H-40-i*55));
-    $('doodleScore').textContent = 0;
-    cleanupGame = () => { cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp); doodleKeys = {}; };
-    window.addEventListener('keydown',doodleKeyDown); window.addEventListener('keyup',doodleKeyUp);
-    doodleAnimation = requestAnimationFrame(doodleLoop);
-}
-function makeDoodlePlatform(y) {
-    const r = Math.random();
-    let type = 'normal';
-    let hasSpring = false;
-    let hasPropeller = false;
-    let disappearing = false;
-    if (y < DOODLE_H - 200) {
-        if (r < 0.22) type = 'moving';
-        else if (r < 0.36) type = 'breaking';
-        else if (r < 0.46) { disappearing = true; type = 'disappearing'; }
-        if (Math.random() < 0.12) hasSpring = true;
-        if (Math.random() < 0.05) hasPropeller = true;
-    }
-    return {
-        x: Math.random()*(DOODLE_W-70), y, w: 70, h: 12, type,
-        dir: Math.random() < .5 ? -1 : 1, speed: 0.8 + Math.random()*0.9,
-        broken: false, breakTimer: 0, used: false,
-        hasSpring, hasPropeller, propellerTaken: false
-    };
-}
-function setDoodleKey(k,pressed){ doodleKeys[k] = pressed; }
-function doodleKeyDown(e){ const m={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (m[e.key]) { e.preventDefault(); doodleKeys[m[e.key]] = true; } }
-function doodleKeyUp(e){ const m={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (m[e.key]) doodleKeys[m[e.key]] = false; }
-function doodleLoop(time) {
-    if (activeGame !== 'doodle' || doodleOver) return;
-    if (!doodleLastTime) doodleLastTime = time;
-    const delta = Math.min((time-doodleLastTime)/16.67,1.6); doodleLastTime = time;
-    updateDoodle(delta); drawDoodle(); doodleAnimation = requestAnimationFrame(doodleLoop);
-}
-function updateDoodle(delta) {
-    if (doodleKeys.left) doodlePlayer.vx = -DOODLE_MOVE;
-    else if (doodleKeys.right) doodlePlayer.vx = DOODLE_MOVE;
-    else doodlePlayer.vx = 0;
-    doodlePlayer.x += doodlePlayer.vx*delta;
-    if (doodlePlayer.x < -doodlePlayer.w) doodlePlayer.x = DOODLE_W;
-    if (doodlePlayer.x > DOODLE_W) doodlePlayer.x = -doodlePlayer.w;
-
-    if (doodlePropeller > 0) {
-        doodlePropeller -= delta;
-        doodlePlayer.vy = -7; // плавный подъём
-    } else {
-        doodlePlayer.vy += DOODLE_GRAVITY*delta;
-    }
-    doodlePlayer.y += doodlePlayer.vy*delta;
-
-    for (const p of doodlePlatforms) {
-        if (p.type === 'moving' && !p.broken) {
-            p.x += p.dir * p.speed * delta;
-            if (p.x < 0) { p.x = 0; p.dir = 1; }
-            if (p.x + p.w > DOODLE_W) { p.x = DOODLE_W - p.w; p.dir = -1; }
-        }
-        if (p.broken) p.breakTimer -= delta;
-    }
-
-    if (doodlePlayer.vy > 0 && doodlePropeller <= 0) {
-        for (const p of doodlePlatforms) {
-            if (p.broken || p.used) continue;
-            if (doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w &&
-                doodlePlayer.y+doodlePlayer.h > p.y && doodlePlayer.y+doodlePlayer.h < p.y+p.h+15) {
-                if (p.type === 'disappearing') {
-                    p.used = true;
-                    doodlePlayer.vy = DOODLE_JUMP;
-                    Sound.flap();
-                } else if (p.type === 'breaking') {
-                    p.broken = true; p.breakTimer = 18; Sound.move();
-                } else if (p.hasSpring) {
-                    doodlePlayer.vy = DOODLE_JUMP * 1.6;
-                    Sound.flap();
-                } else {
-                    doodlePlayer.vy = DOODLE_JUMP;
-                    Sound.flap();
-                }
-            }
-        }
-    }
-
-    // подбор пропеллера
-    for (const p of doodlePlatforms) {
-        if (p.hasPropeller && !p.propellerTaken && !p.broken) {
-            if (doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w &&
-                doodlePlayer.y+doodlePlayer.h > p.y-20 && doodlePlayer.y < p.y+p.h) {
-                p.propellerTaken = true;
-                doodlePropeller = 180; // ~3 секунды
-                Sound.score();
-            }
-        }
-    }
-
-    if (doodlePlayer.y < DOODLE_H*0.35) {
-        const shift = DOODLE_H*0.35 - doodlePlayer.y;
-        doodlePlayer.y += shift;
-        doodlePlatforms.forEach(p => p.y += shift);
-        doodleCamera += shift;
-        doodleScore = Math.floor(doodleCamera/10);
-        $('doodleScore').textContent = doodleScore;
-    }
-
-    doodlePlatforms = doodlePlatforms.filter(p => p.y < DOODLE_H+40 && !(p.broken && p.breakTimer <= 0));
-    while (doodlePlatforms.length < 10) {
-        const topY = Math.min(...doodlePlatforms.map(p => p.y), DOODLE_H);
-        doodlePlatforms.push(makeDoodlePlatform(topY-55));
-    }
-
-    if (doodlePlayer.y > DOODLE_H+50) {
-        doodleOver = true; updateRecord('doodle',doodleScore); Sound.gameover();
-        $('doodleHint').textContent = 'Упал! Высота: '+doodleScore+'. Нажми «Начать заново».';
-    }
-}
-function drawDoodle() {
-    const ctx = doodleCtx; ctx.clearRect(0,0,DOODLE_W,DOODLE_H);
-    const g = ctx.createLinearGradient(0,0,0,DOODLE_H); g.addColorStop(0,'#0e2a42'); g.addColorStop(1,'#17486a');
-    ctx.fillStyle = g; ctx.fillRect(0,0,DOODLE_W,DOODLE_H);
-    for (let i=0;i<30;i++){ ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect((i*73)%DOODLE_W,(i*47)%DOODLE_H,2,2); }
-
+    // платформы
     doodlePlatforms.forEach(p => {
         if (p.broken) {
+            // ломающаяся — мигает и исчезает
             const alpha = Math.max(0, p.breakTimer / 18);
-            ctx.globalAlpha = alpha; ctx.fillStyle = '#ff647c'; ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 10;
-            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-        } else if (p.used) {
-            // исчезающая использованная — бледная
-            ctx.globalAlpha = 0.35; ctx.fillStyle = '#c1afd9';
-            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.globalAlpha = 1;
-        } else if (p.type === 'disappearing') {
-            ctx.fillStyle = '#c1afd9'; ctx.shadowColor = '#c1afd9'; ctx.shadowBlur = 6;
-            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0;
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = '#ff647c';
+            ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.globalAlpha = 1;
         } else if (p.type === 'moving') {
-            ctx.fillStyle = '#5da9ff'; ctx.shadowColor = '#5da9ff'; ctx.shadowBlur = 8;
-            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0;
+            ctx.fillStyle = '#5da9ff';
+            ctx.shadowColor = '#5da9ff'; ctx.shadowBlur = 8;
+            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill();
+            ctx.shadowBlur = 0;
         } else if (p.type === 'breaking') {
-            ctx.fillStyle = '#ff647c'; ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 6;
-            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0;
+            ctx.fillStyle = '#ff647c';
+            ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 6;
+            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill();
+            ctx.shadowBlur = 0;
         } else {
-            ctx.fillStyle = '#55d6c2'; ctx.shadowColor = '#55d6c2'; ctx.shadowBlur = 8;
-            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur = 0;
-        }
-
-        if (p.hasSpring && !p.broken) {
-            ctx.fillStyle = '#f4d35e'; ctx.fillRect(p.x + p.w/2 - 4, p.y - 8, 8, 8);
-            ctx.strokeStyle = '#f4d35e'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(p.x + p.w/2 - 4, p.y - 8); ctx.lineTo(p.x + p.w/2 + 4, p.y - 4); ctx.lineTo(p.x + p.w/2 - 4, p.y); ctx.stroke();
-        }
-        if (p.hasPropeller && !p.propellerTaken && !p.broken) {
-            ctx.fillStyle = '#a78bfa'; ctx.shadowColor = '#a78bfa'; ctx.shadowBlur = 10;
-            ctx.beginPath(); ctx.arc(p.x + p.w/2, p.y - 14, 7, 0, Math.PI*2); ctx.fill();
-            ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(p.x + p.w/2 - 9, p.y - 18); ctx.lineTo(p.x + p.w/2 + 9, p.y - 18); ctx.stroke();
+            ctx.fillStyle = '#55d6c2';
+            ctx.shadowColor = '#55d6c2'; ctx.shadowBlur = 8;
+            ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill();
             ctx.shadowBlur = 0;
         }
     });
 
+    // игрок
     ctx.fillStyle = '#f4d35e'; ctx.shadowColor = '#f4d35e'; ctx.shadowBlur = 12;
     ctx.beginPath(); ctx.roundRect(doodlePlayer.x,doodlePlayer.y,doodlePlayer.w,doodlePlayer.h,8); ctx.fill(); ctx.shadowBlur = 0;
     ctx.fillStyle = '#222';
     ctx.beginPath(); ctx.arc(doodlePlayer.x+9,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill();
     ctx.beginPath(); ctx.arc(doodlePlayer.x+19,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill();
 
-    if (doodlePropeller > 0) {
-        ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3;
-        const wobble = Math.sin(Date.now()/60) * 6;
-        ctx.beginPath(); ctx.moveTo(doodlePlayer.x + doodlePlayer.w/2 - 10 + wobble, doodlePlayer.y - 8); ctx.lineTo(doodlePlayer.x + doodlePlayer.w/2 + 10 - wobble, doodlePlayer.y - 8); ctx.stroke();
-    }
-
     if (doodleOver) {
         ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0,0,DOODLE_W,DOODLE_H);
         ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 26px Arial'; ctx.fillText('GAME OVER',DOODLE_W/2,DOODLE_H/2-10);
         ctx.font = '18px Arial'; ctx.fillText('Высота: '+doodleScore,DOODLE_W/2,DOODLE_H/2+22);
     }
-    
+        }
+
 /* TIC-TAC-TOE (ход блокируется, пока ИИ думает) */
 let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, tttWins=0, tttBusy=false;
 function startTTT() {
