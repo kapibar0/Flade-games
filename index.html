@@ -25,8 +25,6 @@ body[data-theme="newyear"] .newyear-decor{display:block}
 .garland::before{content:"";position:absolute;inset:-4px 0 auto;height:10px;background:radial-gradient(circle,#ffdb70 0 3px,transparent 4px) 0 0/52px 10px repeat-x;filter:drop-shadow(0 0 5px #ffdb70)}
 .newyear-greeting{text-align:center;color:#f8d98b;font-size:12px;font-weight:800;letter-spacing:3px;margin:4px 0 0}
 .wrap{width:min(1100px,calc(100% - 32px));margin:auto;position:relative;z-index:2}
-
-/* ----- Шапка и группировка кнопок ----- */
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;flex-wrap:wrap}
 .logo{font-size:23px;font-weight:900;letter-spacing:1px;flex-shrink:0}
 .logo span{color:var(--accent)}
@@ -37,16 +35,15 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .profile-button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden;flex-shrink:0}
 .profile-button svg{width:21px;height:21px;opacity:.85}
 .profile-button span{width:100%;height:100%;display:grid;place-items:center;font-size:15px;font-weight:900;color:var(--accent)}
-.select-compact{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 6px;cursor:pointer;font-size:13px;font-weight:700;min-width:56px;text-align:center}
+.select-compact{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 8px;cursor:pointer;font-size:13px;font-weight:700;min-width:96px;text-align:left}
 .select-compact option{background:var(--bg);color:var(--text)}
 .divider-v{width:1px;height:24px;background:var(--line);margin:0 2px}
 @media(max-width:600px){
 .header-actions{gap:6px;padding:5px}
 .icon-btn{width:34px;height:34px;font-size:15px}
 .profile-button{width:34px;height:34px}
-.select-compact{padding:7px 4px;font-size:12px;min-width:48px}
+.select-compact{padding:7px 6px;font-size:12px;min-width:84px}
 }
-
 .hero{text-align:center;padding:58px 12px 42px;transition:opacity .3s}
 .eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:4px;margin-bottom:15px}
 .hero h1{font-size:clamp(38px,8vw,68px);margin:0;letter-spacing:-2px;font-weight:900}
@@ -210,11 +207,11 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
                 <option value="en">EN</option>
             </select>
             <select class="select-compact" id="themeSelect" aria-label="Тема оформления">
-                <option value="newyear">❄</option>
-                <option value="dark">🌙</option>
-                <option value="light">☀</option>
-                <option value="purple">🟣</option>
-                <option value="ocean">🌊</option>
+                <option value="newyear">❄ New Year</option>
+                <option value="dark">🌙 Dark</option>
+                <option value="light">☀ Light</option>
+                <option value="purple">🟣 Purple</option>
+                <option value="ocean">🌊 Ocean</option>
             </select>
         </div>
     </header>
@@ -638,7 +635,7 @@ if (langSelect) {
 }
 updateProfileButton();
 applyLanguage();
-/* NEON SNAKE */
+    /* NEON SNAKE */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
 function startSnake() {
