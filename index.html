@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071321">
-<title>Flade Games v2.5.3</title>
+<title>Flade Games v2.5.5</title>
 <style>
 :root{color-scheme:dark;--bg:#071321;--panel:rgba(15,35,54,.88);--card:rgba(20,45,67,.82);--text:#edf6ff;--muted:#9db2c5;--line:rgba(255,255,255,.12);--accent:#55d6c2;--accent2:#5da9ff;--shadow:0 15px 40px rgba(0,0,0,.25)}
 body[data-theme="dark"]{--bg:#101018;--panel:rgba(30,30,42,.92);--card:rgba(35,35,49,.9);--text:#f2f2f7;--muted:#a4a4b5;--line:rgba(255,255,255,.1);--accent:#a78bfa;--accent2:#60a5fa}
@@ -31,10 +31,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .header-actions{display:flex;align-items:center;gap:9px}
 select,.small-btn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 12px;cursor:pointer}
 select option{background:var(--bg);color:var(--text)}
+#langSelect{padding:10px 8px;min-width:68px}
 .profile-button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden}
 .profile-button svg{width:23px;height:23px;opacity:.85}
 .profile-button span{width:100%;height:100%;display:grid;place-items:center;font-size:16px;font-weight:900;color:var(--accent)}
-.hero{text-align:center;padding:58px 12px 42px}
+.hero{text-align:center;padding:58px 12px 42px;transition:opacity .3s}
 .eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:4px;margin-bottom:15px}
 .hero h1{font-size:clamp(38px,8vw,68px);margin:0;letter-spacing:-2px;font-weight:900}
 .hero h1 span{color:var(--accent)}
@@ -111,6 +112,9 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 #pongCanvas{width:min(100%,560px);aspect-ratio:1.5}
 .pong-controls{display:flex;justify-content:center;gap:12px;margin:14px auto}
 .pong-controls .control-btn{width:76px}
+#breakoutCanvas{width:min(100%,560px);aspect-ratio:1.5}
+.breakout-controls{display:flex;justify-content:center;gap:12px;margin:14px auto}
+.breakout-controls .control-btn{width:76px}
 .profile-top{display:flex;align-items:center;gap:16px;margin-bottom:20px}
 .profile-avatar{width:66px;height:66px;flex:0 0 66px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071321;font-size:27px;font-weight:900}
 .profile-name{font-size:23px;font-weight:900;overflow-wrap:anywhere}
@@ -125,21 +129,34 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .record-row{display:flex;justify-content:space-between;gap:10px;padding:11px 13px;background:rgba(0,0,0,.12);border:1px solid var(--line);border-radius:11px}
 .record-row span:last-child{color:var(--accent);font-weight:900}
 .empty-records{color:var(--muted);font-size:14px}
-.modal{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:18px;overflow-y:auto}
-.modal-content{width:min(450px,100%);max-height:min(90vh,700px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:var(--shadow)}
+.modal{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:18px;overflow-y:auto;animation:fadeIn .25s ease}
+.modal[style*="flex"]{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-content{width:min(450px,100%);max-height:min(90vh,700px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:var(--shadow);animation:popIn .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.92) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .modal-content h2{margin-top:0}
 .modal-content p,.modal-content li{color:var(--muted);line-height:1.6}
 .footer{text-align:center;padding:25px 10px 30px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:15px}
 /* --- Категории --- */
 .categories-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin:25px 0}
-.category-card{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:22px;color:var(--text);cursor:pointer;box-shadow:var(--shadow);transition:transform .2s,border-color .2s;padding:16px}
-.category-card:hover{transform:translateY(-5px);border-color:var(--accent)}
-.category-emoji{font-size:44px}
+.category-card{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:22px;color:var(--text);cursor:pointer;box-shadow:var(--shadow);transition:transform .25s,border-color .25s,box-shadow .25s;padding:16px;animation:catIn .45s cubic-bezier(.34,1.56,.64,1) backwards}
+.category-card:nth-child(1){animation-delay:.05s}
+.category-card:nth-child(2){animation-delay:.15s}
+.category-card:nth-child(3){animation-delay:.25s}
+@keyframes catIn{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.category-card:hover{transform:translateY(-6px) scale(1.02);border-color:var(--accent);box-shadow:0 20px 50px rgba(0,0,0,.35),0 0 30px rgba(85,214,194,.25)}
+.category-emoji{font-size:44px;transition:transform .3s}
+.category-card:hover .category-emoji{transform:scale(1.15) rotate(-5deg)}
 .category-title{font-size:18px;font-weight:900}
 .category-sub{font-size:12px;color:var(--muted)}
 .category-header{display:flex;align-items:center;gap:12px;margin:15px 0 5px;flex-wrap:wrap}
 .category-header h2{margin:0;font-size:22px}
 .games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;padding:17px 0 0}
+/* stagger-анимация карточек игр */
+.games-grid.animate-in .stagger-item{animation:cardIn .4s cubic-bezier(.34,1.56,.64,1) backwards}
+@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+#categoryScreen{animation:screenIn .3s ease}
+@keyframes screenIn{from{opacity:0;transform:translateX(15px)}to{opacity:1;transform:translateX(0)}}
 @media(max-width:600px){
 .games-grid{grid-template-columns:1fr}
 .hero{padding:42px 8px 30px}
@@ -178,6 +195,10 @@ header{flex-wrap:wrap}
                 </svg>
             </button>
             <button class="small-btn" onclick="showAbout()">About</button>
+            <select id="langSelect" aria-label="Язык / Language">
+                <option value="ru">🇷🇺 RU</option>
+                <option value="en">🇬🇧 EN</option>
+            </select>
             <select id="themeSelect" aria-label="Тема оформления">
                 <option value="newyear">❄ New Year</option>
                 <option value="dark">Dark</option>
@@ -193,28 +214,25 @@ header{flex-wrap:wrap}
         <p>Выбери категорию и начни играть.</p>
     </section>
     <main>
-        <!-- Экран категорий -->
         <div id="categoriesScreen">
             <div class="categories-grid">
-                <button class="category-card" onclick="openCategory('arcade')">
+                <button class="category-card" onclick="openCategory('arcade')" data-cat="arcade">
                     <div class="category-emoji">🕹️</div>
                     <div class="category-title">Аркады</div>
-                    <div class="category-sub">4 игры</div>
+                    <div class="category-sub">5 игр</div>
                 </button>
-                <button class="category-card" onclick="openCategory('puzzle')">
+                <button class="category-card" onclick="openCategory('puzzle')" data-cat="puzzle">
                     <div class="category-emoji">🧩</div>
                     <div class="category-title">Головоломки</div>
                     <div class="category-sub">4 игры</div>
                 </button>
-                <button class="category-card" onclick="openCategory('classic')">
+                <button class="category-card" onclick="openCategory('classic')" data-cat="classic">
                     <div class="category-emoji">🎯</div>
                     <div class="category-title">Классика</div>
                     <div class="category-sub">1 игра</div>
                 </button>
             </div>
         </div>
-
-        <!-- Экран игр категории -->
         <div id="categoryScreen" style="display:none">
             <div class="category-header">
                 <button class="btn secondary" onclick="backToCategories()">← Категории</button>
@@ -222,11 +240,9 @@ header{flex-wrap:wrap}
             </div>
             <div class="games-grid" id="categoryGames"></div>
         </div>
-
-        <!-- Экран игры -->
         <div id="gamePanel" class="card"></div>
     </main>
-    <div class="footer">FLADE GAMES © 2026 · v2.5.3 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v2.5.5 · Разработано: Kap Team</div>
 </div>
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
@@ -243,8 +259,9 @@ header{flex-wrap:wrap}
             <li>Doodle Jump</li>
             <li>Крестики-нолики</li>
             <li>Пинг понг</li>
+            <li>Arkanoid</li>
         </ul>
-        <p><b>Version:</b> 2.5.3</p>
+        <p><b>Version:</b> 2.5.5</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
@@ -258,7 +275,7 @@ header{flex-wrap:wrap}
             <div class="profile-avatar" id="profileAvatar">И</div>
             <div>
                 <div class="profile-name" id="profileName">Игрок</div>
-                <div class="profile-subtitle">Профиль Flade Games</div>
+                <div class="profile-subtitle" id="profileSubtitle">Профиль Flade Games</div>
             </div>
         </div>
         <div class="profile-edit">
@@ -314,7 +331,9 @@ const Sound = (() => {
         gameover(){ beep(180,.35,'sawtooth',.08); },
         click(){ beep(440,.04,'sine',.05); },
         spring(){ beep(1200,.12,'triangle',.08); },
-        propeller(){ chord([784,1046,1318],.22,.07); }
+        propeller(){ chord([784,1046,1318],.22,.07); },
+        bounce(){ beep(600,.05,'square',.06); },
+        brick(){ beep(1000,.04,'triangle',.05); }
     };
 })();
 
@@ -329,6 +348,49 @@ try {
         const btn = $('soundBtn'); if (btn) btn.textContent = '🔇';
     }
 } catch(e){}
+
+/* ---- Локализация ---- */
+const I18N = {
+    ru: {
+        heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Играй.', heroTitle2:'Побеждай.',
+        heroSub:'Выбери категорию и начни играть.',
+        catArcade:'Аркады', catPuzzle:'Головоломки', catClassic:'Классика',
+        gamesCount:n=>`${n} ${n===1?'игра':(n<5?'игры':'игр')}`,
+        play:'Играть', back:'← Назад', backToCategories:'← Категории', about:'About',
+        newGame:'Новая игра', restart:'Начать заново', score:'Счёт', record:'Рекорд',
+        pause:'Пауза', resume:'Продолжить', gameOver:'Игра окончена',
+        profile:'Профиль игрока', profileSub:'Профиль Flade Games',
+        save:'Сохранить', nickname:'Новый никнейм',
+        gamesPlayed:'Запусков игр', recordsCount:'Личных рекордов',
+        myRecords:'Мои рекорды',
+        noRecords:'Пока нет рекордов. Запусти игру и установи свой первый!',
+        moves:'ходов', wins:'побед',
+        aboutTitle:'About Flade Games',
+        aboutText:'Flade Games — небольшая коллекция мини-игр, созданная Kap Team.',
+        aboutGames:'Игры:', close:'Закрыть', version:'Версия'
+    },
+    en: {
+        heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Play.', heroTitle2:'Win.',
+        heroSub:'Pick a category and start playing.',
+        catArcade:'Arcade', catPuzzle:'Puzzles', catClassic:'Classic',
+        gamesCount:n=>`${n} ${n===1?'game':'games'}`,
+        play:'Play', back:'← Back', backToCategories:'← Categories', about:'About',
+        newGame:'New game', restart:'Restart', score:'Score', record:'Best',
+        pause:'Pause', resume:'Resume', gameOver:'Game over',
+        profile:'Player profile', profileSub:'Flade Games profile',
+        save:'Save', nickname:'New nickname',
+        gamesPlayed:'Games launched', recordsCount:'Personal records',
+        myRecords:'My records',
+        noRecords:'No records yet. Launch a game and set your first one!',
+        moves:'moves', wins:'wins',
+        aboutTitle:'About Flade Games',
+        aboutText:'Flade Games is a small mini-games collection by Kap Team.',
+        aboutGames:'Games:', close:'Close', version:'Version'
+    }
+};
+let currentLang = 'ru';
+try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru') currentLang = l; } catch(e){}
+const t = k => I18N[currentLang][k];
 
 const PROFILE_KEY = 'flade-profile-v200';
 const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{} };
@@ -354,7 +416,7 @@ function saveProfile() {
 function updateProfileButton() {
     const button = $('profileButton'); if (!button) return;
     const first = profile.nickname.trim().charAt(0).toUpperCase();
-    if (profile.nickname !== 'Игрок') button.innerHTML = `<span>${escapeHTML(first||'И')}</span>`;
+    if (profile.nickname !== 'Игрок' && profile.nickname !== 'Player') button.innerHTML = `<span>${escapeHTML(first||'И')}</span>`;
     else button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21c.7-4.1 3.3-6.2 7.5-6.2s6.8 2.1 7.5 6.2"></path></svg>`;
 }
 function escapeHTML(value) {
@@ -363,15 +425,25 @@ function escapeHTML(value) {
 function openProfile(){ renderProfile(); $('profileModal').style.display='flex'; }
 function hideProfile(){ $('profileModal').style.display='none'; }
 function renderProfile() {
+    const defaultName = currentLang === 'en' ? 'Player' : 'Игрок';
+    if (!profile.nickname || profile.nickname === 'Игрок' || profile.nickname === 'Player') profile.nickname = defaultName;
     $('profileName').textContent = profile.nickname;
-    $('profileAvatar').textContent = profile.nickname.trim().charAt(0).toUpperCase() || 'И';
+    $('profileSubtitle').textContent = t('profileSub');
+    $('profileAvatar').textContent = profile.nickname.trim().charAt(0).toUpperCase() || '?';
     $('nicknameInput').value = profile.nickname;
+    $('nicknameInput').placeholder = t('nickname');
     $('gamesPlayed').textContent = profile.gamesPlayed;
     const entries = Object.entries(profile.records).filter(([,v]) => Number.isFinite(v));
     $('recordsCount').textContent = entries.length;
-    const names = {snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг'};
+    const labels = document.querySelectorAll('.stat-label');
+    if (labels[0]) labels[0].textContent = t('gamesPlayed');
+    if (labels[1]) labels[1].textContent = t('recordsCount');
+    const h3 = document.querySelector('#profileModal h3'); if (h3) h3.textContent = t('myRecords');
+    const saveBtn = document.querySelector('#profileModal .profile-edit .btn'); if (saveBtn) saveBtn.textContent = t('save');
+    const h2 = document.querySelector('#profileModal h2'); if (h2) h2.textContent = t('profile');
+    const names = {snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt: currentLang==='en'?'Tic-tac-toe':'Крестики-нолики',pong: currentLang==='en'?'Pong':'Пинг понг',breakout:'Arkanoid'};
     const list = $('recordsList'); list.innerHTML = '';
-    if (!entries.length) { list.innerHTML = '<div class="empty-records">Пока нет рекордов. Запусти игру и установи свой первый!</div>'; return; }
+    if (!entries.length) { list.innerHTML = `<div class="empty-records">${t('noRecords')}</div>`; return; }
     entries.sort((a,b) => {
         if (a[0]==='memory') return 1; if (b[0]==='memory') return -1;
         if (a[0]==='ttt') return 1; if (b[0]==='ttt') return -1;
@@ -380,7 +452,7 @@ function renderProfile() {
         const row = document.createElement('div'); row.className = 'record-row';
         const label = document.createElement('span'); const score = document.createElement('span');
         label.textContent = names[key] || key;
-        score.textContent = key === 'memory' ? value+' ходов' : (key === 'ttt' ? value+' побед' : value);
+        score.textContent = key === 'memory' ? value+' '+t('moves') : (key === 'ttt' ? value+' '+t('wins') : value);
         row.append(label,score); list.appendChild(row);
     });
 }
@@ -413,37 +485,38 @@ try {
     if (savedTheme && ['newyear','dark','light','purple','ocean'].includes(savedTheme)) setTheme(savedTheme);
 } catch(e){}
 themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
-updateProfileButton();
 
-/* ---- Навигация по категориям ---- */
+/* ---- Категории ---- */
 const CATEGORIES = {
     arcade: {
-        title: '🕹️ Аркады',
+        icon:'🕹️', titleKey:'catArcade',
         games: [
-            {id:'snake',  emoji:'🐍', name:'Neon Snake',    desc:'Классическая змейка в неоновом стиле.'},
-            {id:'flappy', emoji:'🐤', name:'Flappy Bird',   desc:'Пролетай между трубами.'},
-            {id:'doodle', emoji:'🦘', name:'Doodle Jump',   desc:'Прыгай вверх. Пружины и пропеллер помогают!'},
-            {id:'dodge',  emoji:'🪐', name:'Orbit Dodge',   desc:'Уклоняйся от препятствий.'}
+            {id:'snake',  emoji:'🐍', name:'Neon Snake',    descRu:'Классическая змейка в неоновом стиле.', descEn:'Classic neon snake.'},
+            {id:'flappy', emoji:'🐤', name:'Flappy Bird',   descRu:'Пролетай между трубами.', descEn:'Fly through pipes.'},
+            {id:'doodle', emoji:'🦘', name:'Doodle Jump',   descRu:'Прыгай вверх. Пружины и пропеллер помогают!', descEn:'Jump up. Springs and propellers help!'},
+            {id:'dodge',  emoji:'🪐', name:'Orbit Dodge',   descRu:'Уклоняйся от препятствий.', descEn:'Dodge obstacles.'},
+            {id:'breakout', emoji:'🧱', name:'Arkanoid',    descRu:'Разбей все блоки, не потеряв мяч.', descEn:'Break all blocks without losing the ball.'}
         ]
     },
     puzzle: {
-        title: '🧩 Головоломки',
+        icon:'🧩', titleKey:'catPuzzle',
         games: [
-            {id:'2048',   emoji:'🔢', name:'2048',             desc:'Собери плитку 2048.'},
-            {id:'memory', emoji:'🧠', name:'Memory Match',     desc:'Найди все пары. 4×4 / 6×6 / 8×8.'},
-            {id:'tetris', emoji:'🧱', name:'Tetris',           desc:'Собирай линии.'},
-            {id:'ttt',    emoji:'❌⭕', name:'Крестики-нолики', desc:'Сыграй против ИИ.'}
+            {id:'2048',   emoji:'🔢', name:'2048',             descRu:'Собери плитку 2048.', descEn:'Reach the 2048 tile.'},
+            {id:'memory', emoji:'🧠', name:'Memory Match',     descRu:'Найди все пары. 4×4 / 6×6 / 8×8.', descEn:'Find all pairs. 4×4 / 6×6 / 8×8.'},
+            {id:'tetris', emoji:'🧱', name:'Tetris',           descRu:'Собирай линии.', descEn:'Clear lines.'},
+            {id:'ttt',    emoji:'❌⭕', name:'Tic-tac-toe',    descRu:'Сыграй против ИИ.', descEn:'Play vs AI.'}
         ]
     },
     classic: {
-        title: '🎯 Классика',
+        icon:'🎯', titleKey:'catClassic',
         games: [
-            {id:'pong', emoji:'🏓', name:'Пинг понг', desc:'Классика против ИИ.'}
+            {id:'pong', emoji:'🏓', name:'Pong', descRu:'Классика против ИИ.', descEn:'Classic vs AI.'}
         ]
     }
 };
 
 let activeGameCategory = null;
+let lastOpenedCategory = null;
 
 function showScreen(screen) {
     $('categoriesScreen').style.display = screen === 'categories' ? 'block' : 'none';
@@ -455,17 +528,23 @@ function showScreen(screen) {
 function openCategory(key) {
     const cat = CATEGORIES[key];
     if (!cat) return;
-    $('categoryTitle').textContent = cat.title;
+    lastOpenedCategory = key;
+    $('categoryTitle').textContent = `${cat.icon} ${t(cat.titleKey)}`;
     const grid = $('categoryGames');
     grid.innerHTML = '';
-    cat.games.forEach(g => {
+    grid.classList.remove('animate-in');
+    void grid.offsetWidth;
+    grid.classList.add('animate-in');
+    cat.games.forEach((g, idx) => {
         const card = document.createElement('article');
-        card.className = 'card game-card';
+        card.className = 'card game-card stagger-item';
+        card.style.animationDelay = (idx * 70) + 'ms';
+        const desc = currentLang === 'en' ? g.descEn : g.descRu;
         card.innerHTML = `
             <div class="emoji">${g.emoji}</div>
             <h2>${g.name}</h2>
-            <p>${g.desc}</p>
-            <button class="btn">Играть</button>`;
+            <p>${desc}</p>
+            <button class="btn">${t('play')}</button>`;
         card.querySelector('button').onclick = () => openGame(g.id, key);
         grid.appendChild(card);
     });
@@ -495,6 +574,7 @@ function openGame(id, categoryKey) {
     if (id === 'doodle') startDoodle();
     if (id === 'ttt') startTTT();
     if (id === 'pong') startPong();
+    if (id === 'breakout') startBreakout();
     window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -504,15 +584,62 @@ function back() {
     else backToCategories();
     window.scrollTo({top:0,behavior:'smooth'});
 }
- /* NEON SNAKE */
+
+/* ---- Применение языка ---- */
+function applyLanguage() {
+    const hero = document.querySelector('.hero');
+    if (hero) {
+        const eyebrow = hero.querySelector('.eyebrow'); if (eyebrow) eyebrow.textContent = t('heroEyebrow');
+        const h1 = hero.querySelector('h1');
+        if (h1) h1.innerHTML = `${t('heroTitle1')} <span>${t('heroTitle2')}</span>`;
+        const p = hero.querySelector('p'); if (p) p.textContent = t('heroSub');
+    }
+    document.querySelectorAll('.category-card').forEach(card => {
+        const key = card.dataset.cat;
+        const cat = CATEGORIES[key];
+        const titleEl = card.querySelector('.category-title');
+        const subEl = card.querySelector('.category-sub');
+        if (titleEl) titleEl.textContent = t(cat.titleKey);
+        if (subEl) subEl.textContent = t('gamesCount')(cat.games.length);
+    });
+    const aboutBtn = document.querySelector('.header-actions button[onclick="showAbout()"]');
+    if (aboutBtn) aboutBtn.textContent = t('about');
+    const aboutModal = $('aboutModal');
+    if (aboutModal) {
+        const h2 = aboutModal.querySelector('h2'); if (h2) h2.textContent = t('aboutTitle');
+        const ps = aboutModal.querySelectorAll('p');
+        if (ps[0]) ps[0].textContent = t('aboutText');
+        if (ps[1]) ps[1].innerHTML = `<b>${t('aboutGames')}</b>`;
+        if (ps[2]) ps[2].innerHTML = `<b>${t('version')}:</b> 2.5.5`;
+        const closeBtn = aboutModal.querySelector('.btn'); if (closeBtn) closeBtn.textContent = t('close');
+    }
+    const backToCatBtn = document.querySelector('#categoryScreen .category-header .btn');
+    if (backToCatBtn) backToCatBtn.textContent = t('backToCategories');
+    if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') openCategory(lastOpenedCategory);
+    if ($('profileModal').style.display === 'flex') renderProfile();
+}
+
+const langSelect = $('langSelect');
+if (langSelect) {
+    langSelect.value = currentLang;
+    langSelect.addEventListener('change', () => {
+        currentLang = langSelect.value;
+        try { localStorage.setItem('flade-lang', currentLang); } catch(e){}
+        applyLanguage();
+    });
+}
+updateProfileButton();
+applyLanguage();
+
+/* NEON SNAKE */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
 function startSnake() {
     clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler);
     $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🐍 Neon Snake</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
+        <div class="gamehead"><h2>🐍 Neon Snake</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
-            <div class="snake-score">Счёт: <span class="score" id="snakeScore">0</span></div>
+            <div class="snake-score">${t('score')}: <span class="score" id="snakeScore">0</span></div>
             <canvas id="snakeCanvas" width="400" height="400"></canvas>
             <p class="hint" id="snakeHint">Стрелки или WASD — управление. Через стены можно проходить!</p>
             <div class="controls"><button class="control-btn" onclick="changeSnakeDir(0,-1)">↑</button></div>
@@ -521,7 +648,7 @@ function startSnake() {
                 <button class="control-btn" onclick="changeSnakeDir(0,1)">↓</button>
                 <button class="control-btn" onclick="changeSnakeDir(1,0)">→</button>
             </div>
-            <button class="btn" onclick="startSnake()">Начать заново</button>
+            <button class="btn" onclick="startSnake()">${t('restart')}</button>
         </div>`;
     snakeCanvas = $('snakeCanvas'); snakeCtx = snakeCanvas.getContext('2d');
     snake = [{x:8,y:10},{x:7,y:10},{x:6,y:10}];
@@ -545,7 +672,7 @@ function stepSnake() {
     const bodyToCheck = eating ? snake : snake.slice(0,-1);
     if (bodyToCheck.some(p => p.x===head.x && p.y===head.y)) {
         snakeOver = true; clearInterval(snakeInterval);
-        $('snakeHint').textContent = 'Игра окончена! Твой счёт: '+snakeScore;
+        $('snakeHint').textContent = t('gameOver')+'! '+t('score')+': '+snakeScore;
         updateRecord('snake',snakeScore); Sound.gameover(); drawSnake(); return;
     }
     snake.unshift(head);
@@ -574,9 +701,9 @@ let grid2048=[], score2048=0, gameOver2048=false;
 function start2048() {
     window.removeEventListener('keydown',key2048);
     $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🔢 2048</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
+        <div class="gamehead"><h2>🔢 2048</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
-            <p>Счёт: <b class="score" id="score2048">0</b></p>
+            <p>${t('score')}: <b class="score" id="score2048">0</b></p>
             <div class="board2048" id="board2048"></div>
             <div class="controls"><button class="control-btn" onclick="move2048('up')">↑</button></div>
             <div class="controls">
@@ -585,7 +712,7 @@ function start2048() {
                 <button class="control-btn" onclick="move2048('right')">→</button>
             </div>
             <p class="hint" id="hint2048">Используй стрелки на клавиатуре или кнопки.</p>
-            <button class="btn" onclick="start2048()">Новая игра</button>
+            <button class="btn" onclick="start2048()">${t('newGame')}</button>
         </div>`;
     grid2048 = Array.from({length:4},()=>[0,0,0,0]); score2048 = 0; gameOver2048 = false;
     addTile2048(); addTile2048(); render2048();
@@ -631,8 +758,8 @@ function move2048(direction) {
     if (old !== JSON.stringify(grid2048)) {
         addTile2048(); render2048();
         if (merged) Sound.score();
-        if (grid2048.flat().includes(2048)) { $('hint2048').textContent = 'Победа! Ты собрал 2048. Можно продолжить игру.'; updateRecord('2048',score2048); }
-        else if (is2048GameOver()) { gameOver2048 = true; $('hint2048').textContent = 'Ходы закончились. Итоговый счёт: '+score2048; updateRecord('2048',score2048); Sound.gameover(); }
+        if (grid2048.flat().includes(2048)) { $('hint2048').textContent = 'Победа! 2048!'; updateRecord('2048',score2048); }
+        else if (is2048GameOver()) { gameOver2048 = true; $('hint2048').textContent = t('gameOver')+': '+score2048; updateRecord('2048',score2048); Sound.gameover(); }
     }
 }
 function is2048GameOver() {
@@ -650,7 +777,7 @@ let memoryDeck=[], memoryOpen=[], memoryMoves=0, memoryMatched=0, memorySeconds=
 function startMemory(level=4) {
     stopMemory(); memoryLevel = [4,6,8].includes(level) ? level : 4; memoryPairsTotal = memoryLevel*memoryLevel/2;
     $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🧠 Memory Match</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
+        <div class="gamehead"><h2>🧠 Memory Match</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
             <div class="memory-levels">
                 <button class="btn ${memoryLevel===4?'':'secondary'}" onclick="startMemory(4)">4×4</button>
@@ -658,13 +785,13 @@ function startMemory(level=4) {
                 <button class="btn ${memoryLevel===8?'':'secondary'}" onclick="startMemory(8)">8×8</button>
             </div>
             <div class="memory-info">
-                <span>Ходы: <b class="score" id="memoryMoves">0</b></span>
-                <span>Пары: <b class="score" id="memoryPairs">0/${memoryPairsTotal}</b></span>
-                <span>Время: <b class="score" id="memoryTime">00:00</b></span>
+                <span>${currentLang==='en'?'Moves':'Ходы'}: <b class="score" id="memoryMoves">0</b></span>
+                <span>${currentLang==='en'?'Pairs':'Пары'}: <b class="score" id="memoryPairs">0/${memoryPairsTotal}</b></span>
+                <span>${currentLang==='en'?'Time':'Время'}: <b class="score" id="memoryTime">00:00</b></span>
             </div>
             <div class="memory-board level-${memoryLevel}" id="memoryBoard"></div>
-            <p class="hint" id="memoryHint">Найди все ${memoryPairsTotal} пар одинаковых карточек</p>
-            <button class="btn" onclick="startMemory(${memoryLevel})">Новая игра</button>
+            <p class="hint" id="memoryHint">${currentLang==='en'?'Find all '+memoryPairsTotal+' pairs':'Найди все '+memoryPairsTotal+' пар'}</p>
+            <button class="btn" onclick="startMemory(${memoryLevel})">${t('newGame')}</button>
         </div>`;
     memoryDeck = memoryEmojis.slice(0,memoryPairsTotal); memoryDeck = [...memoryDeck,...memoryDeck].sort(() => Math.random()-.5);
     memoryOpen = []; memoryMoves = 0; memoryMatched = 0; memorySeconds = 0; memoryLock = false; memoryStarted = false;
@@ -675,7 +802,7 @@ function renderMemory() {
     board.innerHTML = '';
     memoryDeck.forEach((emoji,index) => {
         const card = document.createElement('button');
-        card.className = 'memory-card'; card.type = 'button'; card.textContent = '?'; card.setAttribute('aria-label','Закрытая карточка');
+        card.className = 'memory-card'; card.type = 'button'; card.textContent = '?';
         card.addEventListener('click', () => flipMemoryCard(index,card));
         board.appendChild(card);
     });
@@ -690,7 +817,7 @@ function flipMemoryCard(index,card) {
             if (time) time.textContent = String(Math.floor(memorySeconds/60)).padStart(2,'0')+':'+String(memorySeconds%60).padStart(2,'0');
         },1000);
     }
-    card.classList.add('flipped'); card.textContent = memoryDeck[index]; card.setAttribute('aria-label',memoryDeck[index]); Sound.flip();
+    card.classList.add('flipped'); card.textContent = memoryDeck[index]; Sound.flip();
     memoryOpen.push({index,card});
     if (memoryOpen.length < 2) return;
     memoryMoves++; $('memoryMoves').textContent = memoryMoves;
@@ -698,13 +825,12 @@ function flipMemoryCard(index,card) {
     if (memoryDeck[first.index] === memoryDeck[second.index]) {
         first.card.classList.add('matched'); second.card.classList.add('matched'); first.card.disabled = true; second.card.disabled = true;
         memoryMatched++; $('memoryPairs').textContent = memoryMatched+'/'+memoryPairsTotal; Sound.match(); memoryOpen = [];
-        if (memoryMatched === memoryPairsTotal) { clearInterval(memoryTimer); $('memoryHint').textContent = 'Победа! Все пары найдены за '+memoryMoves+' ходов.'; updateMemoryRecord(memoryMoves); Sound.score(); }
+        if (memoryMatched === memoryPairsTotal) { clearInterval(memoryTimer); $('memoryHint').textContent = 'Win! '+memoryMoves+' '+t('moves'); updateMemoryRecord(memoryMoves); Sound.score(); }
     } else {
         memoryLock = true;
         memoryFlipTimeout = setTimeout(() => {
             first.card.classList.remove('flipped'); second.card.classList.remove('flipped');
             first.card.textContent = '?'; second.card.textContent = '?';
-            first.card.setAttribute('aria-label','Закрытая карточка'); second.card.setAttribute('aria-label','Закрытая карточка');
             memoryOpen = []; memoryLock = false; memoryFlipTimeout = null;
         },750);
     }
@@ -716,20 +842,20 @@ let dodgeCanvas=null, dodgeCtx=null, dodgeAnimation=null, dodgeLastTime=0, dodge
 function startDodge() {
     cancelAnimationFrame(dodgeAnimation); window.removeEventListener('keydown',dodgeKeyDown); window.removeEventListener('keyup',dodgeKeyUp);
     $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🪐 Orbit Dodge</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
+        <div class="gamehead"><h2>🪐 Orbit Dodge</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
-            <p>Счёт: <b class="score" id="dodgeScore">0</b></p>
+            <p>${t('score')}: <b class="score" id="dodgeScore">0</b></p>
             <canvas id="dodgeCanvas" width="600" height="400"></canvas>
-            <p class="hint" id="dodgeHint">Управляй кораблём влево и вправо, уклоняясь от объектов.</p>
+            <p class="hint" id="dodgeHint">${currentLang==='en'?'Avoid obstacles!':'Уклоняйся от препятствий!'}</p>
             <div class="dodge-controls">
                 <button class="control-btn" onpointerdown="setDodgeDirection('left',true)" onpointerup="setDodgeDirection('left',false)" onpointercancel="setDodgeDirection('left',false)" onpointerleave="setDodgeDirection('left',false)">←</button>
                 <button class="control-btn" onpointerdown="setDodgeDirection('right',true)" onpointerup="setDodgeDirection('right',false)" onpointercancel="setDodgeDirection('right',false)" onpointerleave="setDodgeDirection('right',false)">→</button>
             </div>
-            <button class="btn" onclick="startDodge()">Начать заново</button>
+            <button class="btn" onclick="startDodge()">${t('restart')}</button>
         </div>`;
     dodgeCanvas = $('dodgeCanvas'); dodgeCtx = dodgeCanvas.getContext('2d');
     dodgePlayer = {x:300,y:350}; dodgeObstacles = []; dodgeScore = 0; dodgeOver = false; dodgeSpawn = 0; dodgeLastTime = 0; dodgeKeys = {};
-    $('dodgeScore').textContent = 0; $('dodgeHint').textContent = 'Уклоняйся от препятствий!';
+    $('dodgeScore').textContent = 0;
     cleanupGame = () => { cancelAnimationFrame(dodgeAnimation); window.removeEventListener('keydown',dodgeKeyDown); window.removeEventListener('keyup',dodgeKeyUp); dodgeKeys = {}; };
     window.addEventListener('keydown',dodgeKeyDown); window.addEventListener('keyup',dodgeKeyUp);
     dodgeAnimation = requestAnimationFrame(dodgeLoop);
@@ -755,7 +881,7 @@ function updateDodge(delta) {
     dodgeScore += delta*.08; $('dodgeScore').textContent = Math.floor(dodgeScore);
     for (const o of dodgeObstacles) {
         const dx = dodgePlayer.x-o.x, dy = dodgePlayer.y-o.y;
-        if (Math.sqrt(dx*dx+dy*dy) < o.r+10) { dodgeOver = true; $('dodgeHint').textContent = 'Столкновение! Твой счёт: '+Math.floor(dodgeScore); updateRecord('dodge',Math.floor(dodgeScore)); Sound.gameover(); break; }
+        if (Math.sqrt(dx*dx+dy*dy) < o.r+10) { dodgeOver = true; $('dodgeHint').textContent = t('gameOver')+': '+Math.floor(dodgeScore); updateRecord('dodge',Math.floor(dodgeScore)); Sound.gameover(); break; }
     }
 }
 function drawDodge() {
@@ -766,7 +892,7 @@ function drawDodge() {
     ctx.shadowBlur = 0;
     ctx.beginPath(); ctx.fillStyle = '#63e5d0'; ctx.shadowColor = '#63e5d0'; ctx.shadowBlur = 16;
     ctx.moveTo(dodgePlayer.x,dodgePlayer.y-13); ctx.lineTo(dodgePlayer.x-11,dodgePlayer.y+11); ctx.lineTo(dodgePlayer.x+11,dodgePlayer.y+11); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
-    if (dodgeOver) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0,0,600,400); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial'; ctx.fillText('GAME OVER',300,190); ctx.font = '17px Arial'; ctx.fillText('Счёт: '+Math.floor(dodgeScore),300,225); }
+    if (dodgeOver) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0,0,600,400); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial'; ctx.fillText('GAME OVER',300,190); ctx.font = '17px Arial'; ctx.fillText(t('score')+': '+Math.floor(dodgeScore),300,225); }
 }
 
 /* FLAPPY */
@@ -775,13 +901,13 @@ const FLAPPY_GRAVITY=.26, FLAPPY_FLAP=-5.2;
 function startFlappy() {
     cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler);
     $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🐤 Flappy Bird</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
+        <div class="gamehead"><h2>🐤 Flappy Bird</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
-            <div class="game-stats"><span>Счёт: <b class="score" id="flappyScore">0</b></span><span>Рекорд: <b class="score" id="flappyBest">${profile.records.flappy||0}</b></span></div>
+            <div class="game-stats"><span>${t('score')}: <b class="score" id="flappyScore">0</b></span><span>${t('record')}: <b class="score" id="flappyBest">${profile.records.flappy||0}</b></span></div>
             <canvas id="flappyCanvas" width="480" height="300"></canvas>
-            <p class="hint" id="flappyHint">Нажми на экран, кнопку или пробел, чтобы начать и взлететь.</p>
-            <div class="controls"><button class="btn" onclick="flappyAction()">Взмах!</button></div>
-            <button class="btn secondary" onclick="startFlappy()">Начать заново</button>
+            <p class="hint" id="flappyHint">${currentLang==='en'?'Tap, click or press Space to start.':'Нажми на экран, кнопку или пробел.'}</p>
+            <div class="controls"><button class="btn" onclick="flappyAction()">${currentLang==='en'?'Flap!':'Взмах!'}</button></div>
+            <button class="btn secondary" onclick="startFlappy()">${t('restart')}</button>
         </div>`;
     flappyCanvas = $('flappyCanvas'); flappyCtx = flappyCanvas.getContext('2d');
     flappyBird = {x:95,y:150,velocity:0}; flappyPipes = []; flappyScore = 0; flappyStarted = false; flappyOver = false; flappySpawn = 0; flappyLastTime = 0;
@@ -818,7 +944,7 @@ function updateFlappy(delta) {
 }
 function endFlappy() {
     if (flappyOver) return;
-    flappyOver = true; $('flappyHint').textContent = 'Игра окончена! Твой счёт: '+flappyScore+'. Нажми «Начать заново».';
+    flappyOver = true; $('flappyHint').textContent = t('gameOver')+': '+flappyScore;
     updateRecord('flappy',flappyScore); $('flappyBest').textContent = profile.records.flappy||0; Sound.gameover(); cancelAnimationFrame(flappyAnimation);
 }
 function drawFlappy() {
@@ -837,8 +963,8 @@ function drawFlappy() {
     ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(flappyBird.x+6,flappyBird.y-4,1.8,0,Math.PI*2); ctx.fill();
     ctx.fillStyle = '#ef8b32'; ctx.beginPath(); ctx.moveTo(flappyBird.x+12,flappyBird.y); ctx.lineTo(flappyBird.x+22,flappyBird.y+3); ctx.lineTo(flappyBird.x+12,flappyBird.y+6); ctx.fill();
     ctx.fillStyle = '#c9a45b'; ctx.fillRect(0,286,480,14);
-    if (!flappyStarted) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 23px Arial'; ctx.fillText('Нажми, чтобы начать',240,150); }
-    if (flappyOver) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial'; ctx.fillText('GAME OVER',240,145); ctx.font = '18px Arial'; ctx.fillText('Счёт: '+flappyScore,240,178); }
+    if (!flappyStarted) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 23px Arial'; ctx.fillText(currentLang==='en'?'Tap to start':'Нажми, чтобы начать',240,150); }
+    if (flappyOver) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial'; ctx.fillText('GAME OVER',240,145); ctx.font = '18px Arial'; ctx.fillText(t('score')+': '+flappyScore,240,178); }
 }
 
 /* TETRIS */
@@ -855,14 +981,14 @@ function randomTetrisPiece() {
 function startTetris() {
     cancelAnimationFrame(tetrisAnimation); window.removeEventListener('keydown',tetrisKeyHandler);
     $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🧱 Tetris</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
+        <div class="gamehead"><h2>🧱 Tetris</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
             <div class="tetris-layout">
                 <canvas id="tetrisCanvas" width="240" height="360"></canvas>
                 <div class="tetris-next-wrap">
-                    <p class="hint" style="margin:0 0 6px;">Следующая фигура:</p>
+                    <p class="hint" style="margin:0 0 6px;">${currentLang==='en'?'Next:':'Следующая:'}</p>
                     <canvas class="tetris-next" id="tetrisNext" width="100" height="100"></canvas>
-                    <button class="btn secondary tetris-pause" onclick="toggleTetrisPause()" id="tetrisPause">Пауза</button>
+                    <button class="btn secondary tetris-pause" onclick="toggleTetrisPause()" id="tetrisPause">${t('pause')}</button>
                 </div>
             </div>
             <div class="controls tetris-controls">
@@ -872,12 +998,12 @@ function startTetris() {
                 <button class="control-btn" onclick="moveTetris(1)">→</button>
             </div>
             <div class="tetris-stats">
-                <span>Счёт: <b id="tetrisScore">0</b></span>
-                <span>Линии: <b id="tetrisLines">0</b></span>
-                <span>Уровень: <b id="tetrisLevel">1</b></span>
+                <span>${t('score')}: <b id="tetrisScore">0</b></span>
+                <span>${currentLang==='en'?'Lines':'Линии'}: <b id="tetrisLines">0</b></span>
+                <span>${currentLang==='en'?'Level':'Уровень'}: <b id="tetrisLevel">1</b></span>
             </div>
-            <p class="hint" id="tetrisHint" style="margin:6px 0 4px;">← → движение · ↑ поворот · ↓ ускорить · Пробел — сбросить</p>
-            <button class="btn tetris-newgame" onclick="startTetris()">Новая игра</button>
+            <p class="hint" id="tetrisHint" style="margin:6px 0 4px;">← → · ↑ · ↓ · Space</p>
+            <button class="btn tetris-newgame" onclick="startTetris()">${t('newGame')}</button>
         </div>`;
     tetrisCanvas = $('tetrisCanvas'); tetrisCtx = tetrisCanvas.getContext('2d');
     tetrisBoard = Array.from({length:TETRIS_ROWS},()=>Array(TETRIS_COLS).fill(0));
@@ -895,11 +1021,7 @@ function tetrisCollides(piece,offsetX=0,offsetY=0,matrix=piece.matrix) {
     }
     return false;
 }
-function getGhostY() {
-    let ghostY = tetrisPiece.y;
-    while (!tetrisCollides(tetrisPiece, 0, ghostY - tetrisPiece.y + 1)) ghostY++;
-    return ghostY;
-}
+function getGhostY() { let ghostY = tetrisPiece.y; while (!tetrisCollides(tetrisPiece, 0, ghostY - tetrisPiece.y + 1)) ghostY++; return ghostY; }
 function moveTetris(direction) { if (tetrisOver || tetrisPaused) return; if (!tetrisCollides(tetrisPiece,direction,0)) { tetrisPiece.x += direction; Sound.move(); } drawTetris(); }
 function rotateMatrix(matrix) { return matrix[0].map((_,i) => matrix.map(row => row[i]).reverse()); }
 function rotateTetris() {
@@ -925,7 +1047,7 @@ function lockTetrisPiece() {
     clearTetrisLines();
     tetrisPiece = tetrisNext; tetrisPiece.x = Math.floor(TETRIS_COLS/2)-Math.ceil(tetrisPiece.matrix[0].length/2); tetrisPiece.y = 0;
     tetrisNext = randomTetrisPiece();
-    if (tetrisCollides(tetrisPiece)) { tetrisOver = true; $('tetrisHint').textContent = 'Игра окончена! Итоговый счёт: '+tetrisScore; updateRecord('tetris',tetrisScore); Sound.gameover(); cancelAnimationFrame(tetrisAnimation); }
+    if (tetrisCollides(tetrisPiece)) { tetrisOver = true; $('tetrisHint').textContent = t('gameOver')+': '+tetrisScore; updateRecord('tetris',tetrisScore); Sound.gameover(); cancelAnimationFrame(tetrisAnimation); }
 }
 function clearTetrisLines() {
     let cleared = 0;
@@ -960,7 +1082,7 @@ function drawTetris() {
         const size = 20; const ox = (5-tetrisNext.matrix[0].length)/2, oy = (5-tetrisNext.matrix.length)/2;
         tetrisNext.matrix.forEach((row,y) => row.forEach((v,x) => { if (v) drawTetrisCell(nextCtx,ox+x,oy+y,tetrisNext.color,size); }));
     }
-    if (tetrisPaused || tetrisOver) { ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(0,0,240,H); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 23px Arial'; ctx.fillText(tetrisOver?'GAME OVER':'ПАУЗА',120,H/2); }
+    if (tetrisPaused || tetrisOver) { ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(0,0,240,H); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 23px Arial'; ctx.fillText(tetrisOver?'GAME OVER':t('pause').toUpperCase(),120,H/2); }
 }
 function tetrisLoop(time) {
     if (activeGame !== 'tetris' || tetrisOver) return;
@@ -983,7 +1105,7 @@ function tetrisKeyHandler(event) {
     if (event.code==='Space') hardDropTetris();
     if (event.key==='p' || event.key==='P') toggleTetrisPause();
 }
-function toggleTetrisPause() { if (tetrisOver) return; tetrisPaused = !tetrisPaused; $('tetrisPause').textContent = tetrisPaused?'Продолжить':'Пауза'; drawTetris(); }
+function toggleTetrisPause() { if (tetrisOver) return; tetrisPaused = !tetrisPaused; $('tetrisPause').textContent = tetrisPaused?t('resume'):t('pause'); drawTetris(); }
 
 /* DOODLE JUMP */
 let doodleCanvas=null, doodleCtx=null, doodleAnimation=null, doodleLastTime=0;
@@ -993,16 +1115,16 @@ const DOODLE_W=340, DOODLE_H=560, DOODLE_GRAVITY=.55, DOODLE_JUMP=-13, DOODLE_MO
 function startDoodle() {
     cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp);
     $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🦘 Doodle Jump</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
+        <div class="gamehead"><h2>🦘 Doodle Jump</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
-            <div class="game-stats"><span>Высота: <b class="score" id="doodleScore">0</b></span></div>
+            <div class="game-stats"><span>${currentLang==='en'?'Height':'Высота'}: <b class="score" id="doodleScore">0</b></span></div>
             <canvas id="doodleCanvas" width="340" height="560"></canvas>
-            <p class="hint" id="doodleHint">Стрелки влево/вправо или A/D. Синие — движущиеся, красные — ломающиеся, с пружиной — подбрасывают выше. Лови пропеллер!</p>
+            <p class="hint" id="doodleHint">${currentLang==='en'?'Arrows or A/D. Blue = moving, red = breaking, spring = higher jump. Catch the propeller!':'Стрелки или A/D. Синие — движущиеся, красные — ломающиеся, с пружиной — выше. Лови пропеллер!'}</p>
             <div class="dodge-controls">
                 <button class="control-btn" onpointerdown="setDoodleKey('left',true)" onpointerup="setDoodleKey('left',false)" onpointercancel="setDoodleKey('left',false)" onpointerleave="setDoodleKey('left',false)">←</button>
                 <button class="control-btn" onpointerdown="setDoodleKey('right',true)" onpointerup="setDoodleKey('right',false)" onpointercancel="setDoodleKey('right',false)" onpointerleave="setDoodleKey('right',false)">→</button>
             </div>
-            <button class="btn" onclick="startDoodle()">Начать заново</button>
+            <button class="btn" onclick="startDoodle()">${t('restart')}</button>
         </div>`;
     doodleCanvas = $('doodleCanvas'); doodleCtx = doodleCanvas.getContext('2d');
     doodlePlayer = {x:DOODLE_W/2-14,y:DOODLE_H-90,vx:0,vy:DOODLE_JUMP,w:28,h:30};
@@ -1015,10 +1137,7 @@ function startDoodle() {
 }
 function makeDoodlePlatform(y) {
     const r = Math.random();
-    let type = 'normal';
-    let hasSpring = false;
-    let hasPropeller = false;
-    let disappearing = false;
+    let type = 'normal', hasSpring = false, hasPropeller = false, disappearing = false;
     if (y < DOODLE_H - 200) {
         if (r < 0.22) type = 'moving';
         else if (r < 0.36) type = 'breaking';
@@ -1026,12 +1145,7 @@ function makeDoodlePlatform(y) {
         if (Math.random() < 0.12) hasSpring = true;
         if (Math.random() < 0.05) hasPropeller = true;
     }
-    return {
-        x: Math.random()*(DOODLE_W-70), y, w: 70, h: 12, type,
-        dir: Math.random() < .5 ? -1 : 1, speed: 0.8 + Math.random()*0.9,
-        broken: false, breakTimer: 0, used: false,
-        hasSpring, hasPropeller, propellerTaken: false
-    };
+    return {x: Math.random()*(DOODLE_W-70), y, w: 70, h: 12, type, dir: Math.random()<.5?-1:1, speed: 0.8+Math.random()*0.9, broken: false, breakTimer: 0, used: false, hasSpring, hasPropeller, propellerTaken: false};
 }
 function setDoodleKey(k,pressed){ doodleKeys[k] = pressed; }
 function doodleKeyDown(e){ const m={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (m[e.key]) { e.preventDefault(); doodleKeys[m[e.key]] = true; } }
@@ -1050,7 +1164,7 @@ function updateDoodle(delta) {
     if (doodlePlayer.x < -doodlePlayer.w) doodlePlayer.x = DOODLE_W;
     if (doodlePlayer.x > DOODLE_W) doodlePlayer.x = -doodlePlayer.w;
     if (doodlePropeller > 0) { doodlePropeller -= delta; doodlePlayer.vy = -7; }
-    else { doodlePlayer.vy += DOODLE_GRAVITY*delta; }
+    else doodlePlayer.vy += DOODLE_GRAVITY*delta;
     doodlePlayer.y += doodlePlayer.vy*delta;
     for (const p of doodlePlatforms) {
         if (p.type === 'moving' && !p.broken) {
@@ -1095,7 +1209,7 @@ function updateDoodle(delta) {
     }
     if (doodlePlayer.y > DOODLE_H+50) {
         doodleOver = true; updateRecord('doodle',doodleScore); Sound.gameover();
-        $('doodleHint').textContent = 'Упал! Высота: '+doodleScore+'. Нажми «Начать заново».';
+        $('doodleHint').textContent = t('gameOver')+': '+doodleScore;
     }
 }
 function drawDoodle() {
@@ -1150,7 +1264,7 @@ function drawDoodle() {
     if (doodleOver) {
         ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0,0,DOODLE_W,DOODLE_H);
         ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 26px Arial'; ctx.fillText('GAME OVER',DOODLE_W/2,DOODLE_H/2-10);
-        ctx.font = '18px Arial'; ctx.fillText('Высота: '+doodleScore,DOODLE_W/2,DOODLE_H/2+22);
+        ctx.font = '18px Arial'; ctx.fillText(t('score')+': '+doodleScore,DOODLE_W/2,DOODLE_H/2+22);
     }
 }
 
@@ -1159,20 +1273,19 @@ let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, t
 function startTTT() {
     tttBoardArr = Array(9).fill(''); tttOver = false; tttBusy = false;
     $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>❌⭕ Крестики-нолики</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
+        <div class="gamehead"><h2>❌⭕ ${currentLang==='en'?'Tic-tac-toe':'Крестики-нолики'}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
             <div class="ttt-levels">
-                <button class="btn ${tttLevel==='easy'?'':'secondary'}" onclick="setTTTLevel('easy')">Лёгкий</button>
-                <button class="btn ${tttLevel==='medium'?'':'secondary'}" onclick="setTTTLevel('medium')">Средний</button>
-                <button class="btn ${tttLevel==='hard'?'':'secondary'}" onclick="setTTTLevel('hard')">Сложный</button>
+                <button class="btn ${tttLevel==='easy'?'':'secondary'}" onclick="setTTTLevel('easy')">${currentLang==='en'?'Easy':'Лёгкий'}</button>
+                <button class="btn ${tttLevel==='medium'?'':'secondary'}" onclick="setTTTLevel('medium')">${currentLang==='en'?'Medium':'Средний'}</button>
+                <button class="btn ${tttLevel==='hard'?'':'secondary'}" onclick="setTTTLevel('hard')">${currentLang==='en'?'Hard':'Сложный'}</button>
             </div>
-            <p>Ты: <b class="score">X</b> · ИИ: <b class="score">O</b></p>
+            <p>${currentLang==='en'?'You':'Ты'}: <b class="score">X</b> · ${currentLang==='en'?'AI':'ИИ'}: <b class="score">O</b></p>
             <div id="tttBoard"></div>
-            <p class="hint" id="tttHint">Твой ход!</p>
-            <button class="btn" onclick="startTTT()">Новая игра</button>
+            <p class="hint" id="tttHint">${currentLang==='en'?'Your turn!':'Твой ход!'}</p>
+            <button class="btn" onclick="startTTT()">${t('newGame')}</button>
         </div>`;
-    renderTTT();
-    cleanupGame = () => {};
+    renderTTT(); cleanupGame = () => {};
 }
 function setTTTLevel(level){ tttLevel = level; startTTT(); }
 function renderTTT() {
@@ -1208,30 +1321,15 @@ function tttAIMove() {
     if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; }
     tttBusy = false; renderTTT();
 }
-function tttRandomMove() {
-    const empty = tttBoardArr.map((v,i)=>v?null:i).filter(v=>v!=null);
-    return empty.length ? empty[Math.floor(Math.random()*empty.length)] : null;
-}
+function tttRandomMove() { const empty = tttBoardArr.map((v,i)=>v?null:i).filter(v=>v!=null); return empty.length ? empty[Math.floor(Math.random()*empty.length)] : null; }
 function tttHeuristicMove() {
-    for (const who of [tttAI, tttHuman]) {
-        for (let i=0;i<9;i++) {
-            if (!tttBoardArr[i]) {
-                tttBoardArr[i] = who; const w = tttWinner(tttBoardArr); tttBoardArr[i] = '';
-                if (w === who) return i;
-            }
-        }
-    }
+    for (const who of [tttAI, tttHuman]) for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i] = who; const w = tttWinner(tttBoardArr); tttBoardArr[i] = ''; if (w === who) return i; }
     if (!tttBoardArr[4]) return 4;
     return tttRandomMove();
 }
 function tttBestMove() {
     let bestScore = -Infinity, best = null;
-    for (let i=0;i<9;i++) {
-        if (!tttBoardArr[i]) {
-            tttBoardArr[i] = tttAI; const score = tttMinimax(tttBoardArr, false); tttBoardArr[i] = '';
-            if (score > bestScore) { bestScore = score; best = i; }
-        }
-    }
+    for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i] = tttAI; const score = tttMinimax(tttBoardArr, false); tttBoardArr[i] = ''; if (score > bestScore) { bestScore = score; best = i; } }
     return best;
 }
 function tttMinimax(board, isMax) {
@@ -1239,15 +1337,8 @@ function tttMinimax(board, isMax) {
     if (w === tttAI) return 10;
     if (w === tttHuman) return -10;
     if (board.every(Boolean)) return 0;
-    if (isMax) {
-        let best = -Infinity;
-        for (let i=0;i<9;i++) if (!board[i]) { board[i] = tttAI; best = Math.max(best, tttMinimax(board,false)); board[i] = ''; }
-        return best;
-    } else {
-        let best = Infinity;
-        for (let i=0;i<9;i++) if (!board[i]) { board[i] = tttHuman; best = Math.min(best, tttMinimax(board,true)); board[i] = ''; }
-        return best;
-    }
+    if (isMax) { let best = -Infinity; for (let i=0;i<9;i++) if (!board[i]) { board[i] = tttAI; best = Math.max(best, tttMinimax(board,false)); board[i] = ''; } return best; }
+    else { let best = Infinity; for (let i=0;i<9;i++) if (!board[i]) { board[i] = tttHuman; best = Math.min(best, tttMinimax(board,true)); board[i] = ''; } return best; }
 }
 function tttWinner(b) {
     const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -1256,9 +1347,9 @@ function tttWinner(b) {
 }
 function tttFinish(result) {
     tttOver = true; tttBusy = false; renderTTT();
-    if (result === tttHuman) { $('tttHint').textContent = 'Ты победил! 🎉'; tttWins++; updateRecord('ttt', tttWins); Sound.score(); }
-    else if (result === tttAI) { $('tttHint').textContent = 'ИИ победил. Попробуй ещё!'; Sound.gameover(); }
-    else { $('tttHint').textContent = 'Ничья!'; Sound.flip(); }
+    if (result === tttHuman) { $('tttHint').textContent = currentLang==='en'?'You win! 🎉':'Ты победил! 🎉'; tttWins++; updateRecord('ttt', tttWins); Sound.score(); }
+    else if (result === tttAI) { $('tttHint').textContent = currentLang==='en'?'AI wins. Try again!':'ИИ победил. Попробуй ещё!'; Sound.gameover(); }
+    else { $('tttHint').textContent = currentLang==='en'?'Draw!':'Ничья!'; Sound.flip(); }
 }
 
 /* PONG */
@@ -1268,17 +1359,17 @@ const PONG_W=560, PONG_H=360, PONG_PADDLE_W=12, PONG_MAX=7;
 function startPong() {
     cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp);
     $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🏓 Пинг понг</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
+        <div class="gamehead"><h2>🏓 ${currentLang==='en'?'Pong':'Пинг понг'}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
-            <div class="game-stats"><span>Ты: <b class="score" id="pongPlayer">0</b></span><span>ИИ: <b class="score" id="pongAI">0</b></span></div>
+            <div class="game-stats"><span>${currentLang==='en'?'You':'Ты'}: <b class="score" id="pongPlayer">0</b></span><span>${currentLang==='en'?'AI':'ИИ'}: <b class="score" id="pongAI">0</b></span></div>
             <canvas id="pongCanvas" width="560" height="360"></canvas>
-            <p class="hint" id="pongHint">Стрелки вверх/вниз или кнопки. Первый до ${PONG_MAX} очков побеждает.</p>
+            <p class="hint" id="pongHint">${currentLang==='en'?'Arrows or buttons. First to '+PONG_MAX+' wins.':'Стрелки или кнопки. Первый до '+PONG_MAX+' побеждает.'}</p>
             <div class="pong-controls">
                 <button class="control-btn" id="pongBtnUp" onpointerdown="setPongKey('up',true)" onpointerup="setPongKey('up',false)" onpointercancel="setPongKey('up',false)" onpointerleave="setPongKey('up',false)">↑</button>
                 <button class="control-btn" id="pongBtnDown" onpointerdown="setPongKey('down',true)" onpointerup="setPongKey('down',false)" onpointercancel="setPongKey('down',false)" onpointerleave="setPongKey('down',false)">↓</button>
             </div>
-            <div class="controls"><button class="btn secondary" id="pongInvertBtn" onclick="togglePongInvert()">Управление: обычное</button></div>
-            <button class="btn" onclick="startPong()">Начать заново</button>
+            <div class="controls"><button class="btn secondary" id="pongInvertBtn" onclick="togglePongInvert()">${currentLang==='en'?'Control: normal':'Управление: обычное'}</button></div>
+            <button class="btn" onclick="startPong()">${t('restart')}</button>
         </div>`;
     pongCanvas = $('pongCanvas'); pongCtx = pongCanvas.getContext('2d');
     pongPlayer = {y:PONG_H/2-35,h:70}; pongAI = {y:PONG_H/2-35,h:70};
@@ -1293,7 +1384,7 @@ function startPong() {
 }
 function updatePongInvertBtn() {
     const btn = $('pongInvertBtn');
-    if (btn) btn.textContent = pongInvert ? 'Управление: инвертированное' : 'Управление: обычное';
+    if (btn) btn.textContent = pongInvert ? (currentLang==='en'?'Control: inverted':'Управление: инвертированное') : (currentLang==='en'?'Control: normal':'Управление: обычное');
     const upBtn = $('pongBtnUp'); const downBtn = $('pongBtnDown');
     if (upBtn) upBtn.textContent = pongInvert ? '↓' : '↑';
     if (downBtn) downBtn.textContent = pongInvert ? '↑' : '↓';
@@ -1349,13 +1440,11 @@ function updatePong(delta) {
     if (pongPlayerScore >= PONG_MAX || pongAIScore >= PONG_MAX) {
         pongOver = true;
         const win = pongPlayerScore >= PONG_MAX;
-        $('pongHint').textContent = win ? 'Ты победил! 🎉' : 'ИИ победил. Попробуй ещё!';
+        $('pongHint').textContent = win ? (currentLang==='en'?'You win! 🎉':'Ты победил! 🎉') : (currentLang==='en'?'AI wins. Try again!':'ИИ победил. Попробуй ещё!');
         if (win) { Sound.score(); updateRecord('pong', pongPlayerScore); } else Sound.gameover();
     }
 }
-function resetPongBall() {
-    pongBall = {x:PONG_W/2,y:PONG_H/2,vx:(Math.random()<.5?-1:1)*3.2,vy:(Math.random()*2-1)*2.2,r:9};
-}
+function resetPongBall() { pongBall = {x:PONG_W/2,y:PONG_H/2,vx:(Math.random()<.5?-1:1)*3.2,vy:(Math.random()*2-1)*2.2,r:9}; }
 function drawPong() {
     const ctx = pongCtx; ctx.clearRect(0,0,PONG_W,PONG_H);
     ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0,0,PONG_W,PONG_H);
@@ -1374,8 +1463,160 @@ function drawPong() {
     }
 }
 
-/* Запуск стартового экрана */
-showScreen('categories');
+/* ARKANOID (BREAKOUT) */
+let breakoutCanvas=null, breakoutCtx=null, breakoutAnimation=null, breakoutLastTime=0;
+let breakoutPaddle={x:230,w:100,h:14}, breakoutBall={x:280,y:300,vx:3.5,vy:-3.5,r:8}, breakoutBricks=[], breakoutScore=0, breakoutLives=3, breakoutOver=false, breakoutStarted=false, breakoutKeys={};
+const BREAKOUT_W=560, BREAKOUT_H=360;
+function startBreakout() {
+    cancelAnimationFrame(breakoutAnimation);
+    window.removeEventListener('keydown',breakoutKeyDown);
+    window.removeEventListener('keyup',breakoutKeyUp);
+    $('gamePanel').innerHTML = `
+        <div class="gamehead"><h2>🧱 Arkanoid</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="center">
+            <div class="game-stats">
+                <span>${t('score')}: <b class="score" id="breakoutScore">0</b></span>
+                <span>${currentLang==='en'?'Lives':'Жизни'}: <b class="score" id="breakoutLives">3</b></span>
+            </div>
+            <canvas id="breakoutCanvas" width="560" height="360"></canvas>
+            <p class="hint" id="breakoutHint">${currentLang==='en'?'Arrows or buttons to move. Space to launch.':'Стрелки или кнопки. Пробел — запуск.'}</p>
+            <div class="breakout-controls">
+                <button class="control-btn" onpointerdown="setBreakoutKey('left',true)" onpointerup="setBreakoutKey('left',false)" onpointercancel="setBreakoutKey('left',false)" onpointerleave="setBreakoutKey('left',false)">←</button>
+                <button class="control-btn" onpointerdown="setBreakoutKey('right',true)" onpointerup="setBreakoutKey('right',false)" onpointercancel="setBreakoutKey('right',false)" onpointerleave="setBreakoutKey('right',false)">→</button>
+            </div>
+            <button class="btn" onclick="startBreakout()">${t('restart')}</button>
+        </div>`;
+    breakoutCanvas = $('breakoutCanvas'); breakoutCtx = breakoutCanvas.getContext('2d');
+    breakoutPaddle = {x:BREAKOUT_W/2-50,w:100,h:14};
+    breakoutBall = {x:BREAKOUT_W/2,y:BREAKOUT_H-40,vx:3.5,vy:-3.5,r:8};
+    breakoutScore = 0; breakoutLives = 3; breakoutOver = false; breakoutStarted = false; breakoutKeys = {}; breakoutLastTime = 0;
+    buildBreakoutBricks();
+    $('breakoutScore').textContent = 0; $('breakoutLives').textContent = 3;
+    cleanupGame = () => { cancelAnimationFrame(breakoutAnimation); window.removeEventListener('keydown',breakoutKeyDown); window.removeEventListener('keyup',breakoutKeyUp); breakoutKeys = {}; };
+    window.addEventListener('keydown',breakoutKeyDown); window.addEventListener('keyup',breakoutKeyUp);
+    breakoutAnimation = requestAnimationFrame(breakoutLoop);
+}
+function buildBreakoutBricks() {
+    breakoutBricks = [];
+    const cols=8, rows=5, bw=62, bh=20, gap=6, offsetTop=40, offsetLeft=(BREAKOUT_W - (cols*bw + (cols-1)*gap))/2;
+    const colors = ['#ff647c','#ff9f5a','#f4d35e','#70d68a','#5da9ff'];
+    for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) {
+        breakoutBricks.push({x:offsetLeft + c*(bw+gap), y:offsetTop + r*(bh+gap), w:bw, h:bh, color:colors[r%colors.length], alive:true});
+    }
+}
+function setBreakoutKey(k,pressed){ breakoutKeys[k] = pressed; }
+function breakoutKeyDown(e){
+    const m = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
+    if (m[e.key]) { e.preventDefault(); breakoutKeys[m[e.key]] = true; }
+    if (e.code==='Space' || e.key===' ') { e.preventDefault(); if (!breakoutStarted && !breakoutOver && activeGame==='breakout') { breakoutStarted = true; } }
+}
+function breakoutKeyUp(e){
+    const m = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
+    if (m[e.key]) breakoutKeys[m[e.key]] = false;
+}
+function breakoutLoop(time) {
+    if (activeGame !== 'breakout' || breakoutOver) return;
+    if (!breakoutLastTime) breakoutLastTime = time;
+    const delta = Math.min((time-breakoutLastTime)/16.67,2); breakoutLastTime = time;
+    updateBreakout(delta); drawBreakout(); breakoutAnimation = requestAnimationFrame(breakoutLoop);
+}
+function updateBreakout(delta) {
+    const speed = 7*delta;
+    if (breakoutKeys.left) breakoutPaddle.x -= speed;
+    if (breakoutKeys.right) breakoutPaddle.x += speed;
+    breakoutPaddle.x = Math.max(0, Math.min(BREAKOUT_W - breakoutPaddle.w, breakoutPaddle.x));
+
+    if (!breakoutStarted) {
+        breakoutBall.x = breakoutPaddle.x + breakoutPaddle.w/2;
+        breakoutBall.y = BREAKOUT_H - 40;
+        return;
+    }
+
+    breakoutBall.x += breakoutBall.vx*delta;
+    breakoutBall.y += breakoutBall.vy*delta;
+
+    if (breakoutBall.x - breakoutBall.r < 0) { breakoutBall.x = breakoutBall.r; breakoutBall.vx *= -1; Sound.bounce(); }
+    if (breakoutBall.x + breakoutBall.r > BREAKOUT_W) { breakoutBall.x = BREAKOUT_W - breakoutBall.r; breakoutBall.vx *= -1; Sound.bounce(); }
+    if (breakoutBall.y - breakoutBall.r < 0) { breakoutBall.y = breakoutBall.r; breakoutBall.vy *= -1; Sound.bounce(); }
+
+    if (breakoutBall.y + breakoutBall.r > BREAKOUT_H - breakoutPaddle.h &&
+        breakoutBall.x > breakoutPaddle.x && breakoutBall.x < breakoutPaddle.x + breakoutPaddle.w) {
+        breakoutBall.y = BREAKOUT_H - breakoutPaddle.h - breakoutBall.r;
+        const rel = (breakoutBall.x - (breakoutPaddle.x + breakoutPaddle.w/2)) / (breakoutPaddle.w/2);
+        breakoutBall.vx = rel * 5;
+        breakoutBall.vy = -Math.abs(breakoutBall.vy);
+        Sound.bounce();
+    }
+
+    if (breakoutBall.y - breakoutBall.r > BREAKOUT_H) {
+        breakoutLives--; $('breakoutLives').textContent = breakoutLives;
+        Sound.gameover();
+        if (breakoutLives <= 0) {
+            breakoutOver = true; updateRecord('breakout', breakoutScore);
+            $('breakoutHint').textContent = t('gameOver')+': '+breakoutScore;
+        } else {
+            breakoutStarted = false;
+            breakoutBall.x = breakoutPaddle.x + breakoutPaddle.w/2;
+            breakoutBall.y = BREAKOUT_H - 40;
+            breakoutBall.vx = 3.5 * (Math.random()<.5?-1:1);
+            breakoutBall.vy = -3.5;
+        }
+    }
+
+    let remaining = 0;
+    for (const b of breakoutBricks) {
+        if (!b.alive) continue;
+        remaining++;
+        if (breakoutBall.x + breakoutBall.r > b.x && breakoutBall.x - breakoutBall.r < b.x + b.w &&
+            breakoutBall.y + breakoutBall.r > b.y && breakoutBall.y - breakoutBall.r < b.y + b.h) {
+            b.alive = false;
+            breakoutScore += 10; $('breakoutScore').textContent = breakoutScore;
+            Sound.brick();
+            const overlapLeft = breakoutBall.x + breakoutBall.r - b.x;
+            const overlapRight = (b.x + b.w) - (breakoutBall.x - breakoutBall.r);
+            const overlapTop = breakoutBall.y + breakoutBall.r - b.y;
+            const overlapBottom = (b.y + b.h) - (breakoutBall.y - breakoutBall.r);
+            const minOverlap = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
+            if (minOverlap === overlapLeft || minOverlap === overlapRight) breakoutBall.vx *= -1;
+            else breakoutBall.vy *= -1;
+            break;
+        }
+    }
+    if (remaining === 1) {
+        breakoutOver = true;
+        updateRecord('breakout', breakoutScore);
+        $('breakoutHint').textContent = (currentLang==='en'?'You win! ':'Победа! ') + t('score') + ': ' + breakoutScore;
+        Sound.score();
+    }
+}
+function drawBreakout() {
+    const ctx = breakoutCtx; ctx.clearRect(0,0,BREAKOUT_W,BREAKOUT_H);
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H);
+    for (const b of breakoutBricks) {
+        if (!b.alive) continue;
+        ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 8;
+        ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 5); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#55d6c2'; ctx.shadowColor = '#55d6c2'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.roundRect(breakoutPaddle.x, BREAKOUT_H - breakoutPaddle.h - 5, breakoutPaddle.w, breakoutPaddle.h, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(breakoutBall.x, breakoutBall.y, breakoutBall.r, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    if (!breakoutStarted && !breakoutOver) {
+        ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H);
+        ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 22px Arial';
+        ctx.fillText(currentLang==='en'?'Press Space or tap → to start':'Нажми Пробел или → чтобы начать', BREAKOUT_W/2, BREAKOUT_H/2);
+    }
+    if (breakoutOver) {
+        ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H);
+        ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial';
+        ctx.fillText('GAME OVER', BREAKOUT_W/2, BREAKOUT_H/2);
+    }
+}
+
+/* Перерисовать главную при смене языка */
+applyLanguage();
 </script>
 </body>
-    </html>
+</html>
