@@ -25,16 +25,28 @@ body[data-theme="newyear"] .newyear-decor{display:block}
 .garland::before{content:"";position:absolute;inset:-4px 0 auto;height:10px;background:radial-gradient(circle,#ffdb70 0 3px,transparent 4px) 0 0/52px 10px repeat-x;filter:drop-shadow(0 0 5px #ffdb70)}
 .newyear-greeting{text-align:center;color:#f8d98b;font-size:12px;font-weight:800;letter-spacing:3px;margin:4px 0 0}
 .wrap{width:min(1100px,calc(100% - 32px));margin:auto;position:relative;z-index:2}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0}
-.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+
+/* ----- Шапка и группировка кнопок ----- */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px;flex-shrink:0}
 .logo span{color:var(--accent)}
-.header-actions{display:flex;align-items:center;gap:9px}
-select,.small-btn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 12px;cursor:pointer}
-select option{background:var(--bg);color:var(--text)}
-#langSelect{padding:10px 8px;min-width:68px}
-.profile-button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden}
-.profile-button svg{width:23px;height:23px;opacity:.85}
-.profile-button span{width:100%;height:100%;display:grid;place-items:center;font-size:16px;font-weight:900;color:var(--accent)}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:17px;padding:0;transition:background .2s,border-color .2s}
+.icon-btn:hover{background:rgba(255,255,255,.08);border-color:var(--line)}
+.icon-btn.active{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#071321}
+.profile-button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden;flex-shrink:0}
+.profile-button svg{width:21px;height:21px;opacity:.85}
+.profile-button span{width:100%;height:100%;display:grid;place-items:center;font-size:15px;font-weight:900;color:var(--accent)}
+.select-compact{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 6px;cursor:pointer;font-size:13px;font-weight:700;min-width:56px;text-align:center}
+.select-compact option{background:var(--bg);color:var(--text)}
+.divider-v{width:1px;height:24px;background:var(--line);margin:0 2px}
+@media(max-width:600px){
+.header-actions{gap:6px;padding:5px}
+.icon-btn{width:34px;height:34px;font-size:15px}
+.profile-button{width:34px;height:34px}
+.select-compact{padding:7px 4px;font-size:12px;min-width:48px}
+}
+
 .hero{text-align:center;padding:58px 12px 42px;transition:opacity .3s}
 .eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:4px;margin-bottom:15px}
 .hero h1{font-size:clamp(38px,8vw,68px);margin:0;letter-spacing:-2px;font-weight:900}
@@ -159,8 +171,6 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .games-grid{grid-template-columns:1fr}
 .hero{padding:42px 8px 30px}
 .hero p{font-size:14px}
-header{flex-wrap:wrap}
-.header-actions{width:100%;justify-content:space-between}
 .gamehead h2{font-size:19px}
 .card{padding:19px}
 .profile-stats{grid-template-columns:1fr 1fr}
@@ -185,24 +195,26 @@ header{flex-wrap:wrap}
     <header>
         <div class="logo">FLADE <span>GAMES</span></div>
         <div class="header-actions">
-            <button class="small-btn" id="soundBtn" onclick="toggleSound()" aria-label="Звук">🔊</button>
             <button class="profile-button" id="profileButton" onclick="openProfile()" aria-label="Профиль">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
                     <circle cx="12" cy="8" r="4"></circle>
                     <path d="M4.5 21c.7-4.1 3.3-6.2 7.5-6.2s6.8 2.1 7.5 6.2"></path>
                 </svg>
             </button>
-            <button class="small-btn" onclick="showAbout()">About</button>
-            <select id="langSelect" aria-label="Язык / Language">
-                <option value="ru">🇷🇺 RU</option>
-                <option value="en">🇬🇧 EN</option>
+            <div class="divider-v"></div>
+            <button class="icon-btn" id="soundBtn" onclick="toggleSound()" aria-label="Звук" title="Звук">🔊</button>
+            <button class="icon-btn" onclick="showAbout()" aria-label="About" title="About">❓</button>
+            <div class="divider-v"></div>
+            <select class="select-compact" id="langSelect" aria-label="Язык / Language">
+                <option value="ru">RU</option>
+                <option value="en">EN</option>
             </select>
-            <select id="themeSelect" aria-label="Тема оформления">
-                <option value="newyear">❄ New Year</option>
-                <option value="dark">Dark</option>
-                <option value="light">Light</option>
-                <option value="purple">Purple</option>
-                <option value="ocean">Ocean</option>
+            <select class="select-compact" id="themeSelect" aria-label="Тема оформления">
+                <option value="newyear">❄</option>
+                <option value="dark">🌙</option>
+                <option value="light">☀</option>
+                <option value="purple">🟣</option>
+                <option value="ocean">🌊</option>
             </select>
         </div>
     </header>
@@ -338,12 +350,15 @@ const Sound = (() => {
 function toggleSound() {
     const on = Sound.toggle();
     const btn = $('soundBtn'); if (btn) btn.textContent = on ? '🔊' : '🔇';
+    btn?.classList.toggle('active', on);
     try { localStorage.setItem('flade-sound', on ? '1' : '0'); } catch(e){}
 }
 try {
     if (localStorage.getItem('flade-sound') === '0') {
         Sound.disable();
-        const btn = $('soundBtn'); if (btn) btn.textContent = '🔇';
+        const btn = $('soundBtn'); if (btn) { btn.textContent = '🔇'; btn.classList.remove('active'); }
+    } else {
+        const btn = $('soundBtn'); if (btn) btn.classList.add('active');
     }
 } catch(e){}
 
@@ -597,8 +612,6 @@ function applyLanguage() {
         if (titleEl) titleEl.textContent = t(cat.titleKey);
         if (subEl) subEl.textContent = t('gamesCount')(cat.games.length);
     });
-    const aboutBtn = document.querySelector('.header-actions button[onclick="showAbout()"]');
-    if (aboutBtn) aboutBtn.textContent = t('about');
     const aboutModal = $('aboutModal');
     if (aboutModal) {
         const h2 = aboutModal.querySelector('h2'); if (h2) h2.textContent = t('aboutTitle');
@@ -625,7 +638,6 @@ if (langSelect) {
 }
 updateProfileButton();
 applyLanguage();
-
 /* NEON SNAKE */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
