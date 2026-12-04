@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071321">
-<title>Flade Games v3.0.0</title>
+<title>Flade Games v3.4.0</title>
 <style>
 :root{color-scheme:dark;--bg:#071321;--panel:rgba(15,35,54,.88);--card:rgba(20,45,67,.82);--text:#edf6ff;--muted:#9db2c5;--line:rgba(255,255,255,.12);--accent:#55d6c2;--accent2:#5da9ff;--shadow:0 15px 40px rgba(0,0,0,.25)}
 body[data-theme="dark"]{--bg:#101018;--panel:rgba(30,30,42,.92);--card:rgba(35,35,49,.9);--text:#f2f2f7;--muted:#a4a4b5;--line:rgba(255,255,255,.1);--accent:#a78bfa;--accent2:#60a5fa}
 body[data-theme="light"]{color-scheme:light;--bg:#edf2f8;--panel:rgba(255,255,255,.94);--card:rgba(255,255,255,.9);--text:#182333;--muted:#65758a;--line:rgba(20,40,60,.13);--accent:#168b9a;--accent2:#3978d6;--shadow:0 15px 40px rgba(30,50,80,.1)}
 body[data-theme="purple"]{--bg:#170f29;--panel:rgba(39,25,62,.92);--card:rgba(48,31,76,.88);--text:#f6efff;--muted:#c1afd9;--line:rgba(255,255,255,.12);--accent:#d49aff;--accent2:#9b8cff}
 body[data-theme="ocean"]{--bg:#061b29;--panel:rgba(8,43,59,.92);--card:rgba(10,55,72,.88);--text:#e7fbff;--muted:#9cc9d4;--line:rgba(255,255,255,.12);--accent:#43d9d0;--accent2:#389cff}
+body[data-theme="cyberpunk"]{--bg:#0a0014;--panel:rgba(20,0,40,.92);--card:rgba(30,5,55,.9);--text:#f0e6ff;--muted:#b8a3d9;--line:rgba(255,0,255,.25);--accent:#ff00ff;--accent2:#00ffff}
+body[data-theme="retro"]{--bg:#1a1a2e;--panel:rgba(22,33,62,.92);--card:rgba(22,33,62,.9);--text:#e8f0ff;--muted:#9db2c5;--line:rgba(255,255,255,.15);--accent:#f4d35e;--accent2:#ee964b}
+body[data-theme="forest"]{--bg:#0d1f17;--panel:rgba(20,40,30,.92);--card:rgba(25,50,35,.9);--text:#e7f5ec;--muted:#9cc9b0;--line:rgba(255,255,255,.12);--accent:#70d68a;--accent2:#5da9ff}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;transition:background .25s,color .25s;overflow-x:hidden}
 body[data-theme="newyear"]{background:radial-gradient(ellipse at 50% -20%,#17486a 0%,transparent 65%),linear-gradient(145deg,#071321,#0b2031 55%,#102b3c)}
@@ -38,12 +41,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .select-compact{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 8px;cursor:pointer;font-size:13px;font-weight:700;min-width:96px;text-align:left}
 .select-compact option{background:var(--bg);color:var(--text)}
 .divider-v{width:1px;height:24px;background:var(--line);margin:0 2px}
-@media(max-width:600px){
-.header-actions{gap:6px;padding:5px}
-.icon-btn{width:34px;height:34px;font-size:15px}
-.profile-button{width:34px;height:34px}
-.select-compact{padding:7px 6px;font-size:12px;min-width:84px}
-}
+@media(max-width:600px){.header-actions{gap:6px;padding:5px}.icon-btn{width:34px;height:34px;font-size:15px}.profile-button{width:34px;height:34px}.select-compact{padding:7px 6px;font-size:12px;min-width:84px}}
 .hero{text-align:center;padding:58px 12px 42px;transition:opacity .3s}
 .eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:4px;margin-bottom:15px}
 .hero h1{font-size:clamp(38px,8vw,68px);margin:0;letter-spacing:-2px;font-weight:900}
@@ -152,6 +150,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .category-card:nth-child(1){animation-delay:.05s}
 .category-card:nth-child(2){animation-delay:.15s}
 .category-card:nth-child(3){animation-delay:.25s}
+.category-card:nth-child(4){animation-delay:.35s}
 @keyframes catIn{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .category-card:hover{transform:translateY(-6px) scale(1.02);border-color:var(--accent);box-shadow:0 20px 50px rgba(0,0,0,.35),0 0 30px rgba(85,214,194,.25)}
 .category-emoji{font-size:44px;transition:transform .3s}
@@ -174,11 +173,30 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .profile-json{width:100%;min-height:80px;margin:0 0 22px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:monospace;font-size:12px;resize:vertical}
 .profile-reset{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
 .profile-reset .btn{width:100%}
-.toast{position:fixed;top:20px;right:20px;z-index:50;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(85,214,194,.95),rgba(93,169,255,.95));color:#071321;padding:12px 16px;border-radius:14px;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translateX(140%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:min(90vw,340px)}
-.toast.show{transform:translateX(0)}
-.toast .toast-emoji{font-size:22px;flex-shrink:0}
-.toast .toast-text{display:flex;flex-direction:column;gap:2px;line-height:1.2}
-.toast .toast-text small{font-weight:600;font-size:11px;opacity:.8}
+/* ===== КАРТОЧНЫЕ ИГРЫ ===== */
+.cards-table{width:min(100%,760px);margin:18px auto;padding:18px;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,rgba(85,214,194,.12),transparent 60%),rgba(0,0,0,.2);border:1px solid var(--line);position:relative}
+.cards-table .pot{text-align:center;font-size:15px;color:var(--muted);margin-bottom:10px}
+.cards-table .pot b{color:#f4d35e;font-size:20px}
+.seat-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:8px 0;flex-wrap:wrap}
+.seat{flex:1 1 0;min-width:120px;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;transition:border-color .2s,box-shadow .2s}
+.seat.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.seat.folded{opacity:.45}
+.seat-name{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.seat-stack{font-size:13px;font-weight:900;color:#f4d35e}
+.seat-bet{font-size:11px;color:var(--accent);margin-top:2px;min-height:14px}
+.seat-cards{display:flex;justify-content:center;gap:3px;margin-top:6px;min-height:52px}
+.playing-card{width:38px;height:52px;border-radius:6px;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.35);position:relative;user-select:none}
+.playing-card.red{color:#d63c3c}
+.playing-card.hidden{background:linear-gradient(135deg,#2b4b6f,#1a2d44);color:transparent;border:1px solid rgba(255,255,255,.15)}
+.playing-card.hidden::after{content:"?";color:rgba(255,255,255,.4);font-size:20px}
+.playing-card .rank{font-size:14px;line-height:1}
+.playing-card .suit{font-size:14px;line-height:1}
+.playing-card.small{width:30px;height:42px;font-size:11px}
+.playing-card.small .rank,.playing-card.small .suit{font-size:12px}
+.community{display:flex;justify-content:center;gap:6px;margin:14px 0;min-height:56px;flex-wrap:wrap}
+.action-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.action-bar .btn{min-width:90px}
+.hand-label{text-align:center;color:var(--accent);font-weight:900;font-size:15px;min-height:20px;margin-top:8px}
 @media(max-width:600px){
 .games-grid{grid-template-columns:1fr}
 .hero{padding:42px 8px 30px}
@@ -187,7 +205,9 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .card{padding:19px}
 .profile-stats{grid-template-columns:1fr 1fr}
 .categories-grid{grid-template-columns:repeat(2,1fr);gap:12px}
-.toast{right:10px;top:10px;padding:10px 12px;font-size:13px}
+.playing-card{width:32px;height:44px;font-size:11px}
+.playing-card .rank,.playing-card .suit{font-size:12px}
+.seat{min-width:100px}
 }
 @media(max-width:380px){
 .memory-board{gap:6px}
@@ -195,6 +215,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .memory-board.level-8{gap:3px}
 .category-emoji{font-size:36px}
 .category-title{font-size:15px}
+.playing-card{width:28px;height:38px;font-size:10px}
 }
 </style>
 </head>
@@ -229,6 +250,9 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
                 <option value="light">☀ Light</option>
                 <option value="purple">🟣 Purple</option>
                 <option value="ocean">🌊 Ocean</option>
+                <option value="cyberpunk">🌆 Cyberpunk</option>
+                <option value="retro">📼 Retro</option>
+                <option value="forest">🌲 Forest</option>
             </select>
         </div>
     </header>
@@ -255,6 +279,11 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
                     <div class="category-title">Классика</div>
                     <div class="category-sub">1 игра</div>
                 </button>
+                <button class="category-card" onclick="openCategory('cards')" data-cat="cards">
+                    <div class="category-emoji">🃏</div>
+                    <div class="category-title">Карточные</div>
+                    <div class="category-sub">3 игры</div>
+                </button>
             </div>
         </div>
         <div id="categoryScreen" style="display:none">
@@ -266,7 +295,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
         </div>
         <div id="gamePanel" class="card"></div>
     </main>
-    <div class="footer">FLADE GAMES © 2026 · v3.0.1 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v3.4.0 · Разработано: Kap Team</div>
 </div>
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
@@ -274,25 +303,18 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
         <p>Flade Games — небольшая коллекция мини-игр, созданная Kap Team.</p>
         <p><b>Игры:</b></p>
         <ul>
-            <li>Neon Snake</li>
-            <li>2048</li>
-            <li>Memory Match</li>
-            <li>Orbit Dodge</li>
-            <li>Flappy Bird</li>
-            <li>Tetris</li>
-            <li>Doodle Jump</li>
-            <li>Крестики-нолики</li>
-            <li>Пинг понг</li>
-            <li>Arkanoid</li>
+            <li>Neon Snake</li><li>2048</li><li>Memory Match</li><li>Orbit Dodge</li><li>Flappy Bird</li>
+            <li>Tetris</li><li>Doodle Jump</li><li>Крестики-нолики</li><li>Пинг понг</li><li>Arkanoid</li>
+            <li>Покер (Холдем)</li><li>Дурак</li><li>Козёл</li>
         </ul>
-        <p><b>Version:</b> 3.0.1</p>
+        <p><b>Version:</b> 3.4.0</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
 <div class="modal" id="profileModal" onclick="if(event.target===this)hideProfile()">
     <div class="modal-content">
         <div class="gamehead">
-            <h2>Профиль игрока</h2>
+            <h2 id="profileTitle">Профиль игрока</h2>
             <button class="btn secondary" onclick="hideProfile()">✕</button>
         </div>
         <div class="profile-top">
@@ -373,7 +395,10 @@ const Sound = (() => {
         propeller(){ chord([784,1046,1318],.22,.07); },
         bounce(){ beep(600,.05,'square',.06); },
         brick(){ beep(1000,.04,'triangle',.05); },
-        rec(){ chord([784,988,1318],.22,.09); }
+        rec(){ chord([784,988,1318],.22,.09); },
+        card(){ beep(560,.04,'triangle',.05); },
+        chip(){ beep(760,.06,'square',.05); },
+        win(){ chord([523,659,784,1046],.25,.09); }
     };
 })();
 function toggleSound() {
@@ -390,75 +415,78 @@ const I18N = {
     ru: {
         heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Играй.', heroTitle2:'Побеждай.',
         heroSub:'Выбери категорию и начни играть.',
-        catArcade:'Аркады', catPuzzle:'Головоломки', catClassic:'Классика',
+        catArcade:'Аркады', catPuzzle:'Головоломки', catClassic:'Классика', catCards:'Карточные',
         gamesCount:n=>`${n} ${n===1?'игра':(n<5?'игры':'игр')}`,
-        play:'Играть', back:'← Назад', backToCategories:'← Категории', about:'About',
+        play:'Играть', back:'← Назад', backToCategories:'← Категории',
         newGame:'Новая игра', restart:'Начать заново', score:'Счёт', record:'Рекорд',
         pause:'Пауза', resume:'Продолжить', gameOver:'Игра окончена',
-        profile:'Профиль игрока', profileSub:'Профиль Flade Games',
-        save:'Сохранить', nickname:'Новый никнейм',
-        volume:'Громкость',
+        profile:'Профиль игрока', save:'Сохранить', nickname:'Новый никнейм', volume:'Громкость',
         copyBtn:'📋 Скопировать профиль', pasteBtn:'📥 Вставить из буфера',
         resetBtn:'🗑️ Сбросить профиль', resetDone:'Профиль сброшен',
-        copyDone:'Профиль скопирован в буфер', copyErr:'Не удалось скопировать',
+        copyDone:'Профиль скопирован', copyErr:'Не удалось скопировать',
         importDone:'Профиль загружен', importErr:'Не удалось прочитать JSON',
-        pasteEmpty:'Буфер пуст', pasteManual:'Вставь JSON в поле ниже и нажми «Вставить из буфера» ещё раз',
+        pasteEmpty:'Буфер пуст', pasteManual:'Вставь JSON в поле ниже',
         jsonPlaceholder:'…или вставь JSON сюда вручную',
         gamesPlayed:'Запусков игр', recordsCount:'Личных рекордов',
         myRecords:'Мои рекорды',
         noRecords:'Пока нет рекордов. Запусти игру и установи свой первый!',
         moves:'ходов', wins:'побед',
-        aboutTitle:'About Flade Games',
-        aboutText:'Flade Games — небольшая коллекция мини-игр, созданная Kap Team.',
+        aboutTitle:'About Flade Games', aboutText:'Flade Games — небольшая коллекция мини-игр, созданная Kap Team.',
         aboutGames:'Игры:', close:'Закрыть', version:'Версия',
-        newRecord:'Новый рекорд!', recordIn:'в игре',
-        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг',breakout:'Arkanoid'}
+        newRecord:'Новый рекорд!',
+        fold:'Фолд', call:'Колл', raise:'Рейз', check:'Чек', allin:'Олл-ин',
+        pot:'Банк', yourTurn:'Твой ход', hand:'Комбинация', chips:'Фишки',
+        newHand:'Новая раздача', winHand:'Победа!', loseHand:'Поражение', splitPot:'Банк разделён',
+        trump:'Козырь', deck:'Колода', take:'Взять', done:'Бито / Готово',
+        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг',breakout:'Arkanoid',poker:'Покер',durak:'Дурак',koz:'Козёл'}
     },
     en: {
         heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Play.', heroTitle2:'Win.',
         heroSub:'Pick a category and start playing.',
-        catArcade:'Arcade', catPuzzle:'Puzzles', catClassic:'Classic',
+        catArcade:'Arcade', catPuzzle:'Puzzles', catClassic:'Classic', catCards:'Cards',
         gamesCount:n=>`${n} ${n===1?'game':'games'}`,
-        play:'Play', back:'← Back', backToCategories:'← Categories', about:'About',
+        play:'Play', back:'← Back', backToCategories:'← Categories',
         newGame:'New game', restart:'Restart', score:'Score', record:'Best',
         pause:'Pause', resume:'Resume', gameOver:'Game over',
-        profile:'Player profile', profileSub:'Flade Games profile',
-        save:'Save', nickname:'New nickname',
-        volume:'Volume',
+        profile:'Player profile', save:'Save', nickname:'New nickname', volume:'Volume',
         copyBtn:'📋 Copy profile', pasteBtn:'📥 Paste from clipboard',
         resetBtn:'🗑️ Reset profile', resetDone:'Profile reset',
-        copyDone:'Profile copied to clipboard', copyErr:'Copy failed',
+        copyDone:'Profile copied', copyErr:'Copy failed',
         importDone:'Profile loaded', importErr:'Could not parse JSON',
-        pasteEmpty:'Clipboard is empty', pasteManual:'Paste JSON into the field below and press "Paste from clipboard" again',
+        pasteEmpty:'Clipboard is empty', pasteManual:'Paste JSON into the field below',
         jsonPlaceholder:'…or paste JSON here manually',
         gamesPlayed:'Games launched', recordsCount:'Personal records',
         myRecords:'My records',
         noRecords:'No records yet. Launch a game and set your first one!',
         moves:'moves', wins:'wins',
-        aboutTitle:'About Flade Games',
-        aboutText:'Flade Games is a small mini-games collection by Kap Team.',
+        aboutTitle:'About Flade Games', aboutText:'Flade Games is a small mini-games collection by Kap Team.',
         aboutGames:'Games:', close:'Close', version:'Version',
-        newRecord:'New record!', recordIn:'in',
-        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Tic-tac-toe',pong:'Pong',breakout:'Arkanoid'}
+        newRecord:'New record!',
+        fold:'Fold', call:'Call', raise:'Raise', check:'Check', allin:'All-in',
+        pot:'Pot', yourTurn:'Your turn', hand:'Hand', chips:'Chips',
+        newHand:'New hand', winHand:'You win!', loseHand:'You lose', splitPot:'Split pot',
+        trump:'Trump', deck:'Deck', take:'Take', done:'Done',
+        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Tic-tac-toe',pong:'Pong',breakout:'Arkanoid',poker:'Poker',durak:'Durak',koz:'Kozel'}
     }
 };
 let currentLang = 'ru';
 try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru') currentLang = l; } catch(e){}
 const t = k => I18N[currentLang][k];
 
-const PROFILE_KEY = 'flade-profile-v300';
+/* ===== ПРОФИЛЬ ===== */
+const PROFILE_KEY = 'flade-profile-v340';
 const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{} };
 let profile = loadProfile();
 function loadProfile() {
     try {
-        const s = JSON.parse(localStorage.getItem(PROFILE_KEY) || localStorage.getItem('flade-profile-v200'));
+        const s = JSON.parse(localStorage.getItem(PROFILE_KEY) || localStorage.getItem('flade-profile-v330') || localStorage.getItem('flade-profile-v300'));
         if (s && typeof s === 'object') return {
             nickname: typeof s.nickname === 'string' && s.nickname.trim() ? s.nickname : 'Игрок',
             gamesPlayed: Number.isFinite(s.gamesPlayed) ? s.gamesPlayed : 0,
             records: s.records && typeof s.records === 'object' ? s.records : {}
         };
     } catch(e){}
-    return {...defaultProfile, records:{}};
+    return JSON.parse(JSON.stringify(defaultProfile));
 }
 function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch(e){} updateProfileButton(); }
 function updateProfileButton() {
@@ -471,47 +499,55 @@ function escapeHTML(v) { return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;'
 function openProfile(){ renderProfile(); $('profileModal').style.display='flex'; }
 function hideProfile(){ $('profileModal').style.display='none'; }
 function renderProfile() {
-    const defName = currentLang === 'en' ? 'Player' : 'Игрок';
-    if (!profile.nickname || profile.nickname === 'Игрок' || profile.nickname === 'Player') profile.nickname = defName;
     $('profileName').textContent = profile.nickname;
-    $('profileSubtitle').textContent = t('profileSub');
+    $('profileSubtitle').textContent = t('profile') + ' · Flade Games';
     $('profileAvatar').textContent = profile.nickname.trim().charAt(0).toUpperCase() || '?';
     $('nicknameInput').value = profile.nickname;
-    $('nicknameInput').placeholder = t('nickname');
     $('gamesPlayed').textContent = profile.gamesPlayed;
     const entries = Object.entries(profile.records).filter(([,v]) => Number.isFinite(v));
     $('recordsCount').textContent = entries.length;
-    const labels = document.querySelectorAll('.stat-label');
-    if (labels[0]) labels[0].textContent = t('gamesPlayed');
-    if (labels[1]) labels[1].textContent = t('recordsCount');
-    const h3 = document.querySelector('#profileModal h3'); if (h3) h3.textContent = t('myRecords');
-    const saveBtn = document.querySelector('#profileModal .profile-edit .btn'); if (saveBtn) saveBtn.textContent = t('save');
-    const h2 = document.querySelector('#profileModal h2'); if (h2) h2.textContent = t('profile');
-    const volLabel = $('volumeLabel'); if (volLabel) volLabel.textContent = t('volume');
-    const cpBtn = $('copyBtn'); if (cpBtn) cpBtn.textContent = t('copyBtn');
-    const psBtn = $('pasteBtn'); if (psBtn) psBtn.textContent = t('pasteBtn');
-    const rsBtn = $('resetBtn'); if (rsBtn) rsBtn.textContent = t('resetBtn');
-    const ta = $('profileJson'); if (ta) ta.placeholder = t('jsonPlaceholder');
-    const vv = $('volumeValue'); if (vv) vv.textContent = Math.round(volumeLevel*100)+'%';
-    const vr = $('volumeRange'); if (vr) vr.value = Math.round(volumeLevel*100);
     const names = t('gameNames');
     const list = $('recordsList'); list.innerHTML = '';
     if (!entries.length) { list.innerHTML = `<div class="empty-records">${t('noRecords')}</div>`; return; }
-    entries.sort((a,b) => {
-        if (a[0]==='memory') return 1; if (b[0]==='memory') return -1;
-        if (a[0]==='ttt') return 1; if (b[0]==='ttt') return -1;
-        return b[1]-a[1];
-    }).forEach(([k,v]) => {
+    const order = ['snake','2048','memory','dodge','flappy','tetris','doodle','ttt','pong','breakout','poker','durak','koz'];
+    entries.sort((a,b) => order.indexOf(a[0]) - order.indexOf(b[0])).forEach(([k,v]) => {
         const row = document.createElement('div'); row.className = 'record-row';
         const l = document.createElement('span'); const s = document.createElement('span');
         l.textContent = names[k] || k;
-        s.textContent = k === 'memory' ? v+' '+t('moves') : (k === 'ttt' ? v+' '+t('wins') : v);
+        s.textContent = (k==='memory') ? v+' '+t('moves') : (k==='ttt' ? v+' '+t('wins') : v);
         row.append(l,s); list.appendChild(row);
     });
+    const saveBtn = document.querySelector('#profileModal .profile-edit .btn'); if (saveBtn) saveBtn.textContent = t('save');
+    const h2 = $('profileTitle'); if (h2) h2.textContent = t('profile');
+    const copyBtn = $('copyBtn'); if (copyBtn) copyBtn.textContent = t('copyBtn');
+    const pasteBtn = $('pasteBtn'); if (pasteBtn) pasteBtn.textContent = t('pasteBtn');
+    const resetBtn = $('resetBtn'); if (resetBtn) resetBtn.textContent = t('resetBtn');
+    const volLabel = $('volumeLabel'); if (volLabel) volLabel.textContent = t('volume');
 }
 function saveNickname() { const v = $('nicknameInput').value.trim().slice(0,20); if (!v) return; profile.nickname = v; saveProfile(); renderProfile(); }
 function registerGameLaunch(){ profile.gamesPlayed++; saveProfile(); }
-
+function updateRecord(game, value) {
+    const score = Math.floor(Number(value) || 0);
+    if (score <= 0) return;
+    const previous = Number(profile.records[game]) || 0;
+    if (score > previous) {
+        profile.records[game] = score;
+        saveProfile();
+        const names = t('gameNames');
+        showToast(t('newRecord'), `${names[game] || game} — ${score}`);
+        Sound.rec();
+    }
+}
+function updateMemoryRecord(moves) {
+    const result = Math.max(1,Math.floor(Number(moves)||0));
+    const previous = Number(profile.records.memory);
+    if (!previous || result < previous) {
+        profile.records.memory = result;
+        saveProfile();
+        showToast(t('newRecord'), `${t('gameNames').memory} — ${result} ${t('moves')}`);
+        Sound.rec();
+    }
+}
 let toastTimer = null;
 function showToast(title, subtitle, emoji='🏆') {
     const toast = $('toast'); if (!toast) return;
@@ -523,43 +559,15 @@ function showToast(title, subtitle, emoji='🏆') {
     toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
 }
 
-function updateRecord(game, value) {
-    const score = Math.floor(Number(value) || 0);
-    if (score <= 0) return;
-    const previous = Number(profile.records[game]) || 0;
-    if (score > previous) {
-        profile.records[game] = score;
-        saveProfile();
-        const names = t('gameNames');
-        const gameName = names[game] || game;
-        showToast(t('newRecord'), `${gameName} — ${score}`);
-        Sound.rec();
-    }
-}
-function updateMemoryRecord(moves) {
-    const result = Math.max(1,Math.floor(Number(moves)||0));
-    const previous = Number(profile.records.memory);
-    if (!previous || result < previous) {
-        profile.records.memory = result;
-        saveProfile();
-        const names = t('gameNames');
-        showToast(t('newRecord'), `${names.memory} — ${result} ${t('moves')}`);
-        Sound.rec();
-    }
-}
-
+/* ===== КОПИРОВАНИЕ / ВСТАВКА ПРОФИЛЯ ===== */
 function copyProfile() {
-    const data = { version:'3.0.0', exportedAt:new Date().toISOString(), profile };
+    const data = { version:'3.4.0', exportedAt:new Date().toISOString(), profile };
     const text = JSON.stringify(data, null, 2);
     const done = () => showToast(t('copyDone'), '', '📋');
     const fail = () => showToast(t('copyErr'), '', '⚠️');
     const ta = $('profileJson'); if (ta) ta.value = text;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(() => fail());
-    } else {
-        if (ta) { ta.focus(); ta.select(); }
-        try { document.execCommand('copy'); done(); } catch(e){ fail(); }
-    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fail);
+    else { if (ta) { ta.focus(); ta.select(); } try { document.execCommand('copy'); done(); } catch(e){ fail(); } }
 }
 function pasteProfile() {
     const ta = $('profileJson');
@@ -570,60 +578,32 @@ function pasteProfile() {
             if (!src || typeof src !== 'object') throw new Error('bad');
             if (typeof src.nickname === 'string' && src.nickname.trim()) profile.nickname = src.nickname.trim().slice(0,20);
             if (Number.isFinite(src.gamesPlayed)) profile.gamesPlayed = src.gamesPlayed;
-            if (src.records && typeof src.records === 'object') {
-                const clean = {};
-                Object.entries(src.records).forEach(([k,v]) => { if (Number.isFinite(Number(v))) clean[k] = Math.floor(Number(v)); });
-                profile.records = clean;
-            }
+            if (src.records && typeof src.records === 'object') { const clean={}; Object.entries(src.records).forEach(([k,v])=>{ if(Number.isFinite(Number(v))) clean[k]=Math.floor(Number(v)); }); profile.records=clean; }
             saveProfile(); renderProfile();
             showToast(t('importDone'), '', '✅');
-        } catch(e) {
-            showToast(t('importErr'), '', '⚠️');
-        }
+        } catch(e) { showToast(t('importErr'), '', '⚠️'); }
     };
     if (ta && ta.value.trim()) { apply(ta.value.trim()); return; }
-    if (navigator.clipboard && navigator.clipboard.readText) {
-        navigator.clipboard.readText().then(text => {
-            if (!text) { showToast(t('pasteEmpty'), '', 'ℹ️'); return; }
-            if (ta) ta.value = text;
-            apply(text);
-        }).catch(() => {
-            showToast(t('pasteManual'), '', 'ℹ️');
-            if (ta) ta.focus();
-        });
-    } else {
-        showToast(t('pasteManual'), '', 'ℹ️');
-        if (ta) ta.focus();
-    }
+    if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(text => { if (!text) { showToast(t('pasteEmpty'), '', 'ℹ️'); return; } if (ta) ta.value = text; apply(text); }).catch(() => { showToast(t('pasteManual'), '', 'ℹ️'); if (ta) ta.focus(); });
+    else { showToast(t('pasteManual'), '', 'ℹ️'); if (ta) ta.focus(); }
 }
 function resetProfile() {
-    const msg = currentLang === 'en'
-        ? 'Reset profile? All records, nickname and settings will be lost.'
-        : 'Сбросить профиль? Все рекорды, ник и настройки будут удалены.';
+    const msg = currentLang === 'en' ? 'Reset profile? All records will be lost.' : 'Сбросить профиль? Все рекорды будут удалены.';
     if (!confirm(msg)) return;
-    const defName = currentLang === 'en' ? 'Player' : 'Игрок';
-    profile = { nickname: defName, gamesPlayed: 0, records: {} };
-    try {
-        localStorage.removeItem(PROFILE_KEY);
-        localStorage.removeItem('flade-sound');
-        localStorage.removeItem('flade-volume');
-        localStorage.removeItem('flade-pong-invert');
-        localStorage.removeItem('flade-theme-v200');
-    } catch(e){}
+    profile = JSON.parse(JSON.stringify(defaultProfile));
+    try { Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-')) localStorage.removeItem(k); }); } catch(e){}
     volumeLevel = 1;
-    updateProfileButton();
-    renderProfile();
-    initVolume();
+    updateProfileButton(); renderProfile(); initVolume();
     showToast(t('resetDone'), '', '🗑️');
     Sound.click();
 }
 
+/* ===== ТЕМА И ЯЗЫК ===== */
 function showAbout(){ $('aboutModal').style.display='flex'; }
 function hideAbout(){ $('aboutModal').style.display='none'; }
-
 const themeSelect = $('themeSelect');
 function setTheme(theme) { document.body.dataset.theme = theme; themeSelect.value = theme; try { localStorage.setItem('flade-theme-v200',theme); } catch(e){} }
-try { const s = localStorage.getItem('flade-theme-v200'); if (s && ['newyear','dark','light','purple','ocean'].includes(s)) setTheme(s); } catch(e){}
+try { const s = localStorage.getItem('flade-theme-v200'); if (s && ['newyear','dark','light','purple','ocean','cyberpunk','retro','forest'].includes(s)) setTheme(s); } catch(e){}
 themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
 
 function initVolume() {
@@ -631,21 +611,29 @@ function initVolume() {
     if (!vr) return;
     vr.value = Math.round(volumeLevel*100);
     if (vv) vv.textContent = Math.round(volumeLevel*100)+'%';
+    if (vr.dataset.bound === '1') return;
+    vr.dataset.bound = '1';
+    let timer = null;
     vr.addEventListener('input', () => {
         volumeLevel = Math.max(0, Math.min(1, Number(vr.value)/100));
         if (vv) vv.textContent = Math.round(volumeLevel*100)+'%';
-        try { localStorage.setItem('flade-volume', String(volumeLevel)); } catch(e){}
+        clearTimeout(timer);
+        timer = setTimeout(() => { try { localStorage.setItem('flade-volume', String(volumeLevel)); } catch(e){} }, 200);
     });
 }
 initVolume();
 
+const langSelect = $('langSelect');
+if (langSelect) { langSelect.value = currentLang; langSelect.addEventListener('change', () => { currentLang = langSelect.value; try { localStorage.setItem('flade-lang', currentLang); } catch(e){} applyLanguage(); }); }
+
+/* ===== КАТЕГОРИИ И НАВИГАЦИЯ ===== */
 const CATEGORIES = {
     arcade: { icon:'🕹️', titleKey:'catArcade', games: [
         {id:'snake',  emoji:'🐍', name:'Neon Snake',  descRu:'Классическая змейка в неоновом стиле.', descEn:'Classic neon snake.'},
         {id:'flappy', emoji:'🐤', name:'Flappy Bird', descRu:'Пролетай между трубами.', descEn:'Fly through pipes.'},
         {id:'doodle', emoji:'🦘', name:'Doodle Jump', descRu:'Прыгай вверх. Пружины и пропеллер помогают!', descEn:'Jump up. Springs and propellers help!'},
         {id:'dodge',  emoji:'🪐', name:'Orbit Dodge', descRu:'Уклоняйся от препятствий.', descEn:'Dodge obstacles.'},
-        {id:'breakout',emoji:'🧱', name:'Arkanoid',   descRu:'Разбей все блоки. Тапни по полю для запуска.', descEn:'Break all blocks. Tap the field to launch.'}
+        {id:'breakout',emoji:'🧱', name:'Arkanoid',   descRu:'Разбей все блоки. Тапни по полю для запуска.', descEn:'Break all blocks. Tap to launch.'}
     ]},
     puzzle: { icon:'🧩', titleKey:'catPuzzle', games: [
         {id:'2048',   emoji:'🔢', name:'2048',            descRu:'Собери плитку 2048.', descEn:'Reach the 2048 tile.'},
@@ -655,11 +643,15 @@ const CATEGORIES = {
     ]},
     classic: { icon:'🎯', titleKey:'catClassic', games: [
         {id:'pong', emoji:'🏓', name:'Pong', descRu:'Классика против ИИ.', descEn:'Classic vs AI.'}
+    ]},
+    cards: { icon:'🃏', titleKey:'catCards', games: [
+        {id:'poker', emoji:'♠️', name:'Покер (Холдем)', descRu:'Техасский холдем против трёх ИИ. Фишки — только для игры.', descEn:'Texas Hold\'em vs 3 AI. Chips are for fun only.'},
+        {id:'durak', emoji:'🃏', name:'Дурак',           descRu:'Подкидной дурак против ИИ. 36 карт.', descEn:'Podkidnoy Durak vs AI. 36 cards.'},
+        {id:'koz',   emoji:'🐐', name:'Козёл',           descRu:'Командная игра 2 на 2. 36 карт.', descEn:'Team game 2v2. 36 cards.'}
     ]}
 };
 let activeGameCategory = null;
 let lastOpenedCategory = null;
-
 function showScreen(screen) {
     $('categoriesScreen').style.display = screen === 'categories' ? 'block' : 'none';
     $('categoryScreen').style.display   = screen === 'category'   ? 'block' : 'none';
@@ -681,8 +673,7 @@ function openCategory(key) {
         card.querySelector('button').onclick = () => openGame(g.id, key);
         grid.appendChild(card);
     });
-    showScreen('category');
-    Sound.click();
+    showScreen('category'); Sound.click();
 }
 function backToCategories() { stopCurrentGame(); activeGame = null; showScreen('categories'); window.scrollTo({top:0,behavior:'smooth'}); }
 function stopCurrentGame() { if (typeof cleanupGame === 'function') cleanupGame(); cleanupGame = null; }
@@ -691,16 +682,12 @@ function openGame(id, categoryKey) {
     showScreen('game');
     activeGameCategory = categoryKey || null;
     registerGameLaunch(); Sound.click();
-    if (id === 'snake') startSnake();
-    if (id === '2048') start2048();
-    if (id === 'memory') startMemory(4);
-    if (id === 'dodge') startDodge();
-    if (id === 'flappy') startFlappy();
-    if (id === 'tetris') startTetris();
-    if (id === 'doodle') startDoodle();
-    if (id === 'ttt') startTTT();
-    if (id === 'pong') startPong();
-    if (id === 'breakout') startBreakout();
+    const launchers = {
+        snake: startSnake, '2048': start2048, memory: () => startMemory(4), dodge: startDodge,
+        flappy: startFlappy, tetris: startTetris, doodle: startDoodle, ttt: startTTT,
+        pong: startPong, breakout: startBreakout, poker: startPoker, durak: startDurak, koz: startKoz
+    };
+    if (launchers[id]) launchers[id]();
     window.scrollTo({top:0,behavior:'smooth'});
 }
 function back() { stopCurrentGame(); activeGame = null; if (activeGameCategory) openCategory(activeGameCategory); else backToCategories(); window.scrollTo({top:0,behavior:'smooth'}); }
@@ -718,29 +705,30 @@ function applyLanguage() {
         if (tEl) tEl.textContent = t(cat.titleKey);
         if (sEl) sEl.textContent = t('gamesCount')(cat.games.length);
     });
-    const aboutModal = $('aboutModal');
-    if (aboutModal) {
-        const h2 = aboutModal.querySelector('h2'); if (h2) h2.textContent = t('aboutTitle');
-        const ps = aboutModal.querySelectorAll('p');
-        if (ps[0]) ps[0].textContent = t('aboutText');
-        if (ps[1]) ps[1].innerHTML = `<b>${t('aboutGames')}</b>`;
-        if (ps[2]) ps[2].innerHTML = `<b>${t('version')}:</b> 3.0.0`;
-        const cBtn = aboutModal.querySelector('.btn'); if (cBtn) cBtn.textContent = t('close');
-    }
     const backToCatBtn = document.querySelector('#categoryScreen .category-header .btn');
     if (backToCatBtn) backToCatBtn.textContent = t('backToCategories');
     if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') openCategory(lastOpenedCategory);
     if ($('profileModal').style.display === 'flex') renderProfile();
 }
-const langSelect = $('langSelect');
-if (langSelect) {
-    langSelect.value = currentLang;
-    langSelect.addEventListener('change', () => { currentLang = langSelect.value; try { localStorage.setItem('flade-lang', currentLang); } catch(e){} applyLanguage(); });
-}
 updateProfileButton();
 applyLanguage();
 
+/* ===== УТИЛИТЫ КАРТ ===== */
+const SUITS = ['♠','♥','♦','♣'];
+const SUIT_COLORS = { '♠':'black', '♣':'black', '♥':'red', '♦':'red' };
+const RANKS36 = ['6','7','8','9','10','J','Q','K','A'];
+const RANKS52 = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+function makeDeck(ranks) { const d=[]; for (const s of SUITS) for (const r of ranks) d.push({r,s}); return d; }
+function shuffle(a) { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function cardHTML(card, small=false, hidden=false) {
+    if (hidden) return `<div class="playing-card hidden ${small?'small':''}"></div>`;
+    const cls = SUIT_COLORS[card.s]==='red' ? 'red' : '';
+    return `<div class="playing-card ${small?'small':''} ${cls}"><span class="rank">${card.r}</span><span class="suit">${card.s}</span></div>`;
+}
+</script>
+<script>
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
+
 /* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
@@ -765,7 +753,13 @@ function startSnake() {
     cleanupGame = () => { clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler); };
     window.addEventListener('keydown',snakeKeyHandler);
 }
-function toggleSnakePause() { if (snakeOver) return; snakePaused=!snakePaused; if (snakePaused) clearInterval(snakeInterval); else snakeInterval=setInterval(stepSnake,115); const b=$('snakePauseBtn'); if (b) b.textContent = snakePaused?t('resume'):t('pause'); }
+function toggleSnakePause() {
+    if (snakeOver) return;
+    snakePaused=!snakePaused;
+    clearInterval(snakeInterval);
+    if (!snakePaused) snakeInterval=setInterval(stepSnake,115);
+    const b=$('snakePauseBtn'); if (b) b.textContent = snakePaused?t('resume'):t('pause');
+}
 function snakeKeyHandler(event) {
     if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggleSnakePause(); return; }
     const keys = {ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
@@ -825,7 +819,7 @@ function start2048() {
 }
 function toggle2048Pause() { grid2048Paused=!grid2048Paused; const b=$('2048PauseBtn'); if (b) b.textContent = grid2048Paused?t('resume'):t('pause'); }
 function addTile2048() { const e=[]; for(let r=0;r<4;r++)for(let c=0;c<4;c++) if(grid2048[r][c]===0) e.push([r,c]); if(!e.length)return; const [r,c]=e[Math.floor(Math.random()*e.length)]; grid2048[r][c]=Math.random()<.9?2:4; }
-function render2048() { const b=$('board2048'); if(!b)return; b.innerHTML=''; grid2048.flat().forEach(v=>{ const tile=document.createElement('div'); tile.className='tile2048'; tile.textContent=v||''; if(v)tile.dataset.v=v; b.appendChild(tile); }); $('score2048').textContent = score2048; }
+function render2048() { const b=$('board2048'); if(!b)return; b.innerHTML=''; grid2048.flat().forEach(v=>{ const tile=document.createElement('div'); tile.className='tile2048'; tile.textContent=v||''; if(v)tile.dataset.v=v; b.appendChild(tile); }); const sc=$('score2048'); if (sc) sc.textContent = score2048; }
 function key2048(event) {
     if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggle2048Pause(); return; }
     const map = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
@@ -985,14 +979,22 @@ function startFlappy() {
     cleanupGame = () => { cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler); if (flappyCanvas) flappyCanvas.removeEventListener('pointerdown',flappyPointerHandler); };
     window.addEventListener('keydown',flappyKeyHandler); drawFlappy();
 }
-function toggleFlappyPause() { if (flappyOver) return; flappyPaused=!flappyPaused; if (flappyPaused) cancelAnimationFrame(flappyAnimation); else if (flappyStarted) { flappyLastTime=0; flappyAnimation=requestAnimationFrame(flappyLoop); } const b=$('flappyPauseBtn'); if (b) b.textContent = flappyPaused?t('resume'):t('pause'); drawFlappy(); }
+function toggleFlappyPause() {
+    if (flappyOver) return;
+    if (!flappyStarted) return;
+    flappyPaused=!flappyPaused;
+    if (flappyPaused) cancelAnimationFrame(flappyAnimation);
+    else { flappyLastTime=0; flappyAnimation=requestAnimationFrame(flappyLoop); }
+    const b=$('flappyPauseBtn'); if (b) b.textContent = flappyPaused?t('resume'):t('pause'); drawFlappy();
+}
 function flappyPointerHandler(event){ event.preventDefault(); flappyAction(); }
 function flappyKeyHandler(event){
     if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggleFlappyPause(); return; }
     if (event.code==='Space'||event.key==='ArrowUp') { event.preventDefault(); if (activeGame==='flappy') flappyAction(); }
 }
 function flappyAction() {
-    if (activeGame !== 'flappy' || flappyOver || flappyPaused) return;
+    if (activeGame !== 'flappy' || flappyOver) return;
+    if (flappyPaused) flappyPaused = false;
     if (!flappyStarted) { flappyStarted=true; flappyLastTime=0; flappyAnimation = requestAnimationFrame(flappyLoop); }
     flappyBird.velocity = FLAPPY_FLAP; Sound.flap();
 }
@@ -1108,7 +1110,7 @@ function lockTetrisPiece() {
 function clearTetrisLines() {
     let cleared = 0;
     for (let y=TETRIS_ROWS-1;y>=0;y--) { if (tetrisBoard[y].every(Boolean)) { tetrisBoard.splice(y,1); tetrisBoard.unshift(Array(TETRIS_COLS).fill(0)); cleared++; y++; } }
-    if (cleared) { tetrisLines += cleared; tetrisScore += [0,100,300,500,800][cleared]*tetrisLevel; tetrisLevel = Math.floor(tetrisLines/10)+1; updateRecord('tetris',tetrisScore); Sound.line(); }
+    if (cleared) { tetrisLines += cleared; tetrisScore += [0,100,300,500,800][cleared]*tetrisLevel; tetrisLevel = Math.floor(tetrisLines/10)+1; Sound.line(); }
     updateTetrisStats();
 }
 function updateTetrisStats() { if ($('tetrisScore')) $('tetrisScore').textContent = tetrisScore; if ($('tetrisLines')) $('tetrisLines').textContent = tetrisLines; if ($('tetrisLevel')) $('tetrisLevel').textContent = tetrisLevel; }
@@ -1158,7 +1160,7 @@ function toggleTetrisPause() { if (tetrisOver) return; tetrisPaused = !tetrisPau
 
 /* ---------- DOODLE JUMP ---------- */
 let doodleCanvas=null, doodleCtx=null, doodleAnimation=null, doodleLastTime=0;
-let doodlePlayer={x:170,y:420,vx:0,vy:0,w:28,h:30}, doodlePlatforms=[], doodleCamera=0, doodleScore=0, doodleOver=false, doodleKeys={}, doodleStarted=false;
+let doodlePlayer={x:170,y:420,vx:0,vy:0,w:28,h:30}, doodlePlatforms=[], doodleCamera=0, doodleScore=0, doodleOver=false, doodleKeys={};
 let doodlePropeller=0;
 const DOODLE_W=340, DOODLE_H=560, DOODLE_GRAVITY=.55, DOODLE_JUMP=-13, DOODLE_MOVE=5.5;
 function startDoodle() {
@@ -1187,9 +1189,9 @@ function startDoodle() {
 }
 function toggleDoodlePause() { if (doodleOver) return; doodlePaused=!doodlePaused; if (doodlePaused) cancelAnimationFrame(doodleAnimation); else { doodleLastTime=0; doodleAnimation=requestAnimationFrame(doodleLoop); } const b=$('doodlePauseBtn'); if (b) b.textContent = doodlePaused?t('resume'):t('pause'); drawDoodle(); }
 function makeDoodlePlatform(y) {
-    const r = Math.random(); let type='normal', hasSpring=false, hasPropeller=false, disappearing=false;
+    const r = Math.random(); let type='normal', hasSpring=false, hasPropeller=false;
     if (y < DOODLE_H - 200) {
-        if (r<0.22) type='moving'; else if (r<0.36) type='breaking'; else if (r<0.46) { disappearing=true; type='disappearing'; }
+        if (r<0.22) type='moving'; else if (r<0.36) type='breaking'; else if (r<0.46) type='disappearing';
         if (Math.random()<0.12) hasSpring=true; if (Math.random()<0.03) hasPropeller=true;
     }
     return {x:Math.random()*(DOODLE_W-70), y, w:70, h:12, type, dir: Math.random()<.5?-1:1, speed:.8+Math.random()*.9, broken:false, breakTimer:0, used:false, hasSpring, hasPropeller, propellerTaken:false};
@@ -1268,7 +1270,7 @@ function drawDoodle() {
 /* ---------- TIC-TAC-TOE ---------- */
 let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, tttWins=0, tttBusy=false;
 function startTTT() {
-    tttBoardArr=Array(9).fill(''); tttOver=false; tttBusy=false; tttPaused=false;
+    tttBoardArr=Array(9).fill(''); tttOver=false; tttBusy=false; tttPaused=false; tttWins=0;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>❌⭕ ${currentLang==='en'?'Tic-tac-toe':'Крестики-нолики'}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
@@ -1299,7 +1301,7 @@ function tttFinish(r) { tttOver=true; tttBusy=false; renderTTT(); if (r===tttHum
 
 /* ---------- PONG ---------- */
 let pongCanvas=null, pongCtx=null, pongAnimation=null, pongLastTime=0;
-let pongPlayer={y:150,h:70}, pongAI={y:150,h:70}, pongBall={x:280,y:180,vx:3.2,vy:2.2,r:9}, pongPlayerScore=0, pongAIScore=0, pongOver=false, pongKeys={}, pongInvert=false;
+let pongPlayer={y:150,h:70}, pongAI={y:150,h:70}, pongBall={x:280,y:180,vx:3.2,vy:2.2,r:9}, pongPlayerScore=0, pongAIScore=0, pongOver=false, pongKeys={}, pongInvert=false, pongStreak=0;
 const PONG_W=560, PONG_H=360, PONG_PADDLE_W=12, PONG_MAX=7;
 function startPong() {
     cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp); pongPaused=false;
@@ -1358,13 +1360,13 @@ function updatePong(delta) {
     if (pongBall.x-pongBall.r < px+PONG_PADDLE_W && pongBall.x > px && pongBall.y > pongPlayer.y && pongBall.y < pongPlayer.y+pongPlayer.h) { pongBall.x = px+PONG_PADDLE_W+pongBall.r; pongBall.vx = Math.abs(pongBall.vx)*1.03; pongBall.vy += (pongBall.y-(pongPlayer.y+pongPlayer.h/2))*0.08; Sound.flip(); }
     const ax = PONG_W-px-PONG_PADDLE_W;
     if (pongBall.x+pongBall.r > ax && pongBall.x < ax+PONG_PADDLE_W && pongBall.y > pongAI.y && pongBall.y < pongAI.y+pongAI.h) { pongBall.x = ax-pongBall.r; pongBall.vx = -Math.abs(pongBall.vx)*1.03; pongBall.vy += (pongBall.y-(pongAI.y+pongAI.h/2))*0.08; Sound.flip(); }
-    if (pongBall.x < -20) { pongAIScore++; $('pongAI').textContent = pongAIScore; Sound.gameover(); resetPongBall(); }
+    if (pongBall.x < -20) { pongAIScore++; $('pongAI').textContent = pongAIScore; pongStreak = 0; Sound.gameover(); resetPongBall(); }
     if (pongBall.x > PONG_W+20) { pongPlayerScore++; $('pongPlayer').textContent = pongPlayerScore; Sound.score(); resetPongBall(); }
     if (pongPlayerScore >= PONG_MAX || pongAIScore >= PONG_MAX) {
         pongOver = true;
         const win = pongPlayerScore >= PONG_MAX;
         $('pongHint').textContent = win ? (currentLang==='en'?'You win! 🎉':'Ты победил! 🎉') : (currentLang==='en'?'AI wins. Try again!':'ИИ победил. Попробуй ещё!');
-        if (win) { Sound.score(); updateRecord('pong', pongPlayerScore); } else Sound.gameover();
+        if (win) { Sound.score(); pongStreak++; updateRecord('pong', pongStreak); } else { pongStreak = 0; Sound.gameover(); }
     }
 }
 function resetPongBall() { pongBall = {x:PONG_W/2,y:PONG_H/2,vx:(Math.random()<.5?-1:1)*3.2,vy:(Math.random()*2-1)*2.2,r:9}; }
@@ -1381,7 +1383,7 @@ function drawPong() {
 
 /* ---------- ARKANOID ---------- */
 let breakoutCanvas=null, breakoutCtx=null, breakoutAnimation=null, breakoutLastTime=0;
-let breakoutPaddle={x:230,w:100,h:14}, breakoutBall={x:280,y:300,vx:3.5,vy:-3.5,r:8}, breakoutBricks=[], breakoutScore=0, breakoutLives=3, breakoutOver=false, breakoutStarted=false, breakoutKeys={};
+let breakoutPaddle={x:230,w:100,h:14}, breakoutBall={x:280,y:300,vx:3.5,vy:-3.5,r:8}, breakoutBricks=[], breakoutScore=0, breakoutLives=3, breakoutOver=false, breakoutStarted=false, breakoutKeys={}, breakoutWon=false;
 const BREAKOUT_W=560, BREAKOUT_H=360;
 function startBreakout() {
     cancelAnimationFrame(breakoutAnimation); window.removeEventListener('keydown',breakoutKeyDown); window.removeEventListener('keyup',breakoutKeyUp); breakoutPaused=false;
@@ -1403,9 +1405,8 @@ function startBreakout() {
         </div>`;
     breakoutCanvas = $('breakoutCanvas'); breakoutCtx = breakoutCanvas.getContext('2d');
     breakoutPaddle = {x:BREAKOUT_W/2-50,w:100,h:14}; breakoutBall = {x:BREAKOUT_W/2,y:BREAKOUT_H-40,vx:3.5,vy:-3.5,r:8};
-    breakoutScore=0; breakoutLives=3; breakoutOver=false; breakoutStarted=false; breakoutKeys={}; breakoutLastTime=0;
+    breakoutScore=0; breakoutLives=3; breakoutOver=false; breakoutStarted=false; breakoutKeys={}; breakoutLastTime=0; breakoutWon=false;
     buildBreakoutBricks(); $('breakoutScore').textContent = 0; $('breakoutLives').textContent = 3;
-
     const tapHandler = (e) => { e.preventDefault(); if (!breakoutStarted && !breakoutOver && !breakoutPaused) breakoutStarted = true; };
     breakoutCanvas.addEventListener('pointerdown', tapHandler);
     cleanupGame = () => { cancelAnimationFrame(breakoutAnimation); window.removeEventListener('keydown',breakoutKeyDown); window.removeEventListener('keyup',breakoutKeyUp); if (breakoutCanvas) breakoutCanvas.removeEventListener('pointerdown',tapHandler); breakoutKeys={}; };
@@ -1453,10 +1454,8 @@ function updateBreakout(delta) {
         if (breakoutLives <= 0) { breakoutOver=true; updateRecord('breakout',breakoutScore); $('breakoutHint').textContent = t('gameOver')+': '+breakoutScore; }
         else { breakoutStarted=false; breakoutBall.x = breakoutPaddle.x+breakoutPaddle.w/2; breakoutBall.y = BREAKOUT_H-40; breakoutBall.vx = 3.5*(Math.random()<.5?-1:1); breakoutBall.vy = -3.5; }
     }
-    let remaining = 0;
     for (const b of breakoutBricks) {
         if (!b.alive) continue;
-        remaining++;
         if (breakoutBall.x+breakoutBall.r > b.x && breakoutBall.x-breakoutBall.r < b.x+b.w && breakoutBall.y+breakoutBall.r > b.y && breakoutBall.y-breakoutBall.r < b.y+b.h) {
             b.alive = false; breakoutScore += 10; $('breakoutScore').textContent = breakoutScore; Sound.brick();
             const oL = breakoutBall.x+breakoutBall.r-b.x, oR = (b.x+b.w)-(breakoutBall.x-breakoutBall.r);
@@ -1466,7 +1465,13 @@ function updateBreakout(delta) {
             break;
         }
     }
-    if (remaining === 1) { breakoutOver=true; updateRecord('breakout',breakoutScore); $('breakoutHint').textContent = (currentLang==='en'?'You win! ':'Победа! ')+t('score')+': '+breakoutScore; Sound.score(); }
+    const aliveCount = breakoutBricks.filter(b=>b.alive).length;
+    if (aliveCount === 0 && !breakoutOver && !breakoutWon) {
+        breakoutWon = true; breakoutOver = true;
+        updateRecord('breakout', breakoutScore);
+        $('breakoutHint').textContent = (currentLang==='en'?'You win! ':'Победа! ')+t('score')+': '+breakoutScore;
+        Sound.win();
+    }
 }
 function drawBreakout() {
     const ctx = breakoutCtx; ctx.clearRect(0,0,BREAKOUT_W,BREAKOUT_H);
@@ -1477,10 +1482,607 @@ function drawBreakout() {
     ctx.fillStyle='#fff'; ctx.shadowColor='#fff'; ctx.shadowBlur=14; ctx.beginPath(); ctx.arc(breakoutBall.x,breakoutBall.y,breakoutBall.r,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
     if (!breakoutStarted && !breakoutOver && !breakoutPaused) { ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 22px Arial'; ctx.fillText(currentLang==='en'?'Tap the field or press Space':'Тапни по полю или нажми Пробел',BREAKOUT_W/2,BREAKOUT_H/2); }
     if (breakoutPaused && !breakoutOver) { ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 28px Arial'; ctx.fillText(t('pause').toUpperCase(),BREAKOUT_W/2,BREAKOUT_H/2); }
-    if (breakoutOver) { ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 30px Arial'; ctx.fillText('GAME OVER',BREAKOUT_W/2,BREAKOUT_H/2); }
+    if (breakoutOver) { ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 30px Arial'; ctx.fillText(breakoutWon?'YOU WIN!':'GAME OVER',BREAKOUT_W/2,BREAKOUT_H/2); }
+}
+</script>
+<script>
+/* ===== ПОКЕР (ТЕХАССКИЙ ХОЛДЕМ) ===== */
+let pokerState = null;
+const POKER_START = 1000, POKER_SB = 10, POKER_BB = 20;
+const POKER_SEATS = ['Ты','Алиса','Боб','Карл'];
+
+function startPoker() {
+    pokerState = {
+        players: POKER_SEATS.map((name,i)=>({ name, isHuman:i===0, stack:POKER_START, hand:[], bet:0, folded:false, allin:false, acted:false })),
+        deck:[], community:[], pot:0, currentBet:0, dealer:0, turn:0, phase:'preflop', over:false, handOver:false, winnerText:''
+    };
+    renderPoker();
+    nextPokerHand();
+    cleanupGame = () => { pokerState = null; };
+}
+function nextPokerHand() {
+    const st = pokerState; if (!st) return;
+    const alive = st.players.filter(p=>p.stack>0);
+    if (alive.length < 2) { st.over = true; renderPoker(); return; }
+    st.deck = shuffle(makeDeck(RANKS52));
+    st.community = []; st.pot = 0; st.currentBet = 0;
+    st.phase = 'preflop'; st.handOver = false; st.winnerText = '';
+    st.players.forEach(p=>{ p.hand=[]; p.bet=0; p.folded=p.stack<=0; p.allin=false; p.acted=false; });
+    st.dealer = (st.dealer+1) % st.players.length;
+    while (st.players[st.dealer].stack<=0) st.dealer = (st.dealer+1) % st.players.length;
+    const sbIdx = nextActiveSeat(st, st.dealer);
+    const bbIdx = nextActiveSeat(st, sbIdx);
+    postBlind(st, sbIdx, POKER_SB);
+    postBlind(st, bbIdx, POKER_BB);
+    st.currentBet = POKER_BB;
+    for (let i=0;i<2;i++) st.players.forEach(p=>{ if (!p.folded) p.hand.push(st.deck.pop()); });
+    st.turn = nextActiveSeat(st, bbIdx);
+    renderPoker();
+    if (st.turn === 0) setTimeout(()=>showPokerActions(), 200);
+    else setTimeout(pokerAITurn, 700);
+}
+function nextActiveSeat(st, from) {
+    let i = from;
+    for (let k=0;k<st.players.length;k++) {
+        i = (i+1) % st.players.length;
+        if (st.players[i].stack>0 && !st.players[i].folded) return i;
+    }
+    return from;
+}
+function postBlind(st, idx, amt) {
+    const p = st.players[idx];
+    const v = Math.min(amt, p.stack);
+    p.stack -= v; p.bet += v; st.pot += v;
+    if (p.stack === 0) p.allin = true;
+}
+function activePlayers(st) { return st.players.filter(p=>!p.folded); }
+function pokerAITurn() {
+    const st = pokerState; if (!st || st.handOver || st.over) return;
+    if (st.turn === 0) return;
+    const p = st.players[st.turn];
+    if (p.folded || p.stack<=0) { st.turn = nextActiveSeat(st, st.turn); return pokerAITurn(); }
+    const toCall = st.currentBet - p.bet;
+    const strength = pokerAIStrength(p, st);
+    let action;
+    if (toCall <= 0) {
+        if (strength > 0.7 && Math.random()<0.5) action = {type:'raise', amt: Math.min(p.stack, st.currentBet + POKER_BB*2)};
+        else if (strength > 0.5 && Math.random()<0.3) action = {type:'raise', amt: Math.min(p.stack, st.currentBet + POKER_BB)};
+        else action = {type:'check'};
+    } else {
+        const potOdds = toCall / (st.pot + toCall);
+        if (strength < potOdds*0.8 && Math.random()<0.7) action = {type:'fold'};
+        else if (strength > 0.75 && Math.random()<0.35) action = {type:'raise', amt: Math.min(p.stack, st.currentBet*2 + POKER_BB)};
+        else action = {type:'call'};
+    }
+    applyPokerAction(st.turn, action);
+}
+function pokerAIStrength(p, st) {
+    const known = [...p.hand, ...st.community];
+    if (known.length < 5) {
+        if (known.length === 2) {
+            const [a,b] = p.hand;
+            const hi = Math.max(rankValue(a.r), rankValue(b.r));
+            const pair = a.r===b.r;
+            let base = pair ? 0.55 : Math.max(0.15, (hi-1)/16);
+            if (a.s===b.s) base += 0.05;
+            return base;
+        }
+        return 0.4;
+    }
+    const hand = evaluatePokerHand(known);
+    return [0.15,0.35,0.45,0.55,0.65,0.75,0.85,0.95,1][hand.rank];
+}
+function rankValue(r) { return ['2','3','4','5','6','7','8','9','10','J','Q','K','A'].indexOf(r)+1; }
+function evaluatePokerHand(cards) {
+    if (cards.length < 5) {
+        if (cards.length===2 && cards[0].r===cards[1].r) return {rank:1, name:'Пара'};
+        return {rank:0, name:'Старшая карта'};
+    }
+    const combos = [];
+    const n = cards.length;
+    for (let a=0;a<n-4;a++) for (let b=a+1;b<n-3;b++) for (let c=b+1;c<n-2;c++) for (let d=c+1;d<n-1;d++) for (let e=d+1;e<n;e++) combos.push([cards[a],cards[b],cards[c],cards[d],cards[e]]);
+    let best = null;
+    combos.forEach(c=>{ const ev = eval5(c); if (!best || compareEval(ev,best)>0) best = ev; });
+    return best;
+}
+function eval5(c) {
+    const ranks = c.map(x=>rankValue(x.r)).sort((a,b)=>b-a);
+    const suits = c.map(x=>x.s);
+    const flush = suits.every(s=>s===suits[0]);
+    const uniq = [...new Set(ranks)];
+    let straight = false, straightHigh = 0;
+    if (uniq.length===5) {
+        if (uniq[0]-uniq[4]===4) { straight = true; straightHigh = uniq[0]; }
+        if (uniq.join(',')==='14,5,4,3,2') { straight = true; straightHigh = 5; }
+    }
+    const counts = {}; ranks.forEach(r=>counts[r]=(counts[r]||0)+1);
+    const groups = Object.entries(counts).map(([r,c])=>({r:+r,c})).sort((a,b)=> b.c-a.c || b.r-a.r);
+    if (flush && straight) return {rank:8, name:'Стрит-флеш', tie:[straightHigh]};
+    if (groups[0].c===4) return {rank:7, name:'Каре', tie:[groups[0].r, groups[1].r]};
+    if (groups[0].c===3 && groups[1].c===2) return {rank:6, name:'Фулл-хаус', tie:[groups[0].r, groups[1].r]};
+    if (flush) return {rank:5, name:'Флеш', tie:ranks};
+    if (straight) return {rank:4, name:'Стрит', tie:[straightHigh]};
+    if (groups[0].c===3) return {rank:3, name:'Тройка', tie:[groups[0].r, ...groups.slice(1).map(g=>g.r)]};
+    if (groups[0].c===2 && groups[1].c===2) return {rank:2, name:'Две пары', tie:[groups[0].r, groups[1].r, groups[2].r]};
+    if (groups[0].c===2) return {rank:1, name:'Пара', tie:[groups[0].r, ...groups.slice(1).map(g=>g.r)]};
+    return {rank:0, name:'Старшая карта', tie:ranks};
+}
+function compareEval(a, b) {
+    if (a.rank !== b.rank) return a.rank - b.rank;
+    const ta = a.tie || [], tb = b.tie || [];
+    for (let i=0;i<Math.max(ta.length,tb.length);i++) {
+        const x = ta[i]||0, y = tb[i]||0;
+        if (x!==y) return x-y;
+    }
+    return 0;
+}
+function applyPokerAction(seatIdx, action) {
+    const st = pokerState; if (!st || st.handOver) return;
+    const p = st.players[seatIdx];
+    if (action.type==='fold') { p.folded = true; Sound.move(); }
+    else if (action.type==='check') { Sound.move(); }
+    else if (action.type==='call') {
+        const toCall = Math.min(st.currentBet - p.bet, p.stack);
+        p.stack -= toCall; p.bet += toCall; st.pot += toCall;
+        if (p.stack === 0) p.allin = true;
+        Sound.chip();
+    } else if (action.type==='raise') {
+        const target = Math.min(action.amt, p.stack + p.bet);
+        const add = target - p.bet;
+        p.stack -= add; p.bet = target; st.pot += add;
+        st.currentBet = Math.max(st.currentBet, target);
+        if (p.stack === 0) p.allin = true;
+        Sound.chip();
+    }
+    p.acted = true;
+    st.turn = nextActiveSeat(st, seatIdx);
+    renderPoker();
+    setTimeout(checkPokerRoundEnd, 300);
+}
+function checkPokerRoundEnd() {
+    const st = pokerState; if (!st || st.handOver || st.over) return;
+    const alive = activePlayers(st);
+    if (alive.length === 1) { endPokerHand(alive[0]); return; }
+    const allActed = alive.every(p => p.acted && (p.bet === st.currentBet || p.allin));
+    if (allActed) {
+        if (st.phase === 'preflop') { st.phase = 'flop'; st.community.push(st.deck.pop(), st.deck.pop(), st.deck.pop()); }
+        else if (st.phase === 'flop') { st.phase = 'turn'; st.community.push(st.deck.pop()); }
+        else if (st.phase === 'turn') { st.phase = 'river'; st.community.push(st.deck.pop()); }
+        else if (st.phase === 'river') { endPokerHand(null); return; }
+        st.players.forEach(p=>{ p.bet=0; p.acted=false; });
+        st.currentBet = 0;
+        st.turn = nextActiveSeat(st, st.dealer);
+        renderPoker();
+        if (st.turn === 0) setTimeout(()=>showPokerActions(), 400);
+        else setTimeout(pokerAITurn, 700);
+    } else {
+        if (st.turn === 0) setTimeout(()=>showPokerActions(), 300);
+        else setTimeout(pokerAITurn, 600);
+    }
+}
+function endPokerHand(singleWinner) {
+    const st = pokerState; if (!st) return;
+    st.handOver = true;
+    let winners = [];
+    if (singleWinner) { winners = [singleWinner]; }
+    else {
+        const alive = activePlayers(st);
+        const evals = alive.map(p=>({p, ev: evaluatePokerHand([...p.hand, ...st.community])}));
+        evals.sort((a,b)=>compareEval(b.ev,a.ev));
+        const best = evals[0].ev;
+        winners = evals.filter(e=>compareEval(e.ev,best)===0).map(e=>e.p);
+    }
+    const share = Math.floor(st.pot / winners.length);
+    winners.forEach(w=>{ w.stack += share; });
+    st.pot -= share * winners.length;
+    if (winners.length === 1) {
+        const w = winners[0];
+        const ev = evaluatePokerHand([...w.hand, ...st.community]);
+        st.winnerText = `${w.name} — ${ev.name}`;
+        if (w.isHuman) { Sound.win(); updateRecord('poker', w.stack); }
+        else Sound.gameover();
+    } else {
+        st.winnerText = t('splitPot');
+        Sound.score();
+    }
+    renderPoker();
+    setTimeout(() => { if (pokerState === st) nextPokerHand(); }, 2500);
+}
+function showPokerActions() {
+    const st = pokerState; if (!st || st.handOver || st.over) return;
+    if (st.turn !== 0) return;
+    const p = st.players[0];
+    const toCall = st.currentBet - p.bet;
+    const bar = $('pokerActions');
+    if (!bar) return;
+    const canCheck = toCall <= 0;
+    const canCall = toCall > 0 && toCall < p.stack;
+    const canRaise = p.stack > toCall + POKER_BB;
+    bar.innerHTML = `
+        <button class="btn danger" onclick="pokerHumanAction('fold')">${t('fold')}</button>
+        ${canCheck ? `<button class="btn secondary" onclick="pokerHumanAction('check')">${t('check')}</button>` : ''}
+        ${canCall ? `<button class="btn secondary" onclick="pokerHumanAction('call')">${t('call')} ${toCall}</button>` : ''}
+        ${canRaise ? `<button class="btn" onclick="pokerHumanAction('raise')">${t('raise')}</button>` : ''}
+        ${p.stack <= toCall ? `<button class="btn" onclick="pokerHumanAction('call')">${t('allin')}</button>` : ''}
+    `;
+}
+function pokerHumanAction(type) {
+    const st = pokerState; if (!st) return;
+    const p = st.players[0];
+    if (type === 'raise') {
+        const min = st.currentBet + POKER_BB;
+        const max = p.stack + p.bet;
+        const val = prompt(`${t('raise')}: ${min}–${max}`, String(Math.min(max, st.currentBet + POKER_BB*2)));
+        if (val === null) return;
+        const amt = Math.max(min, Math.min(max, parseInt(val) || min));
+        applyPokerAction(0, {type:'raise', amt});
+    } else {
+        applyPokerAction(0, {type:type});
+    }
+    const bar = $('pokerActions'); if (bar) bar.innerHTML = '';
+}
+function renderPoker() {
+    const st = pokerState; if (!st) return;
+    const panel = $('gamePanel'); if (!panel) return;
+    if (!panel.querySelector('.cards-table')) {
+        panel.innerHTML = `
+            <div class="gamehead"><h2>♠️ ${currentLang==='en'?'Poker (Hold\'em)':'Покер (Холдем)'}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+            <div class="cards-table" id="pokerTable">
+                <div class="pot">${t('pot')}: <b id="pokerPot">0</b></div>
+                <div class="seat-row" id="pokerSeatsTop"></div>
+                <div class="community" id="pokerCommunity"></div>
+                <div class="hand-label" id="pokerHandLabel"></div>
+                <div class="seat-row" id="pokerSeatsBottom"></div>
+                <div class="action-bar" id="pokerActions"></div>
+            </div>
+            <div class="controls"><button class="btn secondary" onclick="startPoker()">${t('newGame')}</button></div>
+        `;
+    }
+    const potEl = $('pokerPot'); if (potEl) potEl.textContent = st.pot;
+    const top = $('pokerSeatsTop'), bottom = $('pokerSeatsBottom');
+    if (top) top.innerHTML = ''; if (bottom) bottom.innerHTML = '';
+    st.players.forEach((p,i)=>{
+        const seat = document.createElement('div');
+        seat.className = 'seat' + (st.turn===i && !st.handOver ? ' active' : '') + (p.folded ? ' folded' : '');
+        const showCards = p.isHuman || st.handOver;
+        const cardsHTML = p.hand.map(c=>cardHTML(c, true, !showCards)).join('');
+        seat.innerHTML = `
+            <div class="seat-name">${p.name}${i===st.dealer?' 🎩':''}</div>
+            <div class="seat-stack">${p.stack} 🪙</div>
+            <div class="seat-bet">${p.bet>0?p.bet+' 🪙':''}</div>
+            <div class="seat-cards">${cardsHTML}</div>
+        `;
+        if (top && (i===1 || i===2)) top.appendChild(seat);
+        else if (bottom) bottom.appendChild(seat);
+    });
+    const commEl = $('pokerCommunity'); if (commEl) commEl.innerHTML = st.community.map(c=>cardHTML(c)).join('');
+    const p0 = st.players[0];
+    const labelEl = $('pokerHandLabel');
+    if (labelEl) {
+        if (st.handOver && st.winnerText) labelEl.textContent = st.winnerText;
+        else if (p0.hand.length) {
+            const known = [...p0.hand, ...st.community];
+            if (known.length >= 2) {
+                const ev = evaluatePokerHand(known);
+                labelEl.textContent = `${t('hand')}: ${ev.name}`;
+            }
+        } else labelEl.textContent = '';
+    }
+    if (st.handOver) { const bar = $('pokerActions'); if (bar) bar.innerHTML = ''; }
 }
 
+/* ===== ДУРАК (ПОДКИДНОЙ, 36 КАРТ) ===== */
+let durakState = null;
+
+function startDurak() {
+    const deck = shuffle(makeDeck(RANKS36));
+    const trumpCard = deck[0];
+    const trump = trumpCard.s;
+    const hands = { human: [], ai: [] };
+    for (let i = 0; i < 6; i++) { hands.human.push(deck.pop()); hands.ai.push(deck.pop()); }
+    durakState = { deck, trumpCard, trump, hands, table: [], discard: [], turn: 'human', phase: 'attack', over: false, message: '', trumpTaken: false };
+    renderDurak();
+    cleanupGame = () => { durakState = null; };
+}
+function durakCanBeat(attack, defend) {
+    if (attack.s === defend.s) return rankValue(defend.r) > rankValue(attack.r);
+    if (defend.s === durakState.trump && attack.s !== durakState.trump) return true;
+    return false;
+}
+function durakDrawToSix(who) {
+    const st = durakState;
+    while (st.hands[who].length < 6 && st.deck.length > 0) st.hands[who].push(st.deck.pop());
+    if (st.deck.length === 0 && !st.trumpTaken && st.hands[who].length < 6) {
+        st.hands[who].push(st.trumpCard); st.trumpTaken = true;
+    }
+}
+function renderDurak() {
+    const st = durakState; if (!st) return;
+    const panel = $('gamePanel'); if (!panel) return;
+    const humanCards = st.hands.human.map((c, i) => `
+        <div class="playing-card ${SUIT_COLORS[c.s]==='red'?'red':''}" onclick="durakHumanPlay(${i})" style="cursor:pointer">
+            <span class="rank">${c.r}</span><span class="suit">${c.s}</span>
+        </div>`).join('');
+    const aiCards = st.hands.ai.map(() => `<div class="playing-card hidden small"></div>`).join('');
+    const tableHTML = st.table.map((pair) => `
+        <div style="display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:rgba(0,0,0,.2);margin:2px">
+            ${cardHTML(pair.attack)}
+            ${pair.defend ? cardHTML(pair.defend) : '<div style="width:38px;height:52px;border:1px dashed var(--line);border-radius:6px"></div>'}
+        </div>`).join('');
+    const trumpLabel = st.trumpTaken ? '(в игре)' : `${st.trump} ${st.trumpCard.r}`;
+    panel.innerHTML = `
+        <div class="gamehead"><h2>🃏 Дурак</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="cards-table">
+            <div class="pot">${t('trump')}: <b style="color:${SUIT_COLORS[st.trump]==='red'?'#ff647c':'#edf6ff'}">${trumpLabel}</b> · ${t('deck')}: <b>${st.deck.length}</b></div>
+            <div class="seat-row">
+                <div class="seat" style="flex:2">
+                    <div class="seat-name">ИИ (${st.hands.ai.length})</div>
+                    <div class="seat-cards">${aiCards}</div>
+                </div>
+            </div>
+            <div class="community" style="min-height:70px">${tableHTML || '<span style="color:var(--muted);align-self:center">Стол пуст</span>'}</div>
+            <div class="hand-label">${st.message || (st.turn==='human' ? (st.phase==='attack'?'Твой ход: атакуй':'Твой ход: отбивайся') : 'Ход ИИ...')}</div>
+            <div class="seat-row">
+                <div class="seat" style="flex:2">
+                    <div class="seat-name">Ты</div>
+                    <div class="seat-cards">${humanCards}</div>
+                </div>
+            </div>
+            <div class="action-bar">
+                ${st.phase==='attack' && st.turn==='human' && st.table.length>0 ? `<button class="btn" onclick="durakHumanDone()">${t('done')}</button>` : ''}
+                ${st.phase==='defend' && st.turn==='human' ? `<button class="btn secondary" onclick="durakHumanTake()">${t('take')}</button>` : ''}
+                ${st.phase==='attack' && st.turn==='human' && st.table.length>0 ? `<button class="btn secondary" onclick="durakHumanTake()">${t('take')}</button>` : ''}
+            </div>
+        </div>
+        <div class="controls"><button class="btn secondary" onclick="startDurak()">${t('newGame')}</button></div>
+    `;
+    if (st.turn === 'ai' && !st.over) setTimeout(durakAITurn, 700);
+}
+function durakHumanPlay(idx) {
+    const st = durakState; if (!st || st.turn !== 'human' || st.over) return;
+    const card = st.hands.human[idx];
+    if (st.phase === 'attack') {
+        if (st.table.length > 0 && st.table.length >= st.hands.ai.length) { st.message = 'Нельзя больше подкидывать'; renderDurak(); return; }
+        if (st.table.length > 0) {
+            const ranksOnTable = new Set(st.table.flatMap(p => [p.attack.r, p.defend ? p.defend.r : null]).filter(Boolean));
+            if (!ranksOnTable.has(card.r)) { st.message = 'Нужен такой же ранг'; renderDurak(); return; }
+        }
+        st.table.push({attack: card, defend: null});
+        st.hands.human.splice(idx, 1);
+        st.phase = 'defend'; Sound.card(); renderDurak();
+    } else if (st.phase === 'defend') {
+        const undefended = st.table.find(p => !p.defend);
+        if (!undefended) return;
+        if (durakCanBeat(undefended.attack, card)) {
+            undefended.defend = card;
+            st.hands.human.splice(idx, 1);
+            Sound.card();
+            const stillOpen = st.table.some(p => !p.defend);
+            if (!stillOpen) { st.phase = 'attack'; st.turn = 'human'; st.message = 'Бито. Можешь подкинуть или завершить'; }
+            renderDurak();
+        } else { st.message = 'Эта карта не бьёт'; renderDurak(); }
+    }
+}
+function durakHumanDone() {
+    const st = durakState; if (!st) return;
+    const allDefended = st.table.every(p => p.defend);
+    if (!allDefended) { st.message = 'Есть неотбитые карты'; renderDurak(); return; }
+    st.discard.push(...st.table.flatMap(p => [p.attack, p.defend]));
+    st.table = [];
+    durakDrawToSix('human'); durakDrawToSix('ai');
+    st.turn = 'ai'; st.phase = 'attack'; st.message = '';
+    if (st.hands.human.length === 0) { durakEnd('human'); return; }
+    renderDurak();
+}
+function durakHumanTake() {
+    const st = durakState; if (!st) return;
+    const toTake = [];
+    st.table.forEach(p => { toTake.push(p.attack); if (p.defend) toTake.push(p.defend); });
+    st.hands.human.push(...toTake);
+    st.table = [];
+    durakDrawToSix('ai');
+    st.turn = 'ai'; st.phase = 'attack'; st.message = 'Ты взял карты';
+    renderDurak();
+}
+function durakAITurn() {
+    const st = durakState; if (!st || st.turn !== 'ai' || st.over) return;
+    if (st.phase === 'attack') {
+        if (st.table.length === 0) {
+            if (st.hands.ai.length === 0) { durakEnd('ai'); return; }
+            const idx = durakAIPickAttack();
+            st.table.push({attack: st.hands.ai[idx], defend: null});
+            st.hands.ai.splice(idx, 1);
+            st.phase = 'defend'; st.turn = 'human';
+            Sound.card(); renderDurak();
+        } else {
+            const ranksOnTable = new Set(st.table.flatMap(p => [p.attack.r, p.defend ? p.defend.r : null]).filter(Boolean));
+            const canAdd = st.hands.ai.find(c => ranksOnTable.has(c.r));
+            if (canAdd && st.table.length < 6) {
+                const idx = st.hands.ai.indexOf(canAdd);
+                st.table.push({attack: canAdd, defend: null});
+                st.hands.ai.splice(idx, 1);
+                st.turn = 'human'; st.phase = 'defend';
+                Sound.card(); renderDurak();
+            } else { durakAIDone(); }
+        }
+    } else if (st.phase === 'defend') {
+        const undefended = st.table.find(p => !p.defend);
+        if (!undefended) { st.phase = 'attack'; st.turn = 'human'; renderDurak(); return; }
+        const beatIdx = st.hands.ai.findIndex(c => durakCanBeat(undefended.attack, c));
+        if (beatIdx >= 0) {
+            undefended.defend = st.hands.ai[beatIdx];
+            st.hands.ai.splice(beatIdx, 1);
+            Sound.card();
+            const stillOpen = st.table.some(p => !p.defend);
+            if (stillOpen) { renderDurak(); return; }
+            st.phase = 'attack'; st.turn = 'human';
+            renderDurak();
+        } else { durakAITake(); }
+    }
+}
+function durakAIPickAttack() {
+    const st = durakState;
+    let best = 0;
+    for (let i = 1; i < st.hands.ai.length; i++) {
+        if (rankValue(st.hands.ai[i].r) < rankValue(st.hands.ai[best].r)) best = i;
+    }
+    return best;
+}
+function durakAIDone() {
+    const st = durakState; if (!st) return;
+    st.discard.push(...st.table.flatMap(p => [p.attack, p.defend]));
+    st.table = [];
+    durakDrawToSix('human'); durakDrawToSix('ai');
+    st.turn = 'human'; st.phase = 'attack'; st.message = 'ИИ отбился';
+    if (st.hands.ai.length === 0) { durakEnd('ai'); return; }
+    renderDurak();
+}
+function durakAITake() {
+    const st = durakState; if (!st) return;
+    const toTake = [];
+    st.table.forEach(p => { toTake.push(p.attack); if (p.defend) toTake.push(p.defend); });
+    st.hands.ai.push(...toTake);
+    st.table = [];
+    durakDrawToSix('human');
+    st.turn = 'human'; st.phase = 'attack'; st.message = 'ИИ взял карты';
+    renderDurak();
+}
+function durakEnd(winner) {
+    const st = durakState; if (!st) return;
+    st.over = true;
+    st.message = winner === 'human' ? '🎉 Ты победил!' : 'ИИ победил';
+    if (winner === 'human') { Sound.win(); const prev = profile.records.durak || 0; updateRecord('durak', prev + 1); }
+    else Sound.gameover();
+    renderDurak();
+}
+
+/* ===== КОЗЁЛ (2 НА 2, 36 КАРТ) ===== */
+let kozState = null;
+
+function startKoz() {
+    const deck = shuffle(makeDeck(RANKS36));
+    const hands = { you: [], ally: [], ai1: [], ai2: [] };
+    for (let i = 0; i < 6; i++) {
+        hands.you.push(deck.pop()); hands.ally.push(deck.pop());
+        hands.ai1.push(deck.pop()); hands.ai2.push(deck.pop());
+    }
+    kozState = { deck, hands, trump: null, table: [], turn: 'you', teamAScore: 0, teamBScore: 0, over: false, message: 'Козырь будет назначен первым ходом', waitingTrump: true, trickCount: 0 };
+    renderKoz();
+    cleanupGame = () => { kozState = null; };
+}
+function renderKoz() {
+    const st = kozState; if (!st) return;
+    const panel = $('gamePanel'); if (!panel) return;
+    const youCards = st.hands.you.map((c, i) => `
+        <div class="playing-card ${SUIT_COLORS[c.s]==='red'?'red':''}" onclick="kozPlayCard(${i})" style="cursor:pointer">
+            <span class="rank">${c.r}</span><span class="suit">${c.s}</span>
+        </div>`).join('');
+    const tableHTML = st.table.map((c) => `
+        <div style="display:inline-flex;flex-direction:column;align-items:center;margin:2px">
+            ${cardHTML(c.card)}
+            <small style="font-size:10px;color:var(--muted)">${c.owner}</small>
+        </div>`).join('');
+    panel.innerHTML = `
+        <div class="gamehead"><h2>🐐 Козёл (2 на 2)</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="cards-table">
+            <div class="pot">Ты + Союзник: <b>${st.teamAScore}</b> · ИИ1 + ИИ2: <b>${st.teamBScore}</b> · ${t('trump')}: <b>${st.trump || '—'}</b> · ${t('deck')}: <b>${st.deck.length}</b></div>
+            <div class="seat-row">
+                <div class="seat"><div class="seat-name">ИИ1 (${st.hands.ai1.length})</div><div class="seat-cards">${st.hands.ai1.map(()=> '<div class="playing-card hidden small"></div>').join('')}</div></div>
+                <div class="seat"><div class="seat-name">Союзник (${st.hands.ally.length})</div><div class="seat-cards">${st.hands.ally.map(()=> '<div class="playing-card hidden small"></div>').join('')}</div></div>
+            </div>
+            <div class="community" style="min-height:70px">${tableHTML || '<span style="color:var(--muted);align-self:center">Стол пуст</span>'}</div>
+            <div class="hand-label">${st.message}</div>
+            <div class="seat-row">
+                <div class="seat"><div class="seat-name">ИИ2 (${st.hands.ai2.length})</div><div class="seat-cards">${st.hands.ai2.map(()=> '<div class="playing-card hidden small"></div>').join('')}</div></div>
+                <div class="seat" style="flex:2"><div class="seat-name">Ты</div><div class="seat-cards">${youCards}</div></div>
+            </div>
+            <div class="action-bar">
+                ${st.waitingTrump && st.turn === 'you' ? `<button class="btn" onclick="kozDeclareTrump()">Назначить козырь</button>` : ''}
+            </div>
+        </div>
+        <div class="controls"><button class="btn secondary" onclick="startKoz()">${t('newGame')}</button></div>
+    `;
+    if (st.turn !== 'you' && !st.over && !st.waitingTrump) setTimeout(kozAITurn, 700);
+}
+function kozDeclareTrump() {
+    const st = kozState; if (!st) return;
+    const suits = ['♠','♥','♦','♣'];
+    const pick = prompt('Выбери козырь: ♠ ♥ ♦ ♣', '♠');
+    const s = suits.includes(pick) ? pick : '♠';
+    st.trump = s; st.waitingTrump = false;
+    st.message = `Козырь: ${s}. Твой ход`;
+    renderKoz();
+}
+function kozPlayCard(idx) {
+    const st = kozState; if (!st || st.turn !== 'you' || st.over || st.waitingTrump) return;
+    const card = st.hands.you[idx];
+    if (st.table.length > 0) {
+        const lead = st.table[0].card;
+        const sameSuit = card.s === lead.s;
+        const canBeat = sameSuit ? rankValue(card.r) > rankValue(lead.r) : card.s === st.trump && lead.s !== st.trump;
+        if (!canBeat) { st.message = 'Не бьёт'; renderKoz(); return; }
+    }
+    st.table.push({card, owner: 'Ты'});
+    st.hands.you.splice(idx, 1);
+    Sound.card();
+    st.turn = 'ai1';
+    renderKoz();
+}
+function kozAITurn() {
+    const st = kozState; if (!st || st.over) return;
+    const owner = st.turn;
+    const hand = st.hands[owner];
+    if (!hand || hand.length === 0) { kozAdvanceTurn(); return; }
+    let chosen = null;
+    if (st.table.length === 0) {
+        chosen = hand[0];
+    } else {
+        const lead = st.table[0].card;
+        const idx = hand.findIndex(c => c.s === lead.s && rankValue(c.r) > rankValue(lead.r));
+        const trumpIdx = hand.findIndex(c => c.s === st.trump && lead.s !== st.trump);
+        chosen = idx >= 0 ? hand[idx] : (trumpIdx >= 0 ? hand[trumpIdx] : hand[0]);
+    }
+    const ci = hand.indexOf(chosen);
+    st.table.push({card: chosen, owner: owner === 'ally' ? 'Союзник' : owner === 'ai1' ? 'ИИ1' : 'ИИ2'});
+    hand.splice(ci, 1);
+    Sound.card();
+    kozAdvanceTurn();
+}
+function kozAdvanceTurn() {
+    const st = kozState; if (!st) return;
+    const order = ['you', 'ai1', 'ally', 'ai2'];
+    const cur = order.indexOf(st.turn);
+    const next = order[(cur + 1) % 4];
+    st.turn = next;
+    if (st.turn === 'you') {
+        const bestIdx = st.table.reduce((bi, c, i) => {
+            const b = st.table[bi].card;
+            if (c.card.s === b.s && rankValue(c.card.r) > rankValue(b.r)) return i;
+            if (c.card.s === st.trump && b.s !== st.trump) return i;
+            return bi;
+        }, 0);
+        const winner = st.table[bestIdx].owner;
+        st.message = `Взятка: ${winner}`;
+        if (winner === 'Ты' || winner === 'Союзник') st.teamAScore++;
+        else st.teamBScore++;
+        st.table = [];
+        st.turn = (winner === 'Ты' || winner === 'Союзник') ? 'you' : 'ai1';
+        st.trickCount++;
+        if (st.hands.you.length === 0 && st.hands.ally.length === 0 && st.hands.ai1.length === 0 && st.hands.ai2.length === 0) {
+            st.over = true;
+            if (st.teamAScore > st.teamBScore) { st.message = `🎉 Победа! ${st.teamAScore}:${st.teamBScore}`; Sound.win(); updateRecord('koz', st.teamAScore); }
+            else { st.message = `Поражение ${st.teamAScore}:${st.teamBScore}`; Sound.gameover(); }
+        }
+    } else {
+        st.message = `Ход: ${next === 'ally' ? 'Союзник' : next === 'ai1' ? 'ИИ1' : 'ИИ2'}`;
+    }
+    renderKoz();
+}
+
+/* ===== ЗАПУСК ===== */
+updateProfileButton();
 applyLanguage();
+initVolume();
 </script>
 </body>
 </html>
