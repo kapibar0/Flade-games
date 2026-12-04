@@ -14,9 +14,9 @@ body[data-theme="ocean"]{--bg:#061b29;--panel:rgba(8,43,59,.92);--card:rgba(10,5
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;transition:background .25s,color .25s;overflow-x:hidden}
 body[data-theme="newyear"]{background:radial-gradient(ellipse at 50% -20%,#17486a 0%,transparent 65%),linear-gradient(145deg,#071321,#0b2031 55%,#102b3c)}
-button,select,input{font:inherit}
+button,select,input,textarea{font:inherit}
 button{-webkit-tap-highlight-color:transparent}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .snow{position:fixed;inset:-20px 0 0;pointer-events:none;z-index:5;opacity:.7;background-image:radial-gradient(3px 3px at 40px 60px,#fff 50%,transparent),radial-gradient(2px 2px at 120px 180px,#fff 50%,transparent),radial-gradient(3px 3px at 220px 90px,#fff 50%,transparent),radial-gradient(2px 2px at 300px 240px,#fff 50%,transparent),radial-gradient(2px 2px at 380px 130px,#fff 50%,transparent);background-size:420px 300px;animation:snowfall 12s linear infinite}
 @keyframes snowfall{from{background-position:0 -300px}to{background-position:0 300px}}
 .newyear-decor{display:none}
@@ -168,8 +168,9 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .profile-volume label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:10px;gap:10px}
 .profile-volume label b{color:var(--accent);font-size:14px}
 .profile-volume input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
-.profile-io{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
-.profile-io .btn{flex:1;min-width:120px;padding:10px 12px;font-size:14px}
+.profile-io{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.profile-io .btn{flex:1;min-width:140px;padding:10px 12px;font-size:14px}
+.profile-json{width:100%;min-height:80px;margin:0 0 22px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:monospace;font-size:12px;resize:vertical}
 .toast{position:fixed;top:20px;right:20px;z-index:50;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(85,214,194,.95),rgba(93,169,255,.95));color:#071321;padding:12px 16px;border-radius:14px;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translateX(140%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:min(90vw,340px)}
 .toast.show{transform:translateX(0)}
 .toast .toast-emoji{font-size:22px;flex-shrink:0}
@@ -307,11 +308,10 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
             <input id="volumeRange" type="range" min="0" max="100" step="1" value="100">
         </div>
         <div class="profile-io">
-            <button class="btn secondary" id="exportBtn" onclick="exportProfile()">⬇ Экспорт</button>
-            <button class="btn secondary" id="copyBtn" onclick="copyProfile()">📋 В буфер</button>
-            <button class="btn secondary" id="importBtn" onclick="importProfile()">⬆ Импорт</button>
-            <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+            <button class="btn secondary" id="copyBtn" onclick="copyProfile()">📋 Скопировать профиль</button>
+            <button class="btn secondary" id="pasteBtn" onclick="pasteProfile()">📥 Вставить из буфера</button>
         </div>
+        <textarea id="profileJson" class="profile-json" placeholder="…или вставь JSON сюда вручную" spellcheck="false"></textarea>
         <div class="profile-stats">
             <div class="stat-box"><span class="stat-number" id="gamesPlayed">0</span><span class="stat-label">Запусков игр</span></div>
             <div class="stat-box"><span class="stat-number" id="recordsCount">0</span><span class="stat-label">Личных рекордов</span></div>
@@ -392,9 +392,11 @@ const I18N = {
         profile:'Профиль игрока', profileSub:'Профиль Flade Games',
         save:'Сохранить', nickname:'Новый никнейм',
         volume:'Громкость',
-        exportBtn:'⬇ Экспорт', copyBtn:'📋 В буфер', importBtn:'⬆ Импорт',
-        exportDone:'Профиль сохранён в файл', copyDone:'Скопировано в буфер', copyErr:'Не удалось скопировать',
-        importDone:'Профиль загружен', importErr:'Не удалось загрузить файл',
+        copyBtn:'📋 Скопировать профиль', pasteBtn:'📥 Вставить из буфера',
+        copyDone:'Профиль скопирован в буфер', copyErr:'Не удалось скопировать',
+        importDone:'Профиль загружен', importErr:'Не удалось прочитать JSON',
+        pasteEmpty:'Буфер пуст', pasteManual:'Вставь JSON в поле ниже и нажми «Вставить из буфера» ещё раз',
+        jsonPlaceholder:'…или вставь JSON сюда вручную',
         gamesPlayed:'Запусков игр', recordsCount:'Личных рекордов',
         myRecords:'Мои рекорды',
         noRecords:'Пока нет рекордов. Запусти игру и установи свой первый!',
@@ -416,9 +418,11 @@ const I18N = {
         profile:'Player profile', profileSub:'Flade Games profile',
         save:'Save', nickname:'New nickname',
         volume:'Volume',
-        exportBtn:'⬇ Export', copyBtn:'📋 Copy', importBtn:'⬆ Import',
-        exportDone:'Profile saved to file', copyDone:'Copied to clipboard', copyErr:'Copy failed',
-        importDone:'Profile loaded', importErr:'Could not load file',
+        copyBtn:'📋 Copy profile', pasteBtn:'📥 Paste from clipboard',
+        copyDone:'Profile copied to clipboard', copyErr:'Copy failed',
+        importDone:'Profile loaded', importErr:'Could not parse JSON',
+        pasteEmpty:'Clipboard is empty', pasteManual:'Paste JSON into the field below and press "Paste from clipboard" again',
+        jsonPlaceholder:'…or paste JSON here manually',
         gamesPlayed:'Games launched', recordsCount:'Personal records',
         myRecords:'My records',
         noRecords:'No records yet. Launch a game and set your first one!',
@@ -476,9 +480,9 @@ function renderProfile() {
     const saveBtn = document.querySelector('#profileModal .profile-edit .btn'); if (saveBtn) saveBtn.textContent = t('save');
     const h2 = document.querySelector('#profileModal h2'); if (h2) h2.textContent = t('profile');
     const volLabel = $('volumeLabel'); if (volLabel) volLabel.textContent = t('volume');
-    const expBtn = $('exportBtn'); if (expBtn) expBtn.textContent = t('exportBtn');
     const cpBtn = $('copyBtn'); if (cpBtn) cpBtn.textContent = t('copyBtn');
-    const impBtn = $('importBtn'); if (impBtn) impBtn.textContent = t('importBtn');
+    const psBtn = $('pasteBtn'); if (psBtn) psBtn.textContent = t('pasteBtn');
+    const ta = $('profileJson'); if (ta) ta.placeholder = t('jsonPlaceholder');
     const vv = $('volumeValue'); if (vv) vv.textContent = Math.round(volumeLevel*100)+'%';
     const vr = $('volumeRange'); if (vr) vr.value = Math.round(volumeLevel*100);
     const names = t('gameNames');
@@ -535,71 +539,54 @@ function updateMemoryRecord(moves) {
     }
 }
 
-function exportProfile() {
-    const data = { version:'3.0.0', exportedAt:new Date().toISOString(), profile };
-    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `flade-profile-${new Date().toISOString().slice(0,10)}.json`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    showToast(t('exportDone'), '', '💾');
-}
+/* ---- Экспорт/импорт только через буфер ---- */
 function copyProfile() {
     const data = { version:'3.0.0', exportedAt:new Date().toISOString(), profile };
     const text = JSON.stringify(data, null, 2);
     const done = () => showToast(t('copyDone'), '', '📋');
     const fail = () => showToast(t('copyErr'), '', '⚠️');
+    const ta = $('profileJson'); if (ta) ta.value = text;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(() => { if (copyViaTextarea(text)) done(); else fail(); });
+        navigator.clipboard.writeText(text).then(done).catch(() => fail());
     } else {
-        if (copyViaTextarea(text)) done(); else fail();
+        if (ta) { ta.focus(); ta.select(); }
+        try { document.execCommand('copy'); done(); } catch(e){ fail(); }
     }
 }
-function copyViaTextarea(text) {
-    try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.top = '-1000px';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus(); ta.select();
-        const ok = document.execCommand('copy');
-        ta.remove();
-        return ok;
-    } catch(e) { return false; }
-}
-function importProfile() {
-    const input = $('importFile');
-    if (!input) return;
-    input.value = '';
-    input.onchange = () => {
-        const file = input.files && input.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-            try {
-                const parsed = JSON.parse(reader.result);
-                const src = parsed && parsed.profile ? parsed.profile : parsed;
-                if (!src || typeof src !== 'object') throw new Error('bad format');
-                if (typeof src.nickname === 'string' && src.nickname.trim()) profile.nickname = src.nickname.trim().slice(0,20);
-                if (Number.isFinite(src.gamesPlayed)) profile.gamesPlayed = src.gamesPlayed;
-                if (src.records && typeof src.records === 'object') {
-                    const clean = {};
-                    Object.entries(src.records).forEach(([k,v]) => { if (Number.isFinite(Number(v))) clean[k] = Math.floor(Number(v)); });
-                    profile.records = clean;
-                }
-                saveProfile(); renderProfile();
-                showToast(t('importDone'), '', '✅');
-            } catch(e) {
-                showToast(t('importErr'), '', '⚠️');
+function pasteProfile() {
+    const ta = $('profileJson');
+    const apply = (text) => {
+        try {
+            const parsed = JSON.parse(text);
+            const src = parsed && parsed.profile ? parsed.profile : parsed;
+            if (!src || typeof src !== 'object') throw new Error('bad');
+            if (typeof src.nickname === 'string' && src.nickname.trim()) profile.nickname = src.nickname.trim().slice(0,20);
+            if (Number.isFinite(src.gamesPlayed)) profile.gamesPlayed = src.gamesPlayed;
+            if (src.records && typeof src.records === 'object') {
+                const clean = {};
+                Object.entries(src.records).forEach(([k,v]) => { if (Number.isFinite(Number(v))) clean[k] = Math.floor(Number(v)); });
+                profile.records = clean;
             }
-        };
-        reader.readAsText(file);
+            saveProfile(); renderProfile();
+            showToast(t('importDone'), '', '✅');
+        } catch(e) {
+            showToast(t('importErr'), '', '⚠️');
+        }
     };
-    input.click();
+    if (ta && ta.value.trim()) { apply(ta.value.trim()); return; }
+    if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(text => {
+            if (!text) { showToast(t('pasteEmpty'), '', 'ℹ️'); return; }
+            if (ta) ta.value = text;
+            apply(text);
+        }).catch(() => {
+            showToast(t('pasteManual'), '', 'ℹ️');
+            if (ta) ta.focus();
+        });
+    } else {
+        showToast(t('pasteManual'), '', 'ℹ️');
+        if (ta) ta.focus();
+    }
 }
 
 function showAbout(){ $('aboutModal').style.display='flex'; }
@@ -809,8 +796,7 @@ function start2048() {
 }
 function toggle2048Pause() { grid2048Paused=!grid2048Paused; const b=$('2048PauseBtn'); if (b) b.textContent = grid2048Paused?t('resume'):t('pause'); }
 function addTile2048() { const e=[]; for(let r=0;r<4;r++)for(let c=0;c<4;c++) if(grid2048[r][c]===0) e.push([r,c]); if(!e.length)return; const [r,c]=e[Math.floor(Math.random()*e.length)]; grid2048[r][c]=Math.random()<.9?2:4; }
-function render2048() { const b=$('board2048'); if(!b)return; b.innerHTML=''; grid2048.flat().forEach(v=>{ const tile=document.createElement('div'); tile.className='tile2048'; tile.textContent=v||''; if(v)tile.dataset.v=v;
-        b.appendChild(tile); }); $('score2048').textContent = score2048; }
+function render2048() { const b=$('board2048'); if(!b)return; b.innerHTML=''; grid2048.flat().forEach(v=>{ const tile=document.createElement('div'); tile.className='tile2048'; tile.textContent=v||''; if(v)tile.dataset.v=v; b.appendChild(tile); }); $('score2048').textContent = score2048; }
 function key2048(event) {
     if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggle2048Pause(); return; }
     const map = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
