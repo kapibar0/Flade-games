@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071321">
-<title>Flade Games v3.0.0</title>
+<title>Flade Games v3.3.0</title>
 <style>
 :root{color-scheme:dark;--bg:#071321;--panel:rgba(15,35,54,.88);--card:rgba(20,45,67,.82);--text:#edf6ff;--muted:#9db2c5;--line:rgba(255,255,255,.12);--accent:#55d6c2;--accent2:#5da9ff;--shadow:0 15px 40px rgba(0,0,0,.25)}
 body[data-theme="dark"]{--bg:#101018;--panel:rgba(30,30,42,.92);--card:rgba(35,35,49,.9);--text:#f2f2f7;--muted:#a4a4b5;--line:rgba(255,255,255,.1);--accent:#a78bfa;--accent2:#60a5fa}
 body[data-theme="light"]{color-scheme:light;--bg:#edf2f8;--panel:rgba(255,255,255,.94);--card:rgba(255,255,255,.9);--text:#182333;--muted:#65758a;--line:rgba(20,40,60,.13);--accent:#168b9a;--accent2:#3978d6;--shadow:0 15px 40px rgba(30,50,80,.1)}
 body[data-theme="purple"]{--bg:#170f29;--panel:rgba(39,25,62,.92);--card:rgba(48,31,76,.88);--text:#f6efff;--muted:#c1afd9;--line:rgba(255,255,255,.12);--accent:#d49aff;--accent2:#9b8cff}
 body[data-theme="ocean"]{--bg:#061b29;--panel:rgba(8,43,59,.92);--card:rgba(10,55,72,.88);--text:#e7fbff;--muted:#9cc9d4;--line:rgba(255,255,255,.12);--accent:#43d9d0;--accent2:#389cff}
+body[data-theme="cyberpunk"]{--bg:#0a0014;--panel:rgba(20,0,40,.92);--card:rgba(30,5,55,.9);--text:#f0e6ff;--muted:#b8a3d9;--line:rgba(255,0,255,.25);--accent:#ff00ff;--accent2:#00ffff}
+body[data-theme="retro"]{--bg:#1a1a2e;--panel:rgba(22,33,62,.92);--card:rgba(22,33,62,.9);--text:#e8f0ff;--muted:#9db2c5;--line:rgba(255,255,255,.15);--accent:#f4d35e;--accent2:#ee964b}
+body[data-theme="forest"]{--bg:#0d1f17;--panel:rgba(20,40,30,.92);--card:rgba(25,50,35,.9);--text:#e7f5ec;--muted:#9cc9b0;--line:rgba(255,255,255,.12);--accent:#70d68a;--accent2:#5da9ff}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;transition:background .25s,color .25s;overflow-x:hidden}
 body[data-theme="newyear"]{background:radial-gradient(ellipse at 50% -20%,#17486a 0%,transparent 65%),linear-gradient(145deg,#071321,#0b2031 55%,#102b3c)}
@@ -38,12 +41,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .select-compact{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 8px;cursor:pointer;font-size:13px;font-weight:700;min-width:96px;text-align:left}
 .select-compact option{background:var(--bg);color:var(--text)}
 .divider-v{width:1px;height:24px;background:var(--line);margin:0 2px}
-@media(max-width:600px){
-.header-actions{gap:6px;padding:5px}
-.icon-btn{width:34px;height:34px;font-size:15px}
-.profile-button{width:34px;height:34px}
-.select-compact{padding:7px 6px;font-size:12px;min-width:84px}
-}
+@media(max-width:600px){.header-actions{gap:6px;padding:5px}.icon-btn{width:34px;height:34px;font-size:15px}.profile-button{width:34px;height:34px}.select-compact{padding:7px 6px;font-size:12px;min-width:84px}}
 .hero{text-align:center;padding:58px 12px 42px;transition:opacity .3s}
 .eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:4px;margin-bottom:15px}
 .hero h1{font-size:clamp(38px,8vw,68px);margin:0;letter-spacing:-2px;font-weight:900}
@@ -139,6 +137,25 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .record-row{display:flex;justify-content:space-between;gap:10px;padding:11px 13px;background:rgba(0,0,0,.12);border:1px solid var(--line);border-radius:11px}
 .record-row span:last-child{color:var(--accent);font-weight:900}
 .empty-records{color:var(--muted);font-size:14px}
+.profile-coins{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:12px 16px;background:linear-gradient(120deg,rgba(244,211,94,.15),rgba(255,159,90,.15));border:1px solid rgba(244,211,94,.4);border-radius:14px}
+.profile-coins .coins-label{font-size:13px;color:var(--muted);font-weight:700}
+.profile-coins .coins-value{font-size:22px;font-weight:900;color:#f4d35e}
+.shop-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.shop-tab{flex:1;min-width:80px;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font-weight:800;font-size:13px;cursor:pointer;transition:all .2s}
+.shop-tab.active{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#071321;border-color:transparent}
+.shop-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 18px}
+.shop-item{background:rgba(0,0,0,.15);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.shop-item.owned{border-color:rgba(84,214,160,.5)}
+.shop-item.equipped{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.shop-item-preview{height:54px;border-radius:10px;display:grid;place-items:center;font-size:26px;background:rgba(0,0,0,.25)}
+.shop-item-name{font-size:13px;font-weight:800;line-height:1.2}
+.shop-item-desc{font-size:11px;color:var(--muted);line-height:1.3;min-height:26px}
+.shop-item-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+.shop-item-price{font-size:13px;font-weight:900;color:#f4d35e}
+.shop-item-btn{padding:7px 12px;border-radius:9px;border:0;font-weight:800;font-size:12px;cursor:pointer;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#071321}
+.shop-item-btn:disabled{opacity:.5;cursor:not-allowed}
+.shop-item-btn.owned-btn{background:rgba(84,214,160,.2);color:#54d6a0;border:1px solid rgba(84,214,160,.5)}
+.shop-item-btn.equipped-btn{background:rgba(255,255,255,.1);color:var(--text);border:1px solid var(--line)}
 .modal{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:18px;overflow-y:auto;animation:fadeIn .25s ease}
 .modal[style*="flex"]{display:flex}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -188,6 +205,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .profile-stats{grid-template-columns:1fr 1fr}
 .categories-grid{grid-template-columns:repeat(2,1fr);gap:12px}
 .toast{right:10px;top:10px;padding:10px 12px;font-size:13px}
+.shop-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:380px){
 .memory-board{gap:6px}
@@ -266,7 +284,7 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
         </div>
         <div id="gamePanel" class="card"></div>
     </main>
-    <div class="footer">FLADE GAMES © 2026 · v3.0.1 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v3.3.0 · Разработано: Kap Team</div>
 </div>
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
@@ -274,25 +292,18 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
         <p>Flade Games — небольшая коллекция мини-игр, созданная Kap Team.</p>
         <p><b>Игры:</b></p>
         <ul>
-            <li>Neon Snake</li>
-            <li>2048</li>
-            <li>Memory Match</li>
-            <li>Orbit Dodge</li>
-            <li>Flappy Bird</li>
-            <li>Tetris</li>
-            <li>Doodle Jump</li>
-            <li>Крестики-нолики</li>
-            <li>Пинг понг</li>
-            <li>Arkanoid</li>
+            <li>Neon Snake</li><li>2048</li><li>Memory Match</li><li>Orbit Dodge</li><li>Flappy Bird</li>
+            <li>Tetris</li><li>Doodle Jump</li><li>Крестики-нолики</li><li>Пинг понг</li><li>Arkanoid</li>
         </ul>
-        <p><b>Version:</b> 3.0.1</p>
+        <p><b>Version:</b> 3.3.0</p>
+        <p><b>Магазин:</b> FCoins начисляются за новые рекорды (+50), победы в TTT и Pong (+30), прохождение Arkanoid (+40), завершение Memory (+25).</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
 <div class="modal" id="profileModal" onclick="if(event.target===this)hideProfile()">
     <div class="modal-content">
         <div class="gamehead">
-            <h2>Профиль игрока</h2>
+            <h2 id="profileTitle">Профиль игрока</h2>
             <button class="btn secondary" onclick="hideProfile()">✕</button>
         </div>
         <div class="profile-top">
@@ -302,6 +313,10 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
                 <div class="profile-subtitle" id="profileSubtitle">Профиль Flade Games</div>
             </div>
         </div>
+        <div class="profile-coins">
+            <span class="coins-label">🪙 FCoins</span>
+            <span class="coins-value" id="coinsValue">0</span>
+        </div>
         <div class="profile-edit">
             <input id="nicknameInput" maxlength="20" placeholder="Новый никнейм" autocomplete="off">
             <button class="btn" onclick="saveNickname()">Сохранить</button>
@@ -310,6 +325,13 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
             <label for="volumeRange"><span id="volumeLabel">Громкость</span><b id="volumeValue">100%</b></label>
             <input id="volumeRange" type="range" min="0" max="100" step="1" value="100">
         </div>
+        <h3>🛒 Магазин</h3>
+        <div class="shop-tabs">
+            <button class="shop-tab active" data-tab="bg" onclick="switchShopTab('bg')">Фоны</button>
+            <button class="shop-tab" data-tab="skin" onclick="switchShopTab('skin')">Скины</button>
+            <button class="shop-tab" data-tab="ui" onclick="switchShopTab('ui')">UI</button>
+        </div>
+        <div class="shop-grid" id="shopGrid"></div>
         <div class="profile-io">
             <button class="btn secondary" id="copyBtn" onclick="copyProfile()">📋 Скопировать профиль</button>
             <button class="btn secondary" id="pasteBtn" onclick="pasteProfile()">📥 Вставить из буфера</button>
@@ -392,26 +414,23 @@ const I18N = {
         heroSub:'Выбери категорию и начни играть.',
         catArcade:'Аркады', catPuzzle:'Головоломки', catClassic:'Классика',
         gamesCount:n=>`${n} ${n===1?'игра':(n<5?'игры':'игр')}`,
-        play:'Играть', back:'← Назад', backToCategories:'← Категории', about:'About',
+        play:'Играть', back:'← Назад', backToCategories:'← Категории',
         newGame:'Новая игра', restart:'Начать заново', score:'Счёт', record:'Рекорд',
         pause:'Пауза', resume:'Продолжить', gameOver:'Игра окончена',
-        profile:'Профиль игрока', profileSub:'Профиль Flade Games',
-        save:'Сохранить', nickname:'Новый никнейм',
-        volume:'Громкость',
+        profile:'Профиль игрока', save:'Сохранить', nickname:'Новый никнейм', volume:'Громкость',
         copyBtn:'📋 Скопировать профиль', pasteBtn:'📥 Вставить из буфера',
         resetBtn:'🗑️ Сбросить профиль', resetDone:'Профиль сброшен',
-        copyDone:'Профиль скопирован в буфер', copyErr:'Не удалось скопировать',
+        copyDone:'Профиль скопирован', copyErr:'Не удалось скопировать',
         importDone:'Профиль загружен', importErr:'Не удалось прочитать JSON',
-        pasteEmpty:'Буфер пуст', pasteManual:'Вставь JSON в поле ниже и нажми «Вставить из буфера» ещё раз',
+        pasteEmpty:'Буфер пуст', pasteManual:'Вставь JSON в поле ниже',
         jsonPlaceholder:'…или вставь JSON сюда вручную',
         gamesPlayed:'Запусков игр', recordsCount:'Личных рекордов',
         myRecords:'Мои рекорды',
         noRecords:'Пока нет рекордов. Запусти игру и установи свой первый!',
         moves:'ходов', wins:'побед',
-        aboutTitle:'About Flade Games',
-        aboutText:'Flade Games — небольшая коллекция мини-игр, созданная Kap Team.',
+        aboutTitle:'About Flade Games', aboutText:'Flade Games — небольшая коллекция мини-игр, созданная Kap Team.',
         aboutGames:'Игры:', close:'Закрыть', version:'Версия',
-        newRecord:'Новый рекорд!', recordIn:'в игре',
+        newRecord:'Новый рекорд!',
         gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг',breakout:'Arkanoid'}
     },
     en: {
@@ -419,26 +438,23 @@ const I18N = {
         heroSub:'Pick a category and start playing.',
         catArcade:'Arcade', catPuzzle:'Puzzles', catClassic:'Classic',
         gamesCount:n=>`${n} ${n===1?'game':'games'}`,
-        play:'Play', back:'← Back', backToCategories:'← Categories', about:'About',
+        play:'Play', back:'← Back', backToCategories:'← Categories',
         newGame:'New game', restart:'Restart', score:'Score', record:'Best',
         pause:'Pause', resume:'Resume', gameOver:'Game over',
-        profile:'Player profile', profileSub:'Flade Games profile',
-        save:'Save', nickname:'New nickname',
-        volume:'Volume',
+        profile:'Player profile', save:'Save', nickname:'New nickname', volume:'Volume',
         copyBtn:'📋 Copy profile', pasteBtn:'📥 Paste from clipboard',
         resetBtn:'🗑️ Reset profile', resetDone:'Profile reset',
-        copyDone:'Profile copied to clipboard', copyErr:'Copy failed',
+        copyDone:'Profile copied', copyErr:'Copy failed',
         importDone:'Profile loaded', importErr:'Could not parse JSON',
-        pasteEmpty:'Clipboard is empty', pasteManual:'Paste JSON into the field below and press "Paste from clipboard" again',
+        pasteEmpty:'Clipboard is empty', pasteManual:'Paste JSON into the field below',
         jsonPlaceholder:'…or paste JSON here manually',
         gamesPlayed:'Games launched', recordsCount:'Personal records',
         myRecords:'My records',
         noRecords:'No records yet. Launch a game and set your first one!',
         moves:'moves', wins:'wins',
-        aboutTitle:'About Flade Games',
-        aboutText:'Flade Games is a small mini-games collection by Kap Team.',
+        aboutTitle:'About Flade Games', aboutText:'Flade Games is a small mini-games collection by Kap Team.',
         aboutGames:'Games:', close:'Close', version:'Version',
-        newRecord:'New record!', recordIn:'in',
+        newRecord:'New record!',
         gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Tic-tac-toe',pong:'Pong',breakout:'Arkanoid'}
     }
 };
@@ -446,19 +462,34 @@ let currentLang = 'ru';
 try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru') currentLang = l; } catch(e){}
 const t = k => I18N[currentLang][k];
 
-const PROFILE_KEY = 'flade-profile-v300';
-const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{} };
+/* ===== ПРОФИЛЬ + МАГАЗИН ===== */
+const PROFILE_KEY = 'flade-profile-v330';
+const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, coins:0, inventory:[], equipped:{bg:'default',skin:'default',ui:'default'} };
 let profile = loadProfile();
+
 function loadProfile() {
     try {
-        const s = JSON.parse(localStorage.getItem(PROFILE_KEY) || localStorage.getItem('flade-profile-v200'));
-        if (s && typeof s === 'object') return {
-            nickname: typeof s.nickname === 'string' && s.nickname.trim() ? s.nickname : 'Игрок',
-            gamesPlayed: Number.isFinite(s.gamesPlayed) ? s.gamesPlayed : 0,
-            records: s.records && typeof s.records === 'object' ? s.records : {}
-        };
+        const s = JSON.parse(localStorage.getItem(PROFILE_KEY) || localStorage.getItem('flade-profile-v300') || localStorage.getItem('flade-profile-v200'));
+        if (s && typeof s === 'object') {
+            return {
+                nickname: typeof s.nickname === 'string' && s.nickname.trim() ? s.nickname : 'Игрок',
+                gamesPlayed: Number.isFinite(s.gamesPlayed) ? s.gamesPlayed : 0,
+                records: s.records && typeof s.records === 'object' ? s.records : {},
+                coins: Number.isFinite(s.coins) ? s.coins : 0,
+                inventory: Array.isArray(s.inventory) ? s.inventory : [],
+                equipped: s.equipped && typeof s.equipped === 'object' ? s.equipped : {bg:'default',skin:'default',ui:'default'}
+            };
+        }
     } catch(e){}
-    return {...defaultProfile, records:{}};
+    return JSON.parse(JSON.stringify(defaultProfile));
+}
+function ensureShopProfile() {
+    if (!Number.isFinite(profile.coins)) profile.coins = 0;
+    if (!Array.isArray(profile.inventory)) profile.inventory = [];
+    if (!profile.equipped || typeof profile.equipped !== 'object') profile.equipped = {bg:'default',skin:'default',ui:'default'};
+    if (!profile.equipped.bg) profile.equipped.bg = 'default';
+    if (!profile.equipped.skin) profile.equipped.skin = 'default';
+    if (!profile.equipped.ui) profile.equipped.ui = 'default';
 }
 function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch(e){} updateProfileButton(); }
 function updateProfileButton() {
@@ -468,32 +499,18 @@ function updateProfileButton() {
     else b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21c.7-4.1 3.3-6.2 7.5-6.2s6.8 2.1 7.5 6.2"></path></svg>`;
 }
 function escapeHTML(v) { return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function openProfile(){ renderProfile(); $('profileModal').style.display='flex'; }
+function openProfile(){ ensureShopProfile(); renderProfile(); updateCoinsDisplay(); renderShop(); $('profileModal').style.display='flex'; }
 function hideProfile(){ $('profileModal').style.display='none'; }
 function renderProfile() {
-    const defName = currentLang === 'en' ? 'Player' : 'Игрок';
-    if (!profile.nickname || profile.nickname === 'Игрок' || profile.nickname === 'Player') profile.nickname = defName;
+    ensureShopProfile();
     $('profileName').textContent = profile.nickname;
-    $('profileSubtitle').textContent = t('profileSub');
+    $('profileSubtitle').textContent = t('profile') + ' · Flade Games';
     $('profileAvatar').textContent = profile.nickname.trim().charAt(0).toUpperCase() || '?';
     $('nicknameInput').value = profile.nickname;
-    $('nicknameInput').placeholder = t('nickname');
     $('gamesPlayed').textContent = profile.gamesPlayed;
     const entries = Object.entries(profile.records).filter(([,v]) => Number.isFinite(v));
     $('recordsCount').textContent = entries.length;
-    const labels = document.querySelectorAll('.stat-label');
-    if (labels[0]) labels[0].textContent = t('gamesPlayed');
-    if (labels[1]) labels[1].textContent = t('recordsCount');
-    const h3 = document.querySelector('#profileModal h3'); if (h3) h3.textContent = t('myRecords');
-    const saveBtn = document.querySelector('#profileModal .profile-edit .btn'); if (saveBtn) saveBtn.textContent = t('save');
-    const h2 = document.querySelector('#profileModal h2'); if (h2) h2.textContent = t('profile');
-    const volLabel = $('volumeLabel'); if (volLabel) volLabel.textContent = t('volume');
-    const cpBtn = $('copyBtn'); if (cpBtn) cpBtn.textContent = t('copyBtn');
-    const psBtn = $('pasteBtn'); if (psBtn) psBtn.textContent = t('pasteBtn');
-    const rsBtn = $('resetBtn'); if (rsBtn) rsBtn.textContent = t('resetBtn');
-    const ta = $('profileJson'); if (ta) ta.placeholder = t('jsonPlaceholder');
-    const vv = $('volumeValue'); if (vv) vv.textContent = Math.round(volumeLevel*100)+'%';
-    const vr = $('volumeRange'); if (vr) vr.value = Math.round(volumeLevel*100);
+    updateCoinsDisplay();
     const names = t('gameNames');
     const list = $('recordsList'); list.innerHTML = '';
     if (!entries.length) { list.innerHTML = `<div class="empty-records">${t('noRecords')}</div>`; return; }
@@ -511,7 +528,30 @@ function renderProfile() {
 }
 function saveNickname() { const v = $('nicknameInput').value.trim().slice(0,20); if (!v) return; profile.nickname = v; saveProfile(); renderProfile(); }
 function registerGameLaunch(){ profile.gamesPlayed++; saveProfile(); }
-
+function updateRecord(game, value) {
+    const score = Math.floor(Number(value) || 0);
+    if (score <= 0) return;
+    const previous = Number(profile.records[game]) || 0;
+    if (score > previous) {
+        profile.records[game] = score;
+        saveProfile();
+        const names = t('gameNames');
+        showToast(t('newRecord'), `${names[game] || game} — ${score}`);
+        Sound.rec();
+        addCoins(50, 'Новый рекорд');
+    }
+}
+function updateMemoryRecord(moves) {
+    const result = Math.max(1,Math.floor(Number(moves)||0));
+    const previous = Number(profile.records.memory);
+    if (!previous || result < previous) {
+        profile.records.memory = result;
+        saveProfile();
+        showToast(t('newRecord'), `${t('gameNames').memory} — ${result} ${t('moves')}`);
+        Sound.rec();
+        addCoins(25, 'Memory пройден');
+    }
+}
 let toastTimer = null;
 function showToast(title, subtitle, emoji='🏆') {
     const toast = $('toast'); if (!toast) return;
@@ -523,43 +563,98 @@ function showToast(title, subtitle, emoji='🏆') {
     toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
 }
 
-function updateRecord(game, value) {
-    const score = Math.floor(Number(value) || 0);
-    if (score <= 0) return;
-    const previous = Number(profile.records[game]) || 0;
-    if (score > previous) {
-        profile.records[game] = score;
-        saveProfile();
-        const names = t('gameNames');
-        const gameName = names[game] || game;
-        showToast(t('newRecord'), `${gameName} — ${score}`);
-        Sound.rec();
-    }
+/* ===== МАГАЗИН ===== */
+const SHOP_ITEMS = [
+    {id:'bg_cosmos',  cat:'bg',   name:'Космос',           desc:'Звёздный фон',        price:50,  emoji:'🌌', css:'radial-gradient(circle at 30% 30%,#1a1a4e,#000010)'},
+    {id:'bg_sunset',  cat:'bg',   name:'Закат',            desc:'Тёплый закатный фон', price:50,  emoji:'🌅', css:'linear-gradient(180deg,#ff7e5f,#feb47b)'},
+    {id:'bg_matrix',  cat:'bg',   name:'Матрица',          desc:'Зелёный цифровой дождь',price:80, emoji:'🟢', css:'linear-gradient(180deg,#001a00,#003300)'},
+    {id:'bg_snow',    cat:'bg',   name:'Снег',             desc:'Зимний фон',          price:80,  emoji:'❄️', css:'linear-gradient(180deg,#e0f0ff,#b0d0f0)'},
+    {id:'skin_snake', cat:'skin', name:'Огненная змейка',  desc:'Красная змейка',      price:100, emoji:'🔥', game:'snake',  color:'#ff647c'},
+    {id:'skin_flappy',cat:'skin', name:'Робо-птица',       desc:'Синяя птица',         price:100, emoji:'🤖', game:'flappy', color:'#5da9ff'},
+    {id:'skin_doodle',cat:'skin', name:'Кот',              desc:'Кот вместо человечка',price:120, emoji:'🐱', game:'doodle', color:'#f4a261'},
+    {id:'ui_cyber',   cat:'ui',   name:'Cyberpunk',        desc:'Неоновая тема',       price:150, emoji:'🌆', theme:'cyberpunk'},
+    {id:'ui_retro',   cat:'ui',   name:'Retro',            desc:'Ретро-тема',          price:150, emoji:'📼', theme:'retro'},
+    {id:'ui_forest',  cat:'ui',   name:'Forest',           desc:'Лесная тема',         price:120, emoji:'🌲', theme:'forest'}
+];
+let shopTab = 'bg';
+function addCoins(amount, reason) {
+    ensureShopProfile();
+    profile.coins += amount;
+    saveProfile();
+    updateCoinsDisplay();
+    showToast(`+${amount} FCoins`, reason || '', '🪙');
 }
-function updateMemoryRecord(moves) {
-    const result = Math.max(1,Math.floor(Number(moves)||0));
-    const previous = Number(profile.records.memory);
-    if (!previous || result < previous) {
-        profile.records.memory = result;
-        saveProfile();
-        const names = t('gameNames');
-        showToast(t('newRecord'), `${names.memory} — ${result} ${t('moves')}`);
-        Sound.rec();
+function updateCoinsDisplay() { ensureShopProfile(); const el = $('coinsValue'); if (el) el.textContent = profile.coins; }
+function switchShopTab(tab) { shopTab = tab; document.querySelectorAll('.shop-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab)); renderShop(); }
+function renderShop() {
+    ensureShopProfile();
+    const grid = $('shopGrid'); if (!grid) return;
+    grid.innerHTML = '';
+    const items = SHOP_ITEMS.filter(i => i.cat === shopTab);
+    items.forEach(item => {
+        const owned = profile.inventory.includes(item.id);
+        const equipped = isEquipped(item);
+        const div = document.createElement('div');
+        div.className = 'shop-item' + (owned ? ' owned' : '') + (equipped ? ' equipped' : '');
+        let previewStyle = 'background:rgba(0,0,0,.25)';
+        if (item.cat === 'bg' && item.css) previewStyle = `background:${item.css}`;
+        if (item.cat === 'skin' && item.color) previewStyle = `background:linear-gradient(135deg,${item.color},#071321)`;
+        div.innerHTML = `<div class="shop-item-preview" style="${previewStyle}">${item.emoji}</div><div class="shop-item-name">${item.name}</div><div class="shop-item-desc">${item.desc}</div><div class="shop-item-bottom"><span class="shop-item-price">${owned ? '✓' : '🪙 '+item.price}</span><button class="shop-item-btn ${owned ? (equipped ? 'equipped-btn' : 'owned-btn') : ''}" ${owned && equipped ? 'disabled' : ''}>${owned ? (equipped ? 'Надето' : 'Надеть') : 'Купить'}</button></div>`;
+        div.querySelector('button').onclick = () => handleShopAction(item);
+        grid.appendChild(div);
+    });
+}
+function isEquipped(item) {
+    const e = profile.equipped;
+    if (item.cat === 'bg') return e.bg === item.id;
+    if (item.cat === 'skin') return e.skin === item.id;
+    if (item.cat === 'ui') return e.ui === item.id;
+    return false;
+}
+function handleShopAction(item) {
+    ensureShopProfile();
+    const owned = profile.inventory.includes(item.id);
+    if (!owned) {
+        if (profile.coins < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price}`, '⚠️'); Sound.gameover(); return; }
+        profile.coins -= item.price;
+        profile.inventory.push(item.id);
+        showToast('Куплено!', item.name, '✅');
+        Sound.score();
+    } else {
+        if (item.cat === 'bg') profile.equipped.bg = item.id;
+        if (item.cat === 'skin') profile.equipped.skin = item.id;
+        if (item.cat === 'ui') profile.equipped.ui = item.id;
+        showToast('Надето', item.name, '✨');
+        Sound.click();
     }
+    saveProfile();
+    updateCoinsDisplay();
+    renderShop();
+    applyShopEffects();
+}
+function applyShopEffects() {
+    ensureShopProfile();
+    const ui = SHOP_ITEMS.find(i => i.id === profile.equipped.ui);
+    if (ui && ui.theme) { document.body.dataset.theme = ui.theme; const sel = $('themeSelect'); if (sel) sel.value = ui.theme; }
+    const bg = SHOP_ITEMS.find(i => i.id === profile.equipped.bg);
+    const bgColor = bg ? bg.css : '';
+    document.querySelectorAll('canvas').forEach(c => { if (bgColor) c.style.background = bgColor; else c.style.background = 'rgba(0,0,0,.18)'; });
+}
+function getSkinColor(game, fallback) {
+    ensureShopProfile();
+    const skin = SHOP_ITEMS.find(i => i.id === profile.equipped.skin && i.game === game);
+    return skin ? skin.color : fallback;
 }
 
+/* ===== КОПИРОВАНИЕ / ВСТАВКА ПРОФИЛЯ ===== */
 function copyProfile() {
-    const data = { version:'3.0.0', exportedAt:new Date().toISOString(), profile };
+    const data = { version:'3.3.0', exportedAt:new Date().toISOString(), profile };
     const text = JSON.stringify(data, null, 2);
     const done = () => showToast(t('copyDone'), '', '📋');
     const fail = () => showToast(t('copyErr'), '', '⚠️');
     const ta = $('profileJson'); if (ta) ta.value = text;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(() => fail());
-    } else {
-        if (ta) { ta.focus(); ta.select(); }
-        try { document.execCommand('copy'); done(); } catch(e){ fail(); }
-    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fail);
+    else { if (ta) { ta.focus(); ta.select(); } try { document.execCommand('copy'); done(); } catch(e){ fail(); } }
 }
 function pasteProfile() {
     const ta = $('profileJson');
@@ -570,60 +665,35 @@ function pasteProfile() {
             if (!src || typeof src !== 'object') throw new Error('bad');
             if (typeof src.nickname === 'string' && src.nickname.trim()) profile.nickname = src.nickname.trim().slice(0,20);
             if (Number.isFinite(src.gamesPlayed)) profile.gamesPlayed = src.gamesPlayed;
-            if (src.records && typeof src.records === 'object') {
-                const clean = {};
-                Object.entries(src.records).forEach(([k,v]) => { if (Number.isFinite(Number(v))) clean[k] = Math.floor(Number(v)); });
-                profile.records = clean;
-            }
-            saveProfile(); renderProfile();
+            if (src.records && typeof src.records === 'object') { const clean={}; Object.entries(src.records).forEach(([k,v])=>{ if(Number.isFinite(Number(v))) clean[k]=Math.floor(Number(v)); }); profile.records=clean; }
+            if (Number.isFinite(src.coins)) profile.coins = src.coins;
+            if (Array.isArray(src.inventory)) profile.inventory = src.inventory;
+            if (src.equipped && typeof src.equipped === 'object') profile.equipped = src.equipped;
+            saveProfile(); renderProfile(); updateCoinsDisplay(); renderShop(); applyShopEffects();
             showToast(t('importDone'), '', '✅');
-        } catch(e) {
-            showToast(t('importErr'), '', '⚠️');
-        }
+        } catch(e) { showToast(t('importErr'), '', '⚠️'); }
     };
     if (ta && ta.value.trim()) { apply(ta.value.trim()); return; }
-    if (navigator.clipboard && navigator.clipboard.readText) {
-        navigator.clipboard.readText().then(text => {
-            if (!text) { showToast(t('pasteEmpty'), '', 'ℹ️'); return; }
-            if (ta) ta.value = text;
-            apply(text);
-        }).catch(() => {
-            showToast(t('pasteManual'), '', 'ℹ️');
-            if (ta) ta.focus();
-        });
-    } else {
-        showToast(t('pasteManual'), '', 'ℹ️');
-        if (ta) ta.focus();
-    }
+    if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(text => { if (!text) { showToast(t('pasteEmpty'), '', 'ℹ️'); return; } if (ta) ta.value = text; apply(text); }).catch(() => { showToast(t('pasteManual'), '', 'ℹ️'); if (ta) ta.focus(); });
+    else { showToast(t('pasteManual'), '', 'ℹ️'); if (ta) ta.focus(); }
 }
 function resetProfile() {
-    const msg = currentLang === 'en'
-        ? 'Reset profile? All records, nickname and settings will be lost.'
-        : 'Сбросить профиль? Все рекорды, ник и настройки будут удалены.';
+    const msg = currentLang === 'en' ? 'Reset profile? All records, coins and skins will be lost.' : 'Сбросить профиль? Все рекорды, FCoins и скины будут удалены.';
     if (!confirm(msg)) return;
-    const defName = currentLang === 'en' ? 'Player' : 'Игрок';
-    profile = { nickname: defName, gamesPlayed: 0, records: {} };
-    try {
-        localStorage.removeItem(PROFILE_KEY);
-        localStorage.removeItem('flade-sound');
-        localStorage.removeItem('flade-volume');
-        localStorage.removeItem('flade-pong-invert');
-        localStorage.removeItem('flade-theme-v200');
-    } catch(e){}
+    profile = JSON.parse(JSON.stringify(defaultProfile));
+    try { Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-')) localStorage.removeItem(k); }); } catch(e){}
     volumeLevel = 1;
-    updateProfileButton();
-    renderProfile();
-    initVolume();
+    updateProfileButton(); renderProfile(); initVolume(); updateCoinsDisplay(); renderShop(); applyShopEffects();
     showToast(t('resetDone'), '', '🗑️');
     Sound.click();
 }
 
+/* ===== ТЕМА И ЯЗЫК ===== */
 function showAbout(){ $('aboutModal').style.display='flex'; }
 function hideAbout(){ $('aboutModal').style.display='none'; }
-
 const themeSelect = $('themeSelect');
 function setTheme(theme) { document.body.dataset.theme = theme; themeSelect.value = theme; try { localStorage.setItem('flade-theme-v200',theme); } catch(e){} }
-try { const s = localStorage.getItem('flade-theme-v200'); if (s && ['newyear','dark','light','purple','ocean'].includes(s)) setTheme(s); } catch(e){}
+try { const s = localStorage.getItem('flade-theme-v200'); if (s && ['newyear','dark','light','purple','ocean','cyberpunk','retro','forest'].includes(s)) setTheme(s); } catch(e){}
 themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
 
 function initVolume() {
@@ -639,13 +709,17 @@ function initVolume() {
 }
 initVolume();
 
+const langSelect = $('langSelect');
+if (langSelect) { langSelect.value = currentLang; langSelect.addEventListener('change', () => { currentLang = langSelect.value; try { localStorage.setItem('flade-lang', currentLang); } catch(e){} applyLanguage(); }); }
+
+/* ===== КАТЕГОРИИ И НАВИГАЦИЯ ===== */
 const CATEGORIES = {
     arcade: { icon:'🕹️', titleKey:'catArcade', games: [
         {id:'snake',  emoji:'🐍', name:'Neon Snake',  descRu:'Классическая змейка в неоновом стиле.', descEn:'Classic neon snake.'},
         {id:'flappy', emoji:'🐤', name:'Flappy Bird', descRu:'Пролетай между трубами.', descEn:'Fly through pipes.'},
         {id:'doodle', emoji:'🦘', name:'Doodle Jump', descRu:'Прыгай вверх. Пружины и пропеллер помогают!', descEn:'Jump up. Springs and propellers help!'},
         {id:'dodge',  emoji:'🪐', name:'Orbit Dodge', descRu:'Уклоняйся от препятствий.', descEn:'Dodge obstacles.'},
-        {id:'breakout',emoji:'🧱', name:'Arkanoid',   descRu:'Разбей все блоки. Тапни по полю для запуска.', descEn:'Break all blocks. Tap the field to launch.'}
+        {id:'breakout',emoji:'🧱', name:'Arkanoid',   descRu:'Разбей все блоки. Тапни по полю для запуска.', descEn:'Break all blocks. Tap to launch.'}
     ]},
     puzzle: { icon:'🧩', titleKey:'catPuzzle', games: [
         {id:'2048',   emoji:'🔢', name:'2048',            descRu:'Собери плитку 2048.', descEn:'Reach the 2048 tile.'},
@@ -659,7 +733,6 @@ const CATEGORIES = {
 };
 let activeGameCategory = null;
 let lastOpenedCategory = null;
-
 function showScreen(screen) {
     $('categoriesScreen').style.display = screen === 'categories' ? 'block' : 'none';
     $('categoryScreen').style.display   = screen === 'category'   ? 'block' : 'none';
@@ -681,8 +754,7 @@ function openCategory(key) {
         card.querySelector('button').onclick = () => openGame(g.id, key);
         grid.appendChild(card);
     });
-    showScreen('category');
-    Sound.click();
+    showScreen('category'); Sound.click();
 }
 function backToCategories() { stopCurrentGame(); activeGame = null; showScreen('categories'); window.scrollTo({top:0,behavior:'smooth'}); }
 function stopCurrentGame() { if (typeof cleanupGame === 'function') cleanupGame(); cleanupGame = null; }
@@ -701,6 +773,7 @@ function openGame(id, categoryKey) {
     if (id === 'ttt') startTTT();
     if (id === 'pong') startPong();
     if (id === 'breakout') startBreakout();
+    applyShopEffects();
     window.scrollTo({top:0,behavior:'smooth'});
 }
 function back() { stopCurrentGame(); activeGame = null; if (activeGameCategory) openCategory(activeGameCategory); else backToCategories(); window.scrollTo({top:0,behavior:'smooth'}); }
@@ -718,31 +791,18 @@ function applyLanguage() {
         if (tEl) tEl.textContent = t(cat.titleKey);
         if (sEl) sEl.textContent = t('gamesCount')(cat.games.length);
     });
-    const aboutModal = $('aboutModal');
-    if (aboutModal) {
-        const h2 = aboutModal.querySelector('h2'); if (h2) h2.textContent = t('aboutTitle');
-        const ps = aboutModal.querySelectorAll('p');
-        if (ps[0]) ps[0].textContent = t('aboutText');
-        if (ps[1]) ps[1].innerHTML = `<b>${t('aboutGames')}</b>`;
-        if (ps[2]) ps[2].innerHTML = `<b>${t('version')}:</b> 3.0.0`;
-        const cBtn = aboutModal.querySelector('.btn'); if (cBtn) cBtn.textContent = t('close');
-    }
     const backToCatBtn = document.querySelector('#categoryScreen .category-header .btn');
     if (backToCatBtn) backToCatBtn.textContent = t('backToCategories');
     if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') openCategory(lastOpenedCategory);
     if ($('profileModal').style.display === 'flex') renderProfile();
 }
-const langSelect = $('langSelect');
-if (langSelect) {
-    langSelect.value = currentLang;
-    langSelect.addEventListener('change', () => { currentLang = langSelect.value; try { localStorage.setItem('flade-lang', currentLang); } catch(e){} applyLanguage(); });
-}
 updateProfileButton();
 applyLanguage();
-
-let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
+ensureShopProfile();
+applyShopEffects();
 /* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
+let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
 const SNAKE_SIZE=20;
 function startSnake() {
     clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler); snakePaused=false;
@@ -764,6 +824,7 @@ function startSnake() {
     snakeInterval = setInterval(stepSnake,115);
     cleanupGame = () => { clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler); };
     window.addEventListener('keydown',snakeKeyHandler);
+    applyShopEffects();
 }
 function toggleSnakePause() { if (snakeOver) return; snakePaused=!snakePaused; if (snakePaused) clearInterval(snakeInterval); else snakeInterval=setInterval(stepSnake,115); const b=$('snakePauseBtn'); if (b) b.textContent = snakePaused?t('resume'):t('pause'); }
 function snakeKeyHandler(event) {
@@ -797,7 +858,8 @@ function drawSnake() {
     for (let i=0;i<=20;i++){ ctx.beginPath(); ctx.moveTo(i*20,0); ctx.lineTo(i*20,400); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,i*20); ctx.lineTo(400,i*20); ctx.stroke(); }
     ctx.fillStyle = '#ff647c'; ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 14;
     ctx.beginPath(); ctx.arc(snakeFood.x*20+10,snakeFood.y*20+10,7,0,Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
-    snake.forEach((part,index) => { ctx.fillStyle = index===0?'#b5fff1':'#42d6b7'; ctx.shadowColor='#42d6b7'; ctx.shadowBlur=index===0?13:7; ctx.beginPath(); ctx.roundRect(part.x*20+2,part.y*20+2,16,16,5); ctx.fill(); });
+    const snakeColor = getSkinColor('snake', '#42d6b7');
+    snake.forEach((part,index) => { ctx.fillStyle = index===0?'#b5fff1':snakeColor; ctx.shadowColor=snakeColor; ctx.shadowBlur=index===0?13:7; ctx.beginPath(); ctx.roundRect(part.x*20+2,part.y*20+2,16,16,5); ctx.fill(); });
     ctx.shadowBlur = 0;
     if (snakePaused && !snakeOver) { ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,400,400); ctx.fillStyle='white'; ctx.font='bold 27px Arial'; ctx.textAlign='center'; ctx.fillText(t('pause').toUpperCase(),200,200); }
     if (snakeOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,400,400); ctx.fillStyle='white'; ctx.font='bold 27px Arial'; ctx.textAlign='center'; ctx.fillText('GAME OVER',200,190); }
@@ -822,6 +884,7 @@ function start2048() {
     addTile2048(); addTile2048(); render2048();
     cleanupGame = () => window.removeEventListener('keydown',key2048);
     window.addEventListener('keydown',key2048);
+    applyShopEffects();
 }
 function toggle2048Pause() { grid2048Paused=!grid2048Paused; const b=$('2048PauseBtn'); if (b) b.textContent = grid2048Paused?t('resume'):t('pause'); }
 function addTile2048() { const e=[]; for(let r=0;r<4;r++)for(let c=0;c<4;c++) if(grid2048[r][c]===0) e.push([r,c]); if(!e.length)return; const [r,c]=e[Math.floor(Math.random()*e.length)]; grid2048[r][c]=Math.random()<.9?2:4; }
@@ -877,6 +940,7 @@ function startMemory(level=4) {
     memoryDeck = memoryEmojis.slice(0,memoryPairsTotal); memoryDeck = [...memoryDeck,...memoryDeck].sort(()=>Math.random()-.5);
     memoryOpen=[]; memoryMoves=0; memoryMatched=0; memorySeconds=0; memoryLock=false; memoryStarted=false;
     renderMemory(); cleanupGame = stopMemory;
+    applyShopEffects();
 }
 function toggleMemoryPause() { memoryPaused=!memoryPaused; if (memoryPaused) clearInterval(memoryTimer); else if (memoryStarted) { memoryTimer = setInterval(() => { memorySeconds++; const tt=$('memoryTime'); if (tt) tt.textContent = String(Math.floor(memorySeconds/60)).padStart(2,'0')+':'+String(memorySeconds%60).padStart(2,'0'); },1000); } const b=$('memoryPauseBtn'); if (b) b.textContent = memoryPaused?t('resume'):t('pause'); }
 function renderMemory() { const board=$('memoryBoard'); if(!board)return; board.innerHTML=''; memoryDeck.forEach((emoji,index)=>{ const c=document.createElement('button'); c.className='memory-card'; c.type='button'; c.textContent='?'; c.addEventListener('click',()=>flipMemoryCard(index,c)); board.appendChild(c); }); }
@@ -922,6 +986,7 @@ function startDodge() {
     cleanupGame = () => { cancelAnimationFrame(dodgeAnimation); window.removeEventListener('keydown',dodgeKeyDown); window.removeEventListener('keyup',dodgeKeyUp); dodgeKeys={}; };
     window.addEventListener('keydown',dodgeKeyDown); window.addEventListener('keyup',dodgeKeyUp);
     dodgeAnimation = requestAnimationFrame(dodgeLoop);
+    applyShopEffects();
 }
 function toggleDodgePause() { if (dodgeOver) return; dodgePaused=!dodgePaused; if (dodgePaused) cancelAnimationFrame(dodgeAnimation); else { dodgeLastTime=0; dodgeAnimation=requestAnimationFrame(dodgeLoop); } const b=$('dodgePauseBtn'); if (b) b.textContent = dodgePaused?t('resume'):t('pause'); drawDodge(); }
 function setDodgeDirection(direction,pressed){ dodgeKeys[direction] = pressed; }
@@ -984,6 +1049,7 @@ function startFlappy() {
     flappyCanvas.addEventListener('pointerdown',flappyPointerHandler);
     cleanupGame = () => { cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler); if (flappyCanvas) flappyCanvas.removeEventListener('pointerdown',flappyPointerHandler); };
     window.addEventListener('keydown',flappyKeyHandler); drawFlappy();
+    applyShopEffects();
 }
 function toggleFlappyPause() { if (flappyOver) return; flappyPaused=!flappyPaused; if (flappyPaused) cancelAnimationFrame(flappyAnimation); else if (flappyStarted) { flappyLastTime=0; flappyAnimation=requestAnimationFrame(flappyLoop); } const b=$('flappyPauseBtn'); if (b) b.textContent = flappyPaused?t('resume'):t('pause'); drawFlappy(); }
 function flappyPointerHandler(event){ event.preventDefault(); flappyAction(); }
@@ -1023,7 +1089,8 @@ function drawFlappy() {
     ctx.fillStyle='rgba(255,255,255,.75)';
     [[65,55],[220,90],[390,45]].forEach(([x,y]) => { ctx.beginPath(); ctx.arc(x,y,17,0,Math.PI*2); ctx.arc(x+18,y+4,13,0,Math.PI*2); ctx.arc(x-16,y+7,12,0,Math.PI*2); ctx.fill(); });
     flappyPipes.forEach(p => { ctx.fillStyle='#36a85b'; ctx.fillRect(p.x,0,55,p.top-8); ctx.fillRect(p.x-5,p.top-8,65,8); ctx.fillRect(p.x,p.top+p.gap+8,55,300-(p.top+p.gap+8)); ctx.fillRect(p.x-5,p.top+p.gap,65,8); });
-    ctx.fillStyle='#e6b83f'; ctx.strokeStyle='#9b6b22'; ctx.lineWidth=2;
+    const birdColor = getSkinColor('flappy', '#e6b83f');
+    ctx.fillStyle=birdColor; ctx.strokeStyle='#9b6b22'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.ellipse(flappyBird.x,flappyBird.y,14,11,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
     ctx.fillStyle='white'; ctx.beginPath(); ctx.arc(flappyBird.x+5,flappyBird.y-4,4,0,Math.PI*2); ctx.fill();
     ctx.fillStyle='#222'; ctx.beginPath(); ctx.arc(flappyBird.x+6,flappyBird.y-4,1.8,0,Math.PI*2); ctx.fill();
@@ -1075,6 +1142,7 @@ function startTetris() {
     tetrisPiece = randomTetrisPiece(); tetrisNext = randomTetrisPiece(); updateTetrisStats();
     cleanupGame = () => { cancelAnimationFrame(tetrisAnimation); window.removeEventListener('keydown',tetrisKeyHandler); };
     window.addEventListener('keydown',tetrisKeyHandler); tetrisAnimation = requestAnimationFrame(tetrisLoop);
+    applyShopEffects();
 }
 function tetrisCollides(piece,offsetX=0,offsetY=0,matrix=piece.matrix) {
     for (let y=0;y<matrix.length;y++) for (let x=0;x<matrix[y].length;x++) {
@@ -1184,6 +1252,7 @@ function startDoodle() {
     cleanupGame = () => { cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp); doodleKeys={}; };
     window.addEventListener('keydown',doodleKeyDown); window.addEventListener('keyup',doodleKeyUp);
     doodleAnimation = requestAnimationFrame(doodleLoop);
+    applyShopEffects();
 }
 function toggleDoodlePause() { if (doodleOver) return; doodlePaused=!doodlePaused; if (doodlePaused) cancelAnimationFrame(doodleAnimation); else { doodleLastTime=0; doodleAnimation=requestAnimationFrame(doodleLoop); } const b=$('doodlePauseBtn'); if (b) b.textContent = doodlePaused?t('resume'):t('pause'); drawDoodle(); }
 function makeDoodlePlatform(y) {
@@ -1257,7 +1326,8 @@ function drawDoodle() {
         if (p.hasSpring && !p.broken) { ctx.fillStyle='#f4d35e'; ctx.fillRect(p.x+p.w/2-4,p.y-8,8,8); ctx.strokeStyle='#f4d35e'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p.x+p.w/2-4,p.y-8); ctx.lineTo(p.x+p.w/2+4,p.y-4); ctx.lineTo(p.x+p.w/2-4,p.y); ctx.stroke(); }
         if (p.hasPropeller && !p.propellerTaken && !p.broken) { ctx.fillStyle='#a78bfa'; ctx.shadowColor='#a78bfa'; ctx.shadowBlur=10; ctx.beginPath(); ctx.arc(p.x+p.w/2,p.y-14,7,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='#a78bfa'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p.x+p.w/2-9,p.y-18); ctx.lineTo(p.x+p.w/2+9,p.y-18); ctx.stroke(); ctx.shadowBlur=0; }
     });
-    ctx.fillStyle='#f4d35e'; ctx.shadowColor='#f4d35e'; ctx.shadowBlur=12;
+    const doodleColor = getSkinColor('doodle', '#f4d35e');
+    ctx.fillStyle=doodleColor; ctx.shadowColor=doodleColor; ctx.shadowBlur=12;
     ctx.beginPath(); ctx.roundRect(doodlePlayer.x,doodlePlayer.y,doodlePlayer.w,doodlePlayer.h,8); ctx.fill(); ctx.shadowBlur=0;
     ctx.fillStyle='#222'; ctx.beginPath(); ctx.arc(doodlePlayer.x+9,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(doodlePlayer.x+19,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill();
     if (doodlePropeller > 0) { ctx.strokeStyle='#a78bfa'; ctx.lineWidth=3; const w = Math.sin(Date.now()/60)*6; ctx.beginPath(); ctx.moveTo(doodlePlayer.x+doodlePlayer.w/2-10+w,doodlePlayer.y-8); ctx.lineTo(doodlePlayer.x+doodlePlayer.w/2+10-w,doodlePlayer.y-8); ctx.stroke(); }
@@ -1284,6 +1354,7 @@ function startTTT() {
             <button class="btn secondary" id="tttPauseBtn" onclick="toggleTTTPause()">${t('pause')}</button>
         </div>`;
     renderTTT(); cleanupGame = () => {};
+    applyShopEffects();
 }
 function toggleTTTPause() { tttPaused=!tttPaused; const b=$('tttPauseBtn'); if (b) b.textContent = tttPaused?t('resume'):t('pause'); }
 function setTTTLevel(level){ tttLevel = level; startTTT(); }
@@ -1295,7 +1366,7 @@ function tttHeuristicMove() { for (const who of [tttAI,tttHuman]) for (let i=0;i
 function tttBestMove() { let bs=-Infinity,b=null; for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i]=tttAI; const s = tttMinimax(tttBoardArr,false); tttBoardArr[i]=''; if (s>bs) { bs=s; b=i; } } return b; }
 function tttMinimax(board,isMax) { const w = tttWinner(board); if (w===tttAI) return 10; if (w===tttHuman) return -10; if (board.every(Boolean)) return 0; if (isMax) { let b=-Infinity; for(let i=0;i<9;i++) if(!board[i]){ board[i]=tttAI; b=Math.max(b,tttMinimax(board,false)); board[i]=''; } return b; } else { let b=Infinity; for(let i=0;i<9;i++) if(!board[i]){ board[i]=tttHuman; b=Math.min(b,tttMinimax(board,true)); board[i]=''; } return b; } }
 function tttWinner(b) { const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for (const [a,c,d] of L) if (b[a] && b[a]===b[c] && b[a]===b[d]) return b[a]; return null; }
-function tttFinish(r) { tttOver=true; tttBusy=false; renderTTT(); if (r===tttHuman) { $('tttHint').textContent = currentLang==='en'?'You win! 🎉':'Ты победил! 🎉'; tttWins++; updateRecord('ttt',tttWins); Sound.score(); } else if (r===tttAI) { $('tttHint').textContent = currentLang==='en'?'AI wins. Try again!':'ИИ победил. Попробуй ещё!'; Sound.gameover(); } else { $('tttHint').textContent = currentLang==='en'?'Draw!':'Ничья!'; Sound.flip(); } }
+function tttFinish(r) { tttOver=true; tttBusy=false; renderTTT(); if (r===tttHuman) { $('tttHint').textContent = currentLang==='en'?'You win! 🎉':'Ты победил! 🎉'; tttWins++; updateRecord('ttt',tttWins); addCoins(30,'Победа в TTT'); Sound.score(); } else if (r===tttAI) { $('tttHint').textContent = currentLang==='en'?'AI wins. Try again!':'ИИ победил. Попробуй ещё!'; Sound.gameover(); } else { $('tttHint').textContent = currentLang==='en'?'Draw!':'Ничья!'; Sound.flip(); } }
 
 /* ---------- PONG ---------- */
 let pongCanvas=null, pongCtx=null, pongAnimation=null, pongLastTime=0;
@@ -1325,6 +1396,7 @@ function startPong() {
     cleanupGame = () => { cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp); pongKeys={}; };
     window.addEventListener('keydown',pongKeyDown); window.addEventListener('keyup',pongKeyUp);
     pongAnimation = requestAnimationFrame(pongLoop);
+    applyShopEffects();
 }
 function togglePongPause() { if (pongOver) return; pongPaused=!pongPaused; if (pongPaused) cancelAnimationFrame(pongAnimation); else { pongLastTime=0; pongAnimation=requestAnimationFrame(pongLoop); } const b=$('pongPauseBtn'); if (b) b.textContent = pongPaused?t('resume'):t('pause'); drawPong(); }
 function updatePongInvertBtn() { const b=$('pongInvertBtn'); if (b) b.textContent = pongInvert ? (currentLang==='en'?'Control: inverted':'Управление: инвертированное') : (currentLang==='en'?'Control: normal':'Управление: обычное'); const u=$('pongBtnUp'); const d=$('pongBtnDown'); if (u) u.textContent = pongInvert?'↓':'↑'; if (d) d.textContent = pongInvert?'↑':'↓'; }
@@ -1364,7 +1436,7 @@ function updatePong(delta) {
         pongOver = true;
         const win = pongPlayerScore >= PONG_MAX;
         $('pongHint').textContent = win ? (currentLang==='en'?'You win! 🎉':'Ты победил! 🎉') : (currentLang==='en'?'AI wins. Try again!':'ИИ победил. Попробуй ещё!');
-        if (win) { Sound.score(); updateRecord('pong', pongPlayerScore); } else Sound.gameover();
+        if (win) { Sound.score(); updateRecord('pong', pongPlayerScore); addCoins(30,'Победа в Pong'); } else Sound.gameover();
     }
 }
 function resetPongBall() { pongBall = {x:PONG_W/2,y:PONG_H/2,vx:(Math.random()<.5?-1:1)*3.2,vy:(Math.random()*2-1)*2.2,r:9}; }
@@ -1405,12 +1477,12 @@ function startBreakout() {
     breakoutPaddle = {x:BREAKOUT_W/2-50,w:100,h:14}; breakoutBall = {x:BREAKOUT_W/2,y:BREAKOUT_H-40,vx:3.5,vy:-3.5,r:8};
     breakoutScore=0; breakoutLives=3; breakoutOver=false; breakoutStarted=false; breakoutKeys={}; breakoutLastTime=0;
     buildBreakoutBricks(); $('breakoutScore').textContent = 0; $('breakoutLives').textContent = 3;
-
     const tapHandler = (e) => { e.preventDefault(); if (!breakoutStarted && !breakoutOver && !breakoutPaused) breakoutStarted = true; };
     breakoutCanvas.addEventListener('pointerdown', tapHandler);
     cleanupGame = () => { cancelAnimationFrame(breakoutAnimation); window.removeEventListener('keydown',breakoutKeyDown); window.removeEventListener('keyup',breakoutKeyUp); if (breakoutCanvas) breakoutCanvas.removeEventListener('pointerdown',tapHandler); breakoutKeys={}; };
     window.addEventListener('keydown',breakoutKeyDown); window.addEventListener('keyup',breakoutKeyUp);
     breakoutAnimation = requestAnimationFrame(breakoutLoop);
+    applyShopEffects();
 }
 function toggleBreakoutPause() { if (breakoutOver) return; breakoutPaused=!breakoutPaused; if (breakoutPaused) cancelAnimationFrame(breakoutAnimation); else { breakoutLastTime=0; breakoutAnimation=requestAnimationFrame(breakoutLoop); } const b=$('breakoutPauseBtn'); if (b) b.textContent = breakoutPaused?t('resume'):t('pause'); drawBreakout(); }
 function buildBreakoutBricks() {
@@ -1466,7 +1538,7 @@ function updateBreakout(delta) {
             break;
         }
     }
-    if (remaining === 1) { breakoutOver=true; updateRecord('breakout',breakoutScore); $('breakoutHint').textContent = (currentLang==='en'?'You win! ':'Победа! ')+t('score')+': '+breakoutScore; Sound.score(); }
+    if (remaining === 1) { breakoutOver=true; updateRecord('breakout',breakoutScore); addCoins(40,'Arkanoid пройден'); $('breakoutHint').textContent = (currentLang==='en'?'You win! ':'Победа! ')+t('score')+': '+breakoutScore; Sound.score(); }
 }
 function drawBreakout() {
     const ctx = breakoutCtx; ctx.clearRect(0,0,BREAKOUT_W,BREAKOUT_H);
