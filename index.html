@@ -58,6 +58,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .btn{border:0;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#071321;font-weight:800;border-radius:12px;padding:12px 19px;cursor:pointer;transition:transform .15s,opacity .15s}
 .btn:active{transform:scale(.96)}
 .btn.secondary{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:rgba(255,100,124,.12);color:#ff647c;border:1px solid rgba(255,100,124,.4)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 #gamePanel{display:none;margin:15px 0 35px}
 .gamehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
@@ -171,6 +172,8 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .profile-io{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .profile-io .btn{flex:1;min-width:140px;padding:10px 12px;font-size:14px}
 .profile-json{width:100%;min-height:80px;margin:0 0 22px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:monospace;font-size:12px;resize:vertical}
+.profile-reset{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.profile-reset .btn{width:100%}
 .toast{position:fixed;top:20px;right:20px;z-index:50;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(85,214,194,.95),rgba(93,169,255,.95));color:#071321;padding:12px 16px;border-radius:14px;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translateX(140%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:min(90vw,340px)}
 .toast.show{transform:translateX(0)}
 .toast .toast-emoji{font-size:22px;flex-shrink:0}
@@ -318,6 +321,9 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
         </div>
         <h3>Мои рекорды</h3>
         <div class="records-list" id="recordsList"></div>
+        <div class="profile-reset">
+            <button class="btn danger" id="resetBtn" onclick="resetProfile()">🗑️ Сбросить профиль</button>
+        </div>
     </div>
 </div>
 <script>
@@ -393,6 +399,7 @@ const I18N = {
         save:'Сохранить', nickname:'Новый никнейм',
         volume:'Громкость',
         copyBtn:'📋 Скопировать профиль', pasteBtn:'📥 Вставить из буфера',
+        resetBtn:'🗑️ Сбросить профиль', resetDone:'Профиль сброшен',
         copyDone:'Профиль скопирован в буфер', copyErr:'Не удалось скопировать',
         importDone:'Профиль загружен', importErr:'Не удалось прочитать JSON',
         pasteEmpty:'Буфер пуст', pasteManual:'Вставь JSON в поле ниже и нажми «Вставить из буфера» ещё раз',
@@ -419,6 +426,7 @@ const I18N = {
         save:'Save', nickname:'New nickname',
         volume:'Volume',
         copyBtn:'📋 Copy profile', pasteBtn:'📥 Paste from clipboard',
+        resetBtn:'🗑️ Reset profile', resetDone:'Profile reset',
         copyDone:'Profile copied to clipboard', copyErr:'Copy failed',
         importDone:'Profile loaded', importErr:'Could not parse JSON',
         pasteEmpty:'Clipboard is empty', pasteManual:'Paste JSON into the field below and press "Paste from clipboard" again',
@@ -482,6 +490,7 @@ function renderProfile() {
     const volLabel = $('volumeLabel'); if (volLabel) volLabel.textContent = t('volume');
     const cpBtn = $('copyBtn'); if (cpBtn) cpBtn.textContent = t('copyBtn');
     const psBtn = $('pasteBtn'); if (psBtn) psBtn.textContent = t('pasteBtn');
+    const rsBtn = $('resetBtn'); if (rsBtn) rsBtn.textContent = t('resetBtn');
     const ta = $('profileJson'); if (ta) ta.placeholder = t('jsonPlaceholder');
     const vv = $('volumeValue'); if (vv) vv.textContent = Math.round(volumeLevel*100)+'%';
     const vr = $('volumeRange'); if (vr) vr.value = Math.round(volumeLevel*100);
@@ -539,7 +548,6 @@ function updateMemoryRecord(moves) {
     }
 }
 
-/* ---- Экспорт/импорт только через буфер ---- */
 function copyProfile() {
     const data = { version:'3.0.0', exportedAt:new Date().toISOString(), profile };
     const text = JSON.stringify(data, null, 2);
@@ -587,6 +595,27 @@ function pasteProfile() {
         showToast(t('pasteManual'), '', 'ℹ️');
         if (ta) ta.focus();
     }
+}
+function resetProfile() {
+    const msg = currentLang === 'en'
+        ? 'Reset profile? All records, nickname and settings will be lost.'
+        : 'Сбросить профиль? Все рекорды, ник и настройки будут удалены.';
+    if (!confirm(msg)) return;
+    const defName = currentLang === 'en' ? 'Player' : 'Игрок';
+    profile = { nickname: defName, gamesPlayed: 0, records: {} };
+    try {
+        localStorage.removeItem(PROFILE_KEY);
+        localStorage.removeItem('flade-sound');
+        localStorage.removeItem('flade-volume');
+        localStorage.removeItem('flade-pong-invert');
+        localStorage.removeItem('flade-theme-v200');
+    } catch(e){}
+    volumeLevel = 1;
+    updateProfileButton();
+    renderProfile();
+    initVolume();
+    showToast(t('resetDone'), '', '🗑️');
+    Sound.click();
 }
 
 function showAbout(){ $('aboutModal').style.display='flex'; }
