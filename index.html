@@ -240,7 +240,18 @@ input:checked + .slider:before{transform:translateX(20px)}
 .avatar-frame-9{border:3px solid #fff;box-shadow:0 0 0 2px #071321,0 0 12px rgba(255,255,255,.6)}
 .avatar-frame-10{border:3px solid #ffdb70;background:linear-gradient(#071321,#071321) padding-box,repeating-linear-gradient(45deg,#ffdb70,#ffdb70 5px,#ff647c 5px,#ff647c 10px) border-box}
 .avatar-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}
-.avatar-frame-preview{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--panel);margin:auto}
+.avatar-frame-preview{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--panel);margin:auto;transition:transform .15s,box-shadow .15s}
+
+/* Подсветка выбранной аватарки/рамки */
+.avatar-choice.selected {
+    border: 2px solid var(--accent) !important;
+    box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(85,214,194,.6) !important;
+    transform: scale(1.08);
+}
+.avatar-frame-preview.selected {
+    box-shadow: 0 0 0 3px var(--accent), 0 0 18px rgba(85,214,194,.7) !important;
+    transform: scale(1.15);
+}
 
 @media(max-width:600px){
 .games-grid{grid-template-columns:1fr}
@@ -411,46 +422,49 @@ input:checked + .slider:before{transform:translateX(20px)}
 <div class="modal" id="avatarModal" onclick="if(event.target===this)hideAvatarPicker()">
     <div class="modal-content">
         <h2>Выбери аватар</h2>
-        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0">
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🐱')">🐱</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🐶')">🐶</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🦊')">🦊</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🐼')">🐼</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🦁')">🦁</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🐸')">🐸</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🐙')">🐙</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🦄')">🦄</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🐲')">🐲</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('👾')">👾</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🤖')">🤖</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('👻')">👻</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🤡')">🤡</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🎃')">🎃</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('😎')">😎</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🚀')">🚀</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🎮')">🎮</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('⚽')">⚽</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('🔥')">🔥</button>
-            <button class="btn secondary" style="font-size:24px;padding:10px" onclick="setAvatar('💎')">💎</button>
+        <div id="avatarGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0">
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐱" onclick="setAvatar('🐱')">🐱</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐶" onclick="setAvatar('🐶')">🐶</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🦊" onclick="setAvatar('🦊')">🦊</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐼" onclick="setAvatar('🐼')">🐼</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🦁" onclick="setAvatar('🦁')">🦁</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐸" onclick="setAvatar('🐸')">🐸</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐙" onclick="setAvatar('🐙')">🐙</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🦄" onclick="setAvatar('🦄')">🦄</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐲" onclick="setAvatar('🐲')">🐲</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="👾" onclick="setAvatar('👾')">👾</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🤖" onclick="setAvatar('🤖')">🤖</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="👻" onclick="setAvatar('👻')">👻</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🤡" onclick="setAvatar('🤡')">🤡</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🎃" onclick="setAvatar('🎃')">🎃</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="😎" onclick="setAvatar('😎')">😎</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🚀" onclick="setAvatar('🚀')">🚀</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🎮" onclick="setAvatar('🎮')">🎮</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="⚽" onclick="setAvatar('⚽')">⚽</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🔥" onclick="setAvatar('🔥')">🔥</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="💎" onclick="setAvatar('💎')">💎</button>
         </div>
         <h3 style="margin-top:20px">Рамка профиля</h3>
-        <div class="avatar-pick-grid">
-            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-0"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(0)">Без рамки</button></div>
-            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-1"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(1)">Бирюза</button></div>
-            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-2"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(2)">Роза</button></div>
-            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-3"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(3)">Золото</button></div>
-            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-4"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(4)">Фиолет</button></div>
-            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-5"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(5)">Неон</button></div>
-            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-6"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(6)">Пунктир</button></div>
-            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-7"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(7)">Двойная</button></div>
-            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-8"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(8)">Точки</button></div>
-            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-9"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(9)">Белый</button></div>
-            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-10"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(10)">Полоса</button></div>
+        <div class="avatar-pick-grid" id="frameGrid">
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-0" data-frame="0"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(0)">Без рамки</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-1" data-frame="1"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(1)">Бирюза</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-2" data-frame="2"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(2)">Роза</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-3" data-frame="3"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(3)">Золото</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-4" data-frame="4"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(4)">Фиолет</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-5" data-frame="5"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(5)">Неон</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-6" data-frame="6"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(6)">Пунктир</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-7" data-frame="7"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(7)">Двойная</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-8" data-frame="8"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(8)">Точки</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-9" data-frame="9"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(9)">Белый</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-10" data-frame="10"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(10)">Полоса</button></div>
         </div>
-        <button class="btn" onclick="hideAvatarPicker()">Закрыть</button>
+        <div style="display:flex;gap:10px;margin-top:20px">
+            <button class="btn" style="flex:1" onclick="saveAvatarChoice()">💾 Сохранить</button>
+            <button class="btn secondary" style="flex:1" onclick="hideAvatarPicker()">Отмена</button>
+        </div>
     </div>
 </div>
-    <script>
+<script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
@@ -627,10 +641,43 @@ function updateProfileButton() {
 function escapeHTML(v) { return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function openProfile(){ renderProfile(); const modal = $('profileModal'); if (modal) modal.style.display='flex'; Haptic.light(); }
 function hideProfile(){ const modal = $('profileModal'); if (modal) modal.style.display='none'; }
-function openAvatarPicker() { const m = $('avatarModal'); if (m) m.style.display = 'flex'; Haptic.light(); }
+function openAvatarPicker() {
+    highlightAvatarChoice();
+    const m = $('avatarModal'); if (m) m.style.display = 'flex';
+    Haptic.light();
+}
 function hideAvatarPicker() { const m = $('avatarModal'); if (m) m.style.display = 'none'; }
-function setAvatar(emoji) { profile.avatar = emoji; saveProfile(); renderProfile(); Haptic.medium(); }
-function setFrame(id) { profile.frame = id; saveProfile(); updateProfileAvatar(); Haptic.light(); }
+
+function highlightAvatarChoice() {
+    document.querySelectorAll('.avatar-choice').forEach(el => el.classList.remove('selected'));
+    document.querySelectorAll('.avatar-frame-preview').forEach(el => el.classList.remove('selected'));
+    if (profile.avatar) {
+        const el = document.querySelector(`.avatar-choice[data-avatar="${profile.avatar}"]`);
+        if (el) el.classList.add('selected');
+    }
+    const fr = document.querySelector(`.avatar-frame-preview[data-frame="${profile.frame || 0}"]`);
+    if (fr) fr.classList.add('selected');
+}
+function setAvatar(emoji) {
+    profile.avatar = emoji;
+    highlightAvatarChoice();
+    const av = $('profileAvatar');
+    if (av) av.textContent = emoji || profile.nickname.trim().charAt(0).toUpperCase() || '?';
+    Haptic.medium();
+}
+function setFrame(id) {
+    profile.frame = id;
+    highlightAvatarChoice();
+    updateProfileAvatar();
+    Haptic.light();
+}
+function saveAvatarChoice() {
+    saveProfile();
+    renderProfile();
+    hideAvatarPicker();
+    backToCategories();
+    Haptic.heavy();
+}
 function updateProfileAvatar() {
     const av = $('profileAvatar'); if (!av) return;
     av.className = 'profile-avatar avatar-frame-' + (profile.frame || 0);
@@ -907,10 +954,8 @@ updateProfileButton();
 applyLanguage();
 initVolume();
 checkStreak();
-    </script>
-    <script>
-let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
-
+</script>
+    
 /* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
