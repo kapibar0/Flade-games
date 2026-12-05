@@ -6,8 +6,6 @@
 <meta name="theme-color" content="#071321">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/icon-192.png">
 <title>Flade Games v3.5.0</title>
 <style>
 :root{color-scheme:dark;--bg:#071321;--panel:rgba(15,35,54,.88);--card:rgba(20,45,67,.82);--text:#edf6ff;--muted:#9db2c5;--line:rgba(255,255,255,.12);--accent:#55d6c2;--accent2:#5da9ff;--shadow:0 15px 40px rgba(0,0,0,.25)}
@@ -369,7 +367,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         <div class="toggle-row">
             <div>
                 <div class="toggle-label">Улучшенный ИИ</div>
-                <div class="toggle-desc">Сложнее соперники в карточных играх</div>
+                <div class="toggle-desc">Сложнее соперники в играх</div>
             </div>
             <label class="switch">
                 <input type="checkbox" id="aiToggle" onchange="toggleAI(this.checked)">
@@ -393,7 +391,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
     </div>
 </div>
-<script>
+    <script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
@@ -511,6 +509,39 @@ function spawnConfetti() {
     Haptic.heavy();
 }
 
+/* ===== I18N (ОБЪЯВЛЯЕМ ДО ИСПОЛЬЗОВАНИЯ) ===== */
+const I18N = {
+    ru: {
+        heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Играй.', heroTitle2:'Побеждай.', heroSub:'Выбери категорию и начни играть.',
+        catArcade:'Аркады', catPuzzle:'Головоломки', catClassic:'Классика', catCards:'Карточные',
+        gamesCount:n=>`${n} ${n===1?'игра':(n<5?'игры':'игр')}`,
+        play:'Играть', back:'← Назад', backToCategories:'← Категории', newGame:'Новая игра', restart:'Начать заново', score:'Счёт', record:'Рекорд',
+        pause:'Пауза', resume:'Продолжить', gameOver:'Игра окончена', profile:'Профиль игрока', save:'Сохранить', nickname:'Новый никнейм', volume:'Громкость',
+        copyBtn:'📋 Скопировать профиль', pasteBtn:'📥 Вставить из буфера', resetBtn:'🗑️ Сбросить профиль', resetDone:'Профиль сброшен',
+        copyDone:'Профиль скопирован', copyErr:'Не удалось скопировать', importDone:'Профиль загружен', importErr:'Не удалось прочитать JSON',
+        pasteEmpty:'Буфер пуст', pasteManual:'Вставь JSON в поле ниже', gamesPlayed:'Запусков игр', recordsCount:'Личных рекордов',
+        myRecords:'Мои рекорды', noRecords:'Пока нет рекордов.', moves:'ходов', wins:'побед', aboutTitle:'About Flade Games', close:'Закрыть', newRecord:'Новый рекорд!',
+        fold:'Фолд', call:'Колл', raise:'Рейз', check:'Чек', allin:'Олл-ин', pot:'Банк', hand:'Комбинация', trump:'Козырь', deck:'Колода', take:'Взять', done:'Бито', splitPot:'Банк разделён',
+        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг',breakout:'Arkanoid',poker:'Покер',durak:'Дурак',koz:'Козёл'}
+    },
+    en: {
+        heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Play.', heroTitle2:'Win.', heroSub:'Pick a category and start playing.',
+        catArcade:'Arcade', catPuzzle:'Puzzles', catClassic:'Classic', catCards:'Cards',
+        gamesCount:n=>`${n} ${n===1?'game':'games'}`,
+        play:'Play', back:'← Back', backToCategories:'← Categories', newGame:'New game', restart:'Restart', score:'Score', record:'Best',
+        pause:'Pause', resume:'Resume', gameOver:'Game over', profile:'Player profile', save:'Save', nickname:'New nickname', volume:'Volume',
+        copyBtn:'📋 Copy profile', pasteBtn:'📥 Paste', resetBtn:'🗑️ Reset profile', resetDone:'Profile reset',
+        copyDone:'Profile copied', copyErr:'Copy failed', importDone:'Profile loaded', importErr:'Could not parse JSON',
+        pasteEmpty:'Clipboard is empty', pasteManual:'Paste JSON below', gamesPlayed:'Games launched', recordsCount:'Records',
+        myRecords:'My records', noRecords:'No records yet.', moves:'moves', wins:'wins', aboutTitle:'About Flade Games', close:'Close', newRecord:'New record!',
+        fold:'Fold', call:'Call', raise:'Raise', check:'Check', allin:'All-in', pot:'Pot', hand:'Hand', trump:'Trump', deck:'Deck', take:'Take', done:'Done', splitPot:'Split pot',
+        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Tic-tac-toe',pong:'Pong',breakout:'Arkanoid',poker:'Poker',durak:'Durak',koz:'Kozel'}
+    }
+};
+let currentLang = 'ru';
+try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru') currentLang = l; } catch(e){}
+const t = k => I18N[currentLang][k] || k;
+
 /* ===== ПРОФИЛЬ И СТРИК ===== */
 const PROFILE_KEY = 'flade-profile-v350';
 const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI: false }, streak: { count: 0, lastDate: null } };
@@ -533,7 +564,7 @@ function loadProfile() {
 function checkStreak() {
     const today = new Date().toISOString().slice(0, 10);
     const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    if (profile.streak.lastDate === today) return; // уже заходил сегодня
+    if (profile.streak.lastDate === today) return;
     if (profile.streak.lastDate === yesterday) profile.streak.count++;
     else profile.streak.count = 1;
     profile.streak.lastDate = today;
@@ -548,21 +579,24 @@ function updateProfileButton() {
     else b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21c.7-4.1 3.3-6.2 7.5-6.2s6.8 2.1 7.5 6.2"></path></svg>`;
 }
 function escapeHTML(v) { return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function openProfile(){ renderProfile(); $('profileModal').style.display='flex'; Haptic.light(); }
-function hideProfile(){ $('profileModal').style.display='none'; }
+function openProfile(){ renderProfile(); const modal = $('profileModal'); if (modal) modal.style.display='flex'; Haptic.light(); }
+function hideProfile(){ const modal = $('profileModal'); if (modal) modal.style.display='none'; }
 function renderProfile() {
+    if (!$('profileName')) return; // Защита
     $('profileName').textContent = profile.nickname;
     $('profileSubtitle').textContent = 'Профиль Flade Games';
     $('profileAvatar').textContent = profile.nickname.trim().charAt(0).toUpperCase() || '?';
-    $('nicknameInput').value = profile.nickname;
-    $('gamesPlayed').textContent = profile.gamesPlayed;
-    $('streakValue').textContent = profile.streak.count;
-    $('aiToggle').checked = !!profile.settings.smartAI;
+    if ($('nicknameInput')) $('nicknameInput').value = profile.nickname;
+    if ($('gamesPlayed')) $('gamesPlayed').textContent = profile.gamesPlayed;
+    if ($('streakValue')) $('streakValue').textContent = profile.streak.count;
+    if ($('aiToggle')) $('aiToggle').checked = !!profile.settings.smartAI;
 
     const entries = Object.entries(profile.records).filter(([,v]) => Number.isFinite(v));
-    $('recordsCount').textContent = entries.length;
+    if ($('recordsCount')) $('recordsCount').textContent = entries.length;
     const names = t('gameNames');
-    const list = $('recordsList'); list.innerHTML = '';
+    const list = $('recordsList');
+    if (!list) return;
+    list.innerHTML = '';
     if (!entries.length) { list.innerHTML = `<div class="empty-records">${t('noRecords')}</div>`; return; }
     const order = ['snake','2048','memory','dodge','flappy','tetris','doodle','ttt','pong','breakout','poker','durak','koz'];
     entries.sort((a,b) => order.indexOf(a[0]) - order.indexOf(b[0])).forEach(([k,v]) => {
@@ -574,7 +608,7 @@ function renderProfile() {
     });
     const saveBtn = document.querySelector('#profileModal .profile-edit .btn'); if (saveBtn) saveBtn.textContent = t('save');
 }
-function saveNickname() { const v = $('nicknameInput').value.trim().slice(0,20); if (!v) return; profile.nickname = v; saveProfile(); renderProfile(); Haptic.light(); }
+function saveNickname() { const v = $('nicknameInput') ? $('nicknameInput').value.trim().slice(0,20) : ''; if (!v) return; profile.nickname = v; saveProfile(); renderProfile(); Haptic.light(); }
 function toggleAI(checked) { profile.settings.smartAI = checked; saveProfile(); Haptic.light(); }
 function registerGameLaunch(){ profile.gamesPlayed++; checkStreak(); saveProfile(); }
 function updateRecord(game, value) {
@@ -654,12 +688,12 @@ function resetProfile() {
 }
 
 /* ===== ТЕМА И ЯЗЫК ===== */
-function showAbout(){ $('aboutModal').style.display='flex'; Haptic.light(); }
-function hideAbout(){ $('aboutModal').style.display='none'; }
+function showAbout(){ const m = $('aboutModal'); if(m) m.style.display='flex'; Haptic.light(); }
+function hideAbout(){ const m = $('aboutModal'); if(m) m.style.display='none'; }
 const themeSelect = $('themeSelect');
-function setTheme(theme) { document.body.dataset.theme = theme; themeSelect.value = theme; try { localStorage.setItem('flade-theme-v200',theme); } catch(e){} }
+function setTheme(theme) { document.body.dataset.theme = theme; if(themeSelect) themeSelect.value = theme; try { localStorage.setItem('flade-theme-v200',theme); } catch(e){} }
 try { const s = localStorage.getItem('flade-theme-v200'); if (s && ['newyear','dark','light','purple','ocean','cyberpunk','retro','forest'].includes(s)) setTheme(s); } catch(e){}
-themeSelect.addEventListener('change', () => { setTheme(themeSelect.value); Haptic.light(); });
+if (themeSelect) themeSelect.addEventListener('change', () => { setTheme(themeSelect.value); Haptic.light(); });
 
 function initVolume() {
     const vr = $('volumeRange'); const vv = $('volumeValue');
@@ -681,59 +715,7 @@ initVolume();
 const langSelect = $('langSelect');
 if (langSelect) { langSelect.value = currentLang; langSelect.addEventListener('change', () => { currentLang = langSelect.value; try { localStorage.setItem('flade-lang', currentLang); } catch(e){} applyLanguage(); Haptic.light(); }); }
 
-/* ===== I18N ===== */
-const I18N = {
-    ru: {
-        heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Играй.', heroTitle2:'Побеждай.', heroSub:'Выбери категорию и начни играть.',
-        catArcade:'Аркады', catPuzzle:'Головоломки', catClassic:'Классика', catCards:'Карточные',
-        gamesCount:n=>`${n} ${n===1?'игра':(n<5?'игры':'игр')}`,
-        play:'Играть', back:'← Назад', backToCategories:'← Категории', newGame:'Новая игра', restart:'Начать заново', score:'Счёт', record:'Рекорд',
-        pause:'Пауза', resume:'Продолжить', gameOver:'Игра окончена', profile:'Профиль игрока', save:'Сохранить', nickname:'Новый никнейм', volume:'Громкость',
-        copyBtn:'📋 Скопировать профиль', pasteBtn:'📥 Вставить из буфера', resetBtn:'🗑️ Сбросить профиль', resetDone:'Профиль сброшен',
-        copyDone:'Профиль скопирован', copyErr:'Не удалось скопировать', importDone:'Профиль загружен', importErr:'Не удалось прочитать JSON',
-        pasteEmpty:'Буфер пуст', pasteManual:'Вставь JSON в поле ниже', gamesPlayed:'Запусков игр', recordsCount:'Личных рекордов',
-        myRecords:'Мои рекорды', noRecords:'Пока нет рекордов.', moves:'ходов', wins:'побед', aboutTitle:'About Flade Games', close:'Закрыть', newRecord:'Новый рекорд!',
-        fold:'Фолд', call:'Колл', raise:'Рейз', check:'Чек', allin:'Олл-ин', pot:'Банк', hand:'Комбинация', trump:'Козырь', deck:'Колода', take:'Взять', done:'Бито',
-        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг',breakout:'Arkanoid',poker:'Покер',durak:'Дурак',koz:'Козёл'}
-    },
-    en: {
-        heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Play.', heroTitle2:'Win.', heroSub:'Pick a category and start playing.',
-        catArcade:'Arcade', catPuzzle:'Puzzles', catClassic:'Classic', catCards:'Cards',
-        gamesCount:n=>`${n} ${n===1?'game':'games'}`,
-        play:'Play', back:'← Back', backToCategories:'← Categories', newGame:'New game', restart:'Restart', score:'Score', record:'Best',
-        pause:'Pause', resume:'Resume', gameOver:'Game over', profile:'Player profile', save:'Save', nickname:'New nickname', volume:'Volume',
-        copyBtn:'📋 Copy profile', pasteBtn:'📥 Paste', resetBtn:'🗑️ Reset profile', resetDone:'Profile reset',
-        copyDone:'Profile copied', copyErr:'Copy failed', importDone:'Profile loaded', importErr:'Could not parse JSON',
-        pasteEmpty:'Clipboard is empty', pasteManual:'Paste JSON below', gamesPlayed:'Games launched', recordsCount:'Records',
-        myRecords:'My records', noRecords:'No records yet.', moves:'moves', wins:'wins', aboutTitle:'About Flade Games', close:'Close', newRecord:'New record!',
-        fold:'Fold', call:'Call', raise:'Raise', check:'Check', allin:'All-in', pot:'Pot', hand:'Hand', trump:'Trump', deck:'Deck', take:'Take', done:'Done',
-        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Tic-tac-toe',pong:'Pong',breakout:'Arkanoid',poker:'Poker',durak:'Durak',koz:'Kozel'}
-    }
-};
-let currentLang = 'ru';
-try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru') currentLang = l; } catch(e){}
-const t = k => I18N[currentLang][k];
-
-function applyLanguage() {
-    const hero = document.querySelector('.hero');
-    if (hero) {
-        const e = hero.querySelector('.eyebrow'); if (e) e.textContent = t('heroEyebrow');
-        const h = hero.querySelector('h1'); if (h) h.innerHTML = `${t('heroTitle1')} <span>${t('heroTitle2')}</span>`;
-        const p = hero.querySelector('p'); if (p) p.textContent = t('heroSub');
-    }
-    document.querySelectorAll('.category-card').forEach(card => {
-        const key = card.dataset.cat; const cat = CATEGORIES[key];
-        const tEl = card.querySelector('.category-title'); const sEl = card.querySelector('.category-sub');
-        if (tEl) tEl.textContent = t(cat.titleKey);
-        if (sEl) sEl.textContent = t('gamesCount')(cat.games.length);
-    });
-    const backToCatBtn = document.querySelector('#categoryScreen .category-header .btn');
-    if (backToCatBtn) backToCatBtn.textContent = t('backToCategories');
-    if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') openCategory(lastOpenedCategory);
-    if ($('profileModal').style.display === 'flex') renderProfile();
-}
-
-/* ===== КАТЕГОРИИ И НАВИГАЦИЯ (С ПЕРЕХОДАМИ) ===== */
+/* ===== КАТЕГОРИИ И НАВИГАЦИЯ ===== */
 const CATEGORIES = {
     arcade: { icon:'🕹️', titleKey:'catArcade', games: [
         {id:'snake',  emoji:'🐍', name:'Neon Snake',  descRu:'Классическая змейка в неоновом стиле.', descEn:'Classic neon snake.'},
@@ -785,8 +767,9 @@ function switchScreen(hideId, showId) {
 function openCategory(key) {
     const cat = CATEGORIES[key]; if (!cat) return;
     lastOpenedCategory = key;
-    $('categoryTitle').textContent = `${cat.icon} ${t(cat.titleKey)}`;
-    const grid = $('categoryGames'); grid.innerHTML = '';
+    const titleEl = $('categoryTitle'); if(titleEl) titleEl.textContent = `${cat.icon} ${t(cat.titleKey)}`;
+    const grid = $('categoryGames'); if(!grid) return;
+    grid.innerHTML = '';
     grid.classList.remove('animate-in'); void grid.offsetWidth; grid.classList.add('animate-in');
     cat.games.forEach((g, idx) => {
         const card = document.createElement('article');
@@ -822,8 +805,29 @@ function openGame(id, categoryKey) {
 }
 function back() { stopCurrentGame(); activeGame = null; if (activeGameCategory) openCategory(activeGameCategory); else backToCategories(); window.scrollTo({top:0,behavior:'smooth'}); }
 
+function applyLanguage() {
+    const hero = document.querySelector('.hero');
+    if (hero) {
+        const e = hero.querySelector('.eyebrow'); if (e) e.textContent = t('heroEyebrow');
+        const h = hero.querySelector('h1'); if (h) h.innerHTML = `${t('heroTitle1')} <span>${t('heroTitle2')}</span>`;
+        const p = hero.querySelector('p'); if (p) p.textContent = t('heroSub');
+    }
+    document.querySelectorAll('.category-card').forEach(card => {
+        const key = card.dataset.cat; const cat = CATEGORIES[key];
+        if (!cat) return;
+        const tEl = card.querySelector('.category-title'); const sEl = card.querySelector('.category-sub');
+        if (tEl) tEl.textContent = t(cat.titleKey);
+        if (sEl) sEl.textContent = t('gamesCount')(cat.games.length);
+    });
+    const backToCatBtn = document.querySelector('#categoryScreen .category-header .btn');
+    if (backToCatBtn) backToCatBtn.textContent = t('backToCategories');
+    if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') openCategory(lastOpenedCategory);
+    if ($('profileModal').style.display === 'flex') renderProfile();
+}
+
 /* ===== СВАЙПЫ ===== */
 function addSwipe(el, callback) {
+    if (!el) return;
     let touchStartX = 0, touchStartY = 0;
     el.addEventListener('touchstart', e => {
         touchStartX = e.changedTouches[0].screenX;
@@ -833,7 +837,7 @@ function addSwipe(el, callback) {
         const dx = e.changedTouches[0].screenX - touchStartX;
         const dy = e.changedTouches[0].screenY - touchStartY;
         const absX = Math.abs(dx), absY = Math.abs(dy);
-        if (Math.max(absX, absY) < 30) return; // слишком короткий свайп
+        if (Math.max(absX, absY) < 30) return;
         if (absX > absY) callback(dx > 0 ? 'right' : 'left');
         else callback(dy > 0 ? 'down' : 'up');
     }, {passive: true});
@@ -851,7 +855,13 @@ function cardHTML(card, small=false, hidden=false) {
     const cls = SUIT_COLORS[card.s]==='red' ? 'red' : '';
     return `<div class="playing-card ${small?'small':''} ${cls}"><span class="rank">${card.r}</span><span class="suit">${card.s}</span></div>`;
 }
-</script>
+
+/* ===== ИНИЦИАЛИЗАЦИЯ ===== */
+updateProfileButton();
+applyLanguage();
+initVolume();
+checkStreak();
+    </script>
 <script>
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
 
