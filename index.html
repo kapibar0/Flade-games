@@ -8,16 +8,28 @@
 <title>Flade Games v3.5.0</title>
 <style>
 :root{color-scheme:dark;--bg:#071321;--panel:rgba(15,35,54,.88);--card:rgba(20,45,67,.82);--text:#edf6ff;--muted:#9db2c5;--line:rgba(255,255,255,.12);--accent:#55d6c2;--accent2:#5da9ff;--shadow:0 15px 40px rgba(0,0,0,.25)}
-body[data-theme="dark"]{--bg:#101018;--panel:rgba(30,30,42,.92);--card:rgba(35,35,49,.9);--text:#f2f2f7;--muted:#a4a4b5;--line:rgba(255,255,255,.1);--accent:#a78bfa;--accent2:#60a5fa}
-body[data-theme="light"]{color-scheme:light;--bg:#edf2f8;--panel:rgba(255,255,255,.94);--card:rgba(255,255,255,.9);--text:#182333;--muted:#65758a;--line:rgba(20,40,60,.13);--accent:#168b9a;--accent2:#3978d6;--shadow:0 15px 40px rgba(30,50,80,.1)}
-body[data-theme="purple"]{--bg:#170f29;--panel:rgba(39,25,62,.92);--card:rgba(48,31,76,.88);--text:#f6efff;--muted:#c1afd9;--line:rgba(255,255,255,.12);--accent:#d49aff;--accent2:#9b8cff}
-body[data-theme="ocean"]{--bg:#061b29;--panel:rgba(8,43,59,.92);--card:rgba(10,55,72,.88);--text:#e7fbff;--muted:#9cc9d4;--line:rgba(255,255,255,.12);--accent:#43d9d0;--accent2:#389cff}
-body[data-theme="cyberpunk"]{--bg:#0a0014;--panel:rgba(20,0,40,.92);--card:rgba(30,5,55,.9);--text:#f0e6ff;--muted:#b8a3d9;--line:rgba(255,0,255,.25);--accent:#ff00ff;--accent2:#00ffff}
-body[data-theme="retro"]{--bg:#1a1a2e;--panel:rgba(22,33,62,.92);--card:rgba(22,33,62,.9);--text:#e8f0ff;--muted:#9db2c5;--line:rgba(255,255,255,.15);--accent:#f4d35e;--accent2:#ee964b}
-body[data-theme="forest"]{--bg:#0d1f17;--panel:rgba(20,40,30,.92);--card:rgba(25,50,35,.9);--text:#e7f5ec;--muted:#9cc9b0;--line:rgba(255,255,255,.12);--accent:#70d68a;--accent2:#5da9ff}
+body[data-theme="dark"]{--bg:#101018;--panel:rgba(30,30,42,.92);--card:rgba(35,35,49,.9);--text:#f2f2f7;--muted:#a4a4b5;--line:rgba(255,255,255,.1);--accent:#a78bfa;--accent2:#60a5fa;background:radial-gradient(circle at 50% 0%,rgba(167,139,250,.1),transparent 60%),#101018}
+body[data-theme="light"]{color-scheme:light;--bg:#edf2f8;--panel:rgba(255,255,255,.94);--card:rgba(255,255,255,.9);--text:#182333;--muted:#65758a;--line:rgba(20,40,60,.13);--accent:#168b9a;--accent2:#3978d6;--shadow:0 15px 40px rgba(30,50,80,.1);background:radial-gradient(circle at 50% -20%,#ffffff 0%,transparent 70%),#edf2f8}
+body[data-theme="purple"]{--bg:#170f29;--panel:rgba(39,25,62,.92);--card:rgba(48,31,76,.88);--text:#f6efff;--muted:#c1afd9;--line:rgba(255,255,255,.12);--accent:#d49aff;--accent2:#9b8cff;background:radial-gradient(circle at 10% 20%,rgba(212,154,255,.15),transparent 50%),radial-gradient(circle at 90% 80%,rgba(155,140,255,.15),transparent 50%),#170f29}
+body[data-theme="ocean"]{--bg:#061b29;--panel:rgba(8,43,59,.92);--card:rgba(10,55,72,.88);--text:#e7fbff;--muted:#9cc9d4;--line:rgba(255,255,255,.12);--accent:#43d9d0;--accent2:#389cff;background:radial-gradient(circle at 20% 80%,rgba(56,156,255,.15),transparent 60%),radial-gradient(circle at 80% 20%,rgba(67,217,208,.15),transparent 60%),#061b29}
+body[data-theme="cyberpunk"]{--bg:#0a0014;--panel:rgba(20,0,40,.92);--card:rgba(30,5,55,.9);--text:#f0e6ff;--muted:#b8a3d9;--line:rgba(255,0,255,.25);--accent:#ff00ff;--accent2:#00ffff;background:radial-gradient(circle at 0% 0%,rgba(255,0,255,.15),transparent 50%),radial-gradient(circle at 100% 100%,rgba(0,255,255,.15),transparent 50%),#0a0014}
+body[data-theme="retro"]{--bg:#1a1a2e;--panel:rgba(22,33,62,.92);--card:rgba(22,33,62,.9);--text:#e8f0ff;--muted:#9db2c5;--line:rgba(255,255,255,.15);--accent:#f4d35e;--accent2:#ee964b;background:radial-gradient(circle at 50% 0%,rgba(244,211,94,.1),transparent 60%),#1a1a2e}
+body[data-theme="forest"]{--bg:#0d1f17;--panel:rgba(20,40,30,.92);--card:rgba(25,50,35,.9);--text:#e7f5ec;--muted:#9cc9b0;--line:rgba(255,255,255,.12);--accent:#70d68a;--accent2:#5da9ff;background:radial-gradient(circle at 50% 0%,rgba(112,214,138,.1),transparent 60%),#0d1f17}
 body[data-theme="newyear"]{background:radial-gradient(ellipse at 50% -20%,#17486a 0%,transparent 65%),linear-gradient(145deg,#071321,#0b2031 55%,#102b3c)}
+
+/* ===== ПАТТЕРНЫ ТЕМ ===== */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.12;background-size:80px 80px}
+body[data-theme="newyear"]::before{background-image:radial-gradient(circle,#fff 1px,transparent 1px);background-size:50px 50px;opacity:.15}
+body[data-theme="forest"]::before{background-image:radial-gradient(circle,#70d68a 1.5px,transparent 1.5px);background-size:40px 40px;opacity:.15}
+body[data-theme="cyberpunk"]::before{background-image:linear-gradient(90deg,rgba(255,0,255,.3) 1px,transparent 1px),linear-gradient(rgba(0,255,255,.3) 1px,transparent 1px);background-size:60px 60px;opacity:.2}
+body[data-theme="ocean"]::before{background-image:radial-gradient(circle,#43d9d0 2px,transparent 2px);background-size:50px 50px;opacity:.15}
+body[data-theme="retro"]::before{background-image:repeating-linear-gradient(45deg,#f4d35e 0 2px,transparent 2px 10px);background-size:100% 100%;opacity:.08}
+body[data-theme="purple"]::before{background-image:radial-gradient(circle,#d49aff 1px,transparent 1px);background-size:50px 50px;opacity:.15}
+body[data-theme="dark"]::before{background-image:radial-gradient(circle,#a78bfa 1px,transparent 1px);background-size:50px 50px;opacity:.1}
+body[data-theme="light"]::before{display:none}
+
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;transition:background .25s,color .25s;overflow-x:hidden}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Arial,Helvetica,sans-serif;transition:background .25s,color .25s;overflow-x:hidden}
 button,select,input,textarea{font:inherit}
 button{-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden;transform:translateZ(0)}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
