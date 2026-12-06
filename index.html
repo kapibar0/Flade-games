@@ -709,6 +709,17 @@ function openAvatarPicker() {
         normalizeProfile();
         highlightAvatarChoice();
         
+        // ПРИНУДИТЕЛЬНО СКРЫВАЕМ НГ-НАГРАДЫ (даже если флаг true)
+        const frame11 = $('frame11');
+        const titleLegenda = $('titleLegenda');
+        if (frame11) frame11.style.display = 'none';
+        if (titleLegenda) titleLegenda.style.display = 'none';
+
+        const m = $('avatarModal'); if (m) m.style.display = 'flex';
+        Haptic.light();
+    } catch(e) { console.error('openAvatarPicker error:', e); }
+}
+        
         const frame11 = $('frame11');
         const titleLegenda = $('titleLegenda');
         if (profile.gotNY2027) {
