@@ -16,6 +16,8 @@ body[data-theme="cyberpunk"]{--bg:#0a0014;--panel:rgba(20,0,40,.92);--card:rgba(
 body[data-theme="retro"]{--bg:#1a1a2e;--panel:rgba(22,33,62,.92);--card:rgba(22,33,62,.9);--text:#e8f0ff;--muted:#9db2c5;--line:rgba(255,255,255,.15);--accent:#f4d35e;--accent2:#ee964b;background:radial-gradient(circle at 50% 0%,rgba(244,211,94,.1),transparent 60%),#1a1a2e}
 body[data-theme="forest"]{--bg:#0d1f17;--panel:rgba(20,40,30,.92);--card:rgba(25,50,35,.9);--text:#e7f5ec;--muted:#9cc9b0;--line:rgba(255,255,255,.12);--accent:#70d68a;--accent2:#5da9ff;background:radial-gradient(circle at 50% 0%,rgba(112,214,138,.1),transparent 60%),#0d1f17}
 body[data-theme="newyear"]{background:radial-gradient(ellipse at 50% -20%,#17486a 0%,transparent 65%),linear-gradient(145deg,#071321,#0b2031 55%,#102b3c)}
+
+/* ===== ПАТТЕРНЫ ТЕМ ===== */
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.15;background-repeat:repeat}
 body[data-theme="newyear"]::before{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M50 10 L50 90 M10 50 L90 50 M22 22 L78 78 M22 78 L78 22" stroke="%23ffffff" stroke-width="2" stroke-linecap="round"/></svg>');background-size:80px 80px;opacity:.08}
 body[data-theme="forest"]::before{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M50 10 L30 40 L40 40 L20 70 L80 70 L60 40 L70 40 Z" fill="%2370d68a"/></svg>');background-size:60px 60px;opacity:.1}
@@ -66,6 +68,18 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .hero h1{font-size:clamp(38px,8vw,68px);margin:0;letter-spacing:-2px;font-weight:900}
 .hero h1 span{color:var(--accent)}
 .hero p{color:var(--muted);font-size:16px;margin:15px 0 0}
+
+/* Новогодний стрик */
+.ny-streak {
+    text-align: center; margin: 30px auto 0; padding: 14px 20px; max-width: 500px;
+    background: linear-gradient(135deg, rgba(85,214,194,.1), rgba(93,169,255,.1));
+    border: 1px solid rgba(85,214,194,.35); border-radius: 16px; backdrop-filter: blur(10px);
+}
+.ny-streak-emoji { font-size: 22px; margin-right: 8px; display: inline-block; animation: nySpin 4s linear infinite; }
+@keyframes nySpin { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+.ny-streak-text { color: var(--muted); font-size: 14px; font-weight: 600; }
+.ny-streak-text b { color: var(--accent); font-size: 18px; font-weight: 900; margin: 0 4px; }
+
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
 .game-card{transition:transform .2s,border-color .2s}
 .game-card:hover{transform:translateY(-4px);border-color:var(--accent)}
@@ -253,26 +267,40 @@ input:checked + .slider:before{transform:translateX(20px)}
     transform: scale(1.15);
 }
 
+/* Тост */
+.toast {
+    position: fixed; top: 20px; left: 50%; z-index: 50; display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, rgba(85,214,194,.95), rgba(93,169,255,.95));
+    color: #071321; padding: 12px 16px; border-radius: 14px; font-weight: 800; font-size: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.4); transform: translate(-50%, -200%);
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1); pointer-events: none;
+    max-width: 90vw; width: max-content; text-align: center;
+}
+.toast.show { transform: translate(-50%, 0); }
+.toast .toast-emoji { font-size: 22px; flex-shrink: 0; }
+.toast .toast-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
+.toast .toast-text small { font-weight: 600; font-size: 11px; opacity: .8; }
+
 @media(max-width:600px){
-.games-grid{grid-template-columns:1fr}
-.hero{padding:42px 8px 30px}
-.hero p{font-size:14px}
-.gamehead h2{font-size:19px}
-.card{padding:19px}
-.profile-stats{grid-template-columns:1fr 1fr}
-.categories-grid{grid-template-columns:repeat(2,1fr);gap:12px}
-.playing-card{width:32px;height:44px;font-size:11px}
-.playing-card .rank,.playing-card .suit{font-size:12px}
-.seat{min-width:100px}
-.toast{top:10px;max-width:95vw;padding:10px 12px;font-size:13px}
+    .games-grid{grid-template-columns:1fr}
+    .hero{padding:42px 8px 30px}
+    .hero p{font-size:14px}
+    .gamehead h2{font-size:19px}
+    .card{padding:19px}
+    .profile-stats{grid-template-columns:1fr 1fr}
+    .categories-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+    .playing-card{width:32px;height:44px;font-size:11px}
+    .playing-card .rank,.playing-card .suit{font-size:12px}
+    .seat{min-width:100px}
+    .toast{top:10px;max-width:95vw;padding:10px 12px;font-size:13px}
 }
 @media(max-width:380px){
-.memory-board{gap:6px}
-.memory-card{border-radius:10px}
-.memory-board.level-8{gap:3px}
-.category-emoji{font-size:36px}
-.category-title{font-size:15px}
-.playing-card{width:28px;height:38px;font-size:10px}
+    .memory-board{gap:6px}
+    .memory-card{border-radius:10px}
+    .memory-board.level-8{gap:3px}
+    .category-emoji{font-size:36px}
+    .category-title{font-size:15px}
+    .playing-card{width:28px;height:38px;font-size:10px}
 }
 </style>
 </head>
@@ -316,6 +344,8 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
     </header>
     <section class="hero" id="hero">
+        <div id="nyCountdown" class="ny-countdown">
+        </div>
         <div class="eyebrow">YOUR MINI ARCADE</div>
         <h1>Играй. <span>Побеждай.</span></h1>
         <p>Выбери категорию и начни играть.</p>
@@ -344,6 +374,10 @@ input:checked + .slider:before{transform:translateX(20px)}
                     <div class="category-sub">3 игры</div>
                 </button>
             </div>
+            <div id="nyStreak" class="ny-streak">
+                <span class="ny-streak-emoji">🎄</span>
+                <span class="ny-streak-text">Твой новогодний стрик: <b id="nyStreakValue">0</b> дней подряд</span>
+            </div>
         </div>
         <div id="categoryScreen" class="screen" style="display:none">
             <div class="category-header">
@@ -354,19 +388,19 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
         <div id="gamePanel" class="card screen"></div>
     </main>
-    <div class="footer">FLADE GAMES © 2026 · v3.6.0 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v3.6.2 · Разработано: Kap Team</div>
 </div>
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
         <h2>About Flade Games</h2>
-        <p>Flade Games — небольшая коллекция мини-игр, созданная Kap Team.</p>
+        <p>Flade Games — коллекция мини-игр, созданная Kap Team.</p>
         <p><b>Игры:</b></p>
         <ul>
             <li>Neon Snake</li><li>2048</li><li>Memory Match</li><li>Orbit Dodge</li><li>Flappy Bird</li>
             <li>Tetris</li><li>Doodle Jump</li><li>Крестики-нолики</li><li>Пинг понг</li><li>Arkanoid</li><li>Пятнашки</li>
             <li>Покер (Холдем)</li><li>Дурак</li><li>Козёл</li>
         </ul>
-        <p><b>Version:</b> 3.6.0</p>
+        <p><b>Version:</b> 3.6.2</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
@@ -763,7 +797,12 @@ function saveNickname() {
     saveProfile(); renderProfile(); Haptic.light();
 }
 function toggleAI(checked) { profile.settings.smartAI = checked; saveProfile(); Haptic.light(); }
-function registerGameLaunch(){ profile.gamesPlayed++; checkStreak(); saveProfile(); }
+function registerGameLaunch(){ 
+    profile.gamesPlayed++; 
+    checkStreak(); 
+    saveProfile(); 
+    updateNyStreak();
+}
 
 function updateRecord(game, value) {
     const score = Math.floor(Number(value) || 0);
@@ -797,7 +836,7 @@ function showToast(title, subtitle, emoji='🏆') {
 }
 
 function copyProfile() {
-    const data = { version:'3.5.0', exportedAt:new Date().toISOString(), profile };
+    const data = { version:'3.6.2', exportedAt:new Date().toISOString(), profile };
     const text = JSON.stringify(data, null, 2);
     const done = () => showToast(t('copyDone'), '', '📋');
     const fail = () => showToast(t('copyErr'), '', '⚠️');
@@ -944,7 +983,6 @@ function openCategory(key) {
 
 function backToCategories() { stopCurrentGame(); activeGame = null; const cur = ['categoryScreen','gamePanel'].find(id=>$(id).style.display!=='none'); switchScreen(cur||'categoryScreen','categoriesScreen'); window.scrollTo({top:0,behavior:'smooth'}); Haptic.light(); }
 function stopCurrentGame() { if (typeof cleanupGame === 'function') cleanupGame(); cleanupGame = null; }
-
 function openGame(id, categoryKey) {
     stopCurrentGame(); activeGame = id;
     activeGameCategory = categoryKey || null;
@@ -1006,6 +1044,19 @@ function cardHTML(card, small=false, hidden=false) {
     if (hidden) return `<div class="playing-card hidden ${small?'small':''}"></div>`;
     const cls = SUIT_COLORS[card.s]==='red' ? 'red' : '';
     return `<div class="playing-card ${small?'small':''} ${cls}"><span class="rank">${card.r}</span><span class="suit">${card.s}</span></div>`;
+}
+
+/* ===== НОВОГОДНИЙ СТРИК ===== */
+
+function updateNyStreak() {
+    const el = $('nyStreakValue'); if (!el) return;
+    normalizeProfile();
+    const now = new Date();
+    if (now.getMonth() === 11) {
+        el.textContent = profile.streak.count;
+    } else {
+        el.textContent = 0;
+    }
 }
 
 updateProfileButton();
