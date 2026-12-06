@@ -237,6 +237,24 @@ input:checked + .slider:before{transform:translateX(20px)}
 .avatar-frame-9{border:3px solid #fff;box-shadow:0 0 0 2px #071321,0 0 12px rgba(255,255,255,.6)}
 .avatar-frame-10{border:3px solid #ffdb70;background:linear-gradient(#071321,#071321) padding-box,repeating-linear-gradient(45deg,#ffdb70,#ffdb70 5px,#ff647c 5px,#ff647c 10px) border-box}
 .avatar-frame-11{border:3px solid #ffdb70;box-shadow:0 0 15px #ffdb70, inset 0 0 10px #ffdb70;background:linear-gradient(135deg, #071321 40%, #1a1505 100%);color:#ffdb70!important;font-weight:900;letter-spacing:-1px}
+
+/* ===== ФОН АВАТАРКИ ===== */
+.profile-avatar{background:var(--avatar-bg,linear-gradient(135deg,var(--accent),var(--accent2)))}
+.avatar-bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:10px;margin:12px 0 22px}
+.avatar-bg-choice{width:100%;aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:transparent;cursor:pointer;padding:0;position:relative;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s}
+.avatar-bg-choice:hover{transform:scale(1.05)}
+.avatar-bg-choice.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 0 14px rgba(85,214,194,.6);transform:scale(1.06)}
+.avatar-bg-choice span{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.avatar-bg-choice.auto span{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071321;text-shadow:none}
+.bg-grad-1{background:linear-gradient(135deg,#55d6c2,#5da9ff)}
+.bg-grad-2{background:linear-gradient(135deg,#a78bfa,#ff647c)}
+.bg-grad-3{background:linear-gradient(135deg,#f4d35e,#ee964b)}
+.bg-grad-4{background:linear-gradient(135deg,#70d68a,#43d9d0)}
+.bg-grad-5{background:linear-gradient(135deg,#1a2d44,#2b4b6f)}
+.bg-pat-1{background:radial-gradient(circle,#ffffff33 2px,transparent 2px) 0 0/12px 12px,linear-gradient(135deg,#071321,#1a2d44)}
+.bg-pat-2{background:repeating-linear-gradient(45deg,#55d6c2,#55d6c2 6px,#5da9ff 6px,#5da9ff 12px)}
+.bg-pat-3{background:radial-gradient(circle at 30% 30%,#a78bfa55,transparent 60%),radial-gradient(circle at 70% 70%,#ff647c55,transparent 60%),#071321}
+
 .avatar-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:15px 0 25px 0}
 .avatar-frame-preview{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--panel);margin:auto;transition:transform .15s,box-shadow .15s}
 .avatar-choice.selected, .avatar-frame-preview.selected {border: 2px solid var(--accent) !important;box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(85,214,194,.6) !important;transform: scale(1.08);}
@@ -273,7 +291,7 @@ input:checked + .slider:before{transform:translateX(20px)}
 .share-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:17px;padding:0;transition:background .2s,border-color .2s}
 .share-btn:hover{background:rgba(255,255,255,.08);border-color:var(--accent);color:var(--accent)}
 .share-btn.hidden{display:none}
-@media(max-width:600px){.games-grid{grid-template-columns:1fr}.hero{padding:42px 8px 30px}.hero p{font-size:14px}.gamehead h2{font-size:19px}.card{padding:19px}.profile-stats{grid-template-columns:1fr 1fr}.categories-grid{grid-template-columns:repeat(2,1fr);gap:12px}.playing-card{width:32px;height:44px;font-size:11px}.playing-card .rank,.playing-card .suit{font-size:12px}.seat{min-width:100px}.toast{top:10px;max-width:95vw;padding:10px 12px;font-size:13px}.share-btn{width:34px;height:34px;font-size:15px}}
+@media(max-width:600px){.games-grid{grid-template-columns:1fr}.hero{padding:42px 8px 30px}.hero p{font-size:14px}.gamehead h2{font-size:19px}.card{padding:19px}.profile-stats{grid-template-columns:1fr 1fr}.categories-grid{grid-template-columns:repeat(2,1fr);gap:12px}.playing-card{width:32px;height:44px;font-size:11px}.playing-card .rank,.playing-card .suit{font-size:12px}.seat{min-width:100px}.toast{top:10px;max-width:95vw;padding:10px 12px;font-size:13px}.share-btn{width:34px;height:34px;font-size:15px}.avatar-bg-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:380px){.memory-board{gap:6px}.memory-card{border-radius:10px}.memory-board.level-8{gap:3px}.category-emoji{font-size:36px}.category-title{font-size:15px}.playing-card{width:28px;height:38px;font-size:10px}}
 </style>
 </head>
@@ -488,6 +506,20 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-10" data-frame="10"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(10)">Полоса</button></div>
             <div id="frame11" style="text-align:center; display: none;"><div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(11)">НГ</button></div>
         </div>
+
+        <h3 style="margin-top:20px">Фон аватарки</h3>
+        <div class="avatar-bg-grid" id="avatarBgGrid">
+            <button class="avatar-bg-choice auto" data-bg="auto" onclick="setAvatarBg('auto')" title="Авто"><span>А</span></button>
+            <button class="avatar-bg-choice bg-grad-1" data-bg="grad-1" onclick="setAvatarBg('grad-1')" title="Бирюза→Голубой"></button>
+            <button class="avatar-bg-choice bg-grad-2" data-bg="grad-2" onclick="setAvatarBg('grad-2')" title="Фиолет→Роза"></button>
+            <button class="avatar-bg-choice bg-grad-3" data-bg="grad-3" onclick="setAvatarBg('grad-3')" title="Золото→Оранж"></button>
+            <button class="avatar-bg-choice bg-grad-4" data-bg="grad-4" onclick="setAvatarBg('grad-4')" title="Зелёный→Бирюза"></button>
+            <button class="avatar-bg-choice bg-grad-5" data-bg="grad-5" onclick="setAvatarBg('grad-5')" title="Тёмно-синий"></button>
+            <button class="avatar-bg-choice bg-pat-1" data-bg="pat-1" onclick="setAvatarBg('pat-1')" title="Точки"></button>
+            <button class="avatar-bg-choice bg-pat-2" data-bg="pat-2" onclick="setAvatarBg('pat-2')" title="Полосы"></button>
+            <button class="avatar-bg-choice bg-pat-3" data-bg="pat-3" onclick="setAvatarBg('pat-3')" title="Неон-пятна"></button>
+        </div>
+
         <h3 style="margin-top:20px">Титул</h3>
         <div class="avatar-pick-grid" id="titleGrid" style="grid-template-columns: repeat(2, 1fr);">
             <div style="text-align:center"><button class="btn secondary" style="height: 40px; font-size: 12px; width: 100%;" onclick="setTitle('')">Без титула</button></div>
@@ -499,7 +531,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
     </div>
 </div>
-    <script>
+<script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
@@ -572,7 +604,7 @@ try {
 } catch(e){}
 
 document.addEventListener('pointerdown', function(e) {
-    const target = e.target.closest('.btn, .control-btn, .icon-btn, .category-card, .memory-card, .ttt-cell, .profile-button, .share-btn');
+    const target = e.target.closest('.btn, .control-btn, .icon-btn, .category-card, .memory-card, .ttt-cell, .profile-button, .share-btn, .avatar-bg-choice');
     if (!target) return;
     const rect = target.getBoundingClientRect();
     const x = e.clientX - rect.left; const y = e.clientY - rect.top;
@@ -645,7 +677,7 @@ try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru'
 const t = k => I18N[currentLang][k] || k;
 
 const PROFILE_KEY = 'flade-profile-v350';
-const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI: false }, streak: { count: 0, lastDate: null }, avatar: '', frame: 0, title: '', gotNY2027: false, onboarded: false };
+const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI: false }, streak: { count: 0, lastDate: null }, avatar: '', frame: 0, title: '', avatarBg: 'auto', gotNY2027: false, onboarded: false };
 let profile = loadProfile();
 
 function loadProfile() {
@@ -660,6 +692,7 @@ function loadProfile() {
             avatar: typeof s.avatar === 'string' ? s.avatar : '',
             frame: Number.isFinite(s.frame) ? s.frame : 0,
             title: typeof s.title === 'string' ? s.title : '',
+            avatarBg: typeof s.avatarBg === 'string' ? s.avatarBg : 'auto',
             gotNY2027: !!s.gotNY2027,
             onboarded: !!s.onboarded
         };
@@ -677,6 +710,7 @@ function normalizeProfile() {
     if (typeof profile.avatar !== 'string') profile.avatar = '';
     if (!Number.isFinite(profile.frame)) profile.frame = 0;
     if (typeof profile.title !== 'string') profile.title = '';
+    if (typeof profile.avatarBg !== 'string' || !/^(auto|grad-[1-5]|pat-[1-3])$/.test(profile.avatarBg)) profile.avatarBg = 'auto';
     if (typeof profile.gotNY2027 !== 'boolean') profile.gotNY2027 = false;
     if (typeof profile.onboarded !== 'boolean') profile.onboarded = false;
 }
@@ -724,7 +758,8 @@ function openAvatarPicker() {
     try {
         normalizeProfile();
         highlightAvatarChoice();
-        
+        applyAvatarBg();
+
         const frame11 = $('frame11');
         const titleLegenda = $('titleLegenda');
         if (frame11) frame11.style.display = 'none';
@@ -739,14 +774,18 @@ function hideAvatarPicker() { const m = $('avatarModal'); if (m) m.style.display
 function highlightAvatarChoice() {
     document.querySelectorAll('.avatar-choice').forEach(el => el.classList.remove('selected'));
     document.querySelectorAll('.avatar-frame-preview').forEach(el => el.classList.remove('selected'));
-    
+
     if (profile.avatar) {
         const el = document.querySelector(`.avatar-choice[data-avatar="${profile.avatar}"]`);
         if (el) el.classList.add('selected');
     }
     const fr = document.querySelector(`.avatar-frame-preview[data-frame="${profile.frame || 0}"]`);
     if (fr) fr.classList.add('selected');
-    
+
+    document.querySelectorAll('.avatar-bg-choice').forEach(el => el.classList.remove('selected'));
+    const bgEl = document.querySelector(`.avatar-bg-choice[data-bg="${profile.avatarBg || 'auto'}"]`);
+    if (bgEl) bgEl.classList.add('selected');
+
     document.querySelectorAll('#titleGrid button').forEach(el => el.style.boxShadow = '');
     if (profile.title === 'legenda_ny') {
         const btn = document.querySelector(`#titleGrid button[onclick="setTitle('legenda_ny')"]`);
@@ -768,6 +807,7 @@ function setFrame(id) {
     profile.frame = id;
     highlightAvatarChoice();
     updateProfileAvatar();
+    if ((profile.avatarBg || 'auto') === 'auto') applyAvatarBg();
     Haptic.light();
 }
 function setTitle(titleId) {
@@ -775,6 +815,41 @@ function setTitle(titleId) {
     highlightAvatarChoice();
     Haptic.light();
 }
+
+function setAvatarBg(bg) {
+    profile.avatarBg = bg;
+    highlightAvatarChoice();
+    applyAvatarBg();
+    Haptic.light();
+}
+
+function applyAvatarBg() {
+    normalizeProfile();
+    const bg = profile.avatarBg || 'auto';
+    const value = (bg === 'auto') ? getAutoBgForFrame(profile.frame) : bgToCss(bg);
+    document.documentElement.style.setProperty('--avatar-bg', value);
+}
+
+function bgToCss(bg) {
+    const map = {
+        'grad-1':'linear-gradient(135deg,#55d6c2,#5da9ff)',
+        'grad-2':'linear-gradient(135deg,#a78bfa,#ff647c)',
+        'grad-3':'linear-gradient(135deg,#f4d35e,#ee964b)',
+        'grad-4':'linear-gradient(135deg,#70d68a,#43d9d0)',
+        'grad-5':'linear-gradient(135deg,#1a2d44,#2b4b6f)',
+        'pat-1':'radial-gradient(circle,#ffffff33 2px,transparent 2px) 0 0/12px 12px,linear-gradient(135deg,#071321,#1a2d44)',
+        'pat-2':'repeating-linear-gradient(45deg,#55d6c2,#55d6c2 6px,#5da9ff 6px,#5da9ff 12px)',
+        'pat-3':'radial-gradient(circle at 30% 30%,#a78bfa55,transparent 60%),radial-gradient(circle at 70% 70%,#ff647c55,transparent 60%),#071321'
+    };
+    return map[bg] || map['grad-1'];
+}
+
+function getAutoBgForFrame(frame) {
+    const f = Number.isFinite(frame) ? frame : 0;
+    if (f === 9 || f === 10 || f === 11 || f === 5) return 'linear-gradient(135deg,#071321,#1a2d44)';
+    return 'linear-gradient(135deg,var(--accent),var(--accent2))';
+}
+
 function saveAvatarChoice() {
     saveProfile();
     renderProfile();
@@ -793,7 +868,7 @@ function renderProfile() {
         normalizeProfile();
         if (!$('profileName')) return;
         $('profileName').textContent = profile.nickname;
-        
+
         const titleSub = $('profileSubtitle');
         if (titleSub) {
             if (profile.title === 'legenda_ny') {
@@ -808,15 +883,16 @@ function renderProfile() {
             av.textContent = profile.avatar || profile.nickname.trim().charAt(0).toUpperCase() || '?';
         }
         updateProfileAvatar();
-        
+        applyAvatarBg();
+
         if ($('nicknameInput')) $('nicknameInput').value = profile.nickname;
         if ($('gamesPlayed')) $('gamesPlayed').textContent = profile.gamesPlayed;
         if ($('streakValue')) $('streakValue').textContent = profile.streak.count;
         if ($('aiToggle')) $('aiToggle').checked = !!profile.settings.smartAI;
-        
+
         const entries = Object.entries(profile.records).filter(([,v]) => Number.isFinite(v));
         if ($('recordsCount')) $('recordsCount').textContent = entries.length;
-        
+
         const names = t('gameNames');
         const list = $('recordsList'); if (!list) return;
         list.innerHTML = '';
@@ -840,10 +916,10 @@ function saveNickname() {
     saveProfile(); renderProfile(); Haptic.light();
 }
 function toggleAI(checked) { profile.settings.smartAI = checked; saveProfile(); Haptic.light(); }
-function registerGameLaunch(){ 
-    profile.gamesPlayed++; 
-    checkStreak(); 
-    saveProfile(); 
+function registerGameLaunch(){
+    profile.gamesPlayed++;
+    checkStreak();
+    saveProfile();
 }
 
 function updateRecord(game, value) {
@@ -956,6 +1032,7 @@ function pasteProfile() {
             if (typeof src.avatar === 'string') profile.avatar = src.avatar;
             if (Number.isFinite(src.frame)) profile.frame = src.frame;
             if (typeof src.title === 'string') profile.title = src.title;
+            if (typeof src.avatarBg === 'string') profile.avatarBg = src.avatarBg;
             if (typeof src.gotNY2027 === 'boolean') profile.gotNY2027 = src.gotNY2027;
             if (typeof src.onboarded === 'boolean') profile.onboarded = src.onboarded;
             normalizeProfile();
@@ -973,7 +1050,7 @@ function resetProfile() {
     profile = JSON.parse(JSON.stringify(defaultProfile));
     try { Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-')) localStorage.removeItem(k); }); } catch(e){}
     volumeLevel = 1;
-    updateProfileButton(); renderProfile(); initVolume();
+    updateProfileButton(); renderProfile(); initVolume(); applyAvatarBg();
     showToast(t('resetDone'), '', '🗑️');
     Sound.click();
 }
@@ -1148,7 +1225,7 @@ function cardHTML(card, small=false, hidden=false) {
 
 /* ===== НОВОГОДНИЙ СТРИК ===== */
 function updateNyStreak() {
-    const el = $('nyStreakValue'); 
+    const el = $('nyStreakValue');
     if (!el) return;
     const container = $('nyStreak');
     if (container) container.style.display = 'block';
@@ -1244,7 +1321,7 @@ function onbTitleText(key) {
 function onbTextText(key) {
     const ru = {
         onb1Text:'Здесь твой ник, аватар, рамка и титул. Нажми — откроется кастомизация.',
-        onb2Text:'Меняй тему оформления: авто, тёмная, светлая и другие.',
+        onb2Text:'Меняй тему оформления: авто, новогодняя, тёмная, светлая и другие.',
         onb3Text:'Заходи каждый день — счётчик стрика растёт. Не пропускай!',
         onb4Text:'Выбирай категорию: аркады, головоломки, классика или карточные. Удачи!'
     };
@@ -1302,8 +1379,9 @@ applyLanguage();
 initVolume();
 checkStreak();
 updateNyStreak();
+applyAvatarBg();
 runLoadingScreen();
-        </script>
+        </script> 
 <script>
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
 
