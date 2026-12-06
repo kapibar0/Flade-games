@@ -1008,6 +1008,7 @@ function openCategory(key) {
     const currentVisible = ['categoriesScreen','gamePanel'].find(id => $(id).style.display !== 'none' && $(id).style.display !== '');
     switchScreen(currentVisible || 'categoriesScreen', 'categoryScreen');
     Sound.click(); H
+    </script>
   <script>  
 /* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
