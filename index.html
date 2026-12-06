@@ -1116,12 +1116,25 @@ function closeNyReward() {
     const modal = $('nyRewardModal');
     if (modal) modal.style.display = 'none';
 }
+        /*НОВОГОДНИЙ СТРИК*/
+        function updateNyStreak() {
+    const el = $('nyStreakValue'); 
+    if (!el) return;
+    
+    // Принудительно делаем блок видимым
+    const container = $('nyStreak');
+    if (container) container.style.display = 'block';
+
+    normalizeProfile();
+    el.textContent = profile.streak.count; // Показываем стрик всегда
+        }
 
 /* ===== ИНИЦИАЛИЗАЦИЯ ===== */
 updateProfileButton();
 applyLanguage();
 initVolume();
 checkStreak();
+updateNyStreak();
 checkNewYearReward();
             </script>
   <script>  
