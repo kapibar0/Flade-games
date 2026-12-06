@@ -466,7 +466,12 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-8" data-frame="8"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(8)">Точки</button></div>
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-9" data-frame="9"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(9)">Белый</button></div>
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-10" data-frame="10"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(10)">Полоса</button></div>
-            <div id="frame11" style="text-align:center; display: none;"><div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(11)">НГ</button></div>
+            
+            <!-- Скрытая НГ рамка -->
+            <div id="frame11" style="text-align:center; display: none;">
+                <div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div>
+                <button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(11)">НГ</button>
+            </div>
         </div>
 
         <h3 style="margin-top:20px">Титул</h3>
@@ -474,6 +479,8 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div style="text-align:center">
                 <button class="btn secondary" style="height: 40px; font-size: 12px; width: 100%;" onclick="setTitle('')">Без титула</button>
             </div>
+            
+            <!-- Скрытый НГ титул -->
             <div id="titleLegenda" style="text-align:center; display: none; width: 100%;">
                 <button class="btn secondary" style="height: 40px; font-size: 12px; color: #ffdb70; border-color: #ffdb70; width: 100%;" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button>
             </div>
@@ -701,6 +708,17 @@ function openAvatarPicker() {
     try {
         normalizeProfile();
         highlightAvatarChoice();
+        
+        const frame11 = $('frame11');
+        const titleLegenda = $('titleLegenda');
+        if (profile.gotNY2027) {
+            if (frame11) frame11.style.display = 'block';
+            if (titleLegenda) titleLegenda.style.display = 'block';
+        } else {
+            if (frame11) frame11.style.display = 'none';
+            if (titleLegenda) titleLegenda.style.display = 'none';
+        }
+
         const m = $('avatarModal'); if (m) m.style.display = 'flex';
         Haptic.light();
     } catch(e) { console.error('openAvatarPicker error:', e); }
@@ -710,7 +728,6 @@ function hideAvatarPicker() { const m = $('avatarModal'); if (m) m.style.display
 function highlightAvatarChoice() {
     document.querySelectorAll('.avatar-choice').forEach(el => el.classList.remove('selected'));
     document.querySelectorAll('.avatar-frame-preview').forEach(el => el.classList.remove('selected'));
-    // Note: for titles, we highlight via inline styles in the future or a specific class, but keep it simple for now.
     
     if (profile.avatar) {
         const el = document.querySelector(`.avatar-choice[data-avatar="${profile.avatar}"]`);
@@ -719,7 +736,6 @@ function highlightAvatarChoice() {
     const fr = document.querySelector(`.avatar-frame-preview[data-frame="${profile.frame || 0}"]`);
     if (fr) fr.classList.add('selected');
     
-    // Highlight title
     document.querySelectorAll('#titleGrid button').forEach(el => el.style.boxShadow = '');
     if (profile.title === 'legenda_ny') {
         const btn = document.querySelector(`#titleGrid button[onclick="setTitle('legenda_ny')"]`);
@@ -1063,61 +1079,8 @@ function cardHTML(card, small=false, hidden=false) {
     return `<div class="playing-card ${small?'small':''} ${cls}"><span class="rank">${card.r}</span><span class="suit">${card.s}</span></div>`;
 }
 
-/* ===== НОВОГОДНЯЯ НАГРАДА 1 ЯНВАРЯ ===== */
-function checkNewYearReward() {
-    normalizeProfile();
-    if (profile.gotNY2027) return; // Уже получил
-    
-    const now = new Date();
-    // Проверяем, что сегодня 1 января
-    if (now.getMonth() !== 0 || now.getDate() !== 1) return;
-
-    // Проверяем, когда был последний вход
-    const today = now.toISOString().slice(0, 10);
-    const yesterday = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
-    
-    // Если стрик сохранился (последний вход был вчера)
-    const streakSaved = (profile.streak.lastDate === yesterday);
-    // И был хотя бы один день стрика
-    const hasStreak = profile.streak.count > 0;
-
-    let rewardText = '';
-    
-    if (streakSaved && hasStreak) {
-        // Даем и титул, и рамку
-        profile.title = 'legenda_ny';
-        profile.frame = 11;
-        rewardText = 'Ты не прерывал стрик и получаешь титул <b>«Легенда Нового Года»</b> и эксклюзивную рамку <b>2027</b>!';
-    } else if (hasStreak) {
-        // Стрик прервался, даем только рамку
-        profile.frame = 11;
-        rewardText = 'Ты получаешь эксклюзивную рамку <b>2027</b> в честь Нового Года!';
-    } else {
-        // Если стрика вообще не было, можно ничего не давать
-        return; 
-    }
-
-    profile.gotNY2027 = true;
-    saveProfile();
-    renderProfile();
-
-    const modal = $('nyRewardModal');
-    const textEl = $('nyRewardText');
-    if (modal && textEl) {
-        textEl.innerHTML = rewardText;
-        modal.style.display = 'flex';
-        spawnConfetti(); // Большой салют
-        Sound.win();
-        Haptic.heavy();
-    }
-}
-
-function closeNyReward() {
-    const modal = $('nyRewardModal');
-    if (modal) modal.style.display = 'none';
-}
-        /*НОВОГОДНИЙ СТРИК*/
-        function updateNyStreak() {
+/* ===== НОВОГОДНИЙ СТРИК ===== */
+function updateNyStreak() {
     const el = $('nyStreakValue'); 
     if (!el) return;
     
@@ -1127,7 +1090,7 @@ function closeNyReward() {
 
     normalizeProfile();
     el.textContent = profile.streak.count; // Показываем стрик всегда
-        }
+}
 
 /* ===== ИНИЦИАЛИЗАЦИЯ ===== */
 updateProfileButton();
@@ -1135,8 +1098,7 @@ applyLanguage();
 initVolume();
 checkStreak();
 updateNyStreak();
-checkNewYearReward();
-            </script>
+                                     </script>
   <script>  
 /* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
