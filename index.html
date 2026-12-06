@@ -1068,7 +1068,7 @@ function checkNewYearReward() {
     normalizeProfile();
     if (profile.gotNY2027) return; // Уже получил
     
-    const now = new Date();
+    const now = new Date(2027,0,1);
     // Проверяем, что сегодня 1 января
     if (now.getMonth() !== 0 || now.getDate() !== 1) return;
 
