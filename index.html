@@ -69,17 +69,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .hero h1 span{color:var(--accent)}
 .hero p{color:var(--muted);font-size:16px;margin:15px 0 0}
 
-/* Новогодний стрик */
-.ny-streak {
-    text-align: center; margin: 30px auto 0; padding: 14px 20px; max-width: 500px;
-    background: linear-gradient(135deg, rgba(85,214,194,.1), rgba(93,169,255,.1));
-    border: 1px solid rgba(85,214,194,.35); border-radius: 16px; backdrop-filter: blur(10px);
-}
-.ny-streak-emoji { font-size: 22px; margin-right: 8px; display: inline-block; animation: nySpin 4s linear infinite; }
-@keyframes nySpin { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
-.ny-streak-text { color: var(--muted); font-size: 14px; font-weight: 600; }
-.ny-streak-text b { color: var(--accent); font-size: 18px; font-weight: 900; margin: 0 4px; }
-
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
 .game-card{transition:transform .2s,border-color .2s}
 .game-card:hover{transform:translateY(-4px);border-color:var(--accent)}
@@ -157,8 +146,8 @@ canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line
 .breakout-controls .control-btn{width:76px}
 .profile-top{display:flex;align-items:center;gap:16px;margin-bottom:20px}
 .profile-avatar{width:66px;height:66px;flex:0 0 66px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071321;font-size:32px;font-weight:900;overflow:hidden}
-.profile-name{font-size:23px;font-weight:900;overflow-wrap:anywhere}
-.profile-subtitle{color:var(--muted);font-size:13px;margin-top:5px}
+.profile-name{font-size:23px;font-weight:900;overflow-wrap:anywhere;line-height:1.2}
+.profile-subtitle{color:var(--muted);font-size:13px;margin-top:5px;min-height:16px}
 .profile-edit{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 22px}
 .profile-edit input{flex:1;min-width:160px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px}
 .profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
@@ -241,7 +230,7 @@ input:checked + .slider:before{transform:translateX(20px)}
 .toast .toast-text{display:flex;flex-direction:column;gap:2px;line-height:1.2}
 .toast .toast-text small{font-weight:600;font-size:11px;opacity:.8}
 
-/* ==== РАМКИ АВАТАРОК ==== */
+/* ==== КАСТОМИЗАЦИЯ (Рамки/Титулы) ==== */
 .avatar-frame-0{border:3px solid var(--line)}
 .avatar-frame-1{border:3px solid #55d6c2;box-shadow:0 0 8px #55d6c2}
 .avatar-frame-2{border:3px solid #ff647c;box-shadow:0 0 8px #ff647c}
@@ -253,33 +242,16 @@ input:checked + .slider:before{transform:translateX(20px)}
 .avatar-frame-8{border:3px dotted #5da9ff;box-shadow:0 0 8px #5da9ff}
 .avatar-frame-9{border:3px solid #fff;box-shadow:0 0 0 2px #071321,0 0 12px rgba(255,255,255,.6)}
 .avatar-frame-10{border:3px solid #ffdb70;background:linear-gradient(#071321,#071321) padding-box,repeating-linear-gradient(45deg,#ffdb70,#ffdb70 5px,#ff647c 5px,#ff647c 10px) border-box}
+.avatar-frame-11{border:3px solid #ffdb70;box-shadow:0 0 15px #ffdb70, inset 0 0 10px #ffdb70;background:linear-gradient(135deg, #071321 40%, #1a1505 100%);color:#ffdb70!important;font-weight:900;letter-spacing:-1px}
+
 .avatar-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}
 .avatar-frame-preview{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--panel);margin:auto;transition:transform .15s,box-shadow .15s}
-
-/* Подсветка выбранной аватарки/рамки */
-.avatar-choice.selected {
+.avatar-choice.selected, .avatar-frame-preview.selected {
     border: 2px solid var(--accent) !important;
     box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(85,214,194,.6) !important;
     transform: scale(1.08);
 }
-.avatar-frame-preview.selected {
-    box-shadow: 0 0 0 3px var(--accent), 0 0 18px rgba(85,214,194,.7) !important;
-    transform: scale(1.15);
-}
-
-/* Тост */
-.toast {
-    position: fixed; top: 20px; left: 50%; z-index: 50; display: flex; align-items: center; gap: 10px;
-    background: linear-gradient(135deg, rgba(85,214,194,.95), rgba(93,169,255,.95));
-    color: #071321; padding: 12px 16px; border-radius: 14px; font-weight: 800; font-size: 14px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.4); transform: translate(-50%, -200%);
-    transition: transform .35s cubic-bezier(.34,1.56,.64,1); pointer-events: none;
-    max-width: 90vw; width: max-content; text-align: center;
-}
-.toast.show { transform: translate(-50%, 0); }
-.toast .toast-emoji { font-size: 22px; flex-shrink: 0; }
-.toast .toast-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
-.toast .toast-text small { font-weight: 600; font-size: 11px; opacity: .8; }
+.profile-title { display: inline-block; margin-top: 4px; padding: 2px 10px; background: linear-gradient(135deg, rgba(255,219,112,.2), rgba(255,100,124,.2)); border: 1px solid #ffdb70; border-radius: 12px; font-size: 10px; font-weight: 900; color: #ffdb70; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 8px rgba(255,219,112,.4); }
 
 @media(max-width:600px){
     .games-grid{grid-template-columns:1fr}
@@ -344,8 +316,6 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
     </header>
     <section class="hero" id="hero">
-        <div id="nyCountdown" class="ny-countdown">
-        </div>
         <div class="eyebrow">YOUR MINI ARCADE</div>
         <h1>Играй. <span>Побеждай.</span></h1>
         <p>Выбери категорию и начни играть.</p>
@@ -374,9 +344,9 @@ input:checked + .slider:before{transform:translateX(20px)}
                     <div class="category-sub">3 игры</div>
                 </button>
             </div>
-            <div id="nyStreak" class="ny-streak">
-                <span class="ny-streak-emoji">🎄</span>
-                <span class="ny-streak-text">Твой новогодний стрик: <b id="nyStreakValue">0</b> дней подряд</span>
+            <div id="nyStreak" class="ny-streak" style="display:none; text-align:center; margin: 20px auto; padding: 14px; background: rgba(0,0,0,.2); border-radius: 16px; border: 1px solid var(--line);">
+                <span style="font-size: 22px; margin-right: 8px; display: inline-block;">🎄</span>
+                <span style="color: var(--muted); font-size: 14px;">Твой новогодний стрик: <b id="nyStreakValue" style="color: var(--accent); font-size: 18px;">0</b> дней подряд</span>
             </div>
         </div>
         <div id="categoryScreen" class="screen" style="display:none">
@@ -393,7 +363,7 @@ input:checked + .slider:before{transform:translateX(20px)}
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
         <h2>About Flade Games</h2>
-        <p>Flade Games — коллекция мини-игр, созданная Kap Team.</p>
+        <p>Flade Games — небольшая коллекция мини-игр, созданная Kap Team.</p>
         <p><b>Игры:</b></p>
         <ul>
             <li>Neon Snake</li><li>2048</li><li>Memory Match</li><li>Orbit Dodge</li><li>Flappy Bird</li>
@@ -414,8 +384,8 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div class="profile-avatar avatar-frame-0" id="profileAvatar">И</div>
             <div>
                 <div class="profile-name" id="profileName">Игрок</div>
-                <div class="profile-subtitle" id="profileSubtitle">Профиль Flade Games</div>
-                <button class="btn secondary" style="margin-top:8px;padding:6px 12px;font-size:12px" onclick="openAvatarPicker()">🖼️ Сменить аватар</button>
+                <div class="profile-subtitle" id="profileSubtitle"></div>
+                <button class="btn secondary" style="margin-top:8px;padding:6px 12px;font-size:12px" onclick="openAvatarPicker()">🎨 Кастомизация</button>
             </div>
         </div>
         <div class="profile-edit">
@@ -453,9 +423,13 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
     </div>
 </div>
+
+<!-- Модалка КАСТОМИЗАЦИИ (Аватарки, Рамки, Титулы) -->
 <div class="modal" id="avatarModal" onclick="if(event.target===this)hideAvatarPicker()">
     <div class="modal-content">
-        <h2>Выбери аватар</h2>
+        <h2>Кастомизация</h2>
+        
+        <h3>Аватар</h3>
         <div id="avatarGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0">
             <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐱" onclick="setAvatar('🐱')">🐱</button>
             <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐶" onclick="setAvatar('🐶')">🐶</button>
@@ -478,7 +452,8 @@ input:checked + .slider:before{transform:translateX(20px)}
             <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🔥" onclick="setAvatar('🔥')">🔥</button>
             <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="💎" onclick="setAvatar('💎')">💎</button>
         </div>
-        <h3 style="margin-top:20px">Рамка профиля</h3>
+
+        <h3>Рамка профиля</h3>
         <div class="avatar-pick-grid" id="frameGrid">
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-0" data-frame="0"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(0)">Без рамки</button></div>
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-1" data-frame="1"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(1)">Бирюза</button></div>
@@ -491,7 +466,19 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-8" data-frame="8"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(8)">Точки</button></div>
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-9" data-frame="9"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(9)">Белый</button></div>
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-10" data-frame="10"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(10)">Полоса</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(11)">НГ</button></div>
         </div>
+
+        <h3 style="margin-top:20px">Титул</h3>
+        <div class="avatar-pick-grid" id="titleGrid">
+            <div style="text-align:center">
+                <button class="btn secondary" style="height: 40px; font-size: 12px;" onclick="setTitle('')">Без титула</button>
+            </div>
+            <div style="text-align:center">
+                <button class="btn secondary" style="height: 40px; font-size: 12px; color: #ffdb70; border-color: #ffdb70;" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button>
+            </div>
+        </div>
+
         <div style="display:flex;gap:10px;margin-top:20px">
             <button class="btn" style="flex:1" onclick="saveAvatarChoice()">💾 Сохранить</button>
             <button class="btn secondary" style="flex:1" onclick="hideAvatarPicker()">Отмена</button>
@@ -637,7 +624,7 @@ try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru'
 const t = k => I18N[currentLang][k] || k;
 
 const PROFILE_KEY = 'flade-profile-v350';
-const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI: false }, streak: { count: 0, lastDate: null }, avatar: '', frame: 0 };
+const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI: false }, streak: { count: 0, lastDate: null }, avatar: '', frame: 0, title: '', gotNY2027: false };
 let profile = loadProfile();
 
 function loadProfile() {
@@ -650,7 +637,9 @@ function loadProfile() {
             settings: s.settings && typeof s.settings === 'object' ? s.settings : { smartAI: false },
             streak: s.streak && typeof s.streak === 'object' ? s.streak : { count: 0, lastDate: null },
             avatar: typeof s.avatar === 'string' ? s.avatar : '',
-            frame: Number.isFinite(s.frame) ? s.frame : 0
+            frame: Number.isFinite(s.frame) ? s.frame : 0,
+            title: typeof s.title === 'string' ? s.title : '',
+            gotNY2027: !!s.gotNY2027
         };
     } catch(e){}
     return JSON.parse(JSON.stringify(defaultProfile));
@@ -665,6 +654,8 @@ function normalizeProfile() {
     if (!profile.streak || typeof profile.streak !== 'object') profile.streak = { count: 0, lastDate: null };
     if (typeof profile.avatar !== 'string') profile.avatar = '';
     if (!Number.isFinite(profile.frame)) profile.frame = 0;
+    if (typeof profile.title !== 'string') profile.title = '';
+    if (typeof profile.gotNY2027 !== 'boolean') profile.gotNY2027 = false;
 }
 
 function checkStreak() {
@@ -702,9 +693,7 @@ function openProfile() {
         const modal = $('profileModal');
         if (modal) modal.style.display = 'flex';
         Haptic.light();
-    } catch(e) {
-        console.error('openProfile error:', e);
-    }
+    } catch(e) { console.error('openProfile error:', e); }
 }
 function hideProfile(){ const modal = $('profileModal'); if (modal) modal.style.display='none'; }
 
@@ -721,12 +710,24 @@ function hideAvatarPicker() { const m = $('avatarModal'); if (m) m.style.display
 function highlightAvatarChoice() {
     document.querySelectorAll('.avatar-choice').forEach(el => el.classList.remove('selected'));
     document.querySelectorAll('.avatar-frame-preview').forEach(el => el.classList.remove('selected'));
+    // Note: for titles, we highlight via inline styles in the future or a specific class, but keep it simple for now.
+    
     if (profile.avatar) {
         const el = document.querySelector(`.avatar-choice[data-avatar="${profile.avatar}"]`);
         if (el) el.classList.add('selected');
     }
     const fr = document.querySelector(`.avatar-frame-preview[data-frame="${profile.frame || 0}"]`);
     if (fr) fr.classList.add('selected');
+    
+    // Highlight title
+    document.querySelectorAll('#titleGrid button').forEach(el => el.style.boxShadow = '');
+    if (profile.title === 'legenda_ny') {
+        const btn = document.querySelector(`#titleGrid button[onclick="setTitle('legenda_ny')"]`);
+        if (btn) btn.style.boxShadow = '0 0 0 2px var(--accent), 0 0 14px rgba(85,214,194,.6)';
+    } else {
+        const btn = document.querySelector(`#titleGrid button[onclick="setTitle('')"]`);
+        if (btn) btn.style.boxShadow = '0 0 0 2px var(--accent), 0 0 14px rgba(85,214,194,.6)';
+    }
 }
 
 function setAvatar(emoji) {
@@ -740,6 +741,11 @@ function setFrame(id) {
     profile.frame = id;
     highlightAvatarChoice();
     updateProfileAvatar();
+    Haptic.light();
+}
+function setTitle(titleId) {
+    profile.title = titleId;
+    highlightAvatarChoice();
     Haptic.light();
 }
 function saveAvatarChoice() {
@@ -760,18 +766,30 @@ function renderProfile() {
         normalizeProfile();
         if (!$('profileName')) return;
         $('profileName').textContent = profile.nickname;
-        $('profileSubtitle').textContent = 'Профиль Flade Games';
+        
+        const titleSub = $('profileSubtitle');
+        if (titleSub) {
+            if (profile.title === 'legenda_ny') {
+                titleSub.innerHTML = '<div class="profile-title">🎄 Легенда Нового Года</div>';
+            } else {
+                titleSub.textContent = 'Профиль Flade Games';
+            }
+        }
+
         const av = $('profileAvatar');
         if (av) {
             av.textContent = profile.avatar || profile.nickname.trim().charAt(0).toUpperCase() || '?';
         }
         updateProfileAvatar();
+        
         if ($('nicknameInput')) $('nicknameInput').value = profile.nickname;
         if ($('gamesPlayed')) $('gamesPlayed').textContent = profile.gamesPlayed;
         if ($('streakValue')) $('streakValue').textContent = profile.streak.count;
         if ($('aiToggle')) $('aiToggle').checked = !!profile.settings.smartAI;
+        
         const entries = Object.entries(profile.records).filter(([,v]) => Number.isFinite(v));
         if ($('recordsCount')) $('recordsCount').textContent = entries.length;
+        
         const names = t('gameNames');
         const list = $('recordsList'); if (!list) return;
         list.innerHTML = '';
@@ -785,9 +803,7 @@ function renderProfile() {
             row.append(l,s); list.appendChild(row);
         });
         const saveBtn = document.querySelector('#profileModal .profile-edit .btn'); if (saveBtn) saveBtn.textContent = t('save');
-    } catch(e) {
-        console.error('renderProfile error:', e);
-    }
+    } catch(e) { console.error('renderProfile error:', e); }
 }
 
 function saveNickname() {
@@ -801,7 +817,6 @@ function registerGameLaunch(){
     profile.gamesPlayed++; 
     checkStreak(); 
     saveProfile(); 
-    updateNyStreak();
 }
 
 function updateRecord(game, value) {
@@ -858,6 +873,8 @@ function pasteProfile() {
             if (src.streak) profile.streak = src.streak;
             if (typeof src.avatar === 'string') profile.avatar = src.avatar;
             if (Number.isFinite(src.frame)) profile.frame = src.frame;
+            if (typeof src.title === 'string') profile.title = src.title;
+            if (typeof src.gotNY2027 === 'boolean') profile.gotNY2027 = src.gotNY2027;
             normalizeProfile();
             saveProfile(); renderProfile();
             showToast(t('importDone'), '', '✅');
@@ -1046,24 +1063,67 @@ function cardHTML(card, small=false, hidden=false) {
     return `<div class="playing-card ${small?'small':''} ${cls}"><span class="rank">${card.r}</span><span class="suit">${card.s}</span></div>`;
 }
 
-/* ===== НОВОГОДНИЙ СТРИК ===== */
-
-function updateNyStreak() {
-    const el = $('nyStreakValue'); if (!el) return;
+/* ===== НОВОГОДНЯЯ НАГРАДА 1 ЯНВАРЯ ===== */
+function checkNewYearReward() {
     normalizeProfile();
+    if (profile.gotNY2027) return; // Уже получил
+    
     const now = new Date();
-    if (now.getMonth() === 11) {
-        el.textContent = profile.streak.count;
+    // Проверяем, что сегодня 1 января
+    if (now.getMonth() !== 0 || now.getDate() !== 1) return;
+
+    // Проверяем, когда был последний вход
+    const today = now.toISOString().slice(0, 10);
+    const yesterday = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
+    
+    // Если стрик сохранился (последний вход был вчера)
+    const streakSaved = (profile.streak.lastDate === yesterday);
+    // И был хотя бы один день стрика
+    const hasStreak = profile.streak.count > 0;
+
+    let rewardText = '';
+    
+    if (streakSaved && hasStreak) {
+        // Даем и титул, и рамку
+        profile.title = 'legenda_ny';
+        profile.frame = 11;
+        rewardText = 'Ты не прерывал стрик и получаешь титул <b>«Легенда Нового Года»</b> и эксклюзивную рамку <b>2027</b>!';
+    } else if (hasStreak) {
+        // Стрик прервался, даем только рамку
+        profile.frame = 11;
+        rewardText = 'Ты получаешь эксклюзивную рамку <b>2027</b> в честь Нового Года!';
     } else {
-        el.textContent = 0;
+        // Если стрика вообще не было, можно ничего не давать
+        return; 
+    }
+
+    profile.gotNY2027 = true;
+    saveProfile();
+    renderProfile();
+
+    const modal = $('nyRewardModal');
+    const textEl = $('nyRewardText');
+    if (modal && textEl) {
+        textEl.innerHTML = rewardText;
+        modal.style.display = 'flex';
+        spawnConfetti(); // Большой салют
+        Sound.win();
+        Haptic.heavy();
     }
 }
 
+function closeNyReward() {
+    const modal = $('nyRewardModal');
+    if (modal) modal.style.display = 'none';
+}
+
+/* ===== ИНИЦИАЛИЗАЦИЯ ===== */
 updateProfileButton();
 applyLanguage();
 initVolume();
 checkStreak();
-    </script>
+checkNewYearReward();
+            </script>
   <script>  
 /* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
