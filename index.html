@@ -230,7 +230,7 @@ input:checked + .slider:before{transform:translateX(20px)}
 .toast .toast-text{display:flex;flex-direction:column;gap:2px;line-height:1.2}
 .toast .toast-text small{font-weight:600;font-size:11px;opacity:.8}
 
-/* ==== КАСТОМИЗАЦИЯ (Рамки/Титулы) ==== */
+/* ==== КАСТОМИЗАЦИЯ ==== */
 .avatar-frame-0{border:3px solid var(--line)}
 .avatar-frame-1{border:3px solid #55d6c2;box-shadow:0 0 8px #55d6c2}
 .avatar-frame-2{border:3px solid #ff647c;box-shadow:0 0 8px #ff647c}
@@ -244,7 +244,7 @@ input:checked + .slider:before{transform:translateX(20px)}
 .avatar-frame-10{border:3px solid #ffdb70;background:linear-gradient(#071321,#071321) padding-box,repeating-linear-gradient(45deg,#ffdb70,#ffdb70 5px,#ff647c 5px,#ff647c 10px) border-box}
 .avatar-frame-11{border:3px solid #ffdb70;box-shadow:0 0 15px #ffdb70, inset 0 0 10px #ffdb70;background:linear-gradient(135deg, #071321 40%, #1a1505 100%);color:#ffdb70!important;font-weight:900;letter-spacing:-1px}
 
-.avatar-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}
+.avatar-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:15px 0 25px 0}
 .avatar-frame-preview{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--panel);margin:auto;transition:transform .15s,box-shadow .15s}
 .avatar-choice.selected, .avatar-frame-preview.selected {
     border: 2px solid var(--accent) !important;
@@ -344,7 +344,7 @@ input:checked + .slider:before{transform:translateX(20px)}
                     <div class="category-sub">3 игры</div>
                 </button>
             </div>
-            <div id="nyStreak" class="ny-streak" style="display:none; text-align:center; margin: 20px auto; padding: 14px; background: rgba(0,0,0,.2); border-radius: 16px; border: 1px solid var(--line);">
+            <div id="nyStreak" style="display:block; text-align:center; margin: 20px auto; padding: 14px; background: rgba(0,0,0,.2); border-radius: 16px; border: 1px solid var(--line); max-width: 500px;">
                 <span style="font-size: 22px; margin-right: 8px; display: inline-block;">🎄</span>
                 <span style="color: var(--muted); font-size: 14px;">Твой новогодний стрик: <b id="nyStreakValue" style="color: var(--accent); font-size: 18px;">0</b> дней подряд</span>
             </div>
@@ -424,7 +424,7 @@ input:checked + .slider:before{transform:translateX(20px)}
     </div>
 </div>
 
-<!-- Модалка КАСТОМИЗАЦИИ (Аватарки, Рамки, Титулы) -->
+<!-- Модалка КАСТОМИЗАЦИИ -->
 <div class="modal" id="avatarModal" onclick="if(event.target===this)hideAvatarPicker()">
     <div class="modal-content">
         <h2>Кастомизация</h2>
@@ -467,19 +467,19 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-9" data-frame="9"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(9)">Белый</button></div>
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-10" data-frame="10"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(10)">Полоса</button></div>
             <div id="frame11" style="text-align:center; display: none;"><div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(11)">НГ</button></div>
-<div>
-            
+        </div>
+
         <h3 style="margin-top:20px">Титул</h3>
-        <div class="avatar-pick-grid" id="titleGrid">
+        <div class="avatar-pick-grid" id="titleGrid" style="grid-template-columns: repeat(2, 1fr);">
             <div style="text-align:center">
-                <button class="btn secondary" style="height: 40px; font-size: 12px;" onclick="setTitle('')">Без титула</button>
+                <button class="btn secondary" style="height: 40px; font-size: 12px; width: 100%;" onclick="setTitle('')">Без титула</button>
             </div>
-            <div id="titleLegenda" style="text-align:center; display: none;">
-    <button class="btn secondary" style="height: 40px; font-size: 12px; color: #ffdb70; border-color: #ffdb70;" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button>
+            <div id="titleLegenda" style="text-align:center; display: none; width: 100%;">
+                <button class="btn secondary" style="height: 40px; font-size: 12px; color: #ffdb70; border-color: #ffdb70; width: 100%;" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button>
             </div>
         </div>
 
-        <div style="display:flex;gap:10px;margin-top:20px">
+        <div style="display:flex; gap:10px; margin-top:20px; width:100%;">
             <button class="btn" style="flex:1" onclick="saveAvatarChoice()">💾 Сохранить</button>
             <button class="btn secondary" style="flex:1" onclick="hideAvatarPicker()">Отмена</button>
         </div>
