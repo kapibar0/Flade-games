@@ -492,7 +492,6 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
     </div>
 </div>
-
     <script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
@@ -710,26 +709,11 @@ function openAvatarPicker() {
         normalizeProfile();
         highlightAvatarChoice();
         
-        // ПРИНУДИТЕЛЬНО СКРЫВАЕМ НГ-НАГРАДЫ (даже если флаг true)
+        // ПРИНУДИТЕЛЬНО СКРЫВАЕМ НГ-НАГРАДЫ
         const frame11 = $('frame11');
         const titleLegenda = $('titleLegenda');
         if (frame11) frame11.style.display = 'none';
         if (titleLegenda) titleLegenda.style.display = 'none';
-
-        const m = $('avatarModal'); if (m) m.style.display = 'flex';
-        Haptic.light();
-    } catch(e) { console.error('openAvatarPicker error:', e); }
-}
-        
-        const frame11 = $('frame11');
-        const titleLegenda = $('titleLegenda');
-        if (profile.gotNY2027) {
-            if (frame11) frame11.style.display = 'block';
-            if (titleLegenda) titleLegenda.style.display = 'block';
-        } else {
-            if (frame11) frame11.style.display = 'none';
-            if (titleLegenda) titleLegenda.style.display = 'none';
-        }
 
         const m = $('avatarModal'); if (m) m.style.display = 'flex';
         Haptic.light();
@@ -1023,94 +1007,7 @@ function openCategory(key) {
     });
     const currentVisible = ['categoriesScreen','gamePanel'].find(id => $(id).style.display !== 'none' && $(id).style.display !== '');
     switchScreen(currentVisible || 'categoriesScreen', 'categoryScreen');
-    Sound.click(); Haptic.light();
-}
-
-function backToCategories() { stopCurrentGame(); activeGame = null; const cur = ['categoryScreen','gamePanel'].find(id=>$(id).style.display!=='none'); switchScreen(cur||'categoryScreen','categoriesScreen'); window.scrollTo({top:0,behavior:'smooth'}); Haptic.light(); }
-function stopCurrentGame() { if (typeof cleanupGame === 'function') cleanupGame(); cleanupGame = null; }
-function openGame(id, categoryKey) {
-    stopCurrentGame(); activeGame = id;
-    activeGameCategory = categoryKey || null;
-    registerGameLaunch();
-    const cur = ['categoriesScreen','categoryScreen'].find(id=>$(id).style.display!=='none');
-    switchScreen(cur||'categoryScreen', 'gamePanel');
-    const launchers = {
-        snake: startSnake, '2048': start2048, memory: () => startMemory(4), dodge: startDodge,
-        flappy: startFlappy, tetris: startTetris, doodle: startDoodle, ttt: startTTT,
-        pong: startPong, breakout: startBreakout, puzzle15: startPuzzle15, poker: startPoker, durak: startDurak, koz: startKoz
-    };
-    if (launchers[id]) launchers[id]();
-    Sound.click(); Haptic.light();
-    window.scrollTo({top:0,behavior:'smooth'});
-}
-function back() { stopCurrentGame(); activeGame = null; if (activeGameCategory) openCategory(activeGameCategory); else backToCategories(); window.scrollTo({top:0,behavior:'smooth'}); }
-
-function applyLanguage() {
-    const hero = document.querySelector('.hero');
-    if (hero) {
-        const e = hero.querySelector('.eyebrow'); if (e) e.textContent = t('heroEyebrow');
-        const h = hero.querySelector('h1'); if (h) h.innerHTML = `${t('heroTitle1')} <span>${t('heroTitle2')}</span>`;
-        const p = hero.querySelector('p'); if (p) p.textContent = t('heroSub');
-    }
-    document.querySelectorAll('.category-card').forEach(card => {
-        const key = card.dataset.cat; const cat = CATEGORIES[key];
-        if (!cat) return;
-        const tEl = card.querySelector('.category-title'); const sEl = card.querySelector('.category-sub');
-        if (tEl) tEl.textContent = t(cat.titleKey);
-        if (sEl) sEl.textContent = t('gamesCount')(cat.games.length);
-    });
-    const backToCatBtn = document.querySelector('#categoryScreen .category-header .btn');
-    if (backToCatBtn) backToCatBtn.textContent = t('backToCategories');
-    if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') openCategory(lastOpenedCategory);
-    if ($('profileModal').style.display === 'flex') renderProfile();
-}
-
-function addSwipe(el, callback) {
-    if (!el) return;
-    let touchStartX = 0, touchStartY = 0;
-    el.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; touchStartY = e.changedTouches[0].screenY; }, {passive: true});
-    el.addEventListener('touchend', e => {
-        const dx = e.changedTouches[0].screenX - touchStartX;
-        const dy = e.changedTouches[0].screenY - touchStartY;
-        const absX = Math.abs(dx), absY = Math.abs(dy);
-        if (Math.max(absX, absY) < 30) return;
-        if (absX > absY) callback(dx > 0 ? 'right' : 'left');
-        else callback(dy > 0 ? 'down' : 'up');
-    }, {passive: true});
-}
-
-const SUITS = ['♠','♥','♦','♣'];
-const SUIT_COLORS = { '♠':'black', '♣':'black', '♥':'red', '♦':'red' };
-const RANKS36 = ['6','7','8','9','10','J','Q','K','A'];
-const RANKS52 = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-function makeDeck(ranks) { const d=[]; for (const s of SUITS) for (const r of ranks) d.push({r,s}); return d; }
-function shuffle(a) { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function cardHTML(card, small=false, hidden=false) {
-    if (hidden) return `<div class="playing-card hidden ${small?'small':''}"></div>`;
-    const cls = SUIT_COLORS[card.s]==='red' ? 'red' : '';
-    return `<div class="playing-card ${small?'small':''} ${cls}"><span class="rank">${card.r}</span><span class="suit">${card.s}</span></div>`;
-}
-
-/* ===== НОВОГОДНИЙ СТРИК ===== */
-function updateNyStreak() {
-    const el = $('nyStreakValue'); 
-    if (!el) return;
-    
-    // Принудительно делаем блок видимым
-    const container = $('nyStreak');
-    if (container) container.style.display = 'block';
-
-    normalizeProfile();
-    el.textContent = profile.streak.count; // Показываем стрик всегда
-}
-
-/* ===== ИНИЦИАЛИЗАЦИЯ ===== */
-updateProfileButton();
-applyLanguage();
-initVolume();
-checkStreak();
-updateNyStreak();
-</script>
+    Sound.click(); H
   <script>  
 /* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
