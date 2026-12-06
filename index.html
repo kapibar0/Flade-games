@@ -466,16 +466,16 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-8" data-frame="8"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(8)">Точки</button></div>
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-9" data-frame="9"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(9)">Белый</button></div>
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-10" data-frame="10"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(10)">Полоса</button></div>
-            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(11)">НГ</button></div>
-        </div>
-
+            <div id="frame11" style="text-align:center; display: none;"><div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(11)">НГ</button></div>
+<div>
+            
         <h3 style="margin-top:20px">Титул</h3>
         <div class="avatar-pick-grid" id="titleGrid">
             <div style="text-align:center">
                 <button class="btn secondary" style="height: 40px; font-size: 12px;" onclick="setTitle('')">Без титула</button>
             </div>
-            <div style="text-align:center">
-                <button class="btn secondary" style="height: 40px; font-size: 12px; color: #ffdb70; border-color: #ffdb70;" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button>
+            <div id="titleLegenda" style="text-align:center; display: none;">
+    <button class="btn secondary" style="height: 40px; font-size: 12px; color: #ffdb70; border-color: #ffdb70;" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button>
             </div>
         </div>
 
