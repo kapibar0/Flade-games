@@ -1184,7 +1184,7 @@ function openGame(id, categoryKey) {
     const launchers = {
         snake: startSnake, '2048': start2048, memory: () => startMemory(4), dodge: startDodge,
         flappy: startFlappy, tetris: startTetris, doodle: startDoodle, ttt: openTTTMenu,
-        pong: startPong, breakout: startBreakout, puzzle15: startPuzzle15, poker: startPokerMenu, durak: startDurakMenu, koz: startKozMenu
+        pong: startPong, breakout: startBreakout, puzzle15: startPuzzle15, poker: startPoker, durak: startDurak, koz: startKoz
     };
     if (launchers[id]) launchers[id]();
     Sound.click(); Haptic.light();
@@ -2474,126 +2474,11 @@ function isP15Solved() {
 }
         </script>
         <script>
-/* ===== ОБЩИЕ НАСТРОЙКИ ОНЛАЙНА ДЛЯ КАРТОЧНЫХ ===== */
-let cardRoom = null;
-let cardIsHost = false;
-let cardSendState = null;
-let cardSendAction = null;
-let cardSendReset = null;
-
-function connectCardRoom(code, gameId, onStart, onState, onAction) {
-if (cardRoom) cardRoom.leave();
-cardRoom = window.joinRoom({ appId: 'fladegames' }, code + '-' + gameId);
-
-const [sendState, getState] = cardRoom.makeAction('state');
-const [sendAction, getAction] = cardRoom.makeAction('action');
-const [sendReset, getReset] = cardRoom.makeAction('reset');
-const [sendSync, getSync] = cardRoom.makeAction('sync'); // <--- ДОБАВЛЕНО
-
-cardSendState = sendState;
-cardSendAction = sendAction;
-cardSendReset = sendReset;
-
-cardRoom.onPeerJoin(peerId => {
-    $('cardOnlineStatus').textContent = 'Соперник подключился!';
-    if (cardIsHost) {
-        setTimeout(() => sendReset(true), 500); // Хост инициализирует игру
-    } else {
-        setTimeout(() => sendSync(true), 500); // Клиент просит состояние
-    }
-    onStart();
-});
-
-getSync(() => {
-    // Хост получает запрос от клиента и высылает ему текущее состояние
-    if (cardIsHost) {
-        if (gameId === 'poker') sendPokerState();
-        else if (gameId === 'durak') sendDurakState();
-        else if (gameId === 'koz') sendKozState();
-    }
-});
-
-        cardRoom.onPeerLeave(peerId => {
-            $('cardOnlineStatus').textContent = 'Соперник отключился.';
-            if (typeof cardOnPeerLeave === 'function') cardOnPeerLeave();
-        });
-
-        getState((data) => { if (onState) onState(data); });
-        getAction((data) => { if (onAction) onAction(data); });
-        getReset(() => {
-            if (cardSendReset) cardSendReset(true);
-            if (typeof cardOnReset === 'function') cardOnReset();
-        });
-    });
-}
-
-function showCardOnlineMenu(gameTitle, gameId, startAiFunc, startOnlineFunc) {
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>${gameTitle}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center" style="margin-top: 20px;">
-            <button class="btn" style="width: 100%; max-width: 300px; margin-bottom: 15px;" onclick="${startAiFunc}()">🤖 Играть с ИИ</button>
-            <button class="btn" style="width: 100%; max-width: 300px; background:linear-gradient(120deg, #a78bfa, #ff647c);" onclick="showOnlineSetup('${gameTitle}', '${gameId}')">🌐 Играть по сети</button>
-        </div>`;
-}
-
-function showOnlineSetup(title, gameId) {
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🌐 ${title}</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
-        <div class="center">
-            <p class="hint">Создайте комнату и отправьте код другу, или введите его код.</p>
-            <button class="btn" id="btnCreateRoom" style="margin-bottom:15px; width:100%; max-width:300px;">Создать комнату</button>
-            <div style="display:flex; gap:10px; max-width:300px; margin:0 auto;">
-                <input id="cardJoinCode" placeholder="Код комнаты" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text);">
-                <button class="btn secondary" id="btnJoinRoom">Войти</button>
-            </div>
-            <p class="hint" id="cardOnlineStatus" style="margin-top:20px;"></p>
-        </div>`;
-        
-    $('btnCreateRoom').onclick = () => createCardRoom(gameId);
-    $('btnJoinRoom').onclick = () => joinCardRoom(gameId);
-}
-
-function createCardRoom(gameId, startOnlineFunc) {
-    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
-    $('cardOnlineStatus').innerHTML = `Код: <b style="font-size:24px; color:var(--accent); letter-spacing:2px;">${code}</b><br>Ожидание...`;
-    cardIsHost = true;
-    window[`startOnline_${gameId}`] = window[startOnlineFunc];
-    window[`startOnline_${gameId}`](code);
-}
-
-function joinCardRoom(gameId, startOnlineFunc) {
-    const code = $('cardJoinCode').value.trim().toUpperCase();
-    if (!code) return alert('Введите код!');
-    $('cardOnlineStatus').textContent = 'Подключение...';
-    cardIsHost = false;
-    window[`startOnline_${gameId}`] = window[startOnlineFunc];
-    window[`startOnline_${gameId}`](code);
-}
-
-/* ===== ПОКЕР (ХОЛДЕМ) ===== */
+/* ===== ПОКЕР ===== */
 let pokerState = null;
 const POKER_START = 1000, POKER_SB = 10, POKER_BB = 20;
 const POKER_SEATS = ['Ты','Алиса','Боб','Карл'];
 
-function startPokerMenu() { showCardOnlineMenu('♠️ Покер', 'poker', 'startPoker', 'startPokerOnline'); }
-
-function startPokerOnline(code) {
-    startPoker();
-    connectCardRoom(code, 'poker', 
-        () => { if (cardIsHost) sendPokerState(); },
-        (data) => { pokerState = data; renderPoker(); },
-        (data) => { if (cardIsHost) { applyPokerAction(data.idx, data.action); sendPokerState(); } }
-    );
-}
-function sendPokerState() {
-    if (cardSendState && pokerState) {
-        const safeState = JSON.parse(JSON.stringify(pokerState));
-        if (!safeState.handOver) {
-            safeState.players.forEach((p, i) => { if (i > 0) p.hand = p.hand.map(() => ({r:'?', s:'?'})); });
-        }
-        cardSendState(safeState);
-    }
-}
 function startPoker() {
     pokerState = {
         players: POKER_SEATS.map((name,i)=>({ name, isHuman:i===0, stack:POKER_START, hand:[], bet:0, folded:false, allin:false, acted:false })),
@@ -2601,7 +2486,7 @@ function startPoker() {
     };
     renderPoker();
     nextPokerHand();
-    cleanupGame = () => { pokerState = null; if (cardRoom) cardRoom.leave(); };
+    cleanupGame = () => { pokerState = null; };
 }
 function nextPokerHand() {
     const st = pokerState; if (!st) return;
@@ -2621,7 +2506,6 @@ function nextPokerHand() {
     for (let i=0;i<2;i++) st.players.forEach(p=>{ if (!p.folded) p.hand.push(st.deck.pop()); });
     st.turn = nextActiveSeat(st, bbIdx);
     renderPoker();
-    if (!cardIsHost) return; // В онлайне ходит только хост
     if (st.turn === 0) setTimeout(()=>showPokerActions(), 200);
     else setTimeout(pokerAITurn, 700);
 }
@@ -2758,11 +2642,9 @@ function checkPokerRoundEnd() {
         st.currentBet = 0;
         st.turn = nextActiveSeat(st, st.dealer);
         renderPoker();
-        if (!cardIsHost) return;
         if (st.turn === 0) setTimeout(()=>showPokerActions(), 400);
         else setTimeout(pokerAITurn, 700);
     } else {
-        if (!cardIsHost) return;
         if (st.turn === 0) setTimeout(()=>showPokerActions(), 300);
         else setTimeout(pokerAITurn, 600);
     }
@@ -2816,20 +2698,15 @@ function showPokerActions() {
 function pokerHumanAction(type) {
     const st = pokerState; if (!st) return;
     const p = st.players[0];
-    let actionData = {type:type};
     if (type === 'raise') {
         const min = st.currentBet + POKER_BB;
         const max = p.stack + p.bet;
         const val = prompt(`${t('raise')}: ${min}–${max}`, String(Math.min(max, st.currentBet + POKER_BB*2)));
         if (val === null) return;
         const amt = Math.max(min, Math.min(max, parseInt(val) || min));
-        actionData.amt = amt;
-    }
-    if (cardRoom) {
-        cardSendAction({idx:0, action:actionData});
-        if (cardIsHost) { applyPokerAction(0, actionData); sendPokerState(); }
+        applyPokerAction(0, {type:'raise', amt});
     } else {
-        applyPokerAction(0, actionData);
+        applyPokerAction(0, {type:type});
     }
     const bar = $('pokerActions'); if (bar) bar.innerHTML = '';
     Haptic.light();
@@ -2884,29 +2761,8 @@ function renderPoker() {
     if (st.handOver) { const bar = $('pokerActions'); if (bar) bar.innerHTML = ''; }
 }
 
-/* ===== ДУРАК (ПОДКИДНОЙ, 36 КАРТ) ===== */
+/* ===== ДУРАК ===== */
 let durakState = null;
-
-function startDurakMenu() { showCardOnlineMenu('🃏 Дурак', 'durak', 'startDurak', 'startDurakOnline'); }
-
-function startDurakOnline(code) {
-    startDurak();
-    connectCardRoom(code, 'durak', 
-        () => { if (cardIsHost) sendDurakState(); },
-        (data) => { durakState = data; renderDurak(); },
-        (data) => { if (cardIsHost) { durakHostAction(data); sendDurakState(); } }
-    );
-}
-function sendDurakState() {
-    if (cardSendState && durakState) {
-        const safeState = JSON.parse(JSON.stringify(durakState));
-        // Скрываем руку ИИ, если играем не мы
-        if (safeState.turn !== 'human') {
-            safeState.hands.ai = safeState.hands.ai.map(() => ({r:'?', s:'?'}));
-        }
-        cardSendState(safeState);
-    }
-}
 function startDurak() {
     const deck = shuffle(makeDeck(RANKS36));
     const trumpCard = deck[0];
@@ -2915,7 +2771,7 @@ function startDurak() {
     for (let i = 0; i < 6; i++) { hands.human.push(deck.pop()); hands.ai.push(deck.pop()); }
     durakState = { deck, trumpCard, trump, hands, table: [], discard: [], turn: 'human', phase: 'attack', over: false, message: '', trumpTaken: false };
     renderDurak();
-    cleanupGame = () => { durakState = null; if (cardRoom) cardRoom.leave(); };
+    cleanupGame = () => { durakState = null; };
 }
 function durakCanBeat(attack, defend) {
     if (attack.s === defend.s) return rankValue(defend.r) > rankValue(attack.r);
@@ -2969,25 +2825,11 @@ function renderDurak() {
         </div>
         <div class="controls"><button class="btn secondary" onclick="startDurak()">${t('newGame')}</button></div>
     `;
-    if (st.turn === 'ai' && !st.over && !cardRoom) setTimeout(durakAITurn, 700);
-}
-function durakHostAction(data) {
-    const st = durakState; if (!st) return;
-    if (data.type === 'play') {
-        // логика хода от игрока (хост применяет её к ИИ)
-        if (st.phase === 'attack') { st.table.push({attack: data.card, defend: null}); st.phase = 'defend'; }
-        else if (st.phase === 'defend') { const u = st.table.find(p=>!p.defend); if(u) u.defend = data.card; }
-        renderDurak();
-    } else if (data.type === 'done') {
-        durakHumanDone();
-    } else if (data.type === 'take') {
-        durakHumanTake();
-    }
+    if (st.turn === 'ai' && !st.over) setTimeout(durakAITurn, 700);
 }
 function durakHumanPlay(idx) {
     const st = durakState; if (!st || st.turn !== 'human' || st.over) return;
     const card = st.hands.human[idx];
-    if (cardRoom) { cardSendAction({type:'play', card}); cardIsHost ? durakHostAction({type:'play', card}) : null; return; }
     if (st.phase === 'attack') {
         if (st.table.length > 0 && st.table.length >= st.hands.ai.length) { st.message = 'Нельзя больше подкидывать'; renderDurak(); return; }
         if (st.table.length > 0) {
@@ -3012,7 +2854,6 @@ function durakHumanPlay(idx) {
 }
 function durakHumanDone() {
     const st = durakState; if (!st) return;
-    if (cardRoom) { cardSendAction({type:'done'}); if (cardIsHost) durakHostAction({type:'done'}); return; }
     const allDefended = st.table.every(p => p.defend);
     if (!allDefended) { st.message = 'Есть неотбитые карты'; renderDurak(); return; }
     st.discard.push(...st.table.flatMap(p => [p.attack, p.defend]));
@@ -3024,7 +2865,6 @@ function durakHumanDone() {
 }
 function durakHumanTake() {
     const st = durakState; if (!st) return;
-    if (cardRoom) { cardSendAction({type:'take'}); if (cardIsHost) durakHostAction({type:'take'}); return; }
     const toTake = [];
     st.table.forEach(p => { toTake.push(p.attack); if (p.defend) toTake.push(p.defend); });
     st.hands.human.push(...toTake);
@@ -3128,28 +2968,8 @@ function durakEnd(winner) {
     renderDurak();
 }
 
-/* ===== КОЗЁЛ (2 НА 2, 36 КАРТ) ===== */
+/* ===== КОЗЁЛ ===== */
 let kozState = null;
-
-function startKozMenu() { showCardOnlineMenu('🐐 Козёл (2 на 2)', 'koz', 'startKoz', 'startKozOnline'); }
-
-function startKozOnline(code) {
-    startKoz();
-    connectCardRoom(code, 'koz', 
-        () => { if (cardIsHost) sendKozState(); },
-        (data) => { kozState = data; renderKoz(); },
-        (data) => { if (cardIsHost) { kozHostAction(data); sendKozState(); } }
-    );
-}
-function sendKozState() {
-    if (cardSendState && kozState) {
-        const safeState = JSON.parse(JSON.stringify(kozState));
-        safeState.hands.ai1 = safeState.hands.ai1.map(()=> ({r:'?', s:'?'}));
-        safeState.hands.ai2 = safeState.hands.ai2.map(()=> ({r:'?', s:'?'}));
-        safeState.hands.ally = safeState.hands.ally.map(()=> ({r:'?', s:'?'}));
-        cardSendState(safeState);
-    }
-}
 function startKoz() {
     const deck = shuffle(makeDeck(RANKS36));
     const hands = { you: [], ally: [], ai1: [], ai2: [] };
@@ -3159,26 +2979,7 @@ function startKoz() {
     }
     kozState = { deck, hands, trump: null, table: [], turn: 'you', teamAScore: 0, teamBScore: 0, over: false, message: 'Козырь будет назначен первым ходом', waitingTrump: true, trickCount: 0 };
     renderKoz();
-    cleanupGame = () => { kozState = null; if (cardRoom) cardRoom.leave(); };
-}
-function kozHostAction(data) {
-    const st = kozState; if (!st) return;
-    if (data.type === 'trump') { st.trump = data.suit; st.waitingTrump = false; renderKoz(); }
-    else if (data.type === 'play') { 
-        if (st.table.length === 0 || data.card.s === st.table[0].card.s || data.card.s === st.trump) {
-            st.table.push({card: data.card, owner: 'Ты'}); st.turn = 'ai1'; renderKoz();
-        }
-    }
-}
-function kozDeclareTrump() {
-    const st = kozState; if (!st) return;
-    const suits = ['♠','♥','♦','♣'];
-    const pick = prompt('Выбери козырь: ♠ ♥ ♦ ♣', '♠');
-    const s = suits.includes(pick) ? pick : '♠';
-    if (cardRoom) { cardSendAction({type:'trump', suit:s}); if (cardIsHost) kozHostAction({type:'trump', suit:s}); return; }
-    st.trump = s; st.waitingTrump = false;
-    st.message = `Козырь: ${s}. Твой ход`;
-    Haptic.light(); renderKoz();
+    cleanupGame = () => { kozState = null; };
 }
 function renderKoz() {
     const st = kozState; if (!st) return;
@@ -3212,12 +3013,20 @@ function renderKoz() {
         </div>
         <div class="controls"><button class="btn secondary" onclick="startKoz()">${t('newGame')}</button></div>
     `;
-    if (st.turn !== 'you' && !st.over && !st.waitingTrump && !cardRoom) setTimeout(kozAITurn, 700);
+    if (st.turn !== 'you' && !st.over && !st.waitingTrump) setTimeout(kozAITurn, 700);
+}
+function kozDeclareTrump() {
+    const st = kozState; if (!st) return;
+    const suits = ['♠','♥','♦','♣'];
+    const pick = prompt('Выбери козырь: ♠ ♥ ♦ ♣', '♠');
+    const s = suits.includes(pick) ? pick : '♠';
+    st.trump = s; st.waitingTrump = false;
+    st.message = `Козырь: ${s}. Твой ход`;
+    Haptic.light(); renderKoz();
 }
 function kozPlayCard(idx) {
     const st = kozState; if (!st || st.turn !== 'you' || st.over || st.waitingTrump) return;
     const card = st.hands.you[idx];
-    if (cardRoom) { cardSendAction({type:'play', card}); if (cardIsHost) kozHostAction({type:'play', card}); return; }
     if (st.table.length > 0) {
         const lead = st.table[0].card;
         const sameSuit = card.s === lead.s;
@@ -3294,7 +3103,6 @@ function kozAdvanceTurn() {
     renderKoz();
 }
 
-/* ===== ФИНАЛЬНАЯ ИНИЦИАЛИЗАЦИЯ ===== */
 updateProfileButton();
 applyLanguage();
 initVolume();
