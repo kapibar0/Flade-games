@@ -724,6 +724,7 @@ function checkStreak() {
     else profile.streak.count = 1;
     profile.streak.lastDate = today;
     saveProfile();
+    if (typeof updateNyStreak === 'function') updateNyStreak(); // <--- ДОБАВЛЕНО
 }
 
 function saveProfile() {
