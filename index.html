@@ -1435,11 +1435,76 @@ function showTTTOnlineMenu() {
 
 function createTTTRoom() {
     const code = Math.random().toString(36).substring(2, 8).toUpperCase();
-    $('tttOnlineStatus').innerHTML = `Код комнаты: <b style="font-size:24px; color:var(--accent); letter-spacing:2px;">${code}</b><br>Ожидание соперника...`;
+    $('tttOnlineStatus').innerHTML = `Код: <b style="font-size:24px; color:var(--accent);">${code}</b><br>Ожидание соперника...`;
     tttIsHost = true;
     tttMyRole = 'X';
     tttMyTurn = true;
     connectTTTRoom(code);
+}
+
+function joinTTTRoom() {
+    const code = $('tttJoinCode').value.trim().toUpperCase();
+    if (!code) return alert('Введите код!');
+    $('tttOnlineStatus').textContent = 'Подключение...';
+    tttIsHost = false;
+    tttMyRole = 'O';
+    tttMyTurn = false;
+    connectTTTRoom(code);
+}
+
+async function connectTTTRoom(code) {
+    try {
+        await loadP2P();
+        if (tttRoom) tttRoom.leave();
+        tttRoom = window.joinRoom({ appId: 'fladegames' }, code);
+
+        const [sendMove, getMove] = tttRoom.makeAction('move');
+        const [sendReset, getReset] = tttRoom.makeAction('reset');
+        tttSendMove = sendMove;
+        tttSendReset = sendReset;
+
+        tttRoom.onPeerJoin(peerId => {
+            $('tttOnlineStatus').textContent = 'Соперник подключился!';
+            if (tttIsHost) setTimeout(() => sendReset(true), 500);
+            startTTTOnline();
+        });
+
+        tttRoom.onPeerLeave(peerId => {
+            $('tttOnlineStatus').textContent = 'Соперник отключился.';
+            tttOver = true; tttBusy = false;
+            renderTTT();
+        });
+
+        getMove((data) => {
+            tttBoardArr[data.idx] = tttMyRole === 'X' ? 'O' : 'X';
+            tttMyTurn = true;
+            Sound.move(); Haptic.light();
+            renderTTT();
+            const w = tttWinner(tttBoardArr);
+            if (w) { tttFinish(w); return; }
+            if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; }
+            $('tttHint').textContent = 'Твой ход!';
+        });
+
+        getReset(() => {
+            tttBoardArr = Array(9).fill('');
+            tttOver = false; tttBusy = false;
+            tttMyTurn = (tttMyRole === 'X');
+            renderTTT();
+            $('tttHint').textContent = tttMyTurn ? 'Твой ход!' : 'Ход соперника...';
+        });
+        
+        // Добавляем таймаут ожидания (если через 30 сек никто не зашел)
+        setTimeout(() => {
+            if (!tttRoom.getPeers() || Object.keys(tttRoom.getPeers()).length === 0) {
+                 $('tttOnlineStatus').textContent = 'Ожидание... (нет соперника)';
+            }
+        }, 15000);
+
+    } catch(e) {
+        console.error(e);
+        $('tttOnlineStatus').textContent = 'Ошибка подключения. Проверьте интернет.';
+    }
 }
 
 function joinTTTRoom() {
@@ -2419,23 +2484,36 @@ let cardSendAction = null;
 let cardSendReset = null;
 
 function connectCardRoom(code, gameId, onStart, onState, onAction) {
-    loadP2P().then(() => {
-        if (cardRoom) cardRoom.leave();
-        cardRoom = window.joinRoom({ appId: 'fladegames' }, code + '-' + gameId);
+if (cardRoom) cardRoom.leave();
+cardRoom = window.joinRoom({ appId: 'fladegames' }, code + '-' + gameId);
 
-        const [sendState, getState] = cardRoom.makeAction('state');
-        const [sendAction, getAction] = cardRoom.makeAction('action');
-        const [sendReset, getReset] = cardRoom.makeAction('reset');
-        
-        cardSendState = sendState;
-        cardSendAction = sendAction;
-        cardSendReset = sendReset;
+const [sendState, getState] = cardRoom.makeAction('state');
+const [sendAction, getAction] = cardRoom.makeAction('action');
+const [sendReset, getReset] = cardRoom.makeAction('reset');
+const [sendSync, getSync] = cardRoom.makeAction('sync'); // <--- ДОБАВЛЕНО
 
-        cardRoom.onPeerJoin(peerId => {
-            $('cardOnlineStatus').textContent = 'Соперник подключился!';
-            if (cardIsHost) setTimeout(() => sendReset(true), 500);
-            onStart();
-        });
+cardSendState = sendState;
+cardSendAction = sendAction;
+cardSendReset = sendReset;
+
+cardRoom.onPeerJoin(peerId => {
+    $('cardOnlineStatus').textContent = 'Соперник подключился!';
+    if (cardIsHost) {
+        setTimeout(() => sendReset(true), 500); // Хост инициализирует игру
+    } else {
+        setTimeout(() => sendSync(true), 500); // Клиент просит состояние
+    }
+    onStart();
+});
+
+getSync(() => {
+    // Хост получает запрос от клиента и высылает ему текущее состояние
+    if (cardIsHost) {
+        if (gameId === 'poker') sendPokerState();
+        else if (gameId === 'durak') sendDurakState();
+        else if (gameId === 'koz') sendKozState();
+    }
+});
 
         cardRoom.onPeerLeave(peerId => {
             $('cardOnlineStatus').textContent = 'Соперник отключился.';
