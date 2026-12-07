@@ -2536,18 +2536,21 @@ function showCardOnlineMenu(gameTitle, gameId, startAiFunc, startOnlineFunc) {
         </div>`;
 }
 
-function showOnlineSetup(title, gameId, startOnlineFunc) {
+function showOnlineSetup(title, gameId) {
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🌐 ${title}</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
         <div class="center">
             <p class="hint">Создайте комнату и отправьте код другу, или введите его код.</p>
-            <button class="btn" onclick="createCardRoom('${gameId}', '${startOnlineFunc}')" style="margin-bottom:15px; width:100%; max-width:300px;">Создать комнату</button>
+            <button class="btn" id="btnCreateRoom" style="margin-bottom:15px; width:100%; max-width:300px;">Создать комнату</button>
             <div style="display:flex; gap:10px; max-width:300px; margin:0 auto;">
                 <input id="cardJoinCode" placeholder="Код комнаты" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text);">
-                <button class="btn secondary" onclick="joinCardRoom('${gameId}', '${startOnlineFunc}')">Войти</button>
+                <button class="btn secondary" id="btnJoinRoom">Войти</button>
             </div>
             <p class="hint" id="cardOnlineStatus" style="margin-top:20px;"></p>
         </div>`;
+        
+    $('btnCreateRoom').onclick = () => createCardRoom(gameId);
+    $('btnJoinRoom').onclick = () => joinCardRoom(gameId);
 }
 
 function createCardRoom(gameId, startOnlineFunc) {
