@@ -1411,11 +1411,9 @@ let tttSendReset = null;
 function openTTTMenu() {
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>❌⭕ Крестики-нолики</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
-            <div class="categories-grid" style="grid-template-columns:1fr; gap:15px; max-width:300px; margin:20px auto;">
-                <button class="btn" onclick="startTTT()">🤖 Играть с ИИ</button>
-                <button class="btn" style="background:linear-gradient(120deg, #a78bfa, #ff647c)" onclick="showTTTOnlineMenu()">🌐 Играть по сети</button>
-            </div>
+        <div class="center" style="margin-top: 20px;">
+            <button class="btn" style="width: 100%; max-width: 300px; margin-bottom: 15px;" onclick="startTTT()">🤖 Играть с ИИ</button>
+            <button class="btn" style="width: 100%; max-width: 300px; background:linear-gradient(120deg, #a78bfa, #ff647c);" onclick="showTTTOnlineMenu()">🌐 Играть по сети</button>
         </div>`;
 }
 
@@ -2532,11 +2530,9 @@ getSync(() => {
 function showCardOnlineMenu(gameTitle, gameId, startAiFunc, startOnlineFunc) {
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>${gameTitle}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
-            <div class="categories-grid" style="grid-template-columns:1fr; gap:15px; max-width:300px; margin:20px auto;">
-                <button class="btn" onclick="${startAiFunc}()">🤖 Играть с ИИ</button>
-                <button class="btn" style="background:linear-gradient(120deg, #a78bfa, #ff647c)" onclick="showOnlineSetup('${gameTitle}', '${gameId}', ${startOnlineFunc})">🌐 Играть по сети</button>
-            </div>
+        <div class="center" style="margin-top: 20px;">
+            <button class="btn" style="width: 100%; max-width: 300px; margin-bottom: 15px;" onclick="${startAiFunc}()">🤖 Играть с ИИ</button>
+            <button class="btn" style="width: 100%; max-width: 300px; background:linear-gradient(120deg, #a78bfa, #ff647c);" onclick="showOnlineSetup('${gameTitle}', '${gameId}')">🌐 Играть по сети</button>
         </div>`;
 }
 
