@@ -539,6 +539,21 @@ let cleanupGame = null;
 /* ===== ВЕРСИЯ ===== */
 const APP_VERSION = '3.6.5';
 
+/* ===== ОНЛАЙН ЯДРО (Trystero) ===== */
+let p2pRoom = null;
+let p2pCallbacks = {};
+
+async function loadP2P() {
+    if (window.joinRoom) return;
+    try {
+        const module = await import('https://esm.run/trystero');
+        window.joinRoom = module.joinRoom;
+    } catch(e) {
+        console.error('P2P load error:', e);
+        showToast('Ошибка загрузки сети', 'Проверьте интернет', '⚠️');
+    }
+}
+
 const Haptic = {
     light: () => { try { if (navigator.vibrate) navigator.vibrate(40); } catch(e){} },
     medium: () => { try { if (navigator.vibrate) navigator.vibrate(80); } catch(e){} },
@@ -724,14 +739,12 @@ function checkStreak() {
     else profile.streak.count = 1;
     profile.streak.lastDate = today;
     saveProfile();
-    if (typeof updateNyStreak === 'function') updateNyStreak(); // <--- ДОБАВЛЕНО
 }
 
 function saveProfile() {
     normalizeProfile();
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch(e){}
     updateProfileButton();
-    if (typeof updateNyStreak === 'function') updateNyStreak(); // <--- ДОБАВЛЕНО
 }
 
 function updateProfileButton() {
@@ -1011,21 +1024,13 @@ function fallbackCopy(text) {
 }
 
 function copyProfile() {
-    checkStreak(); // <--- ДОБАВЛЕНО: обновляем стрик перед сохранением
-    normalizeProfile(); // <--- ДОБАВЛЕНО: приводим к норме
-    
     const data = { version: APP_VERSION, exportedAt:new Date().toISOString(), profile };
     const text = JSON.stringify(data, null, 2);
     const done = () => showToast(t('copyDone'), '', '📋');
     const fail = () => showToast(t('copyErr'), '', '⚠️');
     const ta = $('profileJson'); if (ta) ta.value = text;
-    
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(fail);
-    } else { 
-        if (ta) { ta.focus(); ta.select(); } 
-        try { document.execCommand('copy'); done(); } catch(e){ fail(); } 
-    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fail);
+    else { if (ta) { ta.focus(); ta.select(); } try { document.execCommand('copy'); done(); } catch(e){ fail(); } }
 }
 function pasteProfile() {
     const ta = $('profileJson');
@@ -1112,16 +1117,16 @@ const CATEGORIES = {
         {id:'2048',   emoji:'🔢', name:'2048',            descRu:'Собери плитку 2048.', descEn:'Reach the 2048 tile.'},
         {id:'memory', emoji:'🧠', name:'Memory Match',    descRu:'Найди все пары. 4×4 / 6×6 / 8×8.', descEn:'Find all pairs. 4×4 / 6×6 / 8×8.'},
         {id:'tetris', emoji:'🧱', name:'Tetris',          descRu:'Собирай линии.', descEn:'Clear lines.'},
-        {id:'ttt',    emoji:'❌⭕',name:'Tic-tac-toe',    descRu:'Сыграй против ИИ.', descEn:'Play vs AI.'},
+        {id:'ttt',    emoji:'❌⭕',name:'Tic-tac-toe',    descRu:'Сыграй против ИИ или по сети.', descEn:'Play vs AI or online.'},
         {id:'puzzle15', emoji:'🔢', name:'Пятнашки',      descRu:'Собери числа от 1 до 15.', descEn:'Slide tiles 1 to 15.'}
     ]},
     classic: { icon:'🎯', titleKey:'catClassic', games: [
         {id:'pong', emoji:'🏓', name:'Pong', descRu:'Классика против ИИ.', descEn:'Classic vs AI.'}
     ]},
     cards: { icon:'🃏', titleKey:'catCards', games: [
-        {id:'poker', emoji:'♠️', name:'Покер (Холдем)', descRu:'Техасский холдем против трёх ИИ. Фишки — только для игры.', descEn:'Texas Hold\'em vs 3 AI. Chips are for fun only.'},
-        {id:'durak', emoji:'🃏', name:'Дурак',           descRu:'Подкидной дурак против ИИ. 36 карт.', descEn:'Podkidnoy Durak vs AI. 36 cards.'},
-        {id:'koz',   emoji:'🐐', name:'Козёл',           descRu:'Командная игра 2 на 2. 36 карт.', descEn:'Team game 2v2. 36 cards.'}
+        {id:'poker', emoji:'♠️', name:'Покер (Холдем)', descRu:'Техасский холдем. ИИ или сеть.', descEn:'Texas Hold\'em. AI or online.'},
+        {id:'durak', emoji:'🃏', name:'Дурак',           descRu:'Подкидной дурак. ИИ или сеть.', descEn:'Podkidnoy Durak. AI or online.'},
+        {id:'koz',   emoji:'🐐', name:'Козёл',           descRu:'Командная игра 2 на 2. ИИ или сеть.', descEn:'Team game 2v2. AI or online.'}
     ]}
 };
 let activeGameCategory = null;
@@ -1178,8 +1183,8 @@ function openGame(id, categoryKey) {
     switchScreen(cur||'categoryScreen', 'gamePanel');
     const launchers = {
         snake: startSnake, '2048': start2048, memory: () => startMemory(4), dodge: startDodge,
-        flappy: startFlappy, tetris: startTetris, doodle: startDoodle, ttt: startTTT,
-        pong: startPong, breakout: startBreakout, puzzle15: startPuzzle15, poker: startPoker, durak: startDurak, koz: startKoz
+        flappy: startFlappy, tetris: startTetris, doodle: startDoodle, ttt: openTTTMenu,
+        pong: startPong, breakout: startBreakout, puzzle15: startPuzzle15, poker: startPokerMenu, durak: startDurakMenu, koz: startKozMenu
     };
     if (launchers[id]) launchers[id]();
     Sound.click(); Haptic.light();
@@ -1331,7 +1336,7 @@ function onbTitleText(key) {
 function onbTextText(key) {
     const ru = {
         onb1Text:'Здесь твой ник, аватар, рамка и титул. Нажми — откроется кастомизация.',
-        onb2Text:'Меняй тему оформления: авто, тёмная, светлая и другие.',
+        onb2Text:'Меняй тему оформления: авто, новогодняя, тёмная, светлая и другие.',
         onb3Text:'Заходи каждый день — счётчик стрика растёт. Не пропускай!',
         onb4Text:'Выбирай категорию: аркады, головоломки, классика или карточные. Удачи!'
     };
@@ -1391,9 +1396,197 @@ checkStreak();
 updateNyStreak();
 applyAvatarBg();
 runLoadingScreen();
-        </script> 
-<script>
+        </script>
+        <script>
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
+
+/* ===== TTT ОНЛАЙН ===== */
+let tttRoom = null;
+let tttIsHost = false;
+let tttMyRole = 'X';
+let tttMyTurn = true;
+let tttSendMove = null;
+let tttSendReset = null;
+
+function openTTTMenu() {
+    $('gamePanel').innerHTML = `
+        <div class="gamehead"><h2>❌⭕ Крестики-нолики</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="center">
+            <div class="categories-grid" style="grid-template-columns:1fr; gap:15px; max-width:300px; margin:20px auto;">
+                <button class="btn" onclick="startTTT()">🤖 Играть с ИИ</button>
+                <button class="btn" style="background:linear-gradient(120deg, #a78bfa, #ff647c)" onclick="showTTTOnlineMenu()">🌐 Играть по сети</button>
+            </div>
+        </div>`;
+}
+
+function showTTTOnlineMenu() {
+    $('gamePanel').innerHTML = `
+        <div class="gamehead"><h2>🌐 Сетевая игра</h2><button class="btn secondary" onclick="openTTTMenu()">← Назад</button></div>
+        <div class="center">
+            <p class="hint">Создайте комнату и отправьте код другу, или введите его код.</p>
+            <button class="btn" onclick="createTTTRoom()" style="margin-bottom:15px; width:100%; max-width:300px;">Создать комнату</button>
+            <div style="display:flex; gap:10px; max-width:300px; margin:0 auto;">
+                <input id="tttJoinCode" placeholder="Код комнаты" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text);">
+                <button class="btn secondary" onclick="joinTTTRoom()">Войти</button>
+            </div>
+            <p class="hint" id="tttOnlineStatus" style="margin-top:20px;"></p>
+        </div>`;
+}
+
+function createTTTRoom() {
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+    $('tttOnlineStatus').innerHTML = `Код комнаты: <b style="font-size:24px; color:var(--accent); letter-spacing:2px;">${code}</b><br>Ожидание соперника...`;
+    tttIsHost = true;
+    tttMyRole = 'X';
+    tttMyTurn = true;
+    connectTTTRoom(code);
+}
+
+function joinTTTRoom() {
+    const code = $('tttJoinCode').value.trim().toUpperCase();
+    if (!code) return alert('Введите код!');
+    $('tttOnlineStatus').textContent = 'Подключение...';
+    tttIsHost = false;
+    tttMyRole = 'O';
+    tttMyTurn = false;
+    connectTTTRoom(code);
+}
+
+function connectTTTRoom(code) {
+    loadP2P().then(() => {
+        if (tttRoom) tttRoom.leave();
+        tttRoom = window.joinRoom({ appId: 'fladegames' }, code);
+
+        const [sendMove, getMove] = tttRoom.makeAction('move');
+        const [sendReset, getReset] = tttRoom.makeAction('reset');
+        tttSendMove = sendMove;
+        tttSendReset = sendReset;
+
+        tttRoom.onPeerJoin(peerId => {
+            $('tttOnlineStatus').textContent = 'Соперник подключился! Игра начинается.';
+            if (tttIsHost) setTimeout(() => sendReset(true), 500);
+            startTTTOnline();
+        });
+
+        tttRoom.onPeerLeave(peerId => {
+            $('tttOnlineStatus').textContent = 'Соперник отключился.';
+            tttOver = true; tttBusy = false;
+        });
+
+        getMove((data) => {
+            tttBoardArr[data.idx] = tttMyRole === 'X' ? 'O' : 'X';
+            tttMyTurn = true;
+            Sound.move(); Haptic.light();
+            renderTTT();
+            const w = tttWinner(tttBoardArr);
+            if (w) { tttFinish(w); return; }
+            if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; }
+            $('tttHint').textContent = 'Твой ход!';
+        });
+
+        getReset(() => {
+            tttBoardArr = Array(9).fill('');
+            tttOver = false; tttBusy = false;
+            tttMyTurn = (tttMyRole === 'X');
+            renderTTT();
+            $('tttHint').textContent = tttMyTurn ? 'Твой ход!' : 'Ход соперника...';
+        });
+    });
+}
+
+function startTTTOnline() {
+    tttBoardArr = Array(9).fill('');
+    tttOver = false; tttBusy = false; tttWins = 0;
+    $('gamePanel').innerHTML = `
+        <div class="gamehead"><h2>🌐 Крестики-нолики</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="center">
+            <p>Ты: <b class="score">${tttMyRole}</b> · Соперник: <b class="score">${tttMyRole === 'X' ? 'O' : 'X'}</b></p>
+            <div id="tttBoard"></div>
+            <p class="hint" id="tttHint">Ожидание...</p>
+            <button class="btn" onclick="if(tttSendReset) tttSendReset(true); startTTTOnline();">${t('newGame')}</button>
+        </div>`;
+    renderTTT();
+    $('tttHint').textContent = tttMyTurn ? 'Твой ход!' : 'Ход соперника...';
+    cleanupGame = () => { if (tttRoom) { tttRoom.leave(); tttRoom = null; } };
+}
+
+/* ===== TTT С ИИ ===== */
+let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, tttWins=0, tttBusy=false;
+function startTTT() {
+    if (tttRoom) { tttRoom.leave(); tttRoom = null; }
+    tttBoardArr=Array(9).fill(''); tttOver=false; tttBusy=false; tttPaused=false; tttWins=0;
+    $('gamePanel').innerHTML = `
+        <div class="gamehead"><h2>❌⭕ Крестики-нолики</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="center">
+            <div class="ttt-levels">
+                <button class="btn ${tttLevel==='easy'?'':'secondary'}" onclick="setTTTLevel('easy')">Лёгкий</button>
+                <button class="btn ${tttLevel==='medium'?'':'secondary'}" onclick="setTTTLevel('medium')">Средний</button>
+                <button class="btn ${tttLevel==='hard'?'':'secondary'}" onclick="setTTTLevel('hard')">Сложный</button>
+            </div>
+            <p>Ты: <b class="score">X</b> · ИИ: <b class="score">O</b></p>
+            <div id="tttBoard"></div>
+            <p class="hint" id="tttHint">Твой ход!</p>
+            <button class="btn" onclick="startTTT()">${t('newGame')}</button>
+            <button class="btn secondary" id="tttPauseBtn" onclick="toggleTTTPause()">${t('pause')}</button>
+        </div>`;
+    renderTTT(); cleanupGame = () => {};
+}
+function toggleTTTPause() { tttPaused=!tttPaused; const b=$('tttPauseBtn'); if (b) b.textContent = tttPaused?t('resume'):t('pause'); Haptic.light(); }
+function setTTTLevel(level){ tttLevel = level; startTTT(); Haptic.light(); }
+function renderTTT() { const b = $('tttBoard'); if (!b) return; b.innerHTML=''; tttBoardArr.forEach((v,i)=>{ const c=document.createElement('button'); c.className='ttt-cell'+(v==='X'?' x':v==='O'?' o':''); c.textContent=v; c.disabled=!!v||tttOver||tttBusy||(!tttMyTurn && tttRoom); c.onclick=()=>tttHumanMove(i); b.appendChild(c); }); }
+
+function tttHumanMove(i) { 
+    if (tttOver||tttBusy||tttPaused||tttBoardArr[i]) return; 
+    if (tttRoom && !tttMyTurn) return; 
+
+    tttBusy=true; 
+    tttBoardArr[i] = tttRoom ? tttMyRole : tttHuman; 
+    Sound.click(); Haptic.light(); 
+    
+    const w = tttWinner(tttBoardArr); 
+    if (w) { tttFinish(w); return; } 
+    if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; } 
+    
+    if (tttRoom) {
+        tttMyTurn = false;
+        $('tttHint').textContent = 'Ход соперника...';
+        renderTTT();
+        if (tttSendMove) tttSendMove({idx: i});
+        tttBusy = false;
+    } else {
+        renderTTT(); 
+        setTimeout(tttAIMove,320); 
+    }
+}
+
+function tttAIMove() {
+    if (tttOver||tttPaused) { tttBusy=false; return; }
+    let idx;
+    const smart = profile.settings.smartAI;
+    if (tttLevel==='easy') idx=tttRandomMove();
+    else if (tttLevel==='medium') idx=smart ? tttBestMove() : tttHeuristicMove();
+    else idx=tttBestMove();
+    if (idx==null){tttBusy=false;return;}
+    tttBoardArr[idx]=tttAI; Sound.move(); Haptic.light();
+    const w = tttWinner(tttBoardArr); if (w) { tttFinish(w); return; } if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; } tttBusy=false; renderTTT();
+}
+function tttRandomMove() { const e = tttBoardArr.map((v,i)=>v?null:i).filter(v=>v!=null); return e.length ? e[Math.floor(Math.random()*e.length)] : null; }
+function tttHeuristicMove() { for (const who of [tttAI,tttHuman]) for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i]=who; const w=tttWinner(tttBoardArr); tttBoardArr[i]=''; if (w===who) return i; } if (!tttBoardArr[4]) return 4; return tttRandomMove(); }
+function tttBestMove() { let bs=-Infinity,b=null; for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i]=tttAI; const s = tttMinimax(tttBoardArr,false); tttBoardArr[i]=''; if (s>bs) { bs=s; b=i; } } return b; }
+function tttMinimax(board,isMax) { const w = tttWinner(board); if (w===tttAI) return 10; if (w===tttHuman) return -10; if (board.every(Boolean)) return 0; if (isMax) { let b=-Infinity; for(let i=0;i<9;i++) if(!board[i]){ board[i]=tttAI; b=Math.max(b,tttMinimax(board,false)); board[i]=''; } return b; } else { let b=Infinity; for(let i=0;i<9;i++) if(!board[i]){ board[i]=tttHuman; b=Math.min(b,tttMinimax(board,true)); board[i]=''; } return b; } }
+function tttWinner(b) { const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for (const [a,c,d] of L) if (b[a] && b[a]===b[c] && b[a]===b[d]) return b[a]; return null; }
+function tttFinish(r) { 
+    tttOver=true; tttBusy=false; renderTTT(); 
+    if (tttRoom) {
+        if (r === 'draw') { $('tttHint').textContent = 'Ничья!'; }
+        else if (r === tttMyRole) { $('tttHint').textContent = 'Ты победил! 🎉'; Sound.win(); Haptic.heavy(); }
+        else { $('tttHint').textContent = 'Соперник победил.'; Sound.gameover(); Haptic.heavy(); }
+    } else {
+        if (r===tttHuman) { $('tttHint').textContent = 'Ты победил! 🎉'; tttWins++; updateRecord('ttt',tttWins); Sound.score(); Haptic.heavy(); } 
+        else if (r===tttAI) { $('tttHint').textContent = 'ИИ победил. Попробуй ещё!'; Sound.gameover(); Haptic.heavy(); } 
+        else { $('tttHint').textContent = 'Ничья!'; Sound.flip(); Haptic.medium(); }
+    }
+}
 
 /* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
@@ -1939,48 +2132,6 @@ function drawDoodle() {
     if (doodleOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,DOODLE_W,DOODLE_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 26px Arial'; ctx.fillText('GAME OVER',DOODLE_W/2,DOODLE_H/2-10); ctx.font='18px Arial'; ctx.fillText(t('score')+': '+doodleScore,DOODLE_W/2,DOODLE_H/2+22); }
 }
 
-/* ---------- TIC-TAC-TOE ---------- */
-let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, tttWins=0, tttBusy=false;
-function startTTT() {
-    tttBoardArr=Array(9).fill(''); tttOver=false; tttBusy=false; tttPaused=false; tttWins=0;
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>❌⭕ Крестики-нолики</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
-            <div class="ttt-levels">
-                <button class="btn ${tttLevel==='easy'?'':'secondary'}" onclick="setTTTLevel('easy')">Лёгкий</button>
-                <button class="btn ${tttLevel==='medium'?'':'secondary'}" onclick="setTTTLevel('medium')">Средний</button>
-                <button class="btn ${tttLevel==='hard'?'':'secondary'}" onclick="setTTTLevel('hard')">Сложный</button>
-            </div>
-            <p>Ты: <b class="score">X</b> · ИИ: <b class="score">O</b></p>
-            <div id="tttBoard"></div>
-            <p class="hint" id="tttHint">Твой ход!</p>
-            <button class="btn" onclick="startTTT()">${t('newGame')}</button>
-            <button class="btn secondary" id="tttPauseBtn" onclick="toggleTTTPause()">${t('pause')}</button>
-        </div>`;
-    renderTTT(); cleanupGame = () => {};
-}
-function toggleTTTPause() { tttPaused=!tttPaused; const b=$('tttPauseBtn'); if (b) b.textContent = tttPaused?t('resume'):t('pause'); Haptic.light(); }
-function setTTTLevel(level){ tttLevel = level; startTTT(); Haptic.light(); }
-function renderTTT() { const b = $('tttBoard'); if (!b) return; b.innerHTML=''; tttBoardArr.forEach((v,i)=>{ const c=document.createElement('button'); c.className='ttt-cell'+(v==='X'?' x':v==='O'?' o':''); c.textContent=v; c.disabled=!!v||tttOver||tttBusy; c.onclick=()=>tttHumanMove(i); b.appendChild(c); }); }
-function tttHumanMove(i) { if (tttOver||tttBusy||tttPaused||tttBoardArr[i]) return; tttBusy=true; tttBoardArr[i]=tttHuman; Sound.click(); Haptic.light(); const w = tttWinner(tttBoardArr); if (w) { tttFinish(w); return; } if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; } renderTTT(); setTimeout(tttAIMove,320); }
-function tttAIMove() {
-    if (tttOver||tttPaused) { tttBusy=false; return; }
-    let idx;
-    const smart = profile.settings.smartAI;
-    if (tttLevel==='easy') idx=tttRandomMove();
-    else if (tttLevel==='medium') idx=smart ? tttBestMove() : tttHeuristicMove();
-    else idx=tttBestMove();
-    if (idx==null){tttBusy=false;return;}
-    tttBoardArr[idx]=tttAI; Sound.move(); Haptic.light();
-    const w = tttWinner(tttBoardArr); if (w) { tttFinish(w); return; } if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; } tttBusy=false; renderTTT();
-}
-function tttRandomMove() { const e = tttBoardArr.map((v,i)=>v?null:i).filter(v=>v!=null); return e.length ? e[Math.floor(Math.random()*e.length)] : null; }
-function tttHeuristicMove() { for (const who of [tttAI,tttHuman]) for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i]=who; const w=tttWinner(tttBoardArr); tttBoardArr[i]=''; if (w===who) return i; } if (!tttBoardArr[4]) return 4; return tttRandomMove(); }
-function tttBestMove() { let bs=-Infinity,b=null; for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i]=tttAI; const s = tttMinimax(tttBoardArr,false); tttBoardArr[i]=''; if (s>bs) { bs=s; b=i; } } return b; }
-function tttMinimax(board,isMax) { const w = tttWinner(board); if (w===tttAI) return 10; if (w===tttHuman) return -10; if (board.every(Boolean)) return 0; if (isMax) { let b=-Infinity; for(let i=0;i<9;i++) if(!board[i]){ board[i]=tttAI; b=Math.max(b,tttMinimax(board,false)); board[i]=''; } return b; } else { let b=Infinity; for(let i=0;i<9;i++) if(!board[i]){ board[i]=tttHuman; b=Math.min(b,tttMinimax(board,true)); board[i]=''; } return b; } }
-function tttWinner(b) { const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for (const [a,c,d] of L) if (b[a] && b[a]===b[c] && b[a]===b[d]) return b[a]; return null; }
-function tttFinish(r) { tttOver=true; tttBusy=false; renderTTT(); if (r===tttHuman) { $('tttHint').textContent = 'Ты победил! 🎉'; tttWins++; updateRecord('ttt',tttWins); Sound.score(); Haptic.heavy(); } else if (r===tttAI) { $('tttHint').textContent = 'ИИ победил. Попробуй ещё!'; Sound.gameover(); Haptic.heavy(); } else { $('tttHint').textContent = 'Ничья!'; Sound.flip(); Haptic.medium(); } }
-
 /* ---------- PONG ---------- */
 let pongCanvas=null, pongCtx=null, pongAnimation=null, pongLastTime=0;
 let pongPlayer={y:150,h:70}, pongAI={y:150,h:70}, pongBall={x:280,y:180,vx:3.2,vy:2.2,r:9}, pongPlayerScore=0, pongAIScore=0, pongOver=false, pongKeys={}, pongInvert=false, pongStreak=0;
@@ -2258,880 +2409,114 @@ function isP15Solved() {
     for (let i=0;i<15;i++) if (p15Board[i] !== i+1) return false;
     return true;
 }
-            </script>
-            <script>
-let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
+        </script>
+        <script>
+/* ===== ОБЩИЕ НАСТРОЙКИ ОНЛАЙНА ДЛЯ КАРТОЧНЫХ ===== */
+let cardRoom = null;
+let cardIsHost = false;
+let cardSendState = null;
+let cardSendAction = null;
+let cardSendReset = null;
 
-/* ---------- NEON SNAKE ---------- */
-let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
-const SNAKE_SIZE=20;
-function startSnake() {
-    clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler); snakePaused=false;
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🐍 Neon Snake</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
-            <div class="snake-score">${t('score')}: <span class="score" id="snakeScore">0</span></div>
-            <canvas id="snakeCanvas" width="400" height="400"></canvas>
-            <p class="hint" id="snakeHint">Стрелки или WASD. Свайп по полю. Через стены можно проходить!</p>
-            <div class="controls"><button class="control-btn" onclick="changeSnakeDir(0,-1)">↑</button></div>
-            <div class="controls"><button class="control-btn" onclick="changeSnakeDir(-1,0)">←</button><button class="control-btn" onclick="changeSnakeDir(0,1)">↓</button><button class="control-btn" onclick="changeSnakeDir(1,0)">→</button></div>
-            <button class="btn" onclick="startSnake()">${t('restart')}</button>
-            <button class="btn secondary" id="snakePauseBtn" onclick="toggleSnakePause()">${t('pause')}</button>
-        </div>`;
-    snakeCanvas = $('snakeCanvas'); snakeCtx = snakeCanvas.getContext('2d');
-    snake = [{x:8,y:10},{x:7,y:10},{x:6,y:10}];
-    snakeDir = {x:1,y:0}; snakeNextDir = {x:1,y:0}; snakeScore = 0; snakeOver = false;
-    placeSnakeFood(); $('snakeScore').textContent = 0; drawSnake();
-    addSwipe(snakeCanvas, dir => {
-        const map = { up: [0,-1], down: [0,1], left: [-1,0], right: [1,0] };
-        changeSnakeDir(...map[dir]);
+function connectCardRoom(code, gameId, onStart, onState, onAction) {
+    loadP2P().then(() => {
+        if (cardRoom) cardRoom.leave();
+        cardRoom = window.joinRoom({ appId: 'fladegames' }, code + '-' + gameId);
+
+        const [sendState, getState] = cardRoom.makeAction('state');
+        const [sendAction, getAction] = cardRoom.makeAction('action');
+        const [sendReset, getReset] = cardRoom.makeAction('reset');
+        
+        cardSendState = sendState;
+        cardSendAction = sendAction;
+        cardSendReset = sendReset;
+
+        cardRoom.onPeerJoin(peerId => {
+            $('cardOnlineStatus').textContent = 'Соперник подключился!';
+            if (cardIsHost) setTimeout(() => sendReset(true), 500);
+            onStart();
+        });
+
+        cardRoom.onPeerLeave(peerId => {
+            $('cardOnlineStatus').textContent = 'Соперник отключился.';
+            if (typeof cardOnPeerLeave === 'function') cardOnPeerLeave();
+        });
+
+        getState((data) => { if (onState) onState(data); });
+        getAction((data) => { if (onAction) onAction(data); });
+        getReset(() => {
+            if (cardSendReset) cardSendReset(true);
+            if (typeof cardOnReset === 'function') cardOnReset();
+        });
     });
-    snakeInterval = setInterval(stepSnake,115);
-    cleanupGame = () => { clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler); };
-    window.addEventListener('keydown',snakeKeyHandler);
-}
-function toggleSnakePause() {
-    if (snakeOver) return;
-    snakePaused=!snakePaused;
-    clearInterval(snakeInterval);
-    if (!snakePaused) snakeInterval=setInterval(stepSnake,115);
-    const b=$('snakePauseBtn'); if (b) b.textContent = snakePaused?t('resume'):t('pause');
-    Haptic.light();
-}
-function snakeKeyHandler(event) {
-    if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggleSnakePause(); return; }
-    const keys = {ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
-    if (keys[event.key]) { event.preventDefault(); changeSnakeDir(...keys[event.key]); }
-}
-function changeSnakeDir(x,y){ if (x === -snakeDir.x && y === -snakeDir.y) return; snakeNextDir = {x,y}; }
-function placeSnakeFood(){ do { snakeFood = {x:Math.floor(Math.random()*SNAKE_SIZE),y:Math.floor(Math.random()*SNAKE_SIZE)}; } while (snake.some(p => p.x===snakeFood.x && p.y===snakeFood.y)); }
-function stepSnake() {
-    if (snakeOver || snakePaused) return;
-    snakeDir = {...snakeNextDir};
-    const head = {x:(snake[0].x+snakeDir.x+SNAKE_SIZE)%SNAKE_SIZE,y:(snake[0].y+snakeDir.y+SNAKE_SIZE)%SNAKE_SIZE};
-    const eating = head.x === snakeFood.x && head.y === snakeFood.y;
-    const bodyToCheck = eating ? snake : snake.slice(0,-1);
-    if (bodyToCheck.some(p => p.x===head.x && p.y===head.y)) {
-        snakeOver = true; clearInterval(snakeInterval);
-        $('snakeHint').textContent = t('gameOver')+'! '+t('score')+': '+snakeScore;
-        updateRecord('snake',snakeScore); Sound.gameover(); Haptic.heavy(); drawSnake(); return;
-    }
-    snake.unshift(head);
-    if (eating) { snakeScore++; $('snakeScore').textContent = snakeScore; Sound.eat(); Haptic.light(); placeSnakeFood(); } else snake.pop();
-    drawSnake();
-}
-function drawSnake() {
-    if (!snakeCtx) return;
-    const ctx = snakeCtx;
-    ctx.clearRect(0,0,400,400);
-    ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(0,0,400,400);
-    ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 1;
-    for (let i=0;i<=20;i++){ ctx.beginPath(); ctx.moveTo(i*20,0); ctx.lineTo(i*20,400); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,i*20); ctx.lineTo(400,i*20); ctx.stroke(); }
-    ctx.fillStyle = '#ff647c'; ctx.shadowColor = '#ff647c'; ctx.shadowBlur = 14;
-    ctx.beginPath(); ctx.arc(snakeFood.x*20+10,snakeFood.y*20+10,7,0,Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
-    snake.forEach((part,index) => { ctx.fillStyle = index===0?'#b5fff1':'#42d6b7'; ctx.shadowColor='#42d6b7'; ctx.shadowBlur=index===0?13:7; ctx.beginPath(); ctx.roundRect(part.x*20+2,part.y*20+2,16,16,5); ctx.fill(); });
-    ctx.shadowBlur = 0;
-    if (snakePaused && !snakeOver) { ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,400,400); ctx.fillStyle='white'; ctx.font='bold 27px Arial'; ctx.textAlign='center'; ctx.fillText(t('pause').toUpperCase(),200,200); }
-    if (snakeOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,400,400); ctx.fillStyle='white'; ctx.font='bold 27px Arial'; ctx.textAlign='center'; ctx.fillText('GAME OVER',200,190); }
 }
 
-/* ---------- 2048 ---------- */
-let grid2048=[], score2048=0, gameOver2048=false;
-function start2048() {
-    window.removeEventListener('keydown',key2048); grid2048Paused=false;
+function showCardOnlineMenu(gameTitle, gameId, startAiFunc, startOnlineFunc) {
     $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🔢 2048</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="gamehead"><h2>${gameTitle}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
-            <p>${t('score')}: <b class="score" id="score2048">0</b></p>
-            <div class="board2048" id="board2048"></div>
-            <div class="controls"><button class="control-btn" onclick="move2048('up')">↑</button></div>
-            <div class="controls"><button class="control-btn" onclick="move2048('left')">←</button><button class="control-btn" onclick="move2048('down')">↓</button><button class="control-btn" onclick="move2048('right')">→</button></div>
-            <p class="hint" id="hint2048">Стрелки или свайпы.</p>
-            <button class="btn" onclick="start2048()">${t('newGame')}</button>
-            <button class="btn secondary" id="2048PauseBtn" onclick="toggle2048Pause()">${t('pause')}</button>
-        </div>`;
-    grid2048 = Array.from({length:4},()=>[0,0,0,0]); score2048 = 0; gameOver2048 = false;
-    addTile2048(); addTile2048(); render2048();
-    addSwipe($('board2048'), dir => move2048(dir));
-    cleanupGame = () => window.removeEventListener('keydown',key2048);
-    window.addEventListener('keydown',key2048);
-}
-function toggle2048Pause() { grid2048Paused=!grid2048Paused; const b=$('2048PauseBtn'); if (b) b.textContent = grid2048Paused?t('resume'):t('pause'); Haptic.light(); }
-function addTile2048() { const e=[]; for(let r=0;r<4;r++)for(let c=0;c<4;c++) if(grid2048[r][c]===0) e.push([r,c]); if(!e.length)return; const [r,c]=e[Math.floor(Math.random()*e.length)]; grid2048[r][c]=Math.random()<.9?2:4; }
-function render2048() { const b=$('board2048'); if(!b)return; b.innerHTML=''; grid2048.flat().forEach(v=>{ const tile=document.createElement('div'); tile.className='tile2048'; tile.textContent=v||''; if(v)tile.dataset.v=v; b.appendChild(tile); }); const sc=$('score2048'); if (sc) sc.textContent = score2048; }
-function key2048(event) {
-    if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggle2048Pause(); return; }
-    const map = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
-    if (map[event.key]) { event.preventDefault(); move2048(map[event.key]); }
-}
-function move2048(dir) {
-    if (gameOver2048 || grid2048Paused) return;
-    const old = JSON.stringify(grid2048); let merged=false;
-    for (let i=0;i<4;i++) {
-        let line=[]; for(let j=0;j<4;j++) line.push(dir==='left'||dir==='right'?grid2048[i][j]:grid2048[j][i]);
-        if (dir==='right'||dir==='down') line.reverse();
-        line = line.filter(v => v!==0);
-        for (let j=0;j<line.length-1;j++) if (line[j]===line[j+1]) { line[j]*=2; score2048+=line[j]; line.splice(j+1,1); merged=true; }
-        while (line.length<4) line.push(0);
-        if (dir==='right'||dir==='down') line.reverse();
-        for (let j=0;j<4;j++) { if (dir==='left'||dir==='right') grid2048[i][j]=line[j]; else grid2048[j][i]=line[j]; }
-    }
-    if (old !== JSON.stringify(grid2048)) {
-        addTile2048(); render2048(); if (merged) { Sound.score(); Haptic.light(); } else Haptic.light();
-        if (grid2048.flat().includes(2048)) { $('hint2048').textContent = 'Победа! 2048!'; updateRecord('2048',score2048); }
-        else if (is2048GameOver()) { gameOver2048 = true; $('hint2048').textContent = t('gameOver')+': '+score2048; updateRecord('2048',score2048); Sound.gameover(); Haptic.heavy(); }
-    }
-}
-function is2048GameOver() { for(let r=0;r<4;r++)for(let c=0;c<4;c++){ if(grid2048[r][c]===0)return false; if(r<3&&grid2048[r][c]===grid2048[r+1][c])return false; if(c<3&&grid2048[r][c]===grid2048[r][c+1])return false; } return true; }
-
-/* ---------- MEMORY ---------- */
-const memoryEmojis = ['🚀','🐱','🎮','🌙','🍕','⚽','🎧','⭐','🦊','🍀','🎸','🌈','🐼','🍉','🏀','🛸','🦄','🍩','🎲','🌻','🐸','🧩','🍓','🚲','🐙','🎯','🪁','🦋','🥝','🎹','🌍','🧸'];
-let memoryDeck=[], memoryOpen=[], memoryMoves=0, memoryMatched=0, memorySeconds=0, memoryTimer=null, memoryFlipTimeout=null, memoryLock=false, memoryStarted=false, memoryPairsTotal=8, memoryLevel=4;
-function startMemory(level=4) {
-    stopMemory(); memoryLevel=[4,6,8].includes(level)?level:4; memoryPairsTotal=memoryLevel*memoryLevel/2; memoryPaused=false;
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🧠 Memory Match</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
-            <div class="memory-levels">
-                <button class="btn ${memoryLevel===4?'':'secondary'}" onclick="startMemory(4)">4×4</button>
-                <button class="btn ${memoryLevel===6?'':'secondary'}" onclick="startMemory(6)">6×6</button>
-                <button class="btn ${memoryLevel===8?'':'secondary'}" onclick="startMemory(8)">8×8</button>
+            <div class="categories-grid" style="grid-template-columns:1fr; gap:15px; max-width:300px; margin:20px auto;">
+                <button class="btn" onclick="${startAiFunc}()">🤖 Играть с ИИ</button>
+                <button class="btn" style="background:linear-gradient(120deg, #a78bfa, #ff647c)" onclick="showOnlineSetup('${gameTitle}', '${gameId}', ${startOnlineFunc})">🌐 Играть по сети</button>
             </div>
-            <div class="memory-info">
-                <span>Ходы: <b class="score" id="memoryMoves">0</b></span>
-                <span>Пары: <b class="score" id="memoryPairs">0/${memoryPairsTotal}</b></span>
-                <span>Время: <b class="score" id="memoryTime">00:00</b></span>
-            </div>
-            <div class="memory-board level-${memoryLevel}" id="memoryBoard"></div>
-            <p class="hint" id="memoryHint">Найди все ${memoryPairsTotal} пар</p>
-            <button class="btn" onclick="startMemory(${memoryLevel})">${t('newGame')}</button>
-            <button class="btn secondary" id="memoryPauseBtn" onclick="toggleMemoryPause()">${t('pause')}</button>
         </div>`;
-    memoryDeck = memoryEmojis.slice(0,memoryPairsTotal); memoryDeck = [...memoryDeck,...memoryDeck].sort(()=>Math.random()-.5);
-    memoryOpen=[]; memoryMoves=0; memoryMatched=0; memorySeconds=0; memoryLock=false; memoryStarted=false;
-    renderMemory(); cleanupGame = stopMemory;
-}
-function toggleMemoryPause() { memoryPaused=!memoryPaused; if (memoryPaused) clearInterval(memoryTimer); else if (memoryStarted) { memoryTimer = setInterval(() => { memorySeconds++; const tt=$('memoryTime'); if (tt) tt.textContent = String(Math.floor(memorySeconds/60)).padStart(2,'0')+':'+String(memorySeconds%60).padStart(2,'0'); },1000); } const b=$('memoryPauseBtn'); if (b) b.textContent = memoryPaused?t('resume'):t('pause'); Haptic.light(); }
-function renderMemory() { const board=$('memoryBoard'); if(!board)return; board.innerHTML=''; memoryDeck.forEach((emoji,index)=>{ const c=document.createElement('button'); c.className='memory-card'; c.type='button'; c.textContent='?'; c.addEventListener('click',()=>flipMemoryCard(index,c)); board.appendChild(c); }); }
-function flipMemoryCard(index,card) {
-    if (memoryPaused || memoryLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
-    Haptic.light();
-    if (!memoryStarted) { memoryStarted = true; memoryTimer = setInterval(() => { memorySeconds++; const tt=$('memoryTime'); if (tt) tt.textContent = String(Math.floor(memorySeconds/60)).padStart(2,'0')+':'+String(memorySeconds%60).padStart(2,'0'); },1000); }
-    card.classList.add('flipped'); card.textContent = memoryDeck[index]; Sound.flip();
-    memoryOpen.push({index,card});
-    if (memoryOpen.length < 2) return;
-    memoryMoves++; $('memoryMoves').textContent = memoryMoves;
-    const first = memoryOpen[0], second = memoryOpen[1];
-    if (memoryDeck[first.index] === memoryDeck[second.index]) {
-        first.card.classList.add('matched'); second.card.classList.add('matched'); first.card.disabled=true; second.card.disabled=true;
-        memoryMatched++; $('memoryPairs').textContent = memoryMatched+'/'+memoryPairsTotal; Sound.match(); Haptic.medium(); memoryOpen=[];
-        if (memoryMatched === memoryPairsTotal) { clearInterval(memoryTimer); $('memoryHint').textContent = 'Win! '+memoryMoves+' '+t('moves'); updateMemoryRecord(memoryMoves); Sound.score(); }
-    } else {
-        memoryLock = true;
-        memoryFlipTimeout = setTimeout(() => { first.card.classList.remove('flipped'); second.card.classList.remove('flipped'); first.card.textContent='?'; second.card.textContent='?'; memoryOpen=[]; memoryLock=false; memoryFlipTimeout=null; },750);
-    }
-}
-function stopMemory(){ clearInterval(memoryTimer); memoryTimer=null; clearTimeout(memoryFlipTimeout); memoryFlipTimeout=null; memoryOpen=[]; memoryLock=false; }
-
-/* ---------- ORBIT DODGE ---------- */
-let dodgeCanvas=null, dodgeCtx=null, dodgeAnimation=null, dodgeLastTime=0, dodgePlayer={x:250,y:350}, dodgeObstacles=[], dodgeScore=0, dodgeOver=false, dodgeKeys={}, dodgeSpawn=0;
-function startDodge() {
-    cancelAnimationFrame(dodgeAnimation); window.removeEventListener('keydown',dodgeKeyDown); window.removeEventListener('keyup',dodgeKeyUp); dodgePaused=false;
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🪐 Orbit Dodge</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
-            <p>${t('score')}: <b class="score" id="dodgeScore">0</b></p>
-            <canvas id="dodgeCanvas" width="600" height="400"></canvas>
-            <p class="hint" id="dodgeHint">Уклоняйся от препятствий!</p>
-            <div class="dodge-controls">
-                <button class="control-btn" onpointerdown="setDodgeDirection('left',true)" onpointerup="setDodgeDirection('left',false)" onpointercancel="setDodgeDirection('left',false)" onpointerleave="setDodgeDirection('left',false)">←</button>
-                <button class="control-btn" onpointerdown="setDodgeDirection('right',true)" onpointerup="setDodgeDirection('right',false)" onpointercancel="setDodgeDirection('right',false)" onpointerleave="setDodgeDirection('right',false)">→</button>
-            </div>
-            <button class="btn" onclick="startDodge()">${t('restart')}</button>
-            <button class="btn secondary" id="dodgePauseBtn" onclick="toggleDodgePause()">${t('pause')}</button>
-        </div>`;
-    dodgeCanvas = $('dodgeCanvas'); dodgeCtx = dodgeCanvas.getContext('2d');
-    dodgePlayer = {x:300,y:350}; dodgeObstacles=[]; dodgeScore=0; dodgeOver=false; dodgeSpawn=0; dodgeLastTime=0; dodgeKeys={};
-    $('dodgeScore').textContent = 0;
-    cleanupGame = () => { cancelAnimationFrame(dodgeAnimation); window.removeEventListener('keydown',dodgeKeyDown); window.removeEventListener('keyup',dodgeKeyUp); dodgeKeys={}; };
-    window.addEventListener('keydown',dodgeKeyDown); window.addEventListener('keyup',dodgeKeyUp);
-    dodgeAnimation = requestAnimationFrame(dodgeLoop);
-}
-function toggleDodgePause() { if (dodgeOver) return; dodgePaused=!dodgePaused; if (dodgePaused) cancelAnimationFrame(dodgeAnimation); else { dodgeLastTime=0; dodgeAnimation=requestAnimationFrame(dodgeLoop); } const b=$('dodgePauseBtn'); if (b) b.textContent = dodgePaused?t('resume'):t('pause'); drawDodge(); Haptic.light(); }
-function setDodgeDirection(direction,pressed){ dodgeKeys[direction] = pressed; }
-function dodgeKeyDown(event){
-    if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggleDodgePause(); return; }
-    const map = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
-    if (map[event.key]) { event.preventDefault(); dodgeKeys[map[event.key]] = true; }
-}
-function dodgeKeyUp(event){ const map = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (map[event.key]) dodgeKeys[map[event.key]] = false; }
-function dodgeLoop(time) {
-    if (activeGame !== 'dodge' || dodgeOver || dodgePaused) return;
-    if (!dodgeLastTime) dodgeLastTime = time;
-    const delta = Math.min((time-dodgeLastTime)/16.67,2); dodgeLastTime = time;
-    updateDodge(delta); drawDodge(); dodgeAnimation = requestAnimationFrame(dodgeLoop);
-}
-function updateDodge(delta) {
-    const speed = 5*delta;
-    if (dodgeKeys.left) dodgePlayer.x -= speed;
-    if (dodgeKeys.right) dodgePlayer.x += speed;
-    dodgePlayer.x = Math.max(13,Math.min(587,dodgePlayer.x));
-    dodgeSpawn += delta;
-    if (dodgeSpawn > 30) { dodgeSpawn = 0; dodgeObstacles.push({x:Math.random()*580+10,y:-20,r:Math.random()*10+8,speed:2.5+Math.random()*2+dodgeScore*.015}); }
-    dodgeObstacles.forEach(o => o.y += o.speed*delta);
-    dodgeObstacles = dodgeObstacles.filter(o => o.y < 430);
-    dodgeScore += delta*.08; $('dodgeScore').textContent = Math.floor(dodgeScore);
-    for (const o of dodgeObstacles) {
-        const dx = dodgePlayer.x-o.x, dy = dodgePlayer.y-o.y;
-        if (Math.sqrt(dx*dx+dy*dy) < o.r+10) { dodgeOver=true; $('dodgeHint').textContent = t('gameOver')+': '+Math.floor(dodgeScore); updateRecord('dodge',Math.floor(dodgeScore)); Sound.gameover(); Haptic.heavy(); break; }
-    }
-}
-function drawDodge() {
-    const ctx = dodgeCtx; ctx.clearRect(0,0,600,400);
-    ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(0,0,600,400);
-    for (let i=0;i<45;i++){ ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fillRect((i*97)%600,(i*53)%400,2,2); }
-    dodgeObstacles.forEach(o => { ctx.beginPath(); ctx.fillStyle='#ff647c'; ctx.shadowColor='#ff647c'; ctx.shadowBlur=12; ctx.arc(o.x,o.y,o.r,0,Math.PI*2); ctx.fill(); });
-    ctx.shadowBlur = 0;
-    ctx.beginPath(); ctx.fillStyle='#63e5d0'; ctx.shadowColor='#63e5d0'; ctx.shadowBlur=16;
-    ctx.moveTo(dodgePlayer.x,dodgePlayer.y-13); ctx.lineTo(dodgePlayer.x-11,dodgePlayer.y+11); ctx.lineTo(dodgePlayer.x+11,dodgePlayer.y+11); ctx.closePath(); ctx.fill(); ctx.shadowBlur=0;
-    if (dodgePaused && !dodgeOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,600,400); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 28px Arial'; ctx.fillText(t('pause').toUpperCase(),300,190); }
-    if (dodgeOver) { ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,600,400); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 30px Arial'; ctx.fillText('GAME OVER',300,190); ctx.font='17px Arial'; ctx.fillText(t('score')+': '+Math.floor(dodgeScore),300,225); }
 }
 
-/* ---------- FLAPPY ---------- */
-let flappyCanvas=null, flappyCtx=null, flappyAnimation=null, flappyLastTime=0, flappyBird={x:95,y:170,velocity:0}, flappyPipes=[], flappyScore=0, flappyStarted=false, flappyOver=false, flappySpawn=0;
-const FLAPPY_GRAVITY=.26, FLAPPY_FLAP=-5.2;
-function startFlappy() {
-    cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler); flappyPaused=false;
+function showOnlineSetup(title, gameId, startOnlineFunc) {
     $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🐤 Flappy Bird</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="gamehead"><h2>🌐 ${title}</h2><button class="btn secondary" onclick="back()">← Назад</button></div>
         <div class="center">
-            <div class="game-stats"><span>${t('score')}: <b class="score" id="flappyScore">0</b></span><span>${t('record')}: <b class="score" id="flappyBest">${profile.records.flappy||0}</b></span></div>
-            <canvas id="flappyCanvas" width="480" height="300"></canvas>
-            <p class="hint" id="flappyHint">Нажми на экран, кнопку или пробел.</p>
-            <div class="controls"><button class="btn" onclick="flappyAction()">Взмах!</button></div>
-            <button class="btn secondary" onclick="startFlappy()">${t('restart')}</button>
-            <button class="btn secondary" id="flappyPauseBtn" onclick="toggleFlappyPause()">${t('pause')}</button>
+            <p class="hint">Создайте комнату и отправьте код другу, или введите его код.</p>
+            <button class="btn" onclick="createCardRoom('${gameId}', '${startOnlineFunc}')" style="margin-bottom:15px; width:100%; max-width:300px;">Создать комнату</button>
+            <div style="display:flex; gap:10px; max-width:300px; margin:0 auto;">
+                <input id="cardJoinCode" placeholder="Код комнаты" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text);">
+                <button class="btn secondary" onclick="joinCardRoom('${gameId}', '${startOnlineFunc}')">Войти</button>
+            </div>
+            <p class="hint" id="cardOnlineStatus" style="margin-top:20px;"></p>
         </div>`;
-    flappyCanvas = $('flappyCanvas'); flappyCtx = flappyCanvas.getContext('2d');
-    flappyBird = {x:95,y:150,velocity:0}; flappyPipes=[]; flappyScore=0; flappyStarted=false; flappyOver=false; flappySpawn=0; flappyLastTime=0;
-    flappyCanvas.addEventListener('pointerdown',flappyPointerHandler);
-    cleanupGame = () => { cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler); if (flappyCanvas) flappyCanvas.removeEventListener('pointerdown',flappyPointerHandler); };
-    window.addEventListener('keydown',flappyKeyHandler); drawFlappy();
-}
-function toggleFlappyPause() { if (flappyOver) return; if (!flappyStarted) return; flappyPaused=!flappyPaused; if (flappyPaused) cancelAnimationFrame(flappyAnimation); else { flappyLastTime=0; flappyAnimation=requestAnimationFrame(flappyLoop); } const b=$('flappyPauseBtn'); if (b) b.textContent = flappyPaused?t('resume'):t('pause'); drawFlappy(); Haptic.light(); }
-function flappyPointerHandler(event){ event.preventDefault(); flappyAction(); }
-function flappyKeyHandler(event){
-    if (event.key==='p'||event.key==='P'||event.key==='Escape'){ event.preventDefault(); toggleFlappyPause(); return; }
-    if (event.code==='Space'||event.key==='ArrowUp') { event.preventDefault(); if (activeGame==='flappy') flappyAction(); }
-}
-function flappyAction() {
-    if (activeGame !== 'flappy' || flappyOver) return;
-    if (flappyPaused) flappyPaused = false;
-    if (!flappyStarted) { flappyStarted=true; flappyLastTime=0; flappyAnimation = requestAnimationFrame(flappyLoop); }
-    flappyBird.velocity = FLAPPY_FLAP; Sound.flap(); Haptic.light();
-}
-function flappyLoop(time) {
-    if (activeGame !== 'flappy' || flappyOver || flappyPaused) return;
-    if (!flappyLastTime) flappyLastTime = time;
-    const delta = Math.min((time-flappyLastTime)/16.67,1.6); flappyLastTime = time;
-    updateFlappy(delta); drawFlappy(); if (!flappyOver) flappyAnimation = requestAnimationFrame(flappyLoop);
-}
-function updateFlappy(delta) {
-    flappyBird.velocity += FLAPPY_GRAVITY*delta; flappyBird.y += flappyBird.velocity*delta;
-    flappySpawn += delta;
-    if (flappySpawn > 110) { flappySpawn=0; const gap=140; const top=35+Math.random()*105; flappyPipes.push({x:500,top,gap,passed:false}); }
-    flappyPipes.forEach(p => p.x -= 2.2*delta); flappyPipes = flappyPipes.filter(p => p.x > -65);
-    for (const p of flappyPipes) {
-        if (!p.passed && p.x+55 < flappyBird.x) { p.passed=true; flappyScore++; $('flappyScore').textContent = flappyScore; Sound.score(); Haptic.medium(); }
-        const wX = flappyBird.x+13 > p.x && flappyBird.x-13 < p.x+55;
-        const oG = flappyBird.y-11 < p.top || flappyBird.y+11 > p.top+p.gap;
-        if (wX && oG) endFlappy();
-    }
-    if (flappyBird.y < 0 || flappyBird.y > 300) endFlappy();
-}
-function endFlappy() { if (flappyOver) return; flappyOver=true; $('flappyHint').textContent = t('gameOver')+': '+flappyScore; updateRecord('flappy',flappyScore); $('flappyBest').textContent = profile.records.flappy||0; Sound.gameover(); Haptic.heavy(); cancelAnimationFrame(flappyAnimation); }
-function drawFlappy() {
-    const ctx = flappyCtx; ctx.clearRect(0,0,480,300);
-    const sky = ctx.createLinearGradient(0,0,0,300); sky.addColorStop(0,'#83d8f5'); sky.addColorStop(1,'#d7f4ff');
-    ctx.fillStyle = sky; ctx.fillRect(0,0,480,300);
-    ctx.fillStyle='rgba(255,255,255,.75)';
-    [[65,55],[220,90],[390,45]].forEach(([x,y]) => { ctx.beginPath(); ctx.arc(x,y,17,0,Math.PI*2); ctx.arc(x+18,y+4,13,0,Math.PI*2); ctx.arc(x-16,y+7,12,0,Math.PI*2); ctx.fill(); });
-    flappyPipes.forEach(p => { ctx.fillStyle='#36a85b'; ctx.fillRect(p.x,0,55,p.top-8); ctx.fillRect(p.x-5,p.top-8,65,8); ctx.fillRect(p.x,p.top+p.gap+8,55,300-(p.top+p.gap+8)); ctx.fillRect(p.x-5,p.top+p.gap,65,8); });
-    ctx.fillStyle='#e6b83f'; ctx.strokeStyle='#9b6b22'; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.ellipse(flappyBird.x,flappyBird.y,14,11,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle='white'; ctx.beginPath(); ctx.arc(flappyBird.x+5,flappyBird.y-4,4,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#222'; ctx.beginPath(); ctx.arc(flappyBird.x+6,flappyBird.y-4,1.8,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#ef8b32'; ctx.beginPath(); ctx.moveTo(flappyBird.x+12,flappyBird.y); ctx.lineTo(flappyBird.x+22,flappyBird.y+3); ctx.lineTo(flappyBird.x+12,flappyBird.y+6); ctx.fill();
-    ctx.fillStyle='#c9a45b'; ctx.fillRect(0,286,480,14);
-    if (!flappyStarted) { ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 23px Arial'; ctx.fillText('Нажми, чтобы начать',240,150); }
-    if (flappyPaused && !flappyOver) { ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,480,300); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 28px Arial'; ctx.fillText(t('pause').toUpperCase(),240,155); }
-    if (flappyOver) { ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 30px Arial'; ctx.fillText('GAME OVER',240,145); ctx.font='18px Arial'; ctx.fillText(t('score')+': '+flappyScore,240,178); }
 }
 
-/* ---------- TETRIS ---------- */
-const TETRIS_COLS=10, TETRIS_ROWS=15, TETRIS_BLOCK=24;
-const TETRIS_SHAPES = [
-    {matrix:[[1,1,1,1]],color:'#55d6c2'},{matrix:[[1,1],[1,1]],color:'#f4d35e'},{matrix:[[0,1,0],[1,1,1]],color:'#b58cff'},
-    {matrix:[[1,0,0],[1,1,1]],color:'#5da9ff'},{matrix:[[0,0,1],[1,1,1]],color:'#ff9f5a'},{matrix:[[0,1,1],[1,1,0]],color:'#70d68a'},{matrix:[[1,1,0],[0,1,1]],color:'#ff718b'}
-];
-let tetrisCanvas=null, tetrisCtx=null, tetrisBoard=[], tetrisPiece=null, tetrisNext=null, tetrisScore=0, tetrisLines=0, tetrisLevel=1, tetrisOver=false, tetrisPaused=false, tetrisAnimation=null, tetrisLastTime=0, tetrisDropCounter=0;
-function randomTetrisPiece() { const s = TETRIS_SHAPES[Math.floor(Math.random()*TETRIS_SHAPES.length)]; return {matrix:s.matrix.map(r=>[...r]),color:s.color,x:Math.floor(TETRIS_COLS/2)-Math.ceil(s.matrix[0].length/2),y:0}; }
-function startTetris() {
-    cancelAnimationFrame(tetrisAnimation); window.removeEventListener('keydown',tetrisKeyHandler); tetrisPaused=false;
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🧱 Tetris</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
-            <div class="tetris-layout">
-                <canvas id="tetrisCanvas" width="240" height="360"></canvas>
-                <div class="tetris-next-wrap">
-                    <p class="hint" style="margin:0 0 6px;">Следующая:</p>
-                    <canvas class="tetris-next" id="tetrisNext" width="100" height="100"></canvas>
-                    <button class="btn secondary tetris-pause" onclick="toggleTetrisPause()" id="tetrisPause">${t('pause')}</button>
-                </div>
-            </div>
-            <div class="controls tetris-controls">
-                <button class="control-btn" onclick="moveTetris(-1)">←</button>
-                <button class="control-btn" onclick="rotateTetris()">↻</button>
-                <button class="control-btn" onclick="softDropTetris()">↓</button>
-                <button class="control-btn" onclick="moveTetris(1)">→</button>
-            </div>
-            <div class="tetris-stats">
-                <span>${t('score')}: <b id="tetrisScore">0</b></span>
-                <span>Линии: <b id="tetrisLines">0</b></span>
-                <span>Уровень: <b id="tetrisLevel">1</b></span>
-            </div>
-            <p class="hint" id="tetrisHint" style="margin:6px 0 4px;">← → · ↑ · ↓ · Space · Свайпы</p>
-            <button class="btn tetris-newgame" onclick="startTetris()">${t('newGame')}</button>
-        </div>`;
-    tetrisCanvas = $('tetrisCanvas'); tetrisCtx = tetrisCanvas.getContext('2d');
-    tetrisBoard = Array.from({length:TETRIS_ROWS},()=>Array(TETRIS_COLS).fill(0));
-    tetrisScore=0; tetrisLines=0; tetrisLevel=1; tetrisOver=false; tetrisPaused=false; tetrisLastTime=0; tetrisDropCounter=0;
-    tetrisPiece = randomTetrisPiece(); tetrisNext = randomTetrisPiece(); updateTetrisStats();
-    addSwipe(tetrisCanvas, dir => {
-        if (dir === 'left') moveTetris(-1);
-        else if (dir === 'right') moveTetris(1);
-        else if (dir === 'down') hardDropTetris();
-        else if (dir === 'up') rotateTetris();
-    });
-    cleanupGame = () => { cancelAnimationFrame(tetrisAnimation); window.removeEventListener('keydown',tetrisKeyHandler); };
-    window.addEventListener('keydown',tetrisKeyHandler); tetrisAnimation = requestAnimationFrame(tetrisLoop);
-}
-function tetrisCollides(piece,offsetX=0,offsetY=0,matrix=piece.matrix) {
-    for (let y=0;y<matrix.length;y++) for (let x=0;x<matrix[y].length;x++) {
-        if (!matrix[y][x]) continue;
-        const bx = piece.x+x+offsetX, by = piece.y+y+offsetY;
-        if (bx<0 || bx>=TETRIS_COLS || by>=TETRIS_ROWS) return true;
-        if (by>=0 && tetrisBoard[by][bx]) return true;
-    }
-    return false;
-}
-function getGhostY() { let g = tetrisPiece.y; while (!tetrisCollides(tetrisPiece,0,g - tetrisPiece.y + 1)) g++; return g; }
-function moveTetris(dir) { if (tetrisOver||tetrisPaused) return; if (!tetrisCollides(tetrisPiece,dir,0)) { tetrisPiece.x += dir; Sound.move(); Haptic.light(); } drawTetris(); }
-function rotateMatrix(m) { return m[0].map((_,i)=>m.map(row=>row[i]).reverse()); }
-function rotateTetris() {
-    if (tetrisOver||tetrisPaused) return;
-    const r = rotateMatrix(tetrisPiece.matrix);
-    if (!tetrisCollides(tetrisPiece,0,0,r)) tetrisPiece.matrix = r;
-    else if (!tetrisCollides(tetrisPiece,-1,0,r)) { tetrisPiece.x--; tetrisPiece.matrix = r; }
-    else if (!tetrisCollides(tetrisPiece,1,0,r)) { tetrisPiece.x++; tetrisPiece.matrix = r; }
-    Sound.move(); Haptic.light(); drawTetris();
-}
-function softDropTetris() { if (tetrisOver||tetrisPaused) return; if (!tetrisCollides(tetrisPiece,0,1)) { tetrisPiece.y++; tetrisScore++; Sound.move(); } else lockTetrisPiece(); updateTetrisStats(); drawTetris(); }
-function hardDropTetris() { if (tetrisOver||tetrisPaused) return; while (!tetrisCollides(tetrisPiece,0,1)) { tetrisPiece.y++; tetrisScore+=2; } lockTetrisPiece(); updateTetrisStats(); drawTetris(); Haptic.medium(); }
-function lockTetrisPiece() {
-    tetrisPiece.matrix.forEach((row,y)=>row.forEach((v,x)=>{ if (v && tetrisPiece.y+y>=0) tetrisBoard[tetrisPiece.y+y][tetrisPiece.x+x] = tetrisPiece.color; }));
-    clearTetrisLines();
-    tetrisPiece = tetrisNext; tetrisPiece.x = Math.floor(TETRIS_COLS/2)-Math.ceil(tetrisPiece.matrix[0].length/2); tetrisPiece.y = 0;
-    tetrisNext = randomTetrisPiece();
-    if (tetrisCollides(tetrisPiece)) { tetrisOver=true; $('tetrisHint').textContent = t('gameOver')+': '+tetrisScore; updateRecord('tetris',tetrisScore); Sound.gameover(); Haptic.heavy(); cancelAnimationFrame(tetrisAnimation); }
-}
-function clearTetrisLines() {
-    let cleared = 0;
-    for (let y=TETRIS_ROWS-1;y>=0;y--) { if (tetrisBoard[y].every(Boolean)) { tetrisBoard.splice(y,1); tetrisBoard.unshift(Array(TETRIS_COLS).fill(0)); cleared++; y++; } }
-    if (cleared) { tetrisLines += cleared; tetrisScore += [0,100,300,500,800][cleared]*tetrisLevel; tetrisLevel = Math.floor(tetrisLines/10)+1; Sound.line(); Haptic.medium(); }
-    updateTetrisStats();
-}
-function updateTetrisStats() { if ($('tetrisScore')) $('tetrisScore').textContent = tetrisScore; if ($('tetrisLines')) $('tetrisLines').textContent = tetrisLines; if ($('tetrisLevel')) $('tetrisLevel').textContent = tetrisLevel; }
-function drawTetrisCell(ctx,x,y,color,size) { ctx.fillStyle = color; ctx.fillRect(x*size+1,y*size+1,size-2,size-2); ctx.fillStyle='rgba(255,255,255,.18)'; ctx.fillRect(x*size+3,y*size+3,size-6,3); }
-function drawTetris() {
-    if (!tetrisCtx) return;
-    const ctx = tetrisCtx; const H = TETRIS_ROWS*TETRIS_BLOCK;
-    ctx.clearRect(0,0,240,H); ctx.fillStyle='rgba(0,0,0,.22)'; ctx.fillRect(0,0,240,H);
-    ctx.strokeStyle='rgba(255,255,255,.07)';
-    for (let x=0;x<=TETRIS_COLS;x++){ ctx.beginPath(); ctx.moveTo(x*TETRIS_BLOCK,0); ctx.lineTo(x*TETRIS_BLOCK,H); ctx.stroke(); }
-    for (let y=0;y<=TETRIS_ROWS;y++){ ctx.beginPath(); ctx.moveTo(0,y*TETRIS_BLOCK); ctx.lineTo(240,y*TETRIS_BLOCK); ctx.stroke(); }
-    tetrisBoard.forEach((row,y)=>row.forEach((c,x)=>{ if (c) drawTetrisCell(ctx,x,y,c,TETRIS_BLOCK); }));
-    if (tetrisPiece) {
-        if (!tetrisOver && !tetrisPaused) {
-            const g = getGhostY(); ctx.globalAlpha=.5; ctx.strokeStyle=tetrisPiece.color; ctx.lineWidth=2;
-            tetrisPiece.matrix.forEach((row,y)=>row.forEach((v,x)=>{ if (v) { const gy=g+y; if (gy>=0) ctx.strokeRect((tetrisPiece.x+x)*TETRIS_BLOCK+1,gy*TETRIS_BLOCK+1,TETRIS_BLOCK-2,TETRIS_BLOCK-2); } }));
-            ctx.globalAlpha = 1;
-        }
-        tetrisPiece.matrix.forEach((row,y)=>row.forEach((v,x)=>{ if (v && tetrisPiece.y+y>=0) drawTetrisCell(ctx,tetrisPiece.x+x,tetrisPiece.y+y,tetrisPiece.color,TETRIS_BLOCK); }));
-    }
-    const nc = $('tetrisNext');
-    if (nc && tetrisNext) { const nctx = nc.getContext('2d'); nctx.clearRect(0,0,100,100); const size=20; const ox=(5-tetrisNext.matrix[0].length)/2, oy=(5-tetrisNext.matrix.length)/2; tetrisNext.matrix.forEach((row,y)=>row.forEach((v,x)=>{ if (v) drawTetrisCell(nctx,ox+x,oy+y,tetrisNext.color,size); })); }
-    if (tetrisPaused || tetrisOver) { ctx.fillStyle='rgba(0,0,0,.62)'; ctx.fillRect(0,0,240,H); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='bold 23px Arial'; ctx.fillText(tetrisOver?'GAME OVER':t('pause').toUpperCase(),120,H/2); }
-}
-function tetrisLoop(time) {
-    if (activeGame !== 'tetris' || tetrisOver) return;
-    if (!tetrisLastTime) tetrisLastTime = time;
-    const delta = Math.min(time-tetrisLastTime,50); tetrisLastTime = time;
-    if (!tetrisPaused) {
-        tetrisDropCounter += delta;
-        const interval = Math.max(90,800-(tetrisLevel-1)*65);
-        if (tetrisDropCounter > interval) { tetrisDropCounter=0; if (!tetrisCollides(tetrisPiece,0,1)) tetrisPiece.y++; else lockTetrisPiece(); }
-    }
-    drawTetris(); tetrisAnimation = requestAnimationFrame(tetrisLoop);
-}
-function tetrisKeyHandler(event) {
-    if (activeGame !== 'tetris') return;
-    if (['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(event.key) || event.code==='Space') event.preventDefault();
-    if (event.key==='ArrowLeft') moveTetris(-1);
-    if (event.key==='ArrowRight') moveTetris(1);
-    if (event.key==='ArrowDown') softDropTetris();
-    if (event.key==='ArrowUp') rotateTetris();
-    if (event.code==='Space') hardDropTetris();
-    if (event.key==='p'||event.key==='P'||event.key==='Escape') toggleTetrisPause();
-}
-function toggleTetrisPause() { if (tetrisOver) return; tetrisPaused = !tetrisPaused; const b=$('tetrisPause'); if (b) b.textContent = tetrisPaused?t('resume'):t('pause'); drawTetris(); Haptic.light(); }
-
-/* ---------- DOODLE JUMP ---------- */
-let doodleCanvas=null, doodleCtx=null, doodleAnimation=null, doodleLastTime=0;
-let doodlePlayer={x:170,y:420,vx:0,vy:0,w:28,h:30}, doodlePlatforms=[], doodleCamera=0, doodleScore=0, doodleOver=false, doodleKeys={};
-let doodlePropeller=0;
-const DOODLE_W=340, DOODLE_H=560, DOODLE_GRAVITY=.55, DOODLE_JUMP=-13, DOODLE_MOVE=5.5;
-function startDoodle() {
-    cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp); doodlePaused=false;
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🦘 Doodle Jump</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
-            <div class="game-stats"><span>Высота: <b class="score" id="doodleScore">0</b></span></div>
-            <canvas id="doodleCanvas" width="340" height="560"></canvas>
-            <p class="hint" id="doodleHint">Стрелки или A/D. Пружины и пропеллер помогают!</p>
-            <div class="dodge-controls">
-                <button class="control-btn" onpointerdown="setDoodleKey('left',true)" onpointerup="setDoodleKey('left',false)" onpointercancel="setDoodleKey('left',false)" onpointerleave="setDoodleKey('left',false)">←</button>
-                <button class="control-btn" onpointerdown="setDoodleKey('right',true)" onpointerup="setDoodleKey('right',false)" onpointercancel="setDoodleKey('right',false)" onpointerleave="setDoodleKey('right',false)">→</button>
-            </div>
-            <button class="btn" onclick="startDoodle()">${t('restart')}</button>
-            <button class="btn secondary" id="doodlePauseBtn" onclick="toggleDoodlePause()">${t('pause')}</button>
-        </div>`;
-    doodleCanvas = $('doodleCanvas'); doodleCtx = doodleCanvas.getContext('2d');
-    doodlePlayer = {x:DOODLE_W/2-14,y:DOODLE_H-90,vx:0,vy:DOODLE_JUMP,w:28,h:30};
-    doodlePlatforms=[]; doodleCamera=0; doodleScore=0; doodleOver=false; doodleKeys={}; doodleLastTime=0; doodlePropeller=0;
-    for (let i=0;i<10;i++) doodlePlatforms.push(makeDoodlePlatform(DOODLE_H-40-i*55));
-    $('doodleScore').textContent = 0;
-    cleanupGame = () => { cancelAnimationFrame(doodleAnimation); window.removeEventListener('keydown',doodleKeyDown); window.removeEventListener('keyup',doodleKeyUp); doodleKeys={}; };
-    window.addEventListener('keydown',doodleKeyDown); window.addEventListener('keyup',doodleKeyUp);
-    doodleAnimation = requestAnimationFrame(doodleLoop);
-}
-function toggleDoodlePause() { if (doodleOver) return; doodlePaused=!doodlePaused; if (doodlePaused) cancelAnimationFrame(doodleAnimation); else { doodleLastTime=0; doodleAnimation=requestAnimationFrame(doodleLoop); } const b=$('doodlePauseBtn'); if (b) b.textContent = doodlePaused?t('resume'):t('pause'); drawDoodle(); Haptic.light(); }
-function makeDoodlePlatform(y) {
-    const r = Math.random(); let type='normal', hasSpring=false, hasPropeller=false;
-    if (y < DOODLE_H - 200) {
-        if (r<0.22) type='moving'; else if (r<0.36) type='breaking'; else if (r<0.46) type='disappearing';
-        if (Math.random()<0.12) hasSpring=true; if (Math.random()<0.03) hasPropeller=true;
-    }
-    return {x:Math.random()*(DOODLE_W-70), y, w:70, h:12, type, dir: Math.random()<.5?-1:1, speed:.8+Math.random()*.9, broken:false, breakTimer:0, used:false, hasSpring, hasPropeller, propellerTaken:false};
-}
-function setDoodleKey(k,pressed){ doodleKeys[k] = pressed; }
-function doodleKeyDown(e){ if (e.key==='p'||e.key==='P'||e.key==='Escape'){ e.preventDefault(); toggleDoodlePause(); return; } const m={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (m[e.key]) { e.preventDefault(); doodleKeys[m[e.key]]=true; } }
-function doodleKeyUp(e){ const m={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (m[e.key]) doodleKeys[m[e.key]]=false; }
-function doodleLoop(time) {
-    if (activeGame !== 'doodle' || doodleOver || doodlePaused) return;
-    if (!doodleLastTime) doodleLastTime = time;
-    const delta = Math.min((time-doodleLastTime)/16.67,1.6); doodleLastTime = time;
-    updateDoodle(delta); drawDoodle(); doodleAnimation = requestAnimationFrame(doodleLoop);
-}
-function updateDoodle(delta) {
-    if (doodleKeys.left) doodlePlayer.vx = -DOODLE_MOVE; else if (doodleKeys.right) doodlePlayer.vx = DOODLE_MOVE; else doodlePlayer.vx = 0;
-    doodlePlayer.x += doodlePlayer.vx*delta;
-    if (doodlePlayer.x < -doodlePlayer.w) doodlePlayer.x = DOODLE_W;
-    if (doodlePlayer.x > DOODLE_W) doodlePlayer.x = -doodlePlayer.w;
-    if (doodlePropeller > 0) { doodlePropeller -= delta; doodlePlayer.vy = -7; }
-    else doodlePlayer.vy += DOODLE_GRAVITY*delta;
-    doodlePlayer.y += doodlePlayer.vy*delta;
-    for (const p of doodlePlatforms) {
-        if (p.type==='moving' && !p.broken) { p.x += p.dir*p.speed*delta; if (p.x<0){p.x=0;p.dir=1;} if (p.x+p.w>DOODLE_W){p.x=DOODLE_W-p.w;p.dir=-1;} }
-        if (p.broken) p.breakTimer -= delta;
-    }
-    if (doodlePlayer.vy > 0 && doodlePropeller <= 0) {
-        for (const p of doodlePlatforms) {
-            if (p.broken || p.used) continue;
-            if (doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w && doodlePlayer.y+doodlePlayer.h > p.y && doodlePlayer.y+doodlePlayer.h < p.y+p.h+15) {
-                if (p.type==='disappearing') { p.used=true; doodlePlayer.vy = DOODLE_JUMP; Sound.flap(); }
-                else if (p.type==='breaking') { p.broken=true; p.breakTimer=18; Sound.move(); }
-                else if (p.hasSpring) { doodlePlayer.vy = DOODLE_JUMP*1.6; Sound.spring(); Haptic.medium(); }
-                else { doodlePlayer.vy = DOODLE_JUMP; Sound.flap(); }
-            }
-        }
-    }
-    for (const p of doodlePlatforms) {
-        if (p.hasPropeller && !p.propellerTaken && !p.broken) {
-            if (doodlePlayer.x+doodlePlayer.w > p.x && doodlePlayer.x < p.x+p.w && doodlePlayer.y+doodlePlayer.h > p.y-20 && doodlePlayer.y < p.y+p.h) {
-                p.propellerTaken = true; doodlePropeller = 180; Sound.propeller(); Haptic.heavy();
-            }
-        }
-    }
-    if (doodlePlayer.y < DOODLE_H*0.35) {
-        const shift = DOODLE_H*0.35 - doodlePlayer.y;
-        doodlePlayer.y += shift; doodlePlatforms.forEach(p => p.y += shift); doodleCamera += shift;
-        doodleScore = Math.floor(doodleCamera/10); $('doodleScore').textContent = doodleScore;
-    }
-    doodlePlatforms = doodlePlatforms.filter(p => p.y < DOODLE_H+40 && !(p.broken && p.breakTimer <= 0));
-    while (doodlePlatforms.length < 10) { const topY = Math.min(...doodlePlatforms.map(p=>p.y), DOODLE_H); doodlePlatforms.push(makeDoodlePlatform(topY-55)); }
-    if (doodlePlayer.y > DOODLE_H+50) { doodleOver=true; updateRecord('doodle',doodleScore); Sound.gameover(); Haptic.heavy(); $('doodleHint').textContent = t('gameOver')+': '+doodleScore; }
-}
-function drawDoodle() {
-    const ctx = doodleCtx; ctx.clearRect(0,0,DOODLE_W,DOODLE_H);
-    const g = ctx.createLinearGradient(0,0,0,DOODLE_H); g.addColorStop(0,'#0e2a42'); g.addColorStop(1,'#17486a');
-    ctx.fillStyle = g; ctx.fillRect(0,0,DOODLE_W,DOODLE_H);
-    for (let i=0;i<30;i++){ ctx.fillStyle='rgba(255,255,255,.18)'; ctx.fillRect((i*73)%DOODLE_W,(i*47)%DOODLE_H,2,2); }
-    doodlePlatforms.forEach(p => {
-        if (p.broken) { const a = Math.max(0,p.breakTimer/18); ctx.globalAlpha=a; ctx.fillStyle='#ff647c'; ctx.shadowColor='#ff647c'; ctx.shadowBlur=10; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur=0; ctx.globalAlpha=1; }
-        else if (p.used) { ctx.globalAlpha=.35; ctx.fillStyle='#c1afd9'; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.globalAlpha=1; }
-        else if (p.type==='disappearing') { ctx.fillStyle='#c1afd9'; ctx.shadowColor='#c1afd9'; ctx.shadowBlur=6; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur=0; }
-        else if (p.type==='moving') { ctx.fillStyle='#5da9ff'; ctx.shadowColor='#5da9ff'; ctx.shadowBlur=8; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur=0; }
-        else if (p.type==='breaking') { ctx.fillStyle='#ff647c'; ctx.shadowColor='#ff647c'; ctx.shadowBlur=6; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur=0; }
-        else { ctx.fillStyle='#55d6c2'; ctx.shadowColor='#55d6c2'; ctx.shadowBlur=8; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur=0; }
-        if (p.hasSpring && !p.broken) { ctx.fillStyle='#f4d35e'; ctx.fillRect(p.x+p.w/2-4,p.y-8,8,8); ctx.strokeStyle='#f4d35e'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p.x+p.w/2-4,p.y-8); ctx.lineTo(p.x+p.w/2+4,p.y-4); ctx.lineTo(p.x+p.w/2-4,p.y); ctx.stroke(); }
-        if (p.hasPropeller && !p.propellerTaken && !p.broken) { ctx.fillStyle='#a78bfa'; ctx.shadowColor='#a78bfa'; ctx.shadowBlur=10; ctx.beginPath(); ctx.arc(p.x+p.w/2,p.y-14,7,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='#a78bfa'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p.x+p.w/2-9,p.y-18); ctx.lineTo(p.x+p.w/2+9,p.y-18); ctx.stroke(); ctx.shadowBlur=0; }
-    });
-    ctx.fillStyle='#f4d35e'; ctx.shadowColor='#f4d35e'; ctx.shadowBlur=12;
-    ctx.beginPath(); ctx.roundRect(doodlePlayer.x,doodlePlayer.y,doodlePlayer.w,doodlePlayer.h,8); ctx.fill(); ctx.shadowBlur=0;
-    ctx.fillStyle='#222'; ctx.beginPath(); ctx.arc(doodlePlayer.x+9,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(doodlePlayer.x+19,doodlePlayer.y+10,2.5,0,Math.PI*2); ctx.fill();
-    if (doodlePropeller > 0) { ctx.strokeStyle='#a78bfa'; ctx.lineWidth=3; const w = Math.sin(Date.now()/60)*6; ctx.beginPath(); ctx.moveTo(doodlePlayer.x+doodlePlayer.w/2-10+w,doodlePlayer.y-8); ctx.lineTo(doodlePlayer.x+doodlePlayer.w/2+10-w,doodlePlayer.y-8); ctx.stroke(); }
-    if (doodlePaused && !doodleOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,DOODLE_W,DOODLE_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 26px Arial'; ctx.fillText(t('pause').toUpperCase(),DOODLE_W/2,DOODLE_H/2); }
-    if (doodleOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,DOODLE_W,DOODLE_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 26px Arial'; ctx.fillText('GAME OVER',DOODLE_W/2,DOODLE_H/2-10); ctx.font='18px Arial'; ctx.fillText(t('score')+': '+doodleScore,DOODLE_W/2,DOODLE_H/2+22); }
+function createCardRoom(gameId, startOnlineFunc) {
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+    $('cardOnlineStatus').innerHTML = `Код: <b style="font-size:24px; color:var(--accent); letter-spacing:2px;">${code}</b><br>Ожидание...`;
+    cardIsHost = true;
+    window[`startOnline_${gameId}`] = window[startOnlineFunc];
+    window[`startOnline_${gameId}`](code);
 }
 
-/* ---------- TIC-TAC-TOE ---------- */
-let tttBoardArr=[], tttHuman='X', tttAI='O', tttLevel='medium', tttOver=false, tttWins=0, tttBusy=false;
-function startTTT() {
-    tttBoardArr=Array(9).fill(''); tttOver=false; tttBusy=false; tttPaused=false; tttWins=0;
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>❌⭕ Крестики-нолики</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
-            <div class="ttt-levels">
-                <button class="btn ${tttLevel==='easy'?'':'secondary'}" onclick="setTTTLevel('easy')">Лёгкий</button>
-                <button class="btn ${tttLevel==='medium'?'':'secondary'}" onclick="setTTTLevel('medium')">Средний</button>
-                <button class="btn ${tttLevel==='hard'?'':'secondary'}" onclick="setTTTLevel('hard')">Сложный</button>
-            </div>
-            <p>Ты: <b class="score">X</b> · ИИ: <b class="score">O</b></p>
-            <div id="tttBoard"></div>
-            <p class="hint" id="tttHint">Твой ход!</p>
-            <button class="btn" onclick="startTTT()">${t('newGame')}</button>
-            <button class="btn secondary" id="tttPauseBtn" onclick="toggleTTTPause()">${t('pause')}</button>
-        </div>`;
-    renderTTT(); cleanupGame = () => {};
-}
-function toggleTTTPause() { tttPaused=!tttPaused; const b=$('tttPauseBtn'); if (b) b.textContent = tttPaused?t('resume'):t('pause'); Haptic.light(); }
-function setTTTLevel(level){ tttLevel = level; startTTT(); Haptic.light(); }
-function renderTTT() { const b = $('tttBoard'); if (!b) return; b.innerHTML=''; tttBoardArr.forEach((v,i)=>{ const c=document.createElement('button'); c.className='ttt-cell'+(v==='X'?' x':v==='O'?' o':''); c.textContent=v; c.disabled=!!v||tttOver||tttBusy; c.onclick=()=>tttHumanMove(i); b.appendChild(c); }); }
-function tttHumanMove(i) { if (tttOver||tttBusy||tttPaused||tttBoardArr[i]) return; tttBusy=true; tttBoardArr[i]=tttHuman; Sound.click(); Haptic.light(); const w = tttWinner(tttBoardArr); if (w) { tttFinish(w); return; } if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; } renderTTT(); setTimeout(tttAIMove,320); }
-function tttAIMove() {
-    if (tttOver||tttPaused) { tttBusy=false; return; }
-    let idx;
-    const smart = profile.settings.smartAI;
-    if (tttLevel==='easy') idx=tttRandomMove();
-    else if (tttLevel==='medium') idx=smart ? tttBestMove() : tttHeuristicMove();
-    else idx=tttBestMove();
-    if (idx==null){tttBusy=false;return;}
-    tttBoardArr[idx]=tttAI; Sound.move(); Haptic.light();
-    const w = tttWinner(tttBoardArr); if (w) { tttFinish(w); return; } if (tttBoardArr.every(Boolean)) { tttFinish('draw'); return; } tttBusy=false; renderTTT();
-}
-function tttRandomMove() { const e = tttBoardArr.map((v,i)=>v?null:i).filter(v=>v!=null); return e.length ? e[Math.floor(Math.random()*e.length)] : null; }
-function tttHeuristicMove() { for (const who of [tttAI,tttHuman]) for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i]=who; const w=tttWinner(tttBoardArr); tttBoardArr[i]=''; if (w===who) return i; } if (!tttBoardArr[4]) return 4; return tttRandomMove(); }
-function tttBestMove() { let bs=-Infinity,b=null; for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i]=tttAI; const s = tttMinimax(tttBoardArr,false); tttBoardArr[i]=''; if (s>bs) { bs=s; b=i; } } return b; }
-function tttMinimax(board,isMax) { const w = tttWinner(board); if (w===tttAI) return 10; if (w===tttHuman) return -10; if (board.every(Boolean)) return 0; if (isMax) { let b=-Infinity; for(let i=0;i<9;i++) if(!board[i]){ board[i]=tttAI; b=Math.max(b,tttMinimax(board,false)); board[i]=''; } return b; } else { let b=Infinity; for(let i=0;i<9;i++) if(!board[i]){ board[i]=tttHuman; b=Math.min(b,tttMinimax(board,true)); board[i]=''; } return b; } }
-function tttWinner(b) { const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for (const [a,c,d] of L) if (b[a] && b[a]===b[c] && b[a]===b[d]) return b[a]; return null; }
-function tttFinish(r) { tttOver=true; tttBusy=false; renderTTT(); if (r===tttHuman) { $('tttHint').textContent = 'Ты победил! 🎉'; tttWins++; updateRecord('ttt',tttWins); Sound.score(); Haptic.heavy(); } else if (r===tttAI) { $('tttHint').textContent = 'ИИ победил. Попробуй ещё!'; Sound.gameover(); Haptic.heavy(); } else { $('tttHint').textContent = 'Ничья!'; Sound.flip(); Haptic.medium(); } }
-
-/* ---------- PONG ---------- */
-let pongCanvas=null, pongCtx=null, pongAnimation=null, pongLastTime=0;
-let pongPlayer={y:150,h:70}, pongAI={y:150,h:70}, pongBall={x:280,y:180,vx:3.2,vy:2.2,r:9}, pongPlayerScore=0, pongAIScore=0, pongOver=false, pongKeys={}, pongInvert=false, pongStreak=0;
-const PONG_W=560, PONG_H=360, PONG_PADDLE_W=12, PONG_MAX=7;
-function startPong() {
-    cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp); pongPaused=false;
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🏓 Пинг понг</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
-            <div class="game-stats"><span>Ты: <b class="score" id="pongPlayer">0</b></span><span>ИИ: <b class="score" id="pongAI">0</b></span></div>
-            <canvas id="pongCanvas" width="560" height="360"></canvas>
-            <p class="hint" id="pongHint">Стрелки или кнопки. Первый до ${PONG_MAX} побеждает.</p>
-            <div class="pong-controls">
-                <button class="control-btn" id="pongBtnUp" onpointerdown="setPongKey('up',true)" onpointerup="setPongKey('up',false)" onpointercancel="setPongKey('up',false)" onpointerleave="setPongKey('up',false)">↑</button>
-                <button class="control-btn" id="pongBtnDown" onpointerdown="setPongKey('down',true)" onpointerup="setPongKey('down',false)" onpointercancel="setPongKey('down',false)" onpointerleave="setPongKey('down',false)">↓</button>
-            </div>
-            <div class="controls"><button class="btn secondary" id="pongInvertBtn" onclick="togglePongInvert()">Управление: обычное</button></div>
-            <button class="btn" onclick="startPong()">${t('restart')}</button>
-            <button class="btn secondary" id="pongPauseBtn" onclick="togglePongPause()">${t('pause')}</button>
-        </div>`;
-    pongCanvas = $('pongCanvas'); pongCtx = pongCanvas.getContext('2d');
-    pongPlayer = {y:PONG_H/2-35,h:70}; pongAI = {y:PONG_H/2-35,h:70}; pongBall = {x:PONG_W/2,y:PONG_H/2,vx:3.2,vy:2.2,r:9};
-    pongPlayerScore=0; pongAIScore=0; pongOver=false; pongKeys={}; pongLastTime=0;
-    try { pongInvert = localStorage.getItem('flade-pong-invert') === '1'; } catch(e){ pongInvert = false; }
-    $('pongPlayer').textContent = 0; $('pongAI').textContent = 0; updatePongInvertBtn();
-    addSwipe(pongCanvas, dir => { if (dir === 'up') pongKeys.up = true; else if (dir === 'down') pongKeys.down = true; });
-    cleanupGame = () => { cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp); pongKeys={}; };
-    window.addEventListener('keydown',pongKeyDown); window.addEventListener('keyup',pongKeyUp);
-    pongAnimation = requestAnimationFrame(pongLoop);
-}
-function togglePongPause() { if (pongOver) return; pongPaused=!pongPaused; if (pongPaused) cancelAnimationFrame(pongAnimation); else { pongLastTime=0; pongAnimation=requestAnimationFrame(pongLoop); } const b=$('pongPauseBtn'); if (b) b.textContent = pongPaused?t('resume'):t('pause'); drawPong(); Haptic.light(); }
-function updatePongInvertBtn() { const b=$('pongInvertBtn'); if (b) b.textContent = pongInvert ? 'Управление: инвертированное' : 'Управление: обычное'; const u=$('pongBtnUp'); const d=$('pongBtnDown'); if (u) u.textContent = pongInvert?'↓':'↑'; if (d) d.textContent = pongInvert?'↑':'↓'; }
-function togglePongInvert() { pongInvert = !pongInvert; try { localStorage.setItem('flade-pong-invert', pongInvert?'1':'0'); } catch(e){} pongKeys={}; updatePongInvertBtn(); Sound.click(); Haptic.light(); }
-function setPongKey(k,pressed){ pongKeys[k]=pressed; }
-function pongKeyDown(e){
-    if (e.key==='p'||e.key==='P'||e.key==='Escape'){ e.preventDefault(); togglePongPause(); return; }
-    const m = pongInvert ? {ArrowUp:'down',w:'down',W:'down',ArrowDown:'up',s:'up',S:'up'} : {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
-    if (m[e.key]) { e.preventDefault(); pongKeys[m[e.key]] = true; }
-}
-function pongKeyUp(e){ const m = pongInvert ? {ArrowUp:'down',w:'down',W:'down',ArrowDown:'up',s:'up',S:'up'} : {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'}; if (m[e.key]) pongKeys[m[e.key]] = false; }
-function pongLoop(time) {
-    if (activeGame !== 'pong' || pongOver || pongPaused) return;
-    if (!pongLastTime) pongLastTime = time;
-    const delta = Math.min((time-pongLastTime)/16.67,2); pongLastTime = time;
-    updatePong(delta); drawPong(); pongAnimation = requestAnimationFrame(pongLoop);
-}
-function updatePong(delta) {
-    const speed = 6*delta;
-    const upKey = pongInvert?'down':'up'; const downKey = pongInvert?'up':'down';
-    if (pongKeys[upKey]) pongPlayer.y -= speed;
-    if (pongKeys[downKey]) pongPlayer.y += speed;
-    pongPlayer.y = Math.max(0,Math.min(PONG_H-pongPlayer.h,pongPlayer.y));
-    const c = pongAI.y + pongAI.h/2; const target = pongBall.y; const sp = 3.4*delta;
-    if (profile.settings.smartAI) { if (c < target-2) pongAI.y += sp*1.5; else if (c > target+2) pongAI.y -= sp*1.5; }
-    else { if (c < target-8) pongAI.y += sp; else if (c > target+8) pongAI.y -= sp; }
-    pongAI.y = Math.max(0,Math.min(PONG_H-pongAI.h,pongAI.y));
-    pongBall.x += pongBall.vx*delta; pongBall.y += pongBall.vy*delta;
-    if (pongBall.y-pongBall.r < 0) { pongBall.y = pongBall.r; pongBall.vy *= -1; Sound.move(); }
-    if (pongBall.y+pongBall.r > PONG_H) { pongBall.y = PONG_H-pongBall.r; pongBall.vy *= -1; Sound.move(); }
-    const px = 20;
-    if (pongBall.x-pongBall.r < px+PONG_PADDLE_W && pongBall.x > px && pongBall.y > pongPlayer.y && pongBall.y < pongPlayer.y+pongPlayer.h) { pongBall.x = px+PONG_PADDLE_W+pongBall.r; pongBall.vx = Math.abs(pongBall.vx)*1.03; pongBall.vy += (pongBall.y-(pongPlayer.y+pongPlayer.h/2))*0.08; Sound.flip(); Haptic.light(); }
-    const ax = PONG_W-px-PONG_PADDLE_W;
-    if (pongBall.x+pongBall.r > ax && pongBall.x < ax+PONG_PADDLE_W && pongBall.y > pongAI.y && pongBall.y < pongAI.y+pongAI.h) { pongBall.x = ax-pongBall.r; pongBall.vx = -Math.abs(pongBall.vx)*1.03; pongBall.vy += (pongBall.y-(pongAI.y+pongAI.h/2))*0.08; Sound.flip(); Haptic.light(); }
-    if (pongBall.x < -20) { pongAIScore++; $('pongAI').textContent = pongAIScore; pongStreak = 0; Sound.gameover(); Haptic.heavy(); resetPongBall(); }
-    if (pongBall.x > PONG_W+20) { pongPlayerScore++; $('pongPlayer').textContent = pongPlayerScore; Sound.score(); Haptic.medium(); resetPongBall(); }
-    if (pongPlayerScore >= PONG_MAX || pongAIScore >= PONG_MAX) {
-        pongOver = true;
-        const win = pongPlayerScore >= PONG_MAX;
-        $('pongHint').textContent = win ? 'Ты победил! 🎉' : 'ИИ победил. Попробуй ещё!';
-        if (win) { Sound.score(); pongStreak++; updateRecord('pong', pongStreak); } else { pongStreak = 0; Sound.gameover(); }
-        Haptic.heavy();
-    }
-}
-function resetPongBall() { pongBall = {x:PONG_W/2,y:PONG_H/2,vx:(Math.random()<.5?-1:1)*3.2,vy:(Math.random()*2-1)*2.2,r:9}; }
-function drawPong() {
-    const ctx = pongCtx; ctx.clearRect(0,0,PONG_W,PONG_H);
-    ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(0,0,PONG_W,PONG_H);
-    ctx.strokeStyle='rgba(255,255,255,.15)'; ctx.setLineDash([8,10]); ctx.beginPath(); ctx.moveTo(PONG_W/2,0); ctx.lineTo(PONG_W/2,PONG_H); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle='#55d6c2'; ctx.shadowColor='#55d6c2'; ctx.shadowBlur=12; ctx.fillRect(20,pongPlayer.y,PONG_PADDLE_W,pongPlayer.h);
-    ctx.fillStyle='#5da9ff'; ctx.shadowColor='#5da9ff'; ctx.fillRect(PONG_W-20-PONG_PADDLE_W,pongAI.y,PONG_PADDLE_W,pongAI.h); ctx.shadowBlur=0;
-    ctx.fillStyle='#fff'; ctx.shadowColor='#fff'; ctx.shadowBlur=14; ctx.beginPath(); ctx.arc(pongBall.x,pongBall.y,pongBall.r,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
-    if (pongPaused && !pongOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,PONG_W,PONG_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 28px Arial'; ctx.fillText(t('pause').toUpperCase(),PONG_W/2,PONG_H/2); }
-    if (pongOver) { ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,0,PONG_W,PONG_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 30px Arial'; ctx.fillText(pongPlayerScore>=PONG_MAX?'YOU WIN!':'GAME OVER',PONG_W/2,PONG_H/2); }
+function joinCardRoom(gameId, startOnlineFunc) {
+    const code = $('cardJoinCode').value.trim().toUpperCase();
+    if (!code) return alert('Введите код!');
+    $('cardOnlineStatus').textContent = 'Подключение...';
+    cardIsHost = false;
+    window[`startOnline_${gameId}`] = window[startOnlineFunc];
+    window[`startOnline_${gameId}`](code);
 }
 
-/* ---------- ARKANOID ---------- */
-let breakoutCanvas=null, breakoutCtx=null, breakoutAnimation=null, breakoutLastTime=0;
-let breakoutPaddle={x:230,w:100,h:14}, breakoutBall={x:280,y:300,vx:3.5,vy:-3.5,r:8}, breakoutBricks=[], breakoutScore=0, breakoutLives=3, breakoutOver=false, breakoutStarted=false, breakoutKeys={}, breakoutWon=false;
-const BREAKOUT_W=560, BREAKOUT_H=360;
-function startBreakout() {
-    cancelAnimationFrame(breakoutAnimation); window.removeEventListener('keydown',breakoutKeyDown); window.removeEventListener('keyup',breakoutKeyUp); breakoutPaused=false;
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🧱 Arkanoid</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
-            <div class="game-stats">
-                <span>${t('score')}: <b class="score" id="breakoutScore">0</b></span>
-                <span>Жизни: <b class="score" id="breakoutLives">3</b></span>
-            </div>
-            <canvas id="breakoutCanvas" width="560" height="360"></canvas>
-            <p class="hint" id="breakoutHint">Стрелки или кнопки. Тапни по полю — запуск.</p>
-            <div class="breakout-controls">
-                <button class="control-btn" onpointerdown="setBreakoutKey('left',true)" onpointerup="setBreakoutKey('left',false)" onpointercancel="setBreakoutKey('left',false)" onpointerleave="setBreakoutKey('left',false)">←</button>
-                <button class="control-btn" onpointerdown="setBreakoutKey('right',true)" onpointerup="setBreakoutKey('right',false)" onpointercancel="setBreakoutKey('right',false)" onpointerleave="setBreakoutKey('right',false)">→</button>
-            </div>
-            <button class="btn" onclick="startBreakout()">${t('restart')}</button>
-            <button class="btn secondary" id="breakoutPauseBtn" onclick="toggleBreakoutPause()">${t('pause')}</button>
-        </div>`;
-    breakoutCanvas = $('breakoutCanvas'); breakoutCtx = breakoutCanvas.getContext('2d');
-    breakoutPaddle = {x:BREAKOUT_W/2-50,w:100,h:14}; breakoutBall = {x:BREAKOUT_W/2,y:BREAKOUT_H-40,vx:3.5,vy:-3.5,r:8};
-    breakoutScore=0; breakoutLives=3; breakoutOver=false; breakoutStarted=false; breakoutKeys={}; breakoutLastTime=0; breakoutWon=false;
-    buildBreakoutBricks(); $('breakoutScore').textContent = 0; $('breakoutLives').textContent = 3;
-    const tapHandler = (e) => { e.preventDefault(); if (!breakoutStarted && !breakoutOver && !breakoutPaused) { breakoutStarted = true; Haptic.light(); } };
-    breakoutCanvas.addEventListener('pointerdown', tapHandler);
-    addSwipe(breakoutCanvas, dir => { if (dir === 'left') breakoutKeys.left = true; else if (dir === 'right') breakoutKeys.right = true; });
-    cleanupGame = () => { cancelAnimationFrame(breakoutAnimation); window.removeEventListener('keydown',breakoutKeyDown); window.removeEventListener('keyup',breakoutKeyUp); if (breakoutCanvas) breakoutCanvas.removeEventListener('pointerdown',tapHandler); breakoutKeys={}; };
-    window.addEventListener('keydown',breakoutKeyDown); window.addEventListener('keyup',breakoutKeyUp);
-    breakoutAnimation = requestAnimationFrame(breakoutLoop);
-}
-function toggleBreakoutPause() { if (breakoutOver) return; breakoutPaused=!breakoutPaused; if (breakoutPaused) cancelAnimationFrame(breakoutAnimation); else { breakoutLastTime=0; breakoutAnimation=requestAnimationFrame(breakoutLoop); } const b=$('breakoutPauseBtn'); if (b) b.textContent = breakoutPaused?t('resume'):t('pause'); drawBreakout(); Haptic.light(); }
-function buildBreakoutBricks() {
-    breakoutBricks = [];
-    const cols=8, rows=5, bw=62, bh=20, gap=6, offsetTop=40, offsetLeft=(BREAKOUT_W - (cols*bw + (cols-1)*gap))/2;
-    const colors = ['#ff647c','#ff9f5a','#f4d35e','#70d68a','#5da9ff'];
-    for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) breakoutBricks.push({x:offsetLeft + c*(bw+gap), y:offsetTop + r*(bh+gap), w:bw, h:bh, color:colors[r%colors.length], alive:true});
-}
-function setBreakoutKey(k,pressed){ breakoutKeys[k]=pressed; }
-function breakoutKeyDown(e) {
-    if (e.key==='p'||e.key==='P'||e.key==='Escape'){ e.preventDefault(); toggleBreakoutPause(); return; }
-    const m = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
-    if (m[e.key]) { e.preventDefault(); breakoutKeys[m[e.key]] = true; }
-    if (e.code==='Space' || e.key===' ') { e.preventDefault(); if (!breakoutStarted && !breakoutOver && !breakoutPaused && activeGame==='breakout') breakoutStarted = true; }
-}
-function breakoutKeyUp(e){ const m = {ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}; if (m[e.key]) breakoutKeys[m[e.key]] = false; }
-function breakoutLoop(time) {
-    if (activeGame !== 'breakout' || breakoutOver || breakoutPaused) return;
-    if (!breakoutLastTime) breakoutLastTime = time;
-    const delta = Math.min((time-breakoutLastTime)/16.67,2); breakoutLastTime = time;
-    updateBreakout(delta); drawBreakout(); breakoutAnimation = requestAnimationFrame(breakoutLoop);
-}
-function updateBreakout(delta) {
-    const speed = 7*delta;
-    if (breakoutKeys.left) breakoutPaddle.x -= speed;
-    if (breakoutKeys.right) breakoutPaddle.x += speed;
-    breakoutPaddle.x = Math.max(0,Math.min(BREAKOUT_W-breakoutPaddle.w,breakoutPaddle.x));
-    if (!breakoutStarted) { breakoutBall.x = breakoutPaddle.x + breakoutPaddle.w/2; breakoutBall.y = BREAKOUT_H-40; return; }
-    breakoutBall.x += breakoutBall.vx*delta; breakoutBall.y += breakoutBall.vy*delta;
-    if (breakoutBall.x-breakoutBall.r < 0) { breakoutBall.x = breakoutBall.r; breakoutBall.vx *= -1; Sound.bounce(); }
-    if (breakoutBall.x+breakoutBall.r > BREAKOUT_W) { breakoutBall.x = BREAKOUT_W-breakoutBall.r; breakoutBall.vx *= -1; Sound.bounce(); }
-    if (breakoutBall.y-breakoutBall.r < 0) { breakoutBall.y = breakoutBall.r; breakoutBall.vy *= -1; Sound.bounce(); }
-    if (breakoutBall.y+breakoutBall.r > BREAKOUT_H-breakoutPaddle.h && breakoutBall.x > breakoutPaddle.x && breakoutBall.x < breakoutPaddle.x+breakoutPaddle.w) {
-        breakoutBall.y = BREAKOUT_H-breakoutPaddle.h-breakoutBall.r;
-        const rel = (breakoutBall.x-(breakoutPaddle.x+breakoutPaddle.w/2))/(breakoutPaddle.w/2);
-        breakoutBall.vx = rel*5; breakoutBall.vy = -Math.abs(breakoutBall.vy); Sound.bounce(); Haptic.light();
-    }
-    if (breakoutBall.y-breakoutBall.r > BREAKOUT_H) {
-        breakoutLives--; $('breakoutLives').textContent = breakoutLives; Sound.gameover(); Haptic.heavy();
-        if (breakoutLives <= 0) { breakoutOver=true; updateRecord('breakout',breakoutScore); $('breakoutHint').textContent = t('gameOver')+': '+breakoutScore; }
-        else { breakoutStarted=false; breakoutBall.x = breakoutPaddle.x+breakoutPaddle.w/2; breakoutBall.y = BREAKOUT_H-40; breakoutBall.vx = 3.5*(Math.random()<.5?-1:1); breakoutBall.vy = -3.5; }
-    }
-    for (const b of breakoutBricks) {
-        if (!b.alive) continue;
-        if (breakoutBall.x+breakoutBall.r > b.x && breakoutBall.x-breakoutBall.r < b.x+b.w && breakoutBall.y+breakoutBall.r > b.y && breakoutBall.y-breakoutBall.r < b.y+b.h) {
-            b.alive = false; breakoutScore += 10; $('breakoutScore').textContent = breakoutScore; Sound.brick(); Haptic.light();
-            const oL = breakoutBall.x+breakoutBall.r-b.x, oR = (b.x+b.w)-(breakoutBall.x-breakoutBall.r);
-            const oT = breakoutBall.y+breakoutBall.r-b.y, oB = (b.y+b.h)-(breakoutBall.y-breakoutBall.r);
-            const m = Math.min(oL,oR,oT,oB);
-            if (m===oL||m===oR) breakoutBall.vx *= -1; else breakoutBall.vy *= -1;
-            break;
-        }
-    }
-    const aliveCount = breakoutBricks.filter(b=>b.alive).length;
-    if (aliveCount === 0 && !breakoutOver && !breakoutWon) {
-        breakoutWon = true; breakoutOver = true;
-        updateRecord('breakout', breakoutScore);
-        $('breakoutHint').textContent = 'Победа! '+t('score')+': '+breakoutScore;
-        Sound.win(); Haptic.heavy();
-    }
-}
-function drawBreakout() {
-    const ctx = breakoutCtx; ctx.clearRect(0,0,BREAKOUT_W,BREAKOUT_H);
-    ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H);
-    for (const b of breakoutBricks) { if (!b.alive) continue; ctx.fillStyle=b.color; ctx.shadowColor=b.color; ctx.shadowBlur=8; ctx.beginPath(); ctx.roundRect(b.x,b.y,b.w,b.h,5); ctx.fill(); }
-    ctx.shadowBlur = 0;
-    ctx.fillStyle='#55d6c2'; ctx.shadowColor='#55d6c2'; ctx.shadowBlur=12; ctx.beginPath(); ctx.roundRect(breakoutPaddle.x,BREAKOUT_H-breakoutPaddle.h-5,breakoutPaddle.w,breakoutPaddle.h,7); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.shadowColor='#fff'; ctx.shadowBlur=14; ctx.beginPath(); ctx.arc(breakoutBall.x,breakoutBall.y,breakoutBall.r,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
-    if (!breakoutStarted && !breakoutOver && !breakoutPaused) { ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 22px Arial'; ctx.fillText('Тапни по полю или нажми Пробел',BREAKOUT_W/2,BREAKOUT_H/2); }
-    if (breakoutPaused && !breakoutOver) { ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 28px Arial'; ctx.fillText(t('pause').toUpperCase(),BREAKOUT_W/2,BREAKOUT_H/2); }
-    if (breakoutOver) { ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 30px Arial'; ctx.fillText(breakoutWon?'YOU WIN!':'GAME OVER',BREAKOUT_W/2,BREAKOUT_H/2); }
-}
-
-/* ---------- 15-PUZZLE (ПЯТНАШКИ) ---------- */
-let p15Board=[], p15Moves=0, p15Started=false, p15Timer=null, p15Seconds=0, p15Over=false;
-function startPuzzle15() {
-    clearInterval(p15Timer); p15Moves=0; p15Seconds=0; p15Started=false; p15Over=false;
-    $('gamePanel').innerHTML = `
-        <div class="gamehead"><h2>🔢 Пятнашки</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
-            <div class="game-stats">
-                <span>Ходы: <b class="score" id="p15Moves">0</b></span>
-                <span>Время: <b class="score" id="p15Time">00:00</b></span>
-            </div>
-            <div id="p15Board" style="width:min(100%,340px);aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:20px auto;background:rgba(0,0,0,.2);padding:8px;border-radius:16px;border:1px solid var(--line)"></div>
-            <p class="hint" id="p15Hint">Нажми на плитку рядом с пустой клеткой, чтобы поменять их местами.</p>
-            <button class="btn" onclick="startPuzzle15()">${t('newGame')}</button>
-        </div>`;
-    p15Board = [...Array(15).keys()].map(i=>i+1); p15Board.push(0);
-    for (let i=0;i<100;i++) {
-        const emptyIdx = p15Board.indexOf(0);
-        const valid = p15GetValidMoves(emptyIdx);
-        const move = valid[Math.floor(Math.random()*valid.length)];
-        [p15Board[emptyIdx], p15Board[move]] = [p15Board[move], p15Board[emptyIdx]];
-    }
-    if (isP15Solved()) startPuzzle15();
-    renderP15();
-    cleanupGame = () => clearInterval(p15Timer);
-}
-function p15GetValidMoves(emptyIdx) {
-    const moves = [];
-    const r = Math.floor(emptyIdx/4), c = emptyIdx%4;
-    if (r > 0) moves.push(emptyIdx - 4);
-    if (r < 3) moves.push(emptyIdx + 4);
-    if (c > 0) moves.push(emptyIdx - 1);
-    if (c < 3) moves.push(emptyIdx + 1);
-    return moves;
-}
-function renderP15() {
-    const board = $('p15Board'); if (!board) return;
-    board.innerHTML = '';
-    p15Board.forEach((num, i) => {
-        const tile = document.createElement('button');
-        tile.className = 'p15-tile';
-        tile.style.cssText = 'aspect-ratio:1;border-radius:10px;font-size:clamp(18px,5vw,28px);font-weight:900;cursor:pointer;border:none;transition:all .15s;display:grid;place-items:center;';
-        if (num === 0) {
-            tile.style.background = 'rgba(0,0,0,.3)'; tile.style.boxShadow = 'inset 0 0 10px rgba(0,0,0,.5)';
-            tile.style.cursor = 'default';
-        } else {
-            tile.style.background = 'linear-gradient(135deg,var(--accent),var(--accent2))';
-            tile.style.color = '#071321';
-            tile.style.boxShadow = '0 2px 6px rgba(0,0,0,.3)';
-        }
-        tile.textContent = num || '';
-        if (num !== 0) tile.onclick = () => p15Move(i);
-        board.appendChild(tile);
-    });
-    if ($('p15Moves')) $('p15Moves').textContent = p15Moves;
-}
-function p15Move(idx) {
-    if (p15Over) return;
-    const emptyIdx = p15Board.indexOf(0);
-    if (!p15GetValidMoves(emptyIdx).includes(idx)) return;
-    [p15Board[emptyIdx], p15Board[idx]] = [p15Board[idx], p15Board[emptyIdx]];
-    p15Moves++;
-    Sound.move(); Haptic.light();
-    if (!p15Started) {
-        p15Started = true;
-        p15Timer = setInterval(() => {
-            p15Seconds++;
-            if ($('p15Time')) $('p15Time').textContent = String(Math.floor(p15Seconds/60)).padStart(2,'0')+':'+String(p15Seconds%60).padStart(2,'0');
-        }, 1000);
-    }
-    renderP15();
-    if (isP15Solved()) {
-        p15Over = true; clearInterval(p15Timer);
-        Sound.win(); Haptic.heavy(); spawnConfetti();
-        $('p15Hint').textContent = `🎉 Победа! ${p15Moves} ходов за ${p15Seconds} сек.`;
-        const currentRecord = profile.records.puzzle15;
-        if (!currentRecord || p15Moves < currentRecord) {
-            profile.records.puzzle15 = p15Moves;
-            saveProfile();
-            showToast('Новый рекорд!', `Пятнашки — ${p15Moves} ходов`);
-        }
-    }
-}
-function isP15Solved() {
-    for (let i=0;i<15;i++) if (p15Board[i] !== i+1) return false;
-    return true;
-}
-</script>
-<script>
-/* ===== ПОКЕР (ТЕХАССКИЙ ХОЛДЕМ) ===== */
+/* ===== ПОКЕР (ХОЛДЕМ) ===== */
 let pokerState = null;
 const POKER_START = 1000, POKER_SB = 10, POKER_BB = 20;
 const POKER_SEATS = ['Ты','Алиса','Боб','Карл'];
 
+function startPokerMenu() { showCardOnlineMenu('♠️ Покер', 'poker', 'startPoker', 'startPokerOnline'); }
+
+function startPokerOnline(code) {
+    startPoker();
+    connectCardRoom(code, 'poker', 
+        () => { if (cardIsHost) sendPokerState(); },
+        (data) => { pokerState = data; renderPoker(); },
+        (data) => { if (cardIsHost) { applyPokerAction(data.idx, data.action); sendPokerState(); } }
+    );
+}
+function sendPokerState() {
+    if (cardSendState && pokerState) {
+        const safeState = JSON.parse(JSON.stringify(pokerState));
+        if (!safeState.handOver) {
+            safeState.players.forEach((p, i) => { if (i > 0) p.hand = p.hand.map(() => ({r:'?', s:'?'})); });
+        }
+        cardSendState(safeState);
+    }
+}
 function startPoker() {
     pokerState = {
         players: POKER_SEATS.map((name,i)=>({ name, isHuman:i===0, stack:POKER_START, hand:[], bet:0, folded:false, allin:false, acted:false })),
@@ -3139,7 +2524,7 @@ function startPoker() {
     };
     renderPoker();
     nextPokerHand();
-    cleanupGame = () => { pokerState = null; };
+    cleanupGame = () => { pokerState = null; if (cardRoom) cardRoom.leave(); };
 }
 function nextPokerHand() {
     const st = pokerState; if (!st) return;
@@ -3159,6 +2544,7 @@ function nextPokerHand() {
     for (let i=0;i<2;i++) st.players.forEach(p=>{ if (!p.folded) p.hand.push(st.deck.pop()); });
     st.turn = nextActiveSeat(st, bbIdx);
     renderPoker();
+    if (!cardIsHost) return; // В онлайне ходит только хост
     if (st.turn === 0) setTimeout(()=>showPokerActions(), 200);
     else setTimeout(pokerAITurn, 700);
 }
@@ -3295,9 +2681,11 @@ function checkPokerRoundEnd() {
         st.currentBet = 0;
         st.turn = nextActiveSeat(st, st.dealer);
         renderPoker();
+        if (!cardIsHost) return;
         if (st.turn === 0) setTimeout(()=>showPokerActions(), 400);
         else setTimeout(pokerAITurn, 700);
     } else {
+        if (!cardIsHost) return;
         if (st.turn === 0) setTimeout(()=>showPokerActions(), 300);
         else setTimeout(pokerAITurn, 600);
     }
@@ -3351,15 +2739,20 @@ function showPokerActions() {
 function pokerHumanAction(type) {
     const st = pokerState; if (!st) return;
     const p = st.players[0];
+    let actionData = {type:type};
     if (type === 'raise') {
         const min = st.currentBet + POKER_BB;
         const max = p.stack + p.bet;
         const val = prompt(`${t('raise')}: ${min}–${max}`, String(Math.min(max, st.currentBet + POKER_BB*2)));
         if (val === null) return;
         const amt = Math.max(min, Math.min(max, parseInt(val) || min));
-        applyPokerAction(0, {type:'raise', amt});
+        actionData.amt = amt;
+    }
+    if (cardRoom) {
+        cardSendAction({idx:0, action:actionData});
+        if (cardIsHost) { applyPokerAction(0, actionData); sendPokerState(); }
     } else {
-        applyPokerAction(0, {type:type});
+        applyPokerAction(0, actionData);
     }
     const bar = $('pokerActions'); if (bar) bar.innerHTML = '';
     Haptic.light();
@@ -3417,6 +2810,26 @@ function renderPoker() {
 /* ===== ДУРАК (ПОДКИДНОЙ, 36 КАРТ) ===== */
 let durakState = null;
 
+function startDurakMenu() { showCardOnlineMenu('🃏 Дурак', 'durak', 'startDurak', 'startDurakOnline'); }
+
+function startDurakOnline(code) {
+    startDurak();
+    connectCardRoom(code, 'durak', 
+        () => { if (cardIsHost) sendDurakState(); },
+        (data) => { durakState = data; renderDurak(); },
+        (data) => { if (cardIsHost) { durakHostAction(data); sendDurakState(); } }
+    );
+}
+function sendDurakState() {
+    if (cardSendState && durakState) {
+        const safeState = JSON.parse(JSON.stringify(durakState));
+        // Скрываем руку ИИ, если играем не мы
+        if (safeState.turn !== 'human') {
+            safeState.hands.ai = safeState.hands.ai.map(() => ({r:'?', s:'?'}));
+        }
+        cardSendState(safeState);
+    }
+}
 function startDurak() {
     const deck = shuffle(makeDeck(RANKS36));
     const trumpCard = deck[0];
@@ -3425,7 +2838,7 @@ function startDurak() {
     for (let i = 0; i < 6; i++) { hands.human.push(deck.pop()); hands.ai.push(deck.pop()); }
     durakState = { deck, trumpCard, trump, hands, table: [], discard: [], turn: 'human', phase: 'attack', over: false, message: '', trumpTaken: false };
     renderDurak();
-    cleanupGame = () => { durakState = null; };
+    cleanupGame = () => { durakState = null; if (cardRoom) cardRoom.leave(); };
 }
 function durakCanBeat(attack, defend) {
     if (attack.s === defend.s) return rankValue(defend.r) > rankValue(attack.r);
@@ -3479,11 +2892,25 @@ function renderDurak() {
         </div>
         <div class="controls"><button class="btn secondary" onclick="startDurak()">${t('newGame')}</button></div>
     `;
-    if (st.turn === 'ai' && !st.over) setTimeout(durakAITurn, 700);
+    if (st.turn === 'ai' && !st.over && !cardRoom) setTimeout(durakAITurn, 700);
+}
+function durakHostAction(data) {
+    const st = durakState; if (!st) return;
+    if (data.type === 'play') {
+        // логика хода от игрока (хост применяет её к ИИ)
+        if (st.phase === 'attack') { st.table.push({attack: data.card, defend: null}); st.phase = 'defend'; }
+        else if (st.phase === 'defend') { const u = st.table.find(p=>!p.defend); if(u) u.defend = data.card; }
+        renderDurak();
+    } else if (data.type === 'done') {
+        durakHumanDone();
+    } else if (data.type === 'take') {
+        durakHumanTake();
+    }
 }
 function durakHumanPlay(idx) {
     const st = durakState; if (!st || st.turn !== 'human' || st.over) return;
     const card = st.hands.human[idx];
+    if (cardRoom) { cardSendAction({type:'play', card}); cardIsHost ? durakHostAction({type:'play', card}) : null; return; }
     if (st.phase === 'attack') {
         if (st.table.length > 0 && st.table.length >= st.hands.ai.length) { st.message = 'Нельзя больше подкидывать'; renderDurak(); return; }
         if (st.table.length > 0) {
@@ -3508,6 +2935,7 @@ function durakHumanPlay(idx) {
 }
 function durakHumanDone() {
     const st = durakState; if (!st) return;
+    if (cardRoom) { cardSendAction({type:'done'}); if (cardIsHost) durakHostAction({type:'done'}); return; }
     const allDefended = st.table.every(p => p.defend);
     if (!allDefended) { st.message = 'Есть неотбитые карты'; renderDurak(); return; }
     st.discard.push(...st.table.flatMap(p => [p.attack, p.defend]));
@@ -3519,6 +2947,7 @@ function durakHumanDone() {
 }
 function durakHumanTake() {
     const st = durakState; if (!st) return;
+    if (cardRoom) { cardSendAction({type:'take'}); if (cardIsHost) durakHostAction({type:'take'}); return; }
     const toTake = [];
     st.table.forEach(p => { toTake.push(p.attack); if (p.defend) toTake.push(p.defend); });
     st.hands.human.push(...toTake);
@@ -3625,6 +3054,25 @@ function durakEnd(winner) {
 /* ===== КОЗЁЛ (2 НА 2, 36 КАРТ) ===== */
 let kozState = null;
 
+function startKozMenu() { showCardOnlineMenu('🐐 Козёл (2 на 2)', 'koz', 'startKoz', 'startKozOnline'); }
+
+function startKozOnline(code) {
+    startKoz();
+    connectCardRoom(code, 'koz', 
+        () => { if (cardIsHost) sendKozState(); },
+        (data) => { kozState = data; renderKoz(); },
+        (data) => { if (cardIsHost) { kozHostAction(data); sendKozState(); } }
+    );
+}
+function sendKozState() {
+    if (cardSendState && kozState) {
+        const safeState = JSON.parse(JSON.stringify(kozState));
+        safeState.hands.ai1 = safeState.hands.ai1.map(()=> ({r:'?', s:'?'}));
+        safeState.hands.ai2 = safeState.hands.ai2.map(()=> ({r:'?', s:'?'}));
+        safeState.hands.ally = safeState.hands.ally.map(()=> ({r:'?', s:'?'}));
+        cardSendState(safeState);
+    }
+}
 function startKoz() {
     const deck = shuffle(makeDeck(RANKS36));
     const hands = { you: [], ally: [], ai1: [], ai2: [] };
@@ -3634,7 +3082,26 @@ function startKoz() {
     }
     kozState = { deck, hands, trump: null, table: [], turn: 'you', teamAScore: 0, teamBScore: 0, over: false, message: 'Козырь будет назначен первым ходом', waitingTrump: true, trickCount: 0 };
     renderKoz();
-    cleanupGame = () => { kozState = null; };
+    cleanupGame = () => { kozState = null; if (cardRoom) cardRoom.leave(); };
+}
+function kozHostAction(data) {
+    const st = kozState; if (!st) return;
+    if (data.type === 'trump') { st.trump = data.suit; st.waitingTrump = false; renderKoz(); }
+    else if (data.type === 'play') { 
+        if (st.table.length === 0 || data.card.s === st.table[0].card.s || data.card.s === st.trump) {
+            st.table.push({card: data.card, owner: 'Ты'}); st.turn = 'ai1'; renderKoz();
+        }
+    }
+}
+function kozDeclareTrump() {
+    const st = kozState; if (!st) return;
+    const suits = ['♠','♥','♦','♣'];
+    const pick = prompt('Выбери козырь: ♠ ♥ ♦ ♣', '♠');
+    const s = suits.includes(pick) ? pick : '♠';
+    if (cardRoom) { cardSendAction({type:'trump', suit:s}); if (cardIsHost) kozHostAction({type:'trump', suit:s}); return; }
+    st.trump = s; st.waitingTrump = false;
+    st.message = `Козырь: ${s}. Твой ход`;
+    Haptic.light(); renderKoz();
 }
 function renderKoz() {
     const st = kozState; if (!st) return;
@@ -3668,20 +3135,12 @@ function renderKoz() {
         </div>
         <div class="controls"><button class="btn secondary" onclick="startKoz()">${t('newGame')}</button></div>
     `;
-    if (st.turn !== 'you' && !st.over && !st.waitingTrump) setTimeout(kozAITurn, 700);
-}
-function kozDeclareTrump() {
-    const st = kozState; if (!st) return;
-    const suits = ['♠','♥','♦','♣'];
-    const pick = prompt('Выбери козырь: ♠ ♥ ♦ ♣', '♠');
-    const s = suits.includes(pick) ? pick : '♠';
-    st.trump = s; st.waitingTrump = false;
-    st.message = `Козырь: ${s}. Твой ход`;
-    Haptic.light(); renderKoz();
+    if (st.turn !== 'you' && !st.over && !st.waitingTrump && !cardRoom) setTimeout(kozAITurn, 700);
 }
 function kozPlayCard(idx) {
     const st = kozState; if (!st || st.turn !== 'you' || st.over || st.waitingTrump) return;
     const card = st.hands.you[idx];
+    if (cardRoom) { cardSendAction({type:'play', card}); if (cardIsHost) kozHostAction({type:'play', card}); return; }
     if (st.table.length > 0) {
         const lead = st.table[0].card;
         const sameSuit = card.s === lead.s;
@@ -3764,6 +3223,7 @@ applyLanguage();
 initVolume();
 checkStreak();
 updateNyStreak();
+applyAvatarBg();
 </script>
 </body>
 </html>
