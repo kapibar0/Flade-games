@@ -731,6 +731,7 @@ function saveProfile() {
     normalizeProfile();
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch(e){}
     updateProfileButton();
+    if (typeof updateNyStreak === 'function') updateNyStreak(); // <--- ДОБАВЛЕНО
 }
 
 function updateProfileButton() {
