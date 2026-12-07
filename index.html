@@ -1009,13 +1009,21 @@ function fallbackCopy(text) {
 }
 
 function copyProfile() {
+    checkStreak(); // <--- ДОБАВЛЕНО: обновляем стрик перед сохранением
+    normalizeProfile(); // <--- ДОБАВЛЕНО: приводим к норме
+    
     const data = { version: APP_VERSION, exportedAt:new Date().toISOString(), profile };
     const text = JSON.stringify(data, null, 2);
     const done = () => showToast(t('copyDone'), '', '📋');
     const fail = () => showToast(t('copyErr'), '', '⚠️');
     const ta = $('profileJson'); if (ta) ta.value = text;
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fail);
-    else { if (ta) { ta.focus(); ta.select(); } try { document.execCommand('copy'); done(); } catch(e){ fail(); } }
+    
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fail);
+    } else { 
+        if (ta) { ta.focus(); ta.select(); } 
+        try { document.execCommand('copy'); done(); } catch(e){ fail(); } 
+    }
 }
 function pasteProfile() {
     const ta = $('profileJson');
@@ -1321,7 +1329,7 @@ function onbTitleText(key) {
 function onbTextText(key) {
     const ru = {
         onb1Text:'Здесь твой ник, аватар, рамка и титул. Нажми — откроется кастомизация.',
-        onb2Text:'Меняй тему оформления: авто, новогодняя, тёмная, светлая и другие.',
+        onb2Text:'Меняй тему оформления: авто, тёмная, светлая и другие.',
         onb3Text:'Заходи каждый день — счётчик стрика растёт. Не пропускай!',
         onb4Text:'Выбирай категорию: аркады, головоломки, классика или карточные. Удачи!'
     };
