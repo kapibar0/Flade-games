@@ -400,7 +400,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
         <div id="gamePanel" class="card screen"></div>
     </main>
-    <div class="footer">FLADE GAMES © 2026 · v3.6.3 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v3.6.4 · Разработано: Kap Team</div>
 </div>
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
@@ -412,7 +412,7 @@ input:checked + .slider:before{transform:translateX(20px)}
             <li>Tetris</li><li>Doodle Jump</li><li>Крестики-нолики</li><li>Пинг понг</li><li>Arkanoid</li><li>Пятнашки</li>
             <li>Покер (Холдем)</li><li>Дурак</li><li>Козёл</li>
         </ul>
-        <p><b>Version:</b> 3.6.3</p>
+        <p><b>Version:</b> 3.6.4</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
@@ -439,14 +439,24 @@ input:checked + .slider:before{transform:translateX(20px)}
             <input id="volumeRange" type="range" min="0" max="100" step="1" value="100">
         </div>
         <div class="toggle-row">
-            <div>
-                <div class="toggle-label">Улучшенный ИИ</div>
-                <div class="toggle-desc">Сложнее соперники в играх</div>
-            </div>
-            <label class="switch">
-                <input type="checkbox" id="aiToggle" onchange="toggleAI(this.checked)">
-                <span class="slider"></span>
-            </label>
+    <div>
+        <div class="toggle-label">Улучшенный ИИ</div>
+        <div class="toggle-desc">Сложнее соперники в играх</div>
+    </div>
+    <label class="switch">
+        <input type="checkbox" id="aiToggle" onchange="toggleAI(this.checked)">
+        <span class="slider"></span>
+    </label>
+        </div>  
+        <div class="toggle-row">
+    <div>
+        <div class="toggle-label">Снегопад</div>
+        <div class="toggle-desc">Выключи, если лагает</div>
+    </div>
+    <label class="switch">
+        <input type="checkbox" id="snowToggle" onchange="toggleSnow(this.checked)">
+        <span class="slider"></span>
+    </label>
         </div>
         <div class="profile-io">
             <button class="btn secondary" id="copyBtn" onclick="copyProfile()">📋 Скопировать профиль</button>
@@ -537,7 +547,7 @@ let activeGame = null;
 let cleanupGame = null;
 
 /* ===== ВЕРСИЯ ===== */
-const APP_VERSION = '3.6.3';
+const APP_VERSION = '3.6.4';
 
 const Haptic = {
     light: () => { try { if (navigator.vibrate) navigator.vibrate(40); } catch(e){} },
@@ -677,7 +687,7 @@ try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru'
 const t = k => I18N[currentLang][k] || k;
 
 const PROFILE_KEY = 'flade-profile-v350';
-const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI: false }, streak: { count: 0, lastDate: null }, avatar: '', frame: 0, title: '', avatarBg: 'auto', gotNY2027: false, onboarded: false };
+const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI: false, snow: true }, streak: { count: 0, lastDate: null }, avatar: '', frame: 0, title: '', avatarBg: 'auto', gotNY2027: false, onboarded: false };
 let profile = loadProfile();
 
 function loadProfile() {
@@ -687,7 +697,7 @@ function loadProfile() {
             nickname: typeof s.nickname === 'string' && s.nickname.trim() ? s.nickname : 'Игрок',
             gamesPlayed: Number.isFinite(s.gamesPlayed) ? s.gamesPlayed : 0,
             records: s.records && typeof s.records === 'object' ? s.records : {},
-            settings: s.settings && typeof s.settings === 'object' ? s.settings : { smartAI: false },
+         settings: s.settings && typeof s.settings === 'object' ? s.settings : { smartAI: false, snow: true },
             streak: s.streak && typeof s.streak === 'object' ? s.streak : { count: 0, lastDate: null },
             avatar: typeof s.avatar === 'string' ? s.avatar : '',
             frame: Number.isFinite(s.frame) ? s.frame : 0,
