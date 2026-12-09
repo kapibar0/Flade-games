@@ -1264,7 +1264,7 @@ function runLoadingScreen() {
         else finish();
     };
     setTimeout(step, 200);
-    setTimeout(finish, 2600);
+    setTimeout(finish, 1500);
 }
 
 function afterLoading() {
@@ -1416,14 +1416,14 @@ async function checkWorkshop() {
 }
 
 /* ===== ИНИЦИАЛИЗАЦИЯ ===== */
-updateProfileButton();
-applyLanguage();
-initVolume();
-checkStreak();
-updateNyStreak();
-applyAvatarBg();
+try { updateProfileButton(); } catch(e) { console.error(e); }
+try { applyLanguage(); } catch(e) { console.error(e); }
+try { initVolume(); } catch(e) { console.error(e); }
+try { checkStreak(); } catch(e) { console.error(e); }
+try { updateNyStreak(); } catch(e) { console.error(e); }
+try { applyAvatarBg(); } catch(e) { console.error(e); }
 runLoadingScreen();
-//checkWorkshop();
+// checkWorkshop();
     </script>
 <script>
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
