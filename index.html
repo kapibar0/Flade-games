@@ -258,17 +258,6 @@ input:checked + .slider:before{transform:translateX(20px)}
 .avatar-choice.selected, .avatar-frame-preview.selected {border: 2px solid var(--accent) !important;box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(85,214,194,.6) !important;transform: scale(1.08);}
 .profile-title { display: inline-block; margin-top: 4px; padding: 2px 10px; background: linear-gradient(135deg, rgba(255,219,112,.2), rgba(255,100,124,.2)); border: 1px solid #ffdb70; border-radius: 12px; font-size: 10px; font-weight: 900; color: #ffdb70; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 8px rgba(255,219,112,.4); }
 
-/* ===== LOADING SCREEN ===== */
-#loadingScreen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 0%,#17486a 0%,transparent 65%),linear-gradient(145deg,#071321,#0b2031 55%,#102b3c);color:#edf6ff;transition:opacity .5s ease, visibility .5s ease}
-#loadingScreen.done{opacity:0;visibility:hidden;pointer-events:none}
-.loading-logo{font-size:clamp(34px,9vw,58px);font-weight:900;letter-spacing:2px;text-align:center;animation:logoPulse 1.6s ease-in-out infinite}
-.loading-logo span{color:#55d6c2}
-@keyframes logoPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.9}}
-.loading-tagline{color:#9db2c5;font-size:12px;letter-spacing:4px;font-weight:800;text-transform:uppercase;margin-top:-12px}
-.loading-bar-wrap{width:min(320px,80vw);height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
-#loadingBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#55d6c2,#5da9ff);box-shadow:0 0 12px rgba(85,214,194,.5);transition:width .18s ease-out}
-.loading-percent{color:#55d6c2;font-weight:900;font-size:14px;letter-spacing:2px;min-height:18px}
-
 /* ===== ONBOARDING TOUR ===== */
 #onboarding{position:fixed;inset:0;z-index:9000;display:none;pointer-events:none}
 #onboarding.show{display:block}
@@ -294,14 +283,6 @@ input:checked + .slider:before{transform:translateX(20px)}
 </style>
 </head>
 <body data-theme="newyear">
-
-<!-- LOADING SCREEN -->
-<div id="loadingScreen">
-    <div class="loading-logo">FLADE <span>GAMES</span></div>
-    <div class="loading-tagline">Your mini arcade</div>
-    <div class="loading-bar-wrap"><div id="loadingBar"></div></div>
-    <div class="loading-percent" id="loadingPercent">0%</div>
-</div>
 
 <!-- ONBOARDING OVERLAY -->
 <div id="onboarding">
