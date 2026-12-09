@@ -1393,12 +1393,16 @@ async function checkWorkshop() {
         
         // Запускаем игру с настройками (пример для змейки)
         if (cfg.game === 'snake') {
-            openGame('snake');
+    window.workshopConfig = cfg;
+    openGame('snake');
+        }
             // После запуска змейки, можно переопределить интервал, если нужно
         } else if (cfg.game === 'pong') {
-            openGame('pong');
+          window.workshopConfig = cfg;  
+        openGame('pong');
         } else if (cfg.game === 'flappy') {
-            openGame('flappy');
+           window.workshopConfig = cfg;
+        openGame('flappy');
         } else {
             // Если игра не найдена, просто открываем меню
             backToCategories();
@@ -1448,7 +1452,12 @@ function startSnake() {
         const map = { up: [0,-1], down: [0,1], left: [-1,0], right: [1,0] };
         changeSnakeDir(...map[dir]);
     });
-    snakeInterval = setInterval(stepSnake,115);
+    let speed = 115;
+if (window.workshopConfig && window.workshopConfig.game === 'snake' && window.workshopConfig.speed) {
+    speed = window.workshopConfig.speed;
+}
+snakeInterval = setInterval(stepSnake, speed);
+window.workshopConfig = null;
     cleanupGame = () => { clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler); };
     window.addEventListener('keydown',snakeKeyHandler);
 }
@@ -1676,7 +1685,15 @@ function startFlappy() {
             <button class="btn secondary" id="flappyPauseBtn" onclick="toggleFlappyPause()">${t('pause')}</button>
         </div>`;
     flappyCanvas = $('flappyCanvas'); flappyCtx = flappyCanvas.getContext('2d');
-    flappyBird = {x:95,y:150,velocity:0}; flappyPipes=[]; flappyScore=0; flappyStarted=false; flappyOver=false; flappySpawn=0; flappyLastTime=0;
+    let grav = 0.26;
+if (window.workshopConfig && window.workshopConfig.game === 'flappy' && window.workshopConfig.gravity) {
+    grav = window.workshopConfig.gravity;
+    window.FLAPPY_GRAVITY = grav; // переопределяем глобальную
+} else {
+    window.FLAPPY_GRAVITY = 0.26;
+}
+flappyBird = {x:95,y:150,velocity:0}; flappyPipes=[]; flappyScore=0; flappyStarted=false; flappyOver=false; flappySpawn=0; flappyLastTime=0;
+window.workshopConfig = null;
     flappyCanvas.addEventListener('pointerdown',flappyPointerHandler);
     cleanupGame = () => { cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler); if (flappyCanvas) flappyCanvas.removeEventListener('pointerdown',flappyPointerHandler); };
     window.addEventListener('keydown',flappyKeyHandler); drawFlappy();
@@ -2012,7 +2029,16 @@ function tttFinish(r) { tttOver=true; tttBusy=false; renderTTT(); if (r===tttHum
 
 /* ---------- PONG ---------- */
 let pongCanvas=null, pongCtx=null, pongAnimation=null, pongLastTime=0;
-let pongPlayer={y:150,h:70}, pongAI={y:150,h:70}, pongBall={x:280,y:180,vx:3.2,vy:2.2,r:9}, pongPlayerScore=0, pongAIScore=0, pongOver=false, pongKeys={}, pongInvert=false, pongStreak=0;
+let aiSpeed = 3.4;
+let pSize = 70;
+if (window.workshopConfig && window.workshopConfig.game === 'pong') {
+    if (window.workshopConfig.aiSpeed) aiSpeed = window.workshopConfig.aiSpeed;
+    if (window.workshopConfig.paddleSize) pSize = window.workshopConfig.paddleSize;
+}
+pongPlayer = {y:PONG_H/2-pSize/2, h:pSize}; 
+pongAI = {y:PONG_H/2-pSize/2, h:pSize}; 
+pongBall = {x:PONG_W/2,y:PONG_H/2,vx:3.2,vy:2.2,r:9};
+window.workshopConfig = null;
 const PONG_W=560, PONG_H=360, PONG_PADDLE_W=12, PONG_MAX=7;
 function startPong() {
     cancelAnimationFrame(pongAnimation); window.removeEventListener('keydown',pongKeyDown); window.removeEventListener('keyup',pongKeyUp); pongPaused=false;
