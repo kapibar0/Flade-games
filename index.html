@@ -1320,6 +1320,33 @@ window.addEventListener('resize', () => {
         if (step) positionOnboardingPopup(onbCurrentTarget, $('onbPopup'), step.side);
     }
 });
+       // Воркшоп
+        async function checkWorkshop() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const projectId = urlParams.get('workshop_id');
+    if (!projectId) return;
+
+    try {
+        const res = await fetch(`https://api.fladegames.dpdns.org/projects/${projectId}`);
+        if (!res.ok) return;
+        const project = await res.json();
+        if (!project || !project.data) return;
+
+        const cfg = JSON.parse(project.data);
+        
+        if (cfg.game === 'snake') {
+            openGame('snake');
+        } else if (cfg.game === 'pong') {
+            openGame('pong');
+        } else if (cfg.game === 'flappy') {
+            openGame('flappy');
+        }
+        
+        window.history.replaceState({}, '', window.location.pathname);
+    } catch(e) {
+        console.error('Workshop load error:', e);
+    }
+        }
 
 try { updateProfileButton(); } catch(e) { console.error(e); }
 try { applyLanguage(); } catch(e) { console.error(e); }
@@ -1328,7 +1355,7 @@ try { checkStreak(); } catch(e) { console.error(e); }
 try { updateNyStreak(); } catch(e) { console.error(e); }
 try { applyAvatarBg(); } catch(e) { console.error(e); }
 try { afterLoading(); } catch(e) { console.error(e); }
-       checkWorkshop();               
+      checkWorkshop();               
     </script>
 <script>
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
