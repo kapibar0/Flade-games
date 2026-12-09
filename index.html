@@ -1236,45 +1236,6 @@ function updateNyStreak() {
     el.textContent = profile.streak.count;
 }
 
-/* ===== LOADING SCREEN ===== */
-function runLoadingScreen() {
-    const screen = $('loadingScreen');
-    const bar = $('loadingBar');
-    const pct = $('loadingPercent');
-    if (!screen || !bar) { afterLoading(); return; }
-    let progress = 0;
-    let finished = false;
-    const finish = () => {
-        if (finished) return;
-        finished = true;
-        bar.style.width = '100%';
-        if (pct) pct.textContent = '100%';
-        setTimeout(() => {
-            screen.classList.add('done');
-            setTimeout(() => { screen.style.display = 'none'; afterLoading(); }, 550);
-        }, 220);
-    };
-    const step = () => {
-        if (finished) return;
-        progress += Math.random() * 12 + 4;
-        if (progress >= 100) { progress = 100; }
-        bar.style.width = progress + '%';
-        if (pct) pct.textContent = Math.floor(progress) + '%';
-        if (progress < 100) setTimeout(step, 90 + Math.random() * 80);
-        else finish();
-    };
-    setTimeout(step, 200);
-    setTimeout(finish, 1500);
-}
-
-function afterLoading() {
-    document.body.classList.add('ready');
-    normalizeProfile();
-    if (!profile.onboarded) {
-        setTimeout(() => startOnboarding(), 350);
-    }
-}
-
 /* ===== ONBOARDING TOUR ===== */
 const ONB_STEPS = [
     { sel: '#profileButton', side: 'bottom', titleKey: 'onb1Title', textKey: 'onb1Text' },
@@ -1422,7 +1383,6 @@ try { initVolume(); } catch(e) { console.error(e); }
 try { checkStreak(); } catch(e) { console.error(e); }
 try { updateNyStreak(); } catch(e) { console.error(e); }
 try { applyAvatarBg(); } catch(e) { console.error(e); }
-runLoadingScreen();
 // checkWorkshop();
     </script>
 <script>
