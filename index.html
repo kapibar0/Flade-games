@@ -516,7 +516,6 @@ const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
 
-/* ===== ВЕРСИЯ ===== */
 const APP_VERSION = '3.6.4';
 
 const Haptic = {
@@ -712,7 +711,7 @@ function saveProfile() {
     updateProfileButton();
     if (typeof updateNyStreak === 'function') updateNyStreak();
     
-    // ПЕРЕДАЧА ПРОФИЛЯ В WORKSHOP (ЧЕРЕЗ COOKIE)
+    // Передача профиля в Workshop
     document.cookie = "flade_profile=" + encodeURIComponent(JSON.stringify(profile)) + "; path=/; domain=.fladegames.dpdns.org; max-age=31536000";
 }
 
@@ -939,7 +938,6 @@ function showToast(title, subtitle, emoji='🏆') {
     toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
 }
 
-/* ===== SHARE RESULT ===== */
 function showShareButton(gameId, score) {
     const head = document.querySelector('#gamePanel .gamehead');
     if (!head) return;
@@ -964,7 +962,6 @@ function shareResult(gameId, score) {
     const gameName = names[gameId] || gameId;
     const text = t('shareText')(gameName, score);
     Haptic.light();
-
     if (navigator.share) {
         navigator.share({ title: 'Flade Games', text: text }).catch(() => {});
         return;
@@ -1207,7 +1204,6 @@ function cardHTML(card, small=false, hidden=false) {
     return `<div class="playing-card ${small?'small':''} ${cls}"><span class="rank">${card.r}</span><span class="suit">${card.s}</span></div>`;
 }
 
-/* ===== НОВОГОДНИЙ СТРИК ===== */
 function updateNyStreak() {
     const el = $('nyStreakValue');
     if (!el) return;
@@ -1217,7 +1213,14 @@ function updateNyStreak() {
     el.textContent = profile.streak.count;
 }
 
-/* ===== ONBOARDING TOUR ===== */
+function afterLoading() {
+    document.body.classList.add('ready');
+    normalizeProfile();
+    if (!profile.onboarded) {
+        setTimeout(() => startOnboarding(), 350);
+    }
+}
+
 const ONB_STEPS = [
     { sel: '#profileButton', side: 'bottom', titleKey: 'onb1Title', textKey: 'onb1Text' },
     { sel: '#themeSelect',   side: 'bottom', titleKey: 'onb2Title', textKey: 'onb2Text' },
@@ -1318,54 +1321,14 @@ window.addEventListener('resize', () => {
     }
 });
 
-/* ===== ПРОВЕРКА ПАРАМЕТРОВ WORKSHOP ===== */
-async function checkWorkshop() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const projectId = urlParams.get('workshop_id');
-    if (!projectId) return;
-
-    try {
-        const res = await fetch(`https://api.fladegames.dpdns.org/projects/${projectId}`);
-        if (!res.ok) return;
-        const project = await res.json();
-        if (!project || !project.data) return;
-
-        // project.data содержит JSON с настройками: {"game":"snake","speed":115}
-        const cfg = JSON.parse(project.data);
-        
-        // Запускаем игру с настройками (пример для змейки)
-        if (cfg.game === 'snake') {
-    window.workshopConfig = cfg;
-    openGame('snake');
-        }
-            // После запуска змейки, можно переопределить интервал, если нужно
-        } else if (cfg.game === 'pong') {
-          window.workshopConfig = cfg;  
-        openGame('pong');
-        } else if (cfg.game === 'flappy') {
-           window.workshopConfig = cfg;
-        openGame('flappy');
-        } else {
-            // Если игра не найдена, просто открываем меню
-            backToCategories();
-        }
-        
-        // Очищаем ссылку, чтобы при обновлении страницы игра не запускалась снова
-        window.history.replaceState({}, '', window.location.pathname);
-    } catch(e) {
-        console.error('Workshop load error:', e);
-    }
-}
-
-/* ===== ИНИЦИАЛИЗАЦИЯ ===== */
 try { updateProfileButton(); } catch(e) { console.error(e); }
 try { applyLanguage(); } catch(e) { console.error(e); }
 try { initVolume(); } catch(e) { console.error(e); }
 try { checkStreak(); } catch(e) { console.error(e); }
 try { updateNyStreak(); } catch(e) { console.error(e); }
 try { applyAvatarBg(); } catch(e) { console.error(e); }
-// checkWorkshop();
-    </script>
+try { afterLoading(); } catch(e) { console.error(e); }
+                      </script>
 <script>
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
 
