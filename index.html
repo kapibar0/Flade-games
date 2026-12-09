@@ -3,8 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#071321" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#edf2f8" media="(prefers-color-scheme: light)">
 <title>Flade Games</title>
 <style>
 :root{color-scheme:dark;--bg:#071321;--panel:rgba(15,35,54,.88);--card:rgba(20,45,67,.82);--text:#edf6ff;--muted:#9db2c5;--line:rgba(255,255,255,.12);--accent:#55d6c2;--accent2:#5da9ff;--shadow:0 15px 40px rgba(0,0,0,.25)}
@@ -532,7 +530,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
     </div>
 </div>
-<script>
+    <script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
@@ -725,15 +723,16 @@ function checkStreak() {
     else profile.streak.count = 1;
     profile.streak.lastDate = today;
     saveProfile();
-    if (typeof updateNyStreak === 'function') updateNyStreak(); // <--- ДОБАВЛЕНО
 }
 
 function saveProfile() {
     normalizeProfile();
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch(e){}
     updateProfileButton();
-    if (typeof updateNyStreak === 'function') updateNyStreak(); // <--- ДОБАВЛЕНО
-document.cookie = "flade_profile=" + encodeURIComponent(JSON.stringify(profile)) + "; path=/; domain=.fladegames.dpdns.org; max-age=31536000";
+    if (typeof updateNyStreak === 'function') updateNyStreak();
+    
+    // ПЕРЕДАЧА ПРОФИЛЯ В WORKSHOP (ЧЕРЕЗ COOKIE)
+    document.cookie = "flade_profile=" + encodeURIComponent(JSON.stringify(profile)) + "; path=/; domain=.fladegames.dpdns.org; max-age=31536000";
 }
 
 function updateProfileButton() {
@@ -1013,21 +1012,13 @@ function fallbackCopy(text) {
 }
 
 function copyProfile() {
-    checkStreak(); // <--- ДОБАВЛЕНО: обновляем стрик перед сохранением
-    normalizeProfile(); // <--- ДОБАВЛЕНО: приводим к норме
-    
     const data = { version: APP_VERSION, exportedAt:new Date().toISOString(), profile };
     const text = JSON.stringify(data, null, 2);
     const done = () => showToast(t('copyDone'), '', '📋');
     const fail = () => showToast(t('copyErr'), '', '⚠️');
     const ta = $('profileJson'); if (ta) ta.value = text;
-    
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(fail);
-    } else { 
-        if (ta) { ta.focus(); ta.select(); } 
-        try { document.execCommand('copy'); done(); } catch(e){ fail(); } 
-    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fail);
+    else { if (ta) { ta.focus(); ta.select(); } try { document.execCommand('copy'); done(); } catch(e){ fail(); } }
 }
 function pasteProfile() {
     const ta = $('profileJson');
@@ -1333,7 +1324,7 @@ function onbTitleText(key) {
 function onbTextText(key) {
     const ru = {
         onb1Text:'Здесь твой ник, аватар, рамка и титул. Нажми — откроется кастомизация.',
-        onb2Text:'Меняй тему оформления: авто, тёмная, светлая и другие.',
+        onb2Text:'Меняй тему оформления: авто, новогодняя, тёмная, светлая и другие.',
         onb3Text:'Заходи каждый день — счётчик стрика растёт. Не пропускай!',
         onb4Text:'Выбирай категорию: аркады, головоломки, классика или карточные. Удачи!'
     };
@@ -1385,6 +1376,41 @@ window.addEventListener('resize', () => {
     }
 });
 
+/* ===== ПРОВЕРКА ПАРАМЕТРОВ WORKSHOP ===== */
+async function checkWorkshop() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const projectId = urlParams.get('workshop_id');
+    if (!projectId) return;
+
+    try {
+        const res = await fetch(`https://api.fladegames.dpdns.org/projects/${projectId}`);
+        if (!res.ok) return;
+        const project = await res.json();
+        if (!project || !project.data) return;
+
+        // project.data содержит JSON с настройками: {"game":"snake","speed":115}
+        const cfg = JSON.parse(project.data);
+        
+        // Запускаем игру с настройками (пример для змейки)
+        if (cfg.game === 'snake') {
+            openGame('snake');
+            // После запуска змейки, можно переопределить интервал, если нужно
+        } else if (cfg.game === 'pong') {
+            openGame('pong');
+        } else if (cfg.game === 'flappy') {
+            openGame('flappy');
+        } else {
+            // Если игра не найдена, просто открываем меню
+            backToCategories();
+        }
+        
+        // Очищаем ссылку, чтобы при обновлении страницы игра не запускалась снова
+        window.history.replaceState({}, '', window.location.pathname);
+    } catch(e) {
+        console.error('Workshop load error:', e);
+    }
+}
+
 /* ===== ИНИЦИАЛИЗАЦИЯ ===== */
 updateProfileButton();
 applyLanguage();
@@ -1393,7 +1419,8 @@ checkStreak();
 updateNyStreak();
 applyAvatarBg();
 runLoadingScreen();
-        </script> 
+checkWorkshop();
+    </script>
 <script>
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
 
