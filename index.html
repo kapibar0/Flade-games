@@ -1322,36 +1322,7 @@ window.addEventListener('resize', () => {
     }
 });
 
-async function checkWorkshop() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const projectId = urlParams.get('workshop_id');
-    if (!projectId) return;
 
-    try {
-        const res = await fetch(`https://api.fladegames.dpdns.org/projects/${projectId}`);
-        if (!res.ok) return;
-        const project = await res.json();
-        if (!project || !project.data) return;
-
-        const cfg = JSON.parse(project.data);
-        
-        if (cfg.game === 'snake') {
-            window.workshopConfig = cfg;
-            openGame('snake');
-        } else if (cfg.game === 'pong') {
-            window.workshopConfig = cfg;
-            openGame('pong');
-        } else if (cfg.game === 'flappy') {
-            window.workshopConfig = cfg;
-            openGame('flappy');
-        }
-        
-        window.history.replaceState({}, '', window.location.pathname);
-    } catch(e) {
-        console.error('Workshop load error:', e);
-    }
-    setTimeout(() => { window.workshopConfig = null; }, 2000);
-}
 
 try { updateProfileButton(); } catch(e) { console.error(e); }
 try { applyLanguage(); } catch(e) { console.error(e); }
