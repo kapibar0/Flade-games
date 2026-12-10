@@ -1350,6 +1350,7 @@ async function checkWorkshop() {
     } catch(e) {
         console.error('Workshop load error:', e);
     }
+    setTimeout(() => { window.workshopConfig = null; }, 2000);
 }
 
 try { updateProfileButton(); } catch(e) { console.error(e); }
@@ -1394,7 +1395,6 @@ function startSnake() {
         speed = window.workshopConfig.speed;
     }
     snakeInterval = setInterval(stepSnake, speed);
-    window.workshopConfig = null;
 
     cleanupGame = () => { clearInterval(snakeInterval); window.removeEventListener('keydown',snakeKeyHandler); };
     window.addEventListener('keydown',snakeKeyHandler);
@@ -1635,7 +1635,12 @@ function startFlappy() {
     window.FLAPPY_GRAVITY = grav;
     window.workshopConfig = null;
 
-    flappyBird = {x:95,y:150,velocity:0}; flappyPipes=[]; flappyScore=0; flappyStarted=false; flappyOver=false; flappySpawn=0; flappyLastTime=0;
+let grav = 0.26;
+if (window.workshopConfig && window.workshopConfig.game === 'flappy' && window.workshopConfig.gravity) {
+    grav = window.workshopConfig.gravity;
+}
+window.FLAPPY_GRAVITY = grav;
+flappyBird = {x:95,y:150,velocity:0}; flappyPipes=[]; flappyScore=0; flappyStarted=false; flappyOver=false; flappySpawn=0; flappyLastTime=0;
     flappyCanvas.addEventListener('pointerdown',flappyPointerHandler);
     cleanupGame = () => { cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler); if (flappyCanvas) flappyCanvas.removeEventListener('pointerdown',flappyPointerHandler); };
     window.addEventListener('keydown',flappyKeyHandler); drawFlappy();
@@ -1659,7 +1664,7 @@ function flappyLoop(time) {
     updateFlappy(delta); drawFlappy(); if (!flappyOver) flappyAnimation = requestAnimationFrame(flappyLoop);
 }
 function updateFlappy(delta) {
-    flappyBird.velocity += (window.FLAPPY_GRAVITY || FLAPPY_GRAVITY)*delta; flappyBird.y += flappyBird.velocity*delta;
+    flappyBird.velocity += (window.FLAPPY_GRAVITY || 0.26)*delta; flappyBird.y += flappyBird.velocity*delta;
     flappySpawn += delta;
     if (flappySpawn > 110) { flappySpawn=0; const gap=140; const top=35+Math.random()*105; flappyPipes.push({x:500,top,gap,passed:false}); }
     flappyPipes.forEach(p => p.x -= 2.2*delta); flappyPipes = flappyPipes.filter(p => p.x > -65);
@@ -1997,7 +2002,16 @@ function startPong() {
         if (window.workshopConfig.paddleSize) pSize = window.workshopConfig.paddleSize;
     }
     window.pongAiSpeed = aiSpeed;
-    pongPlayer = {y:PONG_H/2-pSize/2, h:pSize}; 
+    let aiSpeed = 3.4;
+let pSize = 70;
+if (window.workshopConfig && window.workshopConfig.game === 'pong') {
+    if (window.workshopConfig.aiSpeed) aiSpeed = window.workshopConfig.aiSpeed;
+    if (window.workshopConfig.paddleSize) pSize = window.workshopConfig.paddleSize;
+}
+window.pongAiSpeed = aiSpeed;
+pongPlayer = {y:PONG_H/2-pSize/2, h:pSize}; 
+pongAI = {y:PONG_H/2-pSize/2, h:pSize}; 
+pongBall = {x:PONG_W/2,y:PONG_H/2,vx:3.2,vy:2.2,r:9};
     pongAI = {y:PONG_H/2-pSize/2, h:pSize}; 
     pongBall = {x:PONG_W/2,y:PONG_H/2,vx:3.2,vy:2.2,r:9};
     window.workshopConfig = null;
