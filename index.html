@@ -964,8 +964,8 @@ function updateRecord(game, value) {
         showToast(t('newRecord'), `${names[game] || game} — ${score}`);
         Sound.rec(); spawnConfetti();
         setTimeout(() => showShareButton(game, score), 400);
-        checkAchievements(game, score);
     }
+    checkAchievements(game, score);
 }
 function updateMemoryRecord(moves) {
     const result = Math.max(1,Math.floor(Number(moves)||0));
