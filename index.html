@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071321" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#edf2f8" media="(prefers-color-scheme: light)">
 <title>Flade Games</title>
 <style>
 :root{color-scheme:dark;--bg:#071321;--panel:rgba(15,35,54,.88);--card:rgba(20,45,67,.82);--text:#edf6ff;--muted:#9db2c5;--line:rgba(255,255,255,.12);--accent:#55d6c2;--accent2:#5da9ff;--shadow:0 15px 40px rgba(0,0,0,.25)}
@@ -36,8 +38,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 @keyframes screenFadeIn{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 .screen-exit{animation:screenFadeOut .25s ease-in forwards;pointer-events:none}
 @keyframes screenFadeOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-10px) scale(.98)}}
-.snow{position:fixed;inset:-20px 0 0;pointer-events:none;z-index:5;opacity:.7;background-image:radial-gradient(3px 3px at 40px 60px,#fff 50%,transparent),radial-gradient(2px 2px at 120px 180px,#fff 50%,transparent),radial-gradient(3px 3px at 220px 90px,#fff 50%,transparent),radial-gradient(2px 2px at 300px 240px,#fff 50%,transparent),radial-gradient(2px 2px at 380px 130px,#fff 50%,transparent);background-size:420px 300px;animation:snowfall 12s linear infinite;display:block}
-.snow.hidden{display:none !important}
+.snow{position:fixed;inset:-20px 0 0;pointer-events:none;z-index:5;opacity:.7;background-image:radial-gradient(3px 3px at 40px 60px,#fff 50%,transparent),radial-gradient(2px 2px at 120px 180px,#fff 50%,transparent),radial-gradient(3px 3px at 220px 90px,#fff 50%,transparent),radial-gradient(2px 2px at 300px 240px,#fff 50%,transparent),radial-gradient(2px 2px at 380px 130px,#fff 50%,transparent);background-size:420px 300px;animation:snowfall 12s linear infinite}
 @keyframes snowfall{from{background-position:0 -300px}to{background-position:0 300px}}
 .newyear-decor{display:none}
 body[data-theme="newyear"] .newyear-decor{display:block}
@@ -237,6 +238,7 @@ input:checked + .slider:before{transform:translateX(20px)}
 .avatar-frame-10{border:3px solid #ffdb70;background:linear-gradient(#071321,#071321) padding-box,repeating-linear-gradient(45deg,#ffdb70,#ffdb70 5px,#ff647c 5px,#ff647c 10px) border-box}
 .avatar-frame-11{border:3px solid #ffdb70;box-shadow:0 0 15px #ffdb70, inset 0 0 10px #ffdb70;background:linear-gradient(135deg, #071321 40%, #1a1505 100%);color:#ffdb70!important;font-weight:900;letter-spacing:-1px}
 
+/* ===== ФОН АВАТАРКИ ===== */
 .profile-avatar{background:var(--avatar-bg,linear-gradient(135deg,var(--accent),var(--accent2)))}
 .avatar-bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:10px;margin:12px 0 22px}
 .avatar-bg-choice{width:100%;aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:transparent;cursor:pointer;padding:0;position:relative;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s}
@@ -258,6 +260,7 @@ input:checked + .slider:before{transform:translateX(20px)}
 .avatar-choice.selected, .avatar-frame-preview.selected {border: 2px solid var(--accent) !important;box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(85,214,194,.6) !important;transform: scale(1.08);}
 .profile-title { display: inline-block; margin-top: 4px; padding: 2px 10px; background: linear-gradient(135deg, rgba(255,219,112,.2), rgba(255,100,124,.2)); border: 1px solid #ffdb70; border-radius: 12px; font-size: 10px; font-weight: 900; color: #ffdb70; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 8px rgba(255,219,112,.4); }
 
+/* ===== LOADING SCREEN ===== */
 #loadingScreen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 0%,#17486a 0%,transparent 65%),linear-gradient(145deg,#071321,#0b2031 55%,#102b3c);color:#edf6ff;transition:opacity .5s ease, visibility .5s ease}
 #loadingScreen.done{opacity:0;visibility:hidden;pointer-events:none}
 .loading-logo{font-size:clamp(34px,9vw,58px);font-weight:900;letter-spacing:2px;text-align:center;animation:logoPulse 1.6s ease-in-out infinite}
@@ -268,6 +271,7 @@ input:checked + .slider:before{transform:translateX(20px)}
 #loadingBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#55d6c2,#5da9ff);box-shadow:0 0 12px rgba(85,214,194,.5);transition:width .18s ease-out}
 .loading-percent{color:#55d6c2;font-weight:900;font-size:14px;letter-spacing:2px;min-height:18px}
 
+/* ===== ONBOARDING TOUR ===== */
 #onboarding{position:fixed;inset:0;z-index:9000;display:none;pointer-events:none}
 #onboarding.show{display:block}
 #onboardingBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);pointer-events:auto;animation:fadeIn .3s ease;z-index:9000}
@@ -283,6 +287,7 @@ input:checked + .slider:before{transform:translateX(20px)}
 .onb-arrow.top{border-bottom-color:var(--accent);top:-20px;left:50%;transform:translateX(-50%)}
 .onb-arrow.bottom{border-top-color:var(--accent);bottom:-20px;left:50%;transform:translateX(-50%)}
 
+/* ===== SHARE BUTTON ===== */
 .share-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:17px;padding:0;transition:background .2s,border-color .2s}
 .share-btn:hover{background:rgba(255,255,255,.08);border-color:var(--accent);color:var(--accent)}
 .share-btn.hidden{display:none}
@@ -292,6 +297,7 @@ input:checked + .slider:before{transform:translateX(20px)}
 </head>
 <body data-theme="newyear">
 
+<!-- LOADING SCREEN -->
 <div id="loadingScreen">
     <div class="loading-logo">FLADE <span>GAMES</span></div>
     <div class="loading-tagline">Your mini arcade</div>
@@ -299,6 +305,7 @@ input:checked + .slider:before{transform:translateX(20px)}
     <div class="loading-percent" id="loadingPercent">0%</div>
 </div>
 
+<!-- ONBOARDING OVERLAY -->
 <div id="onboarding">
     <div id="onboardingBackdrop"></div>
     <div id="onbPopup">
@@ -323,8 +330,6 @@ input:checked + .slider:before{transform:translateX(20px)}
     <header>
         <div class="logo">FLADE <span>GAMES</span></div>
         <div class="header-actions">
-            <button class="icon-btn" onclick="openAchievements()" title="Достижения">🏆</button>
-            <div class="divider-v"></div>
             <button class="profile-button" id="profileButton" onclick="openProfile()" aria-label="Профиль">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
                     <circle cx="12" cy="8" r="4"></circle>
@@ -356,7 +361,6 @@ input:checked + .slider:before{transform:translateX(20px)}
         <div class="eyebrow">YOUR MINI ARCADE</div>
         <h1>Играй. <span>Побеждай.</span></h1>
         <p>Выбери категорию и начни играть.</p>
-        <button class="btn" onclick="playRandomGame()" style="margin-top:15px;">🎲 Случайная игра</button>
     </section>
     <main>
         <div id="categoriesScreen" class="screen">
@@ -396,7 +400,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
         <div id="gamePanel" class="card screen"></div>
     </main>
-    <div class="footer">FLADE GAMES © 2026 · v3.6.6 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v3.6.3 · Разработано: Kap Team</div>
 </div>
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
@@ -408,7 +412,7 @@ input:checked + .slider:before{transform:translateX(20px)}
             <li>Tetris</li><li>Doodle Jump</li><li>Крестики-нолики</li><li>Пинг понг</li><li>Arkanoid</li><li>Пятнашки</li>
             <li>Покер (Холдем)</li><li>Дурак</li><li>Козёл</li>
         </ul>
-        <p><b>Version:</b> 3.6.6</p>
+        <p><b>Version:</b> 3.6.3</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
@@ -441,16 +445,6 @@ input:checked + .slider:before{transform:translateX(20px)}
             </div>
             <label class="switch">
                 <input type="checkbox" id="aiToggle" onchange="toggleAI(this.checked)">
-                <span class="slider"></span>
-            </label>
-        </div>
-        <div class="toggle-row">
-            <div>
-                <div class="toggle-label">Снегопад</div>
-                <div class="toggle-desc">Выключи, если лагает</div>
-            </div>
-            <label class="switch">
-                <input type="checkbox" id="snowToggle" onchange="toggleSnow(this.checked)">
                 <span class="slider"></span>
             </label>
         </div>
@@ -512,6 +506,7 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-10" data-frame="10"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(10)">Полоса</button></div>
             <div id="frame11" style="text-align:center; display: none;"><div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(11)">НГ</button></div>
         </div>
+
         <h3 style="margin-top:20px">Фон аватарки</h3>
         <div class="avatar-bg-grid" id="avatarBgGrid">
             <button class="avatar-bg-choice auto" data-bg="auto" onclick="setAvatarBg('auto')" title="Авто"><span>А</span></button>
@@ -524,6 +519,7 @@ input:checked + .slider:before{transform:translateX(20px)}
             <button class="avatar-bg-choice bg-pat-2" data-bg="pat-2" onclick="setAvatarBg('pat-2')" title="Полосы"></button>
             <button class="avatar-bg-choice bg-pat-3" data-bg="pat-3" onclick="setAvatarBg('pat-3')" title="Неон-пятна"></button>
         </div>
+
         <h3 style="margin-top:20px">Титул</h3>
         <div class="avatar-pick-grid" id="titleGrid" style="grid-template-columns: repeat(2, 1fr);">
             <div style="text-align:center"><button class="btn secondary" style="height: 40px; font-size: 12px; width: 100%;" onclick="setTitle('')">Без титула</button></div>
@@ -535,21 +531,13 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
     </div>
 </div>
-<div class="modal" id="achievementsModal">
-    <div class="modal-content">
-        <div class="gamehead">
-            <h2>🏆 Достижения</h2>
-            <button class="btn secondary" onclick="hideAchievements()">✕</button>
-        </div>
-        <div id="achievementsList" style="display:grid; gap:10px;"></div>
-    </div>
-</div>
-    <script>
+<script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
 
-const APP_VERSION = '3.6.6';
+/* ===== ВЕРСИЯ ===== */
+const APP_VERSION = '3.6.3';
 
 const Haptic = {
     light: () => { try { if (navigator.vibrate) navigator.vibrate(40); } catch(e){} },
@@ -689,7 +677,7 @@ try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru'
 const t = k => I18N[currentLang][k] || k;
 
 const PROFILE_KEY = 'flade-profile-v350';
-const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI: false, snow: true }, streak: { count: 0, lastDate: null }, avatar: '', frame: 0, title: '', avatarBg: 'auto', gotNY2027: false, onboarded: false, achievements: {} };
+const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI: false }, streak: { count: 0, lastDate: null }, avatar: '', frame: 0, title: '', avatarBg: 'auto', gotNY2027: false, onboarded: false };
 let profile = loadProfile();
 
 function loadProfile() {
@@ -699,15 +687,14 @@ function loadProfile() {
             nickname: typeof s.nickname === 'string' && s.nickname.trim() ? s.nickname : 'Игрок',
             gamesPlayed: Number.isFinite(s.gamesPlayed) ? s.gamesPlayed : 0,
             records: s.records && typeof s.records === 'object' ? s.records : {},
-            settings: s.settings && typeof s.settings === 'object' ? s.settings : { smartAI: false, snow: true },
+            settings: s.settings && typeof s.settings === 'object' ? s.settings : { smartAI: false },
             streak: s.streak && typeof s.streak === 'object' ? s.streak : { count: 0, lastDate: null },
             avatar: typeof s.avatar === 'string' ? s.avatar : '',
             frame: Number.isFinite(s.frame) ? s.frame : 0,
             title: typeof s.title === 'string' ? s.title : '',
             avatarBg: typeof s.avatarBg === 'string' ? s.avatarBg : 'auto',
             gotNY2027: !!s.gotNY2027,
-            onboarded: !!s.onboarded,
-            achievements: s.achievements && typeof s.achievements === 'object' ? s.achievements : {}
+            onboarded: !!s.onboarded
         };
     } catch(e){}
     return JSON.parse(JSON.stringify(defaultProfile));
@@ -718,8 +705,7 @@ function normalizeProfile() {
     if (typeof profile.nickname !== 'string' || !profile.nickname.trim()) profile.nickname = 'Игрок';
     if (!Number.isFinite(profile.gamesPlayed)) profile.gamesPlayed = 0;
     if (!profile.records || typeof profile.records !== 'object') profile.records = {};
-    if (!profile.settings || typeof profile.settings !== 'object') profile.settings = { smartAI: false, snow: true };
-    if (typeof profile.settings.snow !== 'boolean') profile.settings.snow = true;
+    if (!profile.settings || typeof profile.settings !== 'object') profile.settings = { smartAI: false };
     if (!profile.streak || typeof profile.streak !== 'object') profile.streak = { count: 0, lastDate: null };
     if (typeof profile.avatar !== 'string') profile.avatar = '';
     if (!Number.isFinite(profile.frame)) profile.frame = 0;
@@ -727,7 +713,6 @@ function normalizeProfile() {
     if (typeof profile.avatarBg !== 'string' || !/^(auto|grad-[1-5]|pat-[1-3])$/.test(profile.avatarBg)) profile.avatarBg = 'auto';
     if (typeof profile.gotNY2027 !== 'boolean') profile.gotNY2027 = false;
     if (typeof profile.onboarded !== 'boolean') profile.onboarded = false;
-    if (!profile.achievements || typeof profile.achievements !== 'object') profile.achievements = {};
 }
 
 function checkStreak() {
@@ -739,13 +724,14 @@ function checkStreak() {
     else profile.streak.count = 1;
     profile.streak.lastDate = today;
     saveProfile();
+    if (typeof updateNyStreak === 'function') updateNyStreak(); // <--- ДОБАВЛЕНО
 }
 
 function saveProfile() {
     normalizeProfile();
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch(e){}
     updateProfileButton();
-    if (typeof updateNyStreak === 'function') updateNyStreak();
+    if (typeof updateNyStreak === 'function') updateNyStreak(); // <--- ДОБАВЛЕНО
 }
 
 function updateProfileButton() {
@@ -778,8 +764,8 @@ function openAvatarPicker() {
 
         const frame11 = $('frame11');
         const titleLegenda = $('titleLegenda');
-        if (frame11) frame11.style.display = profile.gotNY2027 ? 'block' : 'none';
-        if (titleLegenda) titleLegenda.style.display = profile.gotNY2027 ? 'block' : 'none';
+        if (frame11) frame11.style.display = 'none';
+        if (titleLegenda) titleLegenda.style.display = 'none';
 
         const m = $('avatarModal'); if (m) m.style.display = 'flex';
         Haptic.light();
@@ -905,7 +891,6 @@ function renderProfile() {
         if ($('gamesPlayed')) $('gamesPlayed').textContent = profile.gamesPlayed;
         if ($('streakValue')) $('streakValue').textContent = profile.streak.count;
         if ($('aiToggle')) $('aiToggle').checked = !!profile.settings.smartAI;
-        if ($('snowToggle')) $('snowToggle').checked = profile.settings.snow !== false;
 
         const entries = Object.entries(profile.records).filter(([,v]) => Number.isFinite(v));
         if ($('recordsCount')) $('recordsCount').textContent = entries.length;
@@ -933,21 +918,6 @@ function saveNickname() {
     saveProfile(); renderProfile(); Haptic.light();
 }
 function toggleAI(checked) { profile.settings.smartAI = checked; saveProfile(); Haptic.light(); }
-function toggleSnow(checked) {
-    profile.settings.snow = checked;
-    saveProfile();
-    applySnowSetting();
-    Haptic.light();
-}
-function applySnowSetting() {
-    const snowEl = document.querySelector('.snow');
-    if (snowEl) {
-        if (profile.settings.snow === false) snowEl.classList.add('hidden');
-        else snowEl.classList.remove('hidden');
-    }
-    const st = $('snowToggle');
-    if (st) st.checked = profile.settings.snow !== false;
-}
 function registerGameLaunch(){
     profile.gamesPlayed++;
     checkStreak();
@@ -965,7 +935,6 @@ function updateRecord(game, value) {
         Sound.rec(); spawnConfetti();
         setTimeout(() => showShareButton(game, score), 400);
     }
-    checkAchievements(game, score);
 }
 function updateMemoryRecord(moves) {
     const result = Math.max(1,Math.floor(Number(moves)||0));
@@ -975,7 +944,6 @@ function updateMemoryRecord(moves) {
         showToast(t('newRecord'), `${t('gameNames').memory} — ${result} ${t('moves')}`);
         Sound.rec(); spawnConfetti();
         setTimeout(() => showShareButton('memory', result), 400);
-        checkAchievements('memory', result);
     }
 }
 let toastTimer = null;
@@ -989,6 +957,7 @@ function showToast(title, subtitle, emoji='🏆') {
     toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
 }
 
+/* ===== SHARE RESULT ===== */
 function showShareButton(gameId, score) {
     const head = document.querySelector('#gamePanel .gamehead');
     if (!head) return;
@@ -1013,6 +982,7 @@ function shareResult(gameId, score) {
     const gameName = names[gameId] || gameId;
     const text = t('shareText')(gameName, score);
     Haptic.light();
+
     if (navigator.share) {
         navigator.share({ title: 'Flade Games', text: text }).catch(() => {});
         return;
@@ -1041,13 +1011,21 @@ function fallbackCopy(text) {
 }
 
 function copyProfile() {
+    checkStreak(); // <--- ДОБАВЛЕНО: обновляем стрик перед сохранением
+    normalizeProfile(); // <--- ДОБАВЛЕНО: приводим к норме
+    
     const data = { version: APP_VERSION, exportedAt:new Date().toISOString(), profile };
     const text = JSON.stringify(data, null, 2);
     const done = () => showToast(t('copyDone'), '', '📋');
     const fail = () => showToast(t('copyErr'), '', '⚠️');
     const ta = $('profileJson'); if (ta) ta.value = text;
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fail);
-    else { if (ta) { ta.focus(); ta.select(); } try { document.execCommand('copy'); done(); } catch(e){ fail(); } }
+    
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fail);
+    } else { 
+        if (ta) { ta.focus(); ta.select(); } 
+        try { document.execCommand('copy'); done(); } catch(e){ fail(); } 
+    }
 }
 function pasteProfile() {
     const ta = $('profileJson');
@@ -1067,7 +1045,6 @@ function pasteProfile() {
             if (typeof src.avatarBg === 'string') profile.avatarBg = src.avatarBg;
             if (typeof src.gotNY2027 === 'boolean') profile.gotNY2027 = src.gotNY2027;
             if (typeof src.onboarded === 'boolean') profile.onboarded = src.onboarded;
-            if (src.achievements) profile.achievements = src.achievements;
             normalizeProfile();
             saveProfile(); renderProfile();
             showToast(t('importDone'), '', '✅');
@@ -1149,15 +1126,6 @@ const CATEGORIES = {
 };
 let activeGameCategory = null;
 let lastOpenedCategory = null;
-
-function playRandomGame() {
-    const allGames = [];
-    Object.values(CATEGORIES).forEach(cat => cat.games.forEach(g => allGames.push(g.id)));
-    if (allGames.length === 0) return;
-    const randomId = allGames[Math.floor(Math.random() * allGames.length)];
-    openGame(randomId);
-    Sound.click(); Haptic.medium();
-}
 
 function switchScreen(hideId, showId) {
     const hideEl = $(hideId); const showEl = $(showId);
@@ -1265,6 +1233,7 @@ function cardHTML(card, small=false, hidden=false) {
     return `<div class="playing-card ${small?'small':''} ${cls}"><span class="rank">${card.r}</span><span class="suit">${card.s}</span></div>`;
 }
 
+/* ===== НОВОГОДНИЙ СТРИК ===== */
 function updateNyStreak() {
     const el = $('nyStreakValue');
     if (!el) return;
@@ -1272,6 +1241,37 @@ function updateNyStreak() {
     if (container) container.style.display = 'block';
     normalizeProfile();
     el.textContent = profile.streak.count;
+}
+
+/* ===== LOADING SCREEN ===== */
+function runLoadingScreen() {
+    const screen = $('loadingScreen');
+    const bar = $('loadingBar');
+    const pct = $('loadingPercent');
+    if (!screen || !bar) { afterLoading(); return; }
+    let progress = 0;
+    let finished = false;
+    const finish = () => {
+        if (finished) return;
+        finished = true;
+        bar.style.width = '100%';
+        if (pct) pct.textContent = '100%';
+        setTimeout(() => {
+            screen.classList.add('done');
+            setTimeout(() => { screen.style.display = 'none'; afterLoading(); }, 550);
+        }, 220);
+    };
+    const step = () => {
+        if (finished) return;
+        progress += Math.random() * 12 + 4;
+        if (progress >= 100) { progress = 100; }
+        bar.style.width = progress + '%';
+        if (pct) pct.textContent = Math.floor(progress) + '%';
+        if (progress < 100) setTimeout(step, 90 + Math.random() * 80);
+        else finish();
+    };
+    setTimeout(step, 200);
+    setTimeout(finish, 2600);
 }
 
 function afterLoading() {
@@ -1282,6 +1282,7 @@ function afterLoading() {
     }
 }
 
+/* ===== ONBOARDING TOUR ===== */
 const ONB_STEPS = [
     { sel: '#profileButton', side: 'bottom', titleKey: 'onb1Title', textKey: 'onb1Text' },
     { sel: '#themeSelect',   side: 'bottom', titleKey: 'onb2Title', textKey: 'onb2Text' },
@@ -1330,7 +1331,7 @@ function onbTitleText(key) {
 function onbTextText(key) {
     const ru = {
         onb1Text:'Здесь твой ник, аватар, рамка и титул. Нажми — откроется кастомизация.',
-        onb2Text:'Меняй тему оформления: авто, новогодняя, тёмная, светлая и другие.',
+        onb2Text:'Меняй тему оформления: авто, тёмная, светлая и другие.',
         onb3Text:'Заходи каждый день — счётчик стрика растёт. Не пропускай!',
         onb4Text:'Выбирай категорию: аркады, головоломки, классика или карточные. Удачи!'
     };
@@ -1382,108 +1383,15 @@ window.addEventListener('resize', () => {
     }
 });
 
-// ДОСТИЖЕНИЯ
-const ACHIEVEMENTS = [
-    { id: 'first_game', title: 'Первый шаг', desc: 'Запусти любую игру', icon: '🎮' },
-    { id: 'snake_10', title: 'Змейка-новичок', desc: 'Набери 10 очков в Змейке', icon: '🐍' },
-    { id: 'snake_50', title: 'Змейка-мастер', desc: 'Набери 50 очков в Змейке', icon: '🐍' },
-    { id: 'pong_win', title: 'Теннисист', desc: 'Победи ИИ в Понге', icon: '🏓' },
-    { id: 'flappy_10', title: 'Летчик', desc: 'Пролети 10 труб', icon: '🐤' },
-    { id: 'tetris_1000', title: 'Строитель', desc: 'Набери 1000 очков в Тетрисе', icon: '🧱' },
-    { id: 'ttt_win', title: 'Тактик', desc: 'Победи в Крестиках-ноликах', icon: '❌⭕' }
-];
-
-function checkAchievements(game, score) {
-    normalizeProfile();
-    let unlocked = false;
-    if (!profile.achievements.first_game && profile.gamesPlayed > 0) { profile.achievements.first_game = true; unlocked = true; }
-    if (game === 'snake' && score >= 10 && !profile.achievements.snake_10) { profile.achievements.snake_10 = true; unlocked = true; }
-    if (game === 'snake' && score >= 50 && !profile.achievements.snake_50) { profile.achievements.snake_50 = true; unlocked = true; }
-    if (game === 'pong' && score > 0 && !profile.achievements.pong_win) { profile.achievements.pong_win = true; unlocked = true; }
-    if (game === 'flappy' && score >= 10 && !profile.achievements.flappy_10) { profile.achievements.flappy_10 = true; unlocked = true; }
-    if (game === 'tetris' && score >= 1000 && !profile.achievements.tetris_1000) { profile.achievements.tetris_1000 = true; unlocked = true; }
-    if (game === 'ttt' && score > 0 && !profile.achievements.ttt_win) { profile.achievements.ttt_win = true; unlocked = true; }
-
-    if (unlocked) {
-        saveProfile();
-        Sound.win();
-        spawnConfetti();
-        showToast('Достижение получено!', 'Проверь вкладку 🏆', '🏆');
-    }
-}
-
-function openAchievements() {
-    const modal = $('achievementsModal');
-    if (modal) modal.style.display = 'flex';
-    const list = $('achievementsList');
-    if (!list) return;
-    list.innerHTML = '';
-    normalizeProfile();
-    ACHIEVEMENTS.forEach(ach => {
-        const isUnlocked = !!profile.achievements[ach.id];
-        const div = document.createElement('div');
-        div.className = 'record-row';
-        div.style.opacity = isUnlocked ? '1' : '0.4';
-        div.innerHTML = `
-            <div style="display:flex; align-items:center; gap:10px;">
-                <span style="font-size:24px;">${ach.icon}</span>
-                <div>
-                    <div style="font-weight:800; font-size:14px;">${ach.title}</div>
-                    <div style="font-size:11px; color:var(--muted);">${ach.desc}</div>
-                </div>
-            </div>
-            <span style="color:var(--accent); font-size:18px;">${isUnlocked ? '✅' : '🔒'}</span>
-        `;
-        list.appendChild(div);
-    });
-}
-function hideAchievements() {
-    const m = $('achievementsModal');
-    if (m) m.style.display = 'none';
-}
-
-function runLoadingScreen() {
-    const screen = $('loadingScreen');
-    const bar = $('loadingBar');
-    const pct = $('loadingPercent');
-    if (!screen || !bar) { afterLoading(); return; }
-    let progress = 0;
-    let finished = false;
-    const finish = () => {
-        if (finished) return;
-        finished = true;
-        bar.style.width = '100%';
-        if (pct) pct.textContent = '100%';
-        setTimeout(() => {
-            screen.classList.add('done');
-            setTimeout(() => { screen.style.display = 'none'; afterLoading(); }, 550);
-        }, 220);
-    };
-    const step = () => {
-        if (finished) return;
-        progress += Math.random() * 12 + 4;
-        if (progress >= 100) { progress = 100; }
-        bar.style.width = progress + '%';
-        if (pct) pct.textContent = Math.floor(progress) + '%';
-        if (progress < 100) setTimeout(step, 90 + Math.random() * 80);
-        else finish();
-    };
-    setTimeout(step, 200);
-    setTimeout(finish, 2600);
-}
-
-try { updateProfileButton(); } catch(e) { console.error(e); }
-try { applyLanguage(); } catch(e) { console.error(e); }
-try { initVolume(); } catch(e) { console.error(e); }
-try { checkStreak(); } catch(e) { console.error(e); }
-try { updateNyStreak(); } catch(e) { console.error(e); }
-try { applyAvatarBg(); } catch(e) { console.error(e); }
-try { applySnowSetting(); } catch(e) { console.error(e); }
-try { runLoadingScreen(); } catch(e) { console.error(e); }
-</script>
-</body>
-</html>
-
+/* ===== ИНИЦИАЛИЗАЦИЯ ===== */
+updateProfileButton();
+applyLanguage();
+initVolume();
+checkStreak();
+updateNyStreak();
+applyAvatarBg();
+runLoadingScreen();
+        </script> 
 <script>
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
 
