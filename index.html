@@ -1593,9 +1593,9 @@ function renderTree() {
     }
     box.innerHTML = treeSVG(tr.tree, tr.garland);
     tr.items.forEach(it => {
+        if (it.type === 'garland') return;
         const el = document.createElement('div');
         el.className = 'it';
-        if (it.type === 'garland') return;
         el.textContent = it.kind;
         el.style.left = (it.x*100) + '%';
         el.style.top = (it.y*100) + '%';
