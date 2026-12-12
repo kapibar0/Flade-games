@@ -562,7 +562,6 @@ input:checked + .slider:before{transform:translateX(20px)}
         <div id="achievementsList" style="display:grid; gap:10px;"></div>
     </div>
 </div>
-
     <script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
@@ -1482,9 +1481,6 @@ function hideAchievements() {
 }
 
 // ===== ЁЛКА (v4.0.0) =====
-// Редактор живёт на поддомене, localStorage у сайтов раздельный,
-// поэтому данные ездят через #tree=<base64url(JSON)> в обе стороны.
-// Здесь ёлка хранится под ключом flade-tree-<ник> (сбрасывается вместе с профилем).
 const TREE_HOST = 'https://tree.fladegames.dpdns.org/';
 const TREE_COLORS = { classic:['#1e7a3a','#2a9d4f'], snowy:['#1b6b36','#f4f8ff'], spruce:['#1f5f6b','#2f8aa0'] };
 const TREE_TYPES = ['ornament','garland','star','gift'];
@@ -1504,6 +1500,7 @@ function sanitizeTree(d) {
         v: 1,
         t: Number(d.t) || 0,
         tree: TREE_COLORS[d.tree] ? d.tree : 'classic',
+        garland: typeof d.garland === 'string' ? d.garland : null,
         items: d.items.slice(0,150)
             .filter(i => i && TREE_TYPES.includes(i.type) && typeof i.kind === 'string')
             .map((i,n) => ({ id: n+1, type: i.type, kind: i.kind.slice(0,16),
@@ -1530,7 +1527,7 @@ function openTreeEditor() {
     Haptic.light();
     location.href = url;
 }
-function treeSVG(name) {
+function treeSVG(name, garland) {
     const [c1,c2] = TREE_COLORS[name] || TREE_COLORS.classic;
     const tier = (y,w,h,c) => `<polygon points="${150-w/2},${y+h} 150,${y} ${150+w/2},${y+h}" fill="${c}"/>`;
     const cap = (y,w,h,f) => {
@@ -1548,27 +1545,41 @@ function treeSVG(name) {
             +  `<circle cx="60" cy="90" r="2" fill="#fff" opacity=".8"/><circle cx="245" cy="140" r="2.4" fill="#fff" opacity=".8"/>`
             +  `<circle cx="40" cy="220" r="1.8" fill="#fff" opacity=".7"/><circle cx="262" cy="260" r="2" fill="#fff" opacity=".7"/>`;
     }
+    if (garland) svg += swagSVG(garland);
     return svg + `</svg>`;
 }
-function garlandSVG(kind) {
-    const pal = { 'g-warm':['#ffd54a','#ffb300','#fff2a8'],
-                  'g-color':['#ff4d4d','#ffd54a','#4ddb6b','#4da6ff'],
-                  'g-ice':['#bfe9ff','#ffffff','#8fd3ff'] }[kind];
-    if (!pal) return null;
-    const P0=[2,4], P1=[50,26], P2=[98,4];
-    let b = '';
-    for (let i=1;i<=9;i++) {
-        const tt=i/10, u=1-tt;
-        const x = u*u*P0[0] + 2*u*tt*P1[0] + tt*tt*P2[0];
-        const y = u*u*P0[1] + 2*u*tt*P1[1] + tt*tt*P2[1];
-        const c = pal[i % pal.length];
-        b += `<rect x="${x-1}" y="${y}" width="2" height="2.6" rx=".6" fill="#3a3a3a"/>`
-           + `<circle cx="${x}" cy="${y+5}" r="4.4" fill="${c}" opacity=".28"/>`
-           + `<ellipse cx="${x}" cy="${y+5}" rx="2" ry="2.8" fill="${c}"/>`;
-    }
-    return `<svg viewBox="0 0 100 26" style="width:7em;height:1.82em;display:block;margin:0 auto;overflow:visible">`
-         + `<path d="M${P0} Q${P1} ${P2}" fill="none" stroke="#2f2f2f" stroke-width="1.2" stroke-linecap="round"/>${b}</svg>`;
+
+const GPAL = {'g-warm':['#ffd54a','#ffb300','#fff2a8'],
+              'g-color':['#ff4d4d','#ffd54a','#4ddb6b','#4da6ff'],
+              'g-ice':['#bfe9ff','#ffffff','#8fd3ff']};
+const GARCS = [
+    [110, 34, 22],
+    [196, 48, 28],
+    [312, 84, 34]
+];
+function swagSVG(kind){
+    const pal = GPAL[kind]; if(!pal) return '';
+    let out = '', k = 0;
+    GARCS.forEach(([y0, a, b])=>{
+        const line = [];
+        for (let i=0;i<=60;i++){ const th = Math.PI*i/60; line.push([150 - a*Math.cos(th), y0 + b*Math.sin(th)]); }
+        out += `<path d="${line.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" stroke="#2f2f2f" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+        const total = line.reduce((s,q,i)=> i ? s + Math.hypot(q[0]-line[i-1][0], q[1]-line[i-1][1]) : 0, 0);
+        const n = Math.max(5, Math.round(total/15)), step = total/n;
+        let acc = 0, next = step/2;
+        for (let i=1;i<line.length;i++){
+            acc += Math.hypot(line[i][0]-line[i-1][0], line[i][1]-line[i-1][1]);
+            if (acc >= next){
+                next += step;
+                const x = line[i][0], y = line[i][1], c = pal[k++ % pal.length];
+                out += `<circle cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" r="6" fill="${c}" opacity=".3"/>`
+                     + `<ellipse cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" rx="3" ry="4" fill="${c}"/>`;
+            }
+        }
+    });
+    return out;
 }
+
 function renderTree() {
     const box = $('treePreview'), empty = $('treeEmpty'), del = $('treeDelBtn'), edit = $('treeEditBtn');
     if (!box) return;
@@ -1580,23 +1591,17 @@ function renderTree() {
         if (edit) edit.textContent = '🎄 Создать ёлку';
         return;
     }
-    box.innerHTML = treeSVG(tr.tree);
+    box.innerHTML = treeSVG(tr.tree, tr.garland);
     tr.items.forEach(it => {
-    const el = document.createElement('div');
-    el.className = 'it';
-    const g = it.type === 'garland' ? garlandSVG(it.kind) : null;
-    if (g) {
-        el.innerHTML = g;
-        el.style.width = '0'; // Схлопываем контейнер, чтобы SVG не растягивался
-        el.style.height = '0';
-    } else {
+        const el = document.createElement('div');
+        el.className = 'it';
+        if (it.type === 'garland') return;
         el.textContent = it.kind;
-    }
-    el.style.left = (it.x*100) + '%';
-    el.style.top = (it.y*100) + '%';
-    el.style.setProperty('--s', it.s);
-    box.appendChild(el);
-});
+        el.style.left = (it.x*100) + '%';
+        el.style.top = (it.y*100) + '%';
+        el.style.setProperty('--s', it.s);
+        box.appendChild(el);
+    });
     box.style.display = 'block';
     if (empty) empty.style.display = 'none';
     if (del) del.style.display = '';
@@ -1610,7 +1615,6 @@ function deleteMyTree() {
     Haptic.medium();
 }
 
-// Мост к поддомену редактора: общее хранилище ёлки для fladegames.dpdns.org и beta.*
 function bridgeCall(msg, cb) {
     try {
         const fr = document.createElement('iframe');
