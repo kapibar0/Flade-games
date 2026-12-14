@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flade Games</title>
+<style>
+:root{color-scheme:dark;--bg:#071321;--panel:rgba(15,35,54,.88);--card:rgba(20,45,67,.82);--text:#edf6ff;--muted:#9db2c5;--line:rgba(255,255,255,.12);--accent:#55d6c2;--accent2:#5da9ff;--shadow:0 15px 40px rgba(0,0,0,.25)}
+body[data-theme="dark"]{--bg:#101018;--panel:rgba(30,30,42,.92);--card:rgba(35,35,49,.9);--text:#f2f2f7;--muted:#a4a4b5;--line:rgba(255,255,255,.1);--accent:#a78bfa;--accent2:#60a5fa;background:radial-gradient(circle at 50% 0%,rgba(167,139,250,.1),transparent 60%),#101018}
+body[data-theme="light"]{color-scheme:light;--bg:#edf2f8;--panel:rgba(255,255,255,.94);--card:rgba(255,255,255,.9);--text:#182333;--muted:#65758a;--line:rgba(20,40,60,.13);--accent:#168b9a;--accent2:#3978d6;--shadow:0 15px 40px rgba(30,50,80,.1);background:radial-gradient(circle at 50% -20%,#ffffff 0%,transparent 70%),#edf2f8}
+body[data-theme="purple"]{--bg:#170f29;--panel:rgba(39,25,62,.92);--card:rgba(48,31,76,.88);--text:#f6efff;--muted:#c1afd9;--line:rgba(255,255,255,.12);--accent:#d49aff;--accent2:#9b8cff;background:radial-gradient(circle at 10% 20%,rgba(212,154,255,.15),transparent 50%),radial-gradient(circle at 90% 80%,rgba(155,140,255,.15),transparent 50%),#170f29}
+body[data-theme="ocean"]{--bg:#061b29;--panel:rgba(8,43,59,.92);--card:rgba(10,55,72,.88);--text:#e7fbff;--muted:#9cc9d4;--line:rgba(255,255,255,.12);--accent:#43d9d0;--accent2:#389cff;background:radial-gradient(circle at 20% 80%,rgba(56,156,255,.15),transparent 60%),radial-gradient(circle at 80% 20%,rgba(67,217,208,.15),transparent 60%),#061b29}
+body[data-theme="cyberpunk"]{--bg:#0a0014;--panel:rgba(20,0,40,.92);--card:rgba(30,5,55,.9);--text:#f0e6ff;--muted:#b8a3d9;--line:rgba(255,0,255,.25);--accent:#ff00ff;--accent2:#00ffff;background:radial-gradient(circle at 0% 0%,rgba(255,0,255,.15),transparent 50%),radial-gradient(circle at 100% 100%,rgba(0,255,255,.15),transparent 50%),#0a0014}
+body[data-theme="retro"]{--bg:#1a1a2e;--panel:rgba(22,33,62,.92);--card:rgba(22,33,62,.9);--text:#e8f0ff;--muted:#9db2c5;--line:rgba(255,255,255,.15);--accent:#f4d35e;--accent2:#ee964b;background:radial-gradient(circle at 50% 0%,rgba(244,211,94,.1),transparent 60%),#1a1a2e}
+body[data-theme="forest"]{--bg:#0d1f17;--panel:rgba(20,40,30,.92);--card:rgba(25,50,35,.9);--text:#e7f5ec;--muted:#9cc9b0;--line:rgba(255,255,255,.12);--accent:#70d68a;--accent2:#5da9ff;background:radial-gradient(circle at 50% 0%,rgba(112,214,138,.1),transparent 60%),#0d1f17}
+body[data-theme="newyear"]{background:radial-gradient(ellipse at 50% -20%,#17486a 0%,transparent 65%),linear-gradient(145deg,#071321,#0b2031 55%,#102b3c)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.15;background-repeat:repeat}
+body[data-theme="newyear"]::before{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M50 10 L50 90 M10 50 L90 50 M22 22 L78 78 M22 78 L78 22" stroke="%23ffffff" stroke-width="2" stroke-linecap="round"/></svg>');background-size:80px 80px;opacity:.08}
+body[data-theme="forest"]::before{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M50 10 L30 40 L40 40 L20 70 L80 70 L60 40 L70 40 Z" fill="%2370d68a"/></svg>');background-size:60px 60px;opacity:.1}
+body[data-theme="cyberpunk"]::before{background-image:linear-gradient(rgba(0,255,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,0,255,.15) 1px,transparent 1px);background-size:40px 40px;opacity:.5}
+body[data-theme="ocean"]::before{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="40" viewBox="0 0 100 40"><path d="M0 20 Q 25 0 50 20 T 100 20" fill="none" stroke="%2343d9d0" stroke-width="2"/></svg>');background-size:100px 40px;opacity:.15}
+body[data-theme="retro"]::before{background-image:linear-gradient(rgba(244,211,94,.1) 2px,transparent 2px),linear-gradient(90deg,rgba(244,211,94,.1) 2px,transparent 2px);background-size:20px 20px;opacity:.6}
+body[data-theme="purple"]::before{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="1.5" fill="%23d49aff"/></svg>');background-size:40px 40px;opacity:.3}
+body[data-theme="dark"]::before{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="1" fill="%23a78bfa"/></svg>');background-size:40px 40px;opacity:.2}
+body[data-theme="light"]::before{display:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Arial,Helvetica,sans-serif;transition:background .25s,color .25s;overflow-x:hidden}
+button,select,input,textarea{font:inherit}
+button{-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden;transform:translateZ(0)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.btn,.control-btn,.category-card,.memory-card,.ttt-cell{transition:transform .1s ease,background .2s,border-color .2s}
+.btn:active,.control-btn:active,.memory-card:active,.ttt-cell:active{transform:scale(.95)!important}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:ripple-anim .6s linear;pointer-events:none}
+@keyframes ripple-anim{to{transform:scale(4);opacity:0}}
+.screen-anim{animation:screenFadeIn .35s ease-out forwards}
+@keyframes screenFadeIn{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.screen-exit{animation:screenFadeOut .25s ease-in forwards;pointer-events:none}
+@keyframes screenFadeOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-10px) scale(.98)}}
+.snow{position:fixed;inset:-20px 0 0;pointer-events:none;z-index:5;opacity:.7;background-image:radial-gradient(3px 3px at 40px 60px,#fff 50%,transparent),radial-gradient(2px 2px at 120px 180px,#fff 50%,transparent),radial-gradient(3px 3px at 220px 90px,#fff 50%,transparent),radial-gradient(2px 2px at 300px 240px,#fff 50%,transparent),radial-gradient(2px 2px at 380px 130px,#fff 50%,transparent);background-size:420px 300px;animation:snowfall 12s linear infinite;display:block}
+.snow.hidden{display:none !important}
+@keyframes snowfall{from{background-position:0 -300px}to{background-position:0 300px}}
+.newyear-decor{display:none}
+body[data-theme="newyear"] .newyear-decor{display:block}
+.garland{height:13px;margin:0 auto;width:min(850px,95%);border-top:2px solid rgba(255,255,255,.35);border-radius:50%;position:relative}
+.garland::before{content:"";position:absolute;inset:-4px 0 auto;height:10px;background:radial-gradient(circle,#ffdb70 0 3px,transparent 4px) 0 0/52px 10px repeat-x;filter:drop-shadow(0 0 5px #ffdb70)}
+.newyear-greeting{text-align:center;color:#f8d98b;font-size:12px;font-weight:800;letter-spacing:3px;margin:4px 0 0}
+.wrap{width:min(1100px,calc(100% - 32px));margin:auto;position:relative;z-index:2}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px;flex-shrink:0}
+.logo span{color:var(--accent)}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:17px;padding:0;transition:background .2s,border-color .2s}
+.icon-btn:hover{background:rgba(255,255,255,.08);border-color:var(--line)}
+.icon-btn.active{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#071321}
+.profile-button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden;flex-shrink:0;font-size:19px}
+.profile-button svg{width:21px;height:21px;opacity:.85}
+.profile-button span{width:100%;height:100%;display:grid;place-items:center;font-size:15px;font-weight:900;color:var(--accent)}
+.select-compact{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 8px;cursor:pointer;font-size:13px;font-weight:700;min-width:96px;text-align:left}
+.select-compact option{background:var(--bg);color:var(--text)}
+.divider-v{width:1px;height:24px;background:var(--line);margin:0 2px}
+@media(max-width:600px){.header-actions{gap:6px;padding:5px}.icon-btn{width:34px;height:34px;font-size:15px}.profile-button{width:34px;height:34px}.select-compact{padding:7px 6px;font-size:12px;min-width:84px}}
+.hero{text-align:center;padding:58px 12px 42px;transition:opacity .3s}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:4px;margin-bottom:15px}
+.hero h1{font-size:clamp(38px,8vw,68px);margin:0;letter-spacing:-2px;font-weight:900}
+.hero h1 span{color:var(--accent)}
+.hero p{color:var(--muted);font-size:16px;margin:15px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.game-card{transition:transform .2s,border-color .2s}
+.game-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.emoji{font-size:36px;margin-bottom:15px}
+.card h2{margin:0 0 9px;font-size:22px}
+.card p{color:var(--muted);line-height:1.5;min-height:42px;margin:0 0 18px}
+.btn{border:0;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#071321;font-weight:800;border-radius:12px;padding:12px 19px;cursor:pointer;transition:transform .15s,opacity .15s}
+.btn.secondary{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:rgba(255,100,124,.12);color:#ff647c;border:1px solid rgba(255,100,124,.4)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#gamePanel{display:none;margin:15px 0 35px}
+.gamehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.gamehead h2{margin:0}
+.center{text-align:center}
+.hint{color:var(--muted);font-size:14px;line-height:1.5;margin:14px 0}
+.score{color:var(--accent);font-weight:900}
+canvas{display:block;max-width:100%;margin:15px auto;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.18);touch-action:none}
+.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:15px auto}
+.control-btn{min-width:54px;min-height:45px;border:1px solid var(--line);border-radius:12px;color:var(--text);background:var(--panel);font-size:19px;cursor:pointer;touch-action:none}
+.control-btn:active{background:var(--accent);color:#071321}
+#snakeCanvas{width:min(100%,400px);aspect-ratio:1}
+.snake-score{font-size:18px;margin:10px}
+.board2048{width:min(100%,380px);aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:10px;margin:18px auto;border-radius:17px;background:rgba(0,0,0,.18);touch-action:none}
+.tile2048{display:grid;place-items:center;border-radius:11px;background:rgba(255,255,255,.09);font-size:clamp(18px,5vw,29px);font-weight:900}
+.tile2048[data-v="2"]{background:#b9d8d5;color:#18333a}
+.tile2048[data-v="4"]{background:#91c7c7;color:#18333a}
+.tile2048[data-v="8"]{background:#64b7ba;color:#102c32}
+.tile2048[data-v="16"]{background:#4e9ec4;color:#fff}
+.tile2048[data-v="32"]{background:#397fc1;color:#fff}
+.tile2048[data-v="64"]{background:#4265b2;color:#fff}
+.tile2048[data-v="128"]{background:#8066c5;color:#fff}
+.tile2048[data-v="256"]{background:#9b63c2;color:#fff}
+.tile2048[data-v="512"]{background:#bd66b6;color:#fff}
+.tile2048[data-v="1024"]{background:#d46b9c;color:#fff}
+.tile2048[data-v="2048"]{background:#e9a34e;color:#33200c}
+.memory-info{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:12px 0 18px;font-size:14px}
+.memory-levels{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.memory-levels .btn{padding:9px 14px}
+.memory-board{width:min(100%,460px);margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.memory-board.level-6{grid-template-columns:repeat(6,1fr);gap:7px}
+.memory-board.level-8{grid-template-columns:repeat(8,1fr);gap:5px}
+.memory-card{aspect-ratio:1;min-width:0;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.09);color:#fff;font-size:clamp(20px,6vw,35px);font-weight:800;cursor:pointer;transition:background .2s,transform .2s;padding:0}
+.memory-board.level-6 .memory-card{border-radius:10px;font-size:clamp(15px,4vw,25px)}
+.memory-board.level-8 .memory-card{border-radius:7px;font-size:clamp(12px,3vw,19px)}
+.memory-card.flipped{background:linear-gradient(135deg,#7054bd,#42cdbb);transform:scale(.97)}
+.memory-card.matched{background:rgba(60,200,150,.25);border-color:#54d6a0;cursor:default}
+.memory-card:disabled{opacity:1}
+#dodgeCanvas{width:min(100%,500px);aspect-ratio:1.5}
+.dodge-controls{display:flex;justify-content:center;gap:12px;margin:14px auto}
+.dodge-controls .control-btn{width:76px}
+#flappyCanvas{width:min(100%,480px);aspect-ratio:1.6}
+.game-stats{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin:10px 0}
+.tetris-layout{display:flex;justify-content:center;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:0}
+#tetrisCanvas{width:min(100%,260px);aspect-ratio:10/15;margin:0}
+.tetris-next-wrap{text-align:center}
+.tetris-next{width:100px;height:100px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.16);margin:0 auto}
+.tetris-controls{max-width:320px;margin:10px auto 8px}
+.tetris-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:8px auto 4px;font-size:14px}
+.tetris-stats b{color:var(--accent);font-weight:900}
+.tetris-pause{margin-top:8px}
+.tetris-newgame{margin-top:10px}
+#doodleCanvas{width:min(100%,340px);aspect-ratio:3/5}
+#tttBoard{width:min(100%,340px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px auto}
+.ttt-cell{aspect-ratio:1;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.09);color:var(--text);font-size:clamp(30px,10vw,56px);font-weight:900;cursor:pointer;display:grid;place-items:center;transition:background .2s}
+.ttt-cell:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.ttt-cell.x{color:var(--accent)}
+.ttt-cell.o{color:var(--accent2)}
+.ttt-cell.win{background:rgba(60,200,150,.25);border-color:#54d6a0}
+.ttt-levels{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+#pongCanvas{width:min(100%,560px);aspect-ratio:1.5}
+.pong-controls{display:flex;justify-content:center;gap:12px;margin:14px auto}
+.pong-controls .control-btn{width:76px}
+#breakoutCanvas{width:min(100%,560px);aspect-ratio:1.5;cursor:pointer}
+.breakout-controls{display:flex;justify-content:center;gap:12px;margin:14px auto}
+.breakout-controls .control-btn{width:76px}
+.profile-top{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.profile-avatar{width:66px;height:66px;flex:0 0 66px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071321;font-size:32px;font-weight:900;overflow:hidden}
+.profile-name{font-size:23px;font-weight:900;overflow-wrap:anywhere;line-height:1.2}
+.profile-subtitle{color:var(--muted);font-size:13px;margin-top:5px;min-height:16px}
+.profile-edit{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 22px}
+.profile-edit input{flex:1;min-width:160px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px}
+.profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.stat-box{background:rgba(0,0,0,.13);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat-number{display:block;font-size:27px;font-weight:900;color:var(--accent)}
+.stat-label{color:var(--muted);font-size:12px;margin-top:4px}
+.records-list{display:grid;gap:8px;margin-top:12px}
+.record-row{display:flex;justify-content:space-between;gap:10px;padding:11px 13px;background:rgba(0,0,0,.12);border:1px solid var(--line);border-radius:11px}
+.record-row span:last-child{color:var(--accent);font-weight:900}
+.empty-records{color:var(--muted);font-size:14px}
+.modal{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:18px;overflow-y:auto;animation:fadeIn .25s ease}
+.modal[style*="flex"]{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-content{width:min(450px,100%);max-height:min(90vh,700px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:var(--shadow);animation:popIn .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.92) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-content h2{margin-top:0}
+.modal-content p,.modal-content li{color:var(--muted);line-height:1.6}
+.footer{text-align:center;padding:25px 10px 30px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:15px}
+.categories-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin:25px 0}
+.category-card{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:22px;color:var(--text);cursor:pointer;box-shadow:var(--shadow);transition:transform .25s,border-color .25s,box-shadow .25s;padding:16px;animation:catIn .45s cubic-bezier(.34,1.56,.64,1) backwards}
+.category-card:nth-child(1){animation-delay:.05s}
+.category-card:nth-child(2){animation-delay:.15s}
+.category-card:nth-child(3){animation-delay:.25s}
+.category-card:nth-child(4){animation-delay:.35s}
+@keyframes catIn{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.category-card:hover{transform:translateY(-6px) scale(1.02);border-color:var(--accent);box-shadow:0 20px 50px rgba(0,0,0,.35),0 0 30px rgba(85,214,194,.25)}
+.category-emoji{font-size:44px;transition:transform .3s}
+.category-card:hover .category-emoji{transform:scale(1.15) rotate(-5deg)}
+.category-title{font-size:18px;font-weight:900}
+.category-sub{font-size:12px;color:var(--muted)}
+.category-header{display:flex;align-items:center;gap:12px;margin:15px 0 5px;flex-wrap:wrap}
+.category-header h2{margin:0;font-size:22px}
+.games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;padding:17px 0 0}
+.games-grid.animate-in .stagger-item{animation:cardIn .4s cubic-bezier(.34,1.56,.64,1) backwards}
+@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.profile-volume{margin:14px 0 22px;padding:14px;background:rgba(0,0,0,.12);border:1px solid var(--line);border-radius:14px}
+.profile-volume label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:10px;gap:10px}
+.profile-volume label b{color:var(--accent);font-size:14px}
+.profile-volume input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.profile-io{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.profile-io .btn{flex:1;min-width:140px;padding:10px 12px;font-size:14px}
+.profile-json{width:100%;min-height:80px;margin:0 0 22px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:monospace;font-size:12px;resize:vertical}
+.profile-reset{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.profile-reset .btn{width:100%}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(0,0,0,.12);border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+.toggle-label{font-size:14px;font-weight:700}
+.toggle-desc{font-size:11px;color:var(--muted);margin-top:2px}
+.switch{position:relative;display:inline-block;width:46px;height:26px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:var(--line);transition:.4s;border-radius:26px}
+.slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background-color:white;transition:.4s;border-radius:50%}
+input:checked + .slider{background-color:var(--accent)}
+input:checked + .slider:before{transform:translateX(20px)}
+.cards-table{width:min(100%,760px);margin:18px auto;padding:18px;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,rgba(85,214,194,.12),transparent 60%),rgba(0,0,0,.2);border:1px solid var(--line);position:relative}
+.cards-table .pot{text-align:center;font-size:15px;color:var(--muted);margin-bottom:10px}
+.cards-table .pot b{color:#f4d35e;font-size:20px}
+.seat-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:8px 0;flex-wrap:wrap}
+.seat{flex:1 1 0;min-width:120px;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;transition:border-color .2s,box-shadow .2s}
+.seat.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.seat.folded{opacity:.45}
+.seat-name{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.seat-stack{font-size:13px;font-weight:900;color:#f4d35e}
+.seat-bet{font-size:11px;color:var(--accent);margin-top:2px;min-height:14px}
+.seat-cards{display:flex;justify-content:center;gap:3px;margin-top:6px;min-height:52px}
+.playing-card{width:38px;height:52px;border-radius:6px;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.35);position:relative;user-select:none}
+.playing-card.red{color:#d63c3c}
+.playing-card.hidden{background:linear-gradient(135deg,#2b4b6f,#1a2d44);color:transparent;border:1px solid rgba(255,255,255,.15)}
+.playing-card.hidden::after{content:"?";color:rgba(255,255,255,.4);font-size:20px}
+.playing-card .rank{font-size:14px;line-height:1}
+.playing-card .suit{font-size:14px;line-height:1}
+.playing-card.small{width:30px;height:42px;font-size:11px}
+.playing-card.small .rank,.playing-card.small .suit{font-size:12px}
+.community{display:flex;justify-content:center;gap:6px;margin:14px 0;min-height:56px;flex-wrap:wrap}
+.action-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.action-bar .btn{min-width:90px}
+.hand-label{text-align:center;color:var(--accent);font-weight:900;font-size:15px;min-height:20px;margin-top:8px}
+.toast{position:fixed;top:20px;left:50%;z-index:50;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(85,214,194,.95),rgba(93,169,255,.95));color:#071321;padding:12px 16px;border-radius:14px;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translate(-50%,-200%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:90vw;width:max-content;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.toast .toast-emoji{font-size:22px;flex-shrink:0}
+.toast .toast-text{display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.toast .toast-text small{font-weight:600;font-size:11px;opacity:.8}
+.avatar-frame-0{border:3px solid var(--line)}
+.avatar-frame-1{border:3px solid #55d6c2;box-shadow:0 0 8px #55d6c2}
+.avatar-frame-2{border:3px solid #ff647c;box-shadow:0 0 8px #ff647c}
+.avatar-frame-3{border:3px solid #f4d35e;box-shadow:0 0 8px #f4d35e}
+.avatar-frame-4{border:3px solid #a78bfa;box-shadow:0 0 8px #a78bfa}
+.avatar-frame-5{border:3px solid transparent;background:linear-gradient(#071321,#071321) padding-box,linear-gradient(45deg,#ff00ff,#00ffff) border-box;box-shadow:0 0 10px #ff00ff}
+.avatar-frame-6{border:3px dashed #70d68a;box-shadow:0 0 8px #70d68a}
+.avatar-frame-7{border:3px double #ee964b;box-shadow:0 0 6px #ee964b}
+.avatar-frame-8{border:3px dotted #5da9ff;box-shadow:0 0 8px #5da9ff}
+.avatar-frame-9{border:3px solid #fff;box-shadow:0 0 0 2px #071321,0 0 12px rgba(255,255,255,.6)}
+.avatar-frame-10{border:3px solid #ffdb70;background:linear-gradient(#071321,#071321) padding-box,repeating-linear-gradient(45deg,#ffdb70,#ffdb70 5px,#ff647c 5px,#ff647c 10px) border-box}
+.avatar-frame-11{border:3px solid #ffdb70;box-shadow:0 0 15px #ffdb70, inset 0 0 10px #ffdb70;background:linear-gradient(135deg, #071321 40%, #1a1505 100%);color:#ffdb70!important;font-weight:900;letter-spacing:-1px}
+
+.profile-avatar{background:var(--avatar-bg,linear-gradient(135deg,var(--accent),var(--accent2)))}
+.avatar-bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:10px;margin:12px 0 22px}
+.avatar-bg-choice{width:100%;aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:transparent;cursor:pointer;padding:0;position:relative;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s}
+.avatar-bg-choice:hover{transform:scale(1.05)}
+.avatar-bg-choice.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 0 14px rgba(85,214,194,.6);transform:scale(1.06)}
+.avatar-bg-choice span{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.avatar-bg-choice.auto span{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071321;text-shadow:none}
+.bg-grad-1{background:linear-gradient(135deg,#55d6c2,#5da9ff)}
+.bg-grad-2{background:linear-gradient(135deg,#a78bfa,#ff647c)}
+.bg-grad-3{background:linear-gradient(135deg,#f4d35e,#ee964b)}
+.bg-grad-4{background:linear-gradient(135deg,#70d68a,#43d9d0)}
+.bg-grad-5{background:linear-gradient(135deg,#1a2d44,#2b4b6f)}
+.bg-pat-1{background:radial-gradient(circle,#ffffff33 2px,transparent 2px) 0 0/12px 12px,linear-gradient(135deg,#071321,#1a2d44)}
+.bg-pat-2{background:repeating-linear-gradient(45deg,#55d6c2,#55d6c2 6px,#5da9ff 6px,#5da9ff 12px)}
+.bg-pat-3{background:radial-gradient(circle at 30% 30%,#a78bfa55,transparent 60%),radial-gradient(circle at 70% 70%,#ff647c55,transparent 60%),#071321}
+
+.avatar-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:15px 0 25px 0}
+.avatar-frame-preview{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--panel);margin:auto;transition:transform .15s,box-shadow .15s}
+.avatar-choice.selected, .avatar-frame-preview.selected {border: 2px solid var(--accent) !important;box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(85,214,194,.6) !important;transform: scale(1.08);}
+.profile-title { display: inline-block; margin-top: 4px; padding: 2px 10px; background: linear-gradient(135deg, rgba(255,219,112,.2), rgba(255,100,124,.2)); border: 1px solid #ffdb70; border-radius: 12px; font-size: 10px; font-weight: 900; color: #ffdb70; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 8px rgba(255,219,112,.4); }
+
+/* ===== Ёлка (v4.0.0) ===== */
+.tree-box{margin:12px 0 22px}
+.tree-preview{container-type:inline-size;position:relative;width:min(100%,260px);aspect-ratio:3/4;margin:0 auto 12px;background:linear-gradient(#10243d,#1b3a5c);border-radius:14px;overflow:hidden;border:1px solid var(--line);display:none}
+.tree-preview > svg{position:absolute;inset:0;width:100%;height:100%}
+.tree-preview .it{position:absolute;transform:translate(-50%,-50%);width:max-content;font-size:calc(8cqw * var(--s));line-height:1;white-space:nowrap}
+.tree-empty{text-align:center;color:var(--muted);font-size:14px;margin-bottom:12px}
+
+#loadingScreen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 0%,#17486a 0%,transparent 65%),linear-gradient(145deg,#071321,#0b2031 55%,#102b3c);color:#edf6ff;transition:opacity .5s ease, visibility .5s ease}
+#loadingScreen.done{opacity:0;visibility:hidden;pointer-events:none}
+.loading-logo{font-size:clamp(34px,9vw,58px);font-weight:900;letter-spacing:2px;text-align:center;animation:logoPulse 1.6s ease-in-out infinite}
+.loading-logo span{color:#55d6c2}
+@keyframes logoPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.9}}
+.loading-tagline{color:#9db2c5;font-size:12px;letter-spacing:4px;font-weight:800;text-transform:uppercase;margin-top:-12px}
+.loading-bar-wrap{width:min(320px,80vw);height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+#loadingBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#55d6c2,#5da9ff);box-shadow:0 0 12px rgba(85,214,194,.5);transition:width .18s ease-out}
+.loading-percent{color:#55d6c2;font-weight:900;font-size:14px;letter-spacing:2px;min-height:18px}
+
+#onboarding{position:fixed;inset:0;z-index:9000;display:none;pointer-events:none}
+#onboarding.show{display:block}
+#onboardingBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);pointer-events:auto;animation:fadeIn .3s ease;z-index:9000}
+.onb-highlight{position:relative;z-index:9001 !important;box-shadow:0 0 0 4px var(--accent), 0 0 30px 8px rgba(85,214,194,.6) !important;border-radius:16px !important;transition:box-shadow .3s}
+#onbPopup{position:fixed;z-index:9002;width:min(320px,90vw);background:var(--panel);color:var(--text);border:1px solid var(--accent);border-radius:18px;padding:20px 20px 16px;box-shadow:0 20px 50px rgba(0,0,0,.6);pointer-events:auto;animation:popIn .35s cubic-bezier(.34,1.56,.64,1)}
+#onbPopup h3{margin:0 0 8px;font-size:18px;color:var(--accent)}
+#onbPopup p{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
+.onb-step-label{font-size:11px;color:var(--muted);letter-spacing:2px;font-weight:800;margin-bottom:6px}
+.onb-actions{display:flex;gap:8px}
+.onb-actions .btn{flex:1;padding:10px 14px;font-size:14px}
+.onb-actions .btn.skip{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.onb-arrow{position:absolute;width:0;height:0;border:10px solid transparent;pointer-events:none}
+.onb-arrow.top{border-bottom-color:var(--accent);top:-20px;left:50%;transform:translateX(-50%)}
+.onb-arrow.bottom{border-top-color:var(--accent);bottom:-20px;left:50%;transform:translateX(-50%)}
+
+.share-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:17px;padding:0;transition:background .2s,border-color .2s}
+.share-btn:hover{background:rgba(255,255,255,.08);border-color:var(--accent);color:var(--accent)}
+.share-btn.hidden{display:none}
+@media(max-width:600px){.games-grid{grid-template-columns:1fr}.hero{padding:42px 8px 30px}.hero p{font-size:14px}.gamehead h2{font-size:19px}.card{padding:19px}.profile-stats{grid-template-columns:1fr 1fr}.categories-grid{grid-template-columns:repeat(2,1fr);gap:12px}.playing-card{width:32px;height:44px;font-size:11px}.playing-card .rank,.playing-card .suit{font-size:12px}.seat{min-width:100px}.toast{top:10px;max-width:95vw;padding:10px 12px;font-size:13px}.share-btn{width:34px;height:34px;font-size:15px}.avatar-bg-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:380px){.memory-board{gap:6px}.memory-card{border-radius:10px}.memory-board.level-8{gap:3px}.category-emoji{font-size:36px}.category-title{font-size:15px}.playing-card{width:28px;height:38px;font-size:10px}}
+</style>
+</head>
+<body data-theme="newyear">
+
+<div id="loadingScreen">
+    <div class="loading-logo">FLADE <span>GAMES</span></div>
+    <div class="loading-tagline">Your mini arcade</div>
+    <div class="loading-bar-wrap"><div id="loadingBar"></div></div>
+    <div class="loading-percent" id="loadingPercent">0%</div>
+</div>
+
+<div id="onboarding">
+    <div id="onboardingBackdrop"></div>
+    <div id="onbPopup">
+        <div class="onb-step-label" id="onbStepLabel">ШАГ 1 / 4</div>
+        <h3 id="onbTitle">Профиль</h3>
+        <p id="onbText">Здесь твой ник, аватар, рамка и титул. Нажми — откроется кастомизация.</p>
+        <div class="onb-actions">
+            <button class="btn skip" id="onbSkip" onclick="skipOnboarding()">Пропустить</button>
+            <button class="btn" id="onbNext" onclick="nextOnboardingStep()">Далее</button>
+        </div>
+    </div>
+</div>
+
+<div class="snow"></div>
+<div class="toast" id="toast"><span class="toast-emoji">🏆</span><div class="toast-text"><span id="toastTitle">Новый рекорд!</span><small id="toastGame"></small></div></div>
+<div id="confetti-container" style="position:fixed;inset:0;pointer-events:none;z-index:100;overflow:hidden"></div>
+<div class="wrap">
+    <div class="newyear-decor">
+        <div class="garland"></div>
+        <div class="newyear-greeting">✦ СЧАСТЛИВОГО НОВОГО ГОДА ✦</div>
+    </div>
+    <header>
+        <div class="logo">FLADE <span>GAMES</span></div>
+        <div class="header-actions">
+            <button class="icon-btn" onclick="openAchievements()" title="Достижения">🏆</button>
+            <div class="divider-v"></div>
+            <button class="profile-button" id="profileButton" onclick="openProfile()" aria-label="Профиль">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4.5 21c.7-4.1 3.3-6.2 7.5-6.2s6.8 2.1 7.5 6.2"></path>
+                </svg>
+            </button>
+            <div class="divider-v"></div>
+            <button class="icon-btn" id="soundBtn" onclick="toggleSound()" aria-label="Звук" title="Звук">🔊</button>
+            <button class="icon-btn" onclick="showAbout()" aria-label="About" title="About">❓</button>
+            <div class="divider-v"></div>
+            <select class="select-compact" id="langSelect" aria-label="Язык / Language">
+                <option value="ru">RU</option>
+                <option value="en">EN</option>
+            </select>
+            <select class="select-compact" id="themeSelect" aria-label="Тема оформления">
+                <option value="auto">🔄 Авто</option>
+                <option value="newyear">❄ New Year</option>
+                <option value="dark">🌙 Dark</option>
+                <option value="light">☀ Light</option>
+                <option value="purple">🟣 Purple</option>
+                <option value="ocean">🌊 Ocean</option>
+                <option value="cyberpunk">🌆 Cyberpunk</option>
+                <option value="retro">📼 Retro</option>
+                <option value="forest">🌲 Forest</option>
+            </select>
+        </div>
+    </header>
+    <section class="hero" id="hero">
+        <div class="eyebrow">YOUR MINI ARCADE</div>
+        <h1>Играй. <span>Побеждай.</span></h1>
+        <p>Выбери категорию и начни играть.</p>
+        <button class="btn" onclick="playRandomGame()" style="margin-top:15px;">🎲 Случайная игра</button>
+        <button class="btn" id="treeBtn" onclick="openTreeEditor()" style="margin-top:15px;">🎄 Создать ёлку</button>
+    </section>
+    <main>
+        <div id="categoriesScreen" class="screen">
+            <div class="categories-grid">
+                <button class="category-card" onclick="openCategory('arcade')" data-cat="arcade">
+                    <div class="category-emoji">🕹️</div>
+                    <div class="category-title">Аркады</div>
+                    <div class="category-sub">5 игр</div>
+                </button>
+                <button class="category-card" onclick="openCategory('puzzle')" data-cat="puzzle">
+                    <div class="category-emoji">🧩</div>
+                    <div class="category-title">Головоломки</div>
+                    <div class="category-sub">5 игр</div>
+                </button>
+                <button class="category-card" onclick="openCategory('classic')" data-cat="classic">
+                    <div class="category-emoji">🎯</div>
+                    <div class="category-title">Классика</div>
+                    <div class="category-sub">1 игра</div>
+                </button>
+                <button class="category-card" onclick="openCategory('cards')" data-cat="cards">
+                    <div class="category-emoji">🃏</div>
+                    <div class="category-title">Карточные</div>
+                    <div class="category-sub">3 игры</div>
+                </button>
+            </div>
+            <div id="nyStreak" style="display:block; text-align:center; margin: 20px auto; padding: 14px; background: rgba(0,0,0,.2); border-radius: 16px; border: 1px solid var(--line); max-width: 500px;">
+                <span style="font-size: 22px; margin-right: 8px; display: inline-block;">🎄</span>
+                <span style="color: var(--muted); font-size: 14px;">Твой новогодний стрик: <b id="nyStreakValue" style="color: var(--accent); font-size: 18px;">0</b> дней подряд</span>
+            </div>
+        </div>
+        <div id="categoryScreen" class="screen" style="display:none">
+            <div class="category-header">
+                <button class="btn secondary" onclick="backToCategories()">← Категории</button>
+                <h2 id="categoryTitle">Категория</h2>
+            </div>
+            <div class="games-grid" id="categoryGames"></div>
+        </div>
+        <div id="gamePanel" class="card screen"></div>
+    </main>
+    <div class="footer">FLADE GAMES © 2026 · v4.0.0 · Разработано: Kap Team</div>
+</div>
+<div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
+    <div class="modal-content">
+        <h2>About Flade Games</h2>
+        <p>Flade Games — небольшая коллекция мини-игр, созданная Kap Team.</p>
+        <p><b>Игры:</b></p>
+        <ul>
+            <li>Neon Snake</li><li>2048</li><li>Memory Match</li><li>Orbit Dodge</li><li>Flappy Bird</li>
+            <li>Tetris</li><li>Doodle Jump</li><li>Крестики-нолики</li><li>Пинг понг</li><li>Arkanoid</li><li>Пятнашки</li>
+            <li>Покер (Холдем)</li><li>Дурак</li><li>Козёл</li>
+        </ul>
+        <p><b>Новое в 4.0.0:</b> 🎄 редактор новогодних ёлок и раздел «Моя ёлка» в профиле.</p>
+        <p><b>Version:</b> 4.0.0</p>
+        <button class="btn" onclick="hideAbout()">Закрыть</button>
+    </div>
+</div>
+<div class="modal" id="profileModal" onclick="if(event.target===this)hideProfile()">
+    <div class="modal-content">
+        <div class="gamehead">
+            <h2 id="profileTitle">Профиль игрока</h2>
+            <button class="btn secondary" onclick="hideProfile()">✕</button>
+        </div>
+        <div class="profile-top">
+            <div class="profile-avatar avatar-frame-0" id="profileAvatar">И</div>
+            <div>
+                <div class="profile-name" id="profileName">Игрок</div>
+                <div class="profile-subtitle" id="profileSubtitle"></div>
+                <button class="btn secondary" style="margin-top:8px;padding:6px 12px;font-size:12px" onclick="openAvatarPicker()">🎨 Кастомизация</button>
+            </div>
+        </div>
+        <div class="profile-edit">
+            <input id="nicknameInput" maxlength="20" placeholder="Новый никнейм" autocomplete="off">
+            <button class="btn" onclick="saveNickname()">Сохранить</button>
+        </div>
+        <div class="profile-volume">
+            <label for="volumeRange"><span id="volumeLabel">Громкость</span><b id="volumeValue">100%</b></label>
+            <input id="volumeRange" type="range" min="0" max="100" step="1" value="100">
+        </div>
+        <div class="toggle-row">
+            <div>
+                <div class="toggle-label">Улучшенный ИИ</div>
+                <div class="toggle-desc">Сложнее соперники в играх</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="aiToggle" onchange="toggleAI(this.checked)">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="toggle-row">
+            <div>
+                <div class="toggle-label">Снегопад</div>
+                <div class="toggle-desc">Выключи, если лагает</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="snowToggle" onchange="toggleSnow(this.checked)">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="profile-io">
+            <button class="btn secondary" id="copyBtn" onclick="copyProfile()">📋 Скопировать профиль</button>
+            <button class="btn secondary" id="pasteBtn" onclick="pasteProfile()">📥 Вставить из буфера</button>
+        </div>
+        <textarea id="profileJson" class="profile-json" placeholder="…или вставь JSON сюда вручную" spellcheck="false"></textarea>
+        <div class="profile-stats">
+            <div class="stat-box"><span class="stat-number" id="gamesPlayed">0</span><span class="stat-label">Запусков</span></div>
+            <div class="stat-box"><span class="stat-number" id="recordsCount">0</span><span class="stat-label">Рекордов</span></div>
+            <div class="stat-box"><span class="stat-number" id="streakValue">0</span><span class="stat-label">Дней подряд</span></div>
+        </div>
+        <h3>🎄 Моя ёлка</h3>
+        <div class="tree-box">
+            <div class="tree-preview" id="treePreview"></div>
+            <div class="tree-empty" id="treeEmpty">Ёлки пока нет. Создай её в редакторе!</div>
+            <div class="profile-io">
+                <button class="btn secondary" id="treeEditBtn" onclick="openTreeEditor()">🎄 Создать ёлку</button>
+                <button class="btn danger" id="treeDelBtn" onclick="deleteMyTree()" style="display:none">🗑️ Удалить</button>
+            </div>
+        </div>
+        <h3>Мои рекорды</h3>
+        <div class="records-list" id="recordsList"></div>
+        <div class="profile-reset">
+            <button class="btn danger" id="resetBtn" onclick="resetProfile()">🗑️ Сбросить профиль</button>
+        </div>
+    </div>
+</div>
+<div class="modal" id="avatarModal" onclick="if(event.target===this)hideAvatarPicker()">
+    <div class="modal-content">
+        <h2>Кастомизация</h2>
+        <h3>Аватар</h3>
+        <div id="avatarGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0">
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐱" onclick="setAvatar('🐱')">🐱</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐶" onclick="setAvatar('🐶')">🐶</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🦊" onclick="setAvatar('🦊')">🦊</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐼" onclick="setAvatar('🐼')">🐼</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🦁" onclick="setAvatar('🦁')">🦁</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐸" onclick="setAvatar('🐸')">🐸</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐙" onclick="setAvatar('🐙')">🐙</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🦄" onclick="setAvatar('🦄')">🦄</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐲" onclick="setAvatar('🐲')">🐲</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="👾" onclick="setAvatar('👾')">👾</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🤖" onclick="setAvatar('🤖')">🤖</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="👻" onclick="setAvatar('👻')">👻</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🤡" onclick="setAvatar('🤡')">🤡</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🎃" onclick="setAvatar('🎃')">🎃</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="😎" onclick="setAvatar('😎')">😎</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🚀" onclick="setAvatar('🚀')">🚀</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🎮" onclick="setAvatar('🎮')">🎮</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="⚽" onclick="setAvatar('⚽')">⚽</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🔥" onclick="setAvatar('🔥')">🔥</button>
+            <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="💎" onclick="setAvatar('💎')">💎</button>
+        </div>
+        <h3>Рамка профиля</h3>
+        <div class="avatar-pick-grid" id="frameGrid">
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-0" data-frame="0"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(0)">Без рамки</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-1" data-frame="1"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(1)">Бирюза</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-2" data-frame="2"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(2)">Роза</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-3" data-frame="3"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(3)">Золото</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-4" data-frame="4"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(4)">Фиолет</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-5" data-frame="5"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(5)">Неон</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-6" data-frame="6"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(6)">Пунктир</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-7" data-frame="7"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(7)">Двойная</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-8" data-frame="8"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(8)">Точки</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-9" data-frame="9"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(9)">Белый</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-10" data-frame="10"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(10)">Полоса</button></div>
+            <div id="frame11" style="text-align:center; display: none;"><div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(11)">НГ</button></div>
+        </div>
+        <h3 style="margin-top:20px">Фон аватарки</h3>
+        <div class="avatar-bg-grid" id="avatarBgGrid">
+            <button class="avatar-bg-choice auto" data-bg="auto" onclick="setAvatarBg('auto')" title="Авто"><span>А</span></button>
+            <button class="avatar-bg-choice bg-grad-1" data-bg="grad-1" onclick="setAvatarBg('grad-1')" title="Бирюза→Голубой"></button>
+            <button class="avatar-bg-choice bg-grad-2" data-bg="grad-2" onclick="setAvatarBg('grad-2')" title="Фиолет→Роза"></button>
+            <button class="avatar-bg-choice bg-grad-3" data-bg="grad-3" onclick="setAvatarBg('grad-3')" title="Золото→Оранж"></button>
+            <button class="avatar-bg-choice bg-grad-4" data-bg="grad-4" onclick="setAvatarBg('grad-4')" title="Зелёный→Бирюза"></button>
+            <button class="avatar-bg-choice bg-grad-5" data-bg="grad-5" onclick="setAvatarBg('grad-5')" title="Тёмно-синий"></button>
+            <button class="avatar-bg-choice bg-pat-1" data-bg="pat-1" onclick="setAvatarBg('pat-1')" title="Точки"></button>
+            <button class="avatar-bg-choice bg-pat-2" data-bg="pat-2" onclick="setAvatarBg('pat-2')" title="Полосы"></button>
+            <button class="avatar-bg-choice bg-pat-3" data-bg="pat-3" onclick="setAvatarBg('pat-3')" title="Неон-пятна"></button>
+        </div>
+        <h3 style="margin-top:20px">Титул</h3>
+        <div class="avatar-pick-grid" id="titleGrid" style="grid-template-columns: repeat(2, 1fr);">
+            <div style="text-align:center"><button class="btn secondary" style="height: 40px; font-size: 12px; width: 100%;" onclick="setTitle('')">Без титула</button></div>
+            <div id="titleLegenda" style="text-align:center; display: none; width: 100%;"><button class="btn secondary" style="height: 40px; font-size: 12px; color: #ffdb70; border-color: #ffdb70; width: 100%;" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button></div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:20px; width:100%;">
+            <button class="btn" style="flex:1" onclick="saveAvatarChoice()">💾 Сохранить</button>
+            <button class="btn secondary" style="flex:1" onclick="hideAvatarPicker()">Отмена</button>
+        </div>
+    </div>
+</div>
+<div class="modal" id="achievementsModal">
+    <div class="modal-content">
+        <div class="gamehead">
+            <h2>🏆 Достижения</h2>
+            <button class="btn secondary" onclick="hideAchievements()">✕</button>
+        </div>
+        <div id="achievementsList" style="display:grid; gap:10px;"></div>
+    </div>
+              </div>
