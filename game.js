@@ -2852,6 +2852,35 @@ function initAdminTrigger() {
     });
 }
 
+function toggleFullscreen() {
+    const doc = document.documentElement;
+    if (!document.fullscreenElement) {
+        if (doc.requestFullscreen) {
+            doc.requestFullscreen().catch(() => {});
+        } else if (doc.webkitRequestFullscreen) {
+            doc.webkitRequestFullscreen();
+        } else if (doc.msRequestFullscreen) {
+            doc.msRequestFullscreen();
+        }
+    } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        else if (document.msExitFullscreen) document.msExitFullscreen();
+    }
+}
+
+function updateFullscreenBtn() {
+    const btn = document.getElementById('fullscreenBtn');
+    if (!btn) return;
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+    btn.textContent = isFs ? '⤢' : '⛶';
+    btn.title = isFs ? 'Выйти из полноэкранного' : 'На весь экран';
+}
+
+document.addEventListener('fullscreenchange', updateFullscreenBtn);
+document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+document.addEventListener('msfullscreenchange', updateFullscreenBtn);
+
 applyVersionEverywhere();
 try { updateProfileButton(); } catch(e){}
 try { updateCoinBadge(); } catch(e){}
@@ -2865,5 +2894,5 @@ try { importTreeFromHash(); } catch(e){}
 try { runLoadingScreen(); } catch(e){}
 try { syncTreeFromBridge(); } catch(e){}
 try { updateThemeOptions(); } catch(e){}
-
+updateFullscreenBtn();
 initAdminTrigger();
