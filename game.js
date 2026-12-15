@@ -584,26 +584,32 @@ function hideAbout(){ const m = $('aboutModal'); if(m) m.style.display='none'; }
 
 const themeSelect = $('themeSelect');
 function setTheme(theme) {
-  
+    if ((theme === 'toxic' || theme === 'dracula') && !profile.unlockedThemes.includes(theme)) {
+        showToast('Тема не открыта', 'Купи её в магазине', '🛒');
+        if (themeSelect) themeSelect.value = localStorage.getItem('flade-theme-v200') || 'auto';
+        return;
+    }
     let finalTheme = theme;
     if (theme === 'auto') finalTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.body.dataset.theme = finalTheme;
     if (themeSelect) themeSelect.value = theme;
     try { localStorage.setItem('flade-theme-v200', theme); } catch(e){}
+}
 function updateThemeOptions() {
     const sel = document.getElementById('themeSelect');
     if (!sel) return;
-    const opts = sel.querySelectorAll('option');
-    opts.forEach(o => {
+    sel.querySelectorAll('option').forEach(o => {
         if (o.value === 'toxic' || o.value === 'dracula') {
             const unlocked = profile.unlockedThemes.includes(o.value);
+            const item = SHOP_ITEMS.find(i => i.type === 'theme' && i.value === o.value);
+            const price = item ? item.price : 500;
             o.disabled = !unlocked;
             o.textContent = (o.value === 'toxic' ? '☢ Toxic' : '🧛 Dracula')
-                + (unlocked ? '' : ' (500 🪙)');
+                + (unlocked ? '' : ` (${price} 🪙)`);
         }
     });
 }
-}
+
 try { const s = localStorage.getItem('flade-theme-v200'); if (s) setTheme(s); else setTheme('auto'); } catch(e){ setTheme('auto'); }
 if (themeSelect) themeSelect.addEventListener('change', () => { setTheme(themeSelect.value); Haptic.light(); });
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (localStorage.getItem('flade-theme-v200') === 'auto') setTheme('auto'); });
