@@ -105,6 +105,47 @@ body[data-theme="newyear"] {
   background: radial-gradient(ellipse at 50% -20%, #17486a 0%, transparent 65%), linear-gradient(145deg, #071321, #0b2031 55%, #102b3c);
 }
 
+body[data-theme="toxic"] {
+  --bg: #071a08;
+  --panel: rgba(12, 42, 14, .92);
+  --card: rgba(16, 56, 18, .88);
+  --text: #eaffea;
+  --muted: #9fd49f;
+  --line: rgba(120, 255, 120, .18);
+  --accent: #7dff3a;
+  --accent2: #3affb0;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(125, 255, 58, .18), transparent 55%),
+    radial-gradient(circle at 85% 90%, rgba(58, 255, 176, .14), transparent 55%),
+    #071a08;
+}
+body[data-theme="toxic"]::before {
+  background-image: linear-gradient(rgba(125,255,58,.12) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(125,255,58,.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: .55;
+}
+
+body[data-theme="dracula"] {
+  --bg: #17121f;
+  --panel: rgba(34, 26, 48, .92);
+  --card: rgba(43, 33, 60, .9);
+  --text: #f3e9ff;
+  --muted: #b9a7cf;
+  --line: rgba(200, 160, 255, .16);
+  --accent: #c86bff;
+  --accent2: #ff5d8f;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(200, 107, 255, .16), transparent 55%),
+    radial-gradient(circle at 85% 85%, rgba(255, 93, 143, .14), transparent 55%),
+    #17121f;
+}
+body[data-theme="dracula"]::before {
+  background-image: radial-gradient(circle, #c86bff55 1.5px, transparent 1.5px);
+  background-size: 34px 34px;
+  opacity: .35;
+}
+
 body::before {
   content: "";
   position: fixed;
