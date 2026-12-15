@@ -2685,6 +2685,100 @@ const footerVersion = $('footerVersion');
 if (footerVersion) footerVersion.textContent = `v${APP_VERSION}`;
 }
 
+/* ============================================================
+   ADMIN (скрытый вход через About)
+   ============================================================ */
+const ADMIN_CODE = 'kapze';
+let adminUnlocked = false;
+let adminTapCount = 0;
+let adminTapTimer = null;
+
+function openAdmin() {
+    normalizeProfile();
+    if (profile.adminPass === ADMIN_CODE) {
+        adminUnlocked = true;
+        showAdminPanel();
+    } else {
+        const p = prompt('Введите пароль администратора:');
+        if (p === null) return;
+        if (p.trim() !== ADMIN_CODE) {
+            showToast('Неверный пароль', '', '⚠️');
+            return;
+        }
+        profile.adminPass = ADMIN_CODE;
+        saveProfile();
+        adminUnlocked = true;
+        showAdminPanel();
+    }
+}
+
+function showAdminPanel() {
+    const m = $('adminModal'); if (m) { m.style.display = 'flex'; return; }
+    // если модалки нет — создаём динамически
+    const modal = document.createElement('div');
+    modal.id = 'adminModal';
+    modal.className = 'modal';
+    modal.style.display = 'flex';
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    modal.innerHTML = `
+        <div class="modal-content">
+            <div class="gamehead">
+                <h2>🛠️ Админ-панель</h2>
+                <button class="btn secondary" id="adminCloseBtn">✕</button>
+            </div>
+            <p style="color:var(--muted);font-size:13px">Доступ разрешён.</p>
+            <div class="setting-row" style="margin:12px 0">
+                <div class="setting-info"><label>Монеты</label><span>Текущий баланс</span></div>
+                <div class="setting-control">
+                    <input id="adminCoinsInput" type="number" value="${getCoins()}" style="width:90px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px">
+                    <button class="btn secondary" id="adminSetCoinsBtn" style="padding:8px 12px;font-size:12px">Установить</button>
+                </div>
+            </div>
+            <div class="setting-row" style="margin:12px 0">
+                <div class="setting-info"><label>Премиум</label><span>Открыть / закрыть</span></div>
+                <div class="setting-control"><button class="btn secondary" id="adminTogglePremBtn" style="padding:8px 12px;font-size:12px">Переключить</button></div>
+            </div>
+            <div class="setting-row" style="margin:12px 0">
+                <div class="setting-info"><label>Достижения</label><span>Выдать все</span></div>
+                <div class="setting-control"><button class="btn secondary" id="adminUnlockAchBtn" style="padding:8px 12px;font-size:12px">Выдать</button></div>
+            </div>
+            <button class="btn" id="adminCloseBtn2" style="width:100%;margin-top:15px">Закрыть</button>
+        </div>
+    `;
+    document.body.appendChild(modal);
+
+    modal.querySelector('#adminCloseBtn').onclick = () => modal.remove();
+    modal.querySelector('#adminCloseBtn2').onclick = () => modal.remove();
+
+    modal.querySelector('#adminSetCoinsBtn').onclick = () => {
+        const v = Math.max(0, Math.floor(Number(modal.querySelector('#adminCoinsInput').value) || 0));
+        profile.coins = v; saveProfile(); updateCoinBadge();
+        showToast('Монеты обновлены', String(v), '🪙');
+    };
+    modal.querySelector('#adminTogglePremBtn').onclick = () => {
+        profile.premium = !profile.premium; saveProfile();
+        showToast('Премиум: ' + (profile.premium ? 'ВКЛ' : 'ВЫКЛ'), '', '👑');
+    };
+    modal.querySelector('#adminUnlockAchBtn').onclick = () => {
+        ACHIEVEMENTS.forEach(a => profile.achievements[a.id] = true);
+        saveProfile();
+        showToast('Все достижения выданы', '', '🏆');
+    };
+}
+
+function initAdminTrigger() {
+    const trigger = $('adminSecretTrigger'); if (!trigger) return;
+    trigger.addEventListener('click', () => {
+        adminTapCount++;
+        clearTimeout(adminTapTimer);
+        adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 1500);
+        if (adminTapCount >= 5) {
+            adminTapCount = 0;
+            openAdmin();
+        }
+    });
+}
+
 applyVersionEverywhere();
 try { updateProfileButton(); } catch(e){}
 try { updateCoinBadge(); } catch(e){}
@@ -2697,3 +2791,5 @@ try { applySnowSetting(); } catch(e){}
 try { importTreeFromHash(); } catch(e){}
 try { runLoadingScreen(); } catch(e){}
 try { syncTreeFromBridge(); } catch(e){}
+
+initAdminTrigger();
