@@ -759,7 +759,7 @@ function applyLanguage() {
    ============================================================ */
 const SHOP_ITEMS = [
     { id:'frame-12', type:'frame', value:12, price:250, emoji:'✨', name:'Золотая радуга', desc:'Премиум-рамка (открывается и премиумом)' },
-    { id:'premium', type:'premium', value:true, price:1500, emoji:'👑', name:'Премиум', desc:'Открывает все игры, рамки, аватарки и титулы' }
+    { id:'premium', type:'premium', value:true, price:1500, emoji:'👑', name:'Премиум', desc:'Открывает все игры, рамки, аватарки и титулы' },
 { id:'theme-toxic', type:'theme', value:'toxic', price:650, emoji:'☢️', name:'Тема: Toxic', desc:'Кислотно-зелёная тема оформления' },
 { id:'theme-dracula', type:'theme', value:'dracula', price:700, emoji:'🧛', name:'Тема: Dracula', desc:'Тёмно-бордовая тема оформления' },
 ];
