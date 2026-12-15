@@ -584,11 +584,25 @@ function hideAbout(){ const m = $('aboutModal'); if(m) m.style.display='none'; }
 
 const themeSelect = $('themeSelect');
 function setTheme(theme) {
+  
     let finalTheme = theme;
     if (theme === 'auto') finalTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.body.dataset.theme = finalTheme;
     if (themeSelect) themeSelect.value = theme;
     try { localStorage.setItem('flade-theme-v200', theme); } catch(e){}
+function updateThemeOptions() {
+    const sel = document.getElementById('themeSelect');
+    if (!sel) return;
+    const opts = sel.querySelectorAll('option');
+    opts.forEach(o => {
+        if (o.value === 'toxic' || o.value === 'dracula') {
+            const unlocked = profile.unlockedThemes.includes(o.value);
+            o.disabled = !unlocked;
+            o.textContent = (o.value === 'toxic' ? '☢ Toxic' : '🧛 Dracula')
+                + (unlocked ? '' : ' (500 🪙)');
+        }
+    });
+}
 }
 try { const s = localStorage.getItem('flade-theme-v200'); if (s) setTheme(s); else setTheme('auto'); } catch(e){ setTheme('auto'); }
 if (themeSelect) themeSelect.addEventListener('change', () => { setTheme(themeSelect.value); Haptic.light(); });
