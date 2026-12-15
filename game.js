@@ -176,7 +176,7 @@ const PROFILE_KEY = 'flade-profile-v350';
 const defaultProfile = {
     nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI:false, snow:true }, streak:{ count:0, lastDate:null },
     avatar:'', frame:0, title:'', avatarBg:'auto', gotNY2027:false, onboarded:false, achievements:{},
-    coins:0, premium:false, unlockedGames:[], adminPass:null
+    coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: []
 };
 let profile = loadProfile();
 
@@ -196,11 +196,12 @@ function loadProfile() {
             gotNY2027: !!s.gotNY2027,
             onboarded: !!s.onboarded,
             achievements: s.achievements && typeof s.achievements === 'object' ? s.achievements : {},
-            coins: Number.isFinite(s.coins) ? s.coins : 0,
-            premium: !!s.premium,
-            unlockedGames: Array.isArray(s.unlockedGames) ? s.unlockedGames : [],
-            adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
-        };
+                coins: Number.isFinite(s.coins) ? s.coins : 0,
+    premium: !!s.premium,
+    unlockedGames: Array.isArray(s.unlockedGames) ? s.unlockedGames : [],
+    unlockedThemes: Array.isArray(s.unlockedThemes) ? s.unlockedThemes : [],
+    adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
+};
     } catch(e){}
     return JSON.parse(JSON.stringify(defaultProfile));
 }
@@ -224,6 +225,7 @@ function normalizeProfile() {
     if (typeof profile.premium !== 'boolean') profile.premium = false;
     if (!Array.isArray(profile.unlockedGames)) profile.unlockedGames = [];
     if (typeof profile.adminPass !== 'string') profile.adminPass = null;
+if (!Array.isArray(profile.unlockedThemes)) profile.unlockedThemes = [];
 }
 
 function checkStreak() {
@@ -552,7 +554,8 @@ function pasteProfile() {
             if (typeof src.premium === 'boolean') profile.premium = src.premium;
             if (Array.isArray(src.unlockedGames)) profile.unlockedGames = src.unlockedGames;
             // безопасность: при импорте админ-пароль сбрасывается
-            profile.adminPass = null;
+           if (Array.isArray(src.unlockedThemes)) profile.unlockedThemes = src.unlockedThemes;
+           profile.adminPass = null;
             adminUnlocked = false;
             normalizeProfile();
             saveProfile(); renderProfile();
@@ -743,6 +746,8 @@ function applyLanguage() {
 const SHOP_ITEMS = [
     { id:'frame-12', type:'frame', value:12, price:250, emoji:'✨', name:'Золотая радуга', desc:'Премиум-рамка (открывается и премиумом)' },
     { id:'premium', type:'premium', value:true, price:1500, emoji:'👑', name:'Премиум', desc:'Открывает все игры, рамки, аватарки и титулы' }
+{ id:'theme-toxic', type:'theme', value:'toxic', price:650, emoji:'☢️', name:'Тема: Toxic', desc:'Кислотно-зелёная тема оформления' },
+{ id:'theme-dracula', type:'theme', value:'dracula', price:700, emoji:'🧛', name:'Тема: Dracula', desc:'Тёмно-бордовая тема оформления' },
 ];
 
 function openShop() {
@@ -775,18 +780,61 @@ function renderShop() {
     });
 }
 function buyShopItem(id) {
-    const item = SHOP_ITEMS.find(i => i.id === id); if (!item) return;
-    if (item.type === 'game' && (profile.premium || profile.unlockedGames.includes(item.value))) { showToast('Уже открыто', '', '✔'); return; }
-    if (item.type === 'premium' && profile.premium) { showToast('Премиум уже куплен', '', '👑'); return; }
-    if (getCoins() < item.price) { showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
+    const item = SHOP_ITEMS.find(i => i.id === id); 
+    if (!item) return;
+
+    // --- Обработка тем (новое) ---
+    if (item.type === 'theme') {
+        if (profile.unlockedThemes.includes(item.value)) { 
+            showToast('Уже куплено', '', '✔'); 
+            return; 
+        }
+        if (getCoins() < item.price) { 
+            showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); 
+            return; 
+        }
+        addCoins(-item.price);
+        profile.unlockedThemes.push(item.value);
+        saveProfile();
+        Sound.win(); Haptic.heavy();
+        showToast('Тема открыта!', item.name, '✅');
+        setTheme(item.value);
+        updateThemeOptions();
+        renderShop();
+        return;
+    }
+
+    // --- Старая логика для game / premium ---
+    if (item.type === 'game' && (profile.premium || profile.unlockedGames.includes(item.value))) { 
+        showToast('Уже открыто', '', '✔'); 
+        return; 
+    }
+    if (item.type === 'premium' && profile.premium) { 
+        showToast('Премиум уже куплен', '', '👑'); 
+        return; 
+    }
+    if (getCoins() < item.price) { 
+        showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); 
+        return; 
+    }
+
     addCoins(-item.price);
-    if (item.type === 'game') { if (!profile.unlockedGames.includes(item.value)) profile.unlockedGames.push(item.value); }
-    if (item.type === 'premium') { profile.premium = true; }
+
+    if (item.type === 'game') { 
+        if (!profile.unlockedGames.includes(item.value)) profile.unlockedGames.push(item.value); 
+    }
+    if (item.type === 'premium') { 
+        profile.premium = true; 
+    }
+
     saveProfile();
     Sound.win(); Haptic.heavy();
     showToast('Куплено!', item.name, '✅');
     renderShop();
-    if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') openCategory(lastOpenedCategory);
+
+    if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') {
+        openCategory(lastOpenedCategory);
+    }
 }
 
 /* ============================================================
@@ -2791,5 +2839,6 @@ try { applySnowSetting(); } catch(e){}
 try { importTreeFromHash(); } catch(e){}
 try { runLoadingScreen(); } catch(e){}
 try { syncTreeFromBridge(); } catch(e){}
+try { updateThemeOptions(); } catch(e){}
 
 initAdminTrigger();
