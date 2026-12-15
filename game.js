@@ -755,7 +755,7 @@ function applyLanguage() {
 }
 
 /* ============================================================
-   SHOP + PREMIUM (1500)
+   SHOP + PREMIUM
    ============================================================ */
 const SHOP_ITEMS = [
     { id:'frame-12', type:'frame', value:12, price:250, emoji:'✨', name:'Золотая радуга', desc:'Премиум-рамка (открывается и премиумом)' },
@@ -779,6 +779,7 @@ function renderShop() {
         if (item.type === 'game') owned = profile.premium || profile.unlockedGames.includes(item.value);
         if (item.type === 'frame') owned = profile.premium;
         if (item.type === 'premium') owned = profile.premium;
+       if (item.type === 'theme') owned = profile.premium || profile.unlockedThemes.includes(item.value);
         const div = document.createElement('div');
         div.className = 'shop-item' + (owned ? ' owned' : '');
         div.innerHTML = `
@@ -810,6 +811,10 @@ function buyShopItem(id) {
         addCoins(-item.price);
         profile.unlockedThemes.push(item.value);
         saveProfile();
+       setTheme(item.value);
+updateThemeOptions();
+renderShop();
+return;
         Sound.win(); Haptic.heavy();
         showToast('Тема открыта!', item.name, '✅');
         setTheme(item.value);
