@@ -2873,7 +2873,7 @@ function updateFullscreenBtn() {
     const btn = document.getElementById('fullscreenBtn');
     if (!btn) return;
     const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
-    btn.textContent = isFs ? '⤢' : '⛶';
+    btn.textContent = isFs ? '✕' : '⛶';
     btn.title = isFs ? 'Выйти из полноэкранного' : 'На весь экран';
 }
 
