@@ -198,9 +198,7 @@ body[data-theme="dark"]::before {
   opacity: .2;
 }
 
-body[data-theme="light"]::before {
-  display: none;
-}
+body[data-theme="light"]::before { display: none; }
 
 * { box-sizing: border-box; }
 
@@ -644,4 +642,4 @@ input:checked + .slider:before { transform: translateX(20px); }
   .category-emoji { font-size: 36px; }
   .category-title { font-size: 15px; }
   .playing-card { width: 28px; height: 38px; font-size: 10px; }
-}
+   }
