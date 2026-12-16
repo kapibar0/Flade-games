@@ -226,11 +226,6 @@ function normalizeProfile() {
     if (!Array.isArray(profile.unlockedGames)) profile.unlockedGames = [];
     if (typeof profile.adminPass !== 'string') profile.adminPass = null;
     if (!Array.isArray(profile.unlockedThemes)) profile.unlockedThemes = [];
-
-    // Принудительная выдача всем
-    profile.gotNY2027 = true;
-    profile.title = 'legenda_ny';
-    // profile.frame = 11; // раскомментируй, если рамка 2027 должна стоять сразу
 }
 
 function checkStreak() {
