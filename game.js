@@ -193,15 +193,15 @@ function loadProfile() {
             frame: Number.isFinite(s.frame) ? s.frame : 0,
             title: typeof s.title === 'string' ? s.title : '',
             avatarBg: typeof s.avatarBg === 'string' ? s.avatarBg : 'auto',
-            gotNY2027: !!s.gotNY2027,
+            gotNY2027: true,
             onboarded: !!s.onboarded,
             achievements: s.achievements && typeof s.achievements === 'object' ? s.achievements : {},
-                coins: Number.isFinite(s.coins) ? s.coins : 0,
-    premium: !!s.premium,
-    unlockedGames: Array.isArray(s.unlockedGames) ? s.unlockedGames : [],
-    unlockedThemes: Array.isArray(s.unlockedThemes) ? s.unlockedThemes : [],
-    adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
-};
+            coins: Number.isFinite(s.coins) ? s.coins : 0,
+            premium: !!s.premium,
+            unlockedGames: Array.isArray(s.unlockedGames) ? s.unlockedGames : [],
+            unlockedThemes: Array.isArray(s.unlockedThemes) ? s.unlockedThemes : [],
+            adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
+        };
     } catch(e){}
     return JSON.parse(JSON.stringify(defaultProfile));
 }
@@ -225,7 +225,12 @@ function normalizeProfile() {
     if (typeof profile.premium !== 'boolean') profile.premium = false;
     if (!Array.isArray(profile.unlockedGames)) profile.unlockedGames = [];
     if (typeof profile.adminPass !== 'string') profile.adminPass = null;
-if (!Array.isArray(profile.unlockedThemes)) profile.unlockedThemes = [];
+    if (!Array.isArray(profile.unlockedThemes)) profile.unlockedThemes = [];
+
+    // Принудительная выдача всем
+    profile.gotNY2027 = true;
+    profile.title = 'legenda_ny';
+    // profile.frame = 11; // раскомментируй, если рамка 2027 должна стоять сразу
 }
 
 function checkStreak() {
@@ -553,9 +558,8 @@ function pasteProfile() {
             if (Number.isFinite(src.coins)) profile.coins = Math.max(0, Math.floor(src.coins));
             if (typeof src.premium === 'boolean') profile.premium = src.premium;
             if (Array.isArray(src.unlockedGames)) profile.unlockedGames = src.unlockedGames;
-            // безопасность: при импорте админ-пароль сбрасывается
-           if (Array.isArray(src.unlockedThemes)) profile.unlockedThemes = src.unlockedThemes;
-           profile.adminPass = null;
+            if (Array.isArray(src.unlockedThemes)) profile.unlockedThemes = src.unlockedThemes;
+            profile.adminPass = null;
             adminUnlocked = false;
             normalizeProfile();
             saveProfile(); renderProfile();
@@ -575,7 +579,8 @@ function resetProfile() {
     updateProfileButton(); renderProfile(); initVolume(); applyAvatarBg();
     showToast(t('resetDone'), '', '🗑️');
     Sound.click();
-            }
+}
+
 /* ============================================================
    THEMES / ABOUT / VOLUME
    ============================================================ */
@@ -766,8 +771,8 @@ function applyLanguage() {
 const SHOP_ITEMS = [
     { id:'frame-12', type:'frame', value:12, price:250, emoji:'✨', name:'Золотая радуга', desc:'Премиум-рамка (открывается и премиумом)' },
     { id:'premium', type:'premium', value:true, price:1500, emoji:'👑', name:'Премиум', desc:'Открывает все игры, рамки, аватарки и титулы' },
-{ id:'theme-toxic', type:'theme', value:'toxic', price:650, emoji:'☢️', name:'Тема: Toxic', desc:'Кислотно-зелёная тема оформления' },
-{ id:'theme-dracula', type:'theme', value:'dracula', price:700, emoji:'🧛', name:'Тема: Dracula', desc:'Тёмно-бордовая тема оформления' },
+    { id:'theme-toxic', type:'theme', value:'toxic', price:650, emoji:'☢️', name:'Тема: Toxic', desc:'Кислотно-зелёная тема оформления' },
+    { id:'theme-dracula', type:'theme', value:'dracula', price:700, emoji:'🧛', name:'Тема: Dracula', desc:'Тёмно-бордовая тема оформления' }
 ];
 
 function openShop() {
@@ -785,7 +790,7 @@ function renderShop() {
         if (item.type === 'game') owned = profile.premium || profile.unlockedGames.includes(item.value);
         if (item.type === 'frame') owned = profile.premium;
         if (item.type === 'premium') owned = profile.premium;
-       if (item.type === 'theme') owned = profile.premium || profile.unlockedThemes.includes(item.value);
+        if (item.type === 'theme') owned = profile.premium || profile.unlockedThemes.includes(item.value);
         const div = document.createElement('div');
         div.className = 'shop-item' + (owned ? ' owned' : '');
         div.innerHTML = `
@@ -801,26 +806,22 @@ function renderShop() {
     });
 }
 function buyShopItem(id) {
-    const item = SHOP_ITEMS.find(i => i.id === id); 
+    const item = SHOP_ITEMS.find(i => i.id === id);
     if (!item) return;
 
-    // --- Обработка тем (новое) ---
+    // --- Обработка тем ---
     if (item.type === 'theme') {
-        if (profile.unlockedThemes.includes(item.value)) { 
-            showToast('Уже куплено', '', '✔'); 
-            return; 
+        if (profile.unlockedThemes.includes(item.value)) {
+            showToast('Уже куплено', '', '✔');
+            return;
         }
-        if (getCoins() < item.price) { 
-            showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); 
-            return; 
+        if (getCoins() < item.price) {
+            showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️');
+            return;
         }
         addCoins(-item.price);
         profile.unlockedThemes.push(item.value);
         saveProfile();
-       setTheme(item.value);
-updateThemeOptions();
-renderShop();
-return;
         Sound.win(); Haptic.heavy();
         showToast('Тема открыта!', item.name, '✅');
         setTheme(item.value);
@@ -830,26 +831,26 @@ return;
     }
 
     // --- Старая логика для game / premium ---
-    if (item.type === 'game' && (profile.premium || profile.unlockedGames.includes(item.value))) { 
-        showToast('Уже открыто', '', '✔'); 
-        return; 
+    if (item.type === 'game' && (profile.premium || profile.unlockedGames.includes(item.value))) {
+        showToast('Уже открыто', '', '✔');
+        return;
     }
-    if (item.type === 'premium' && profile.premium) { 
-        showToast('Премиум уже куплен', '', '👑'); 
-        return; 
+    if (item.type === 'premium' && profile.premium) {
+        showToast('Премиум уже куплен', '', '👑');
+        return;
     }
-    if (getCoins() < item.price) { 
-        showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); 
-        return; 
+    if (getCoins() < item.price) {
+        showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️');
+        return;
     }
 
     addCoins(-item.price);
 
-    if (item.type === 'game') { 
-        if (!profile.unlockedGames.includes(item.value)) profile.unlockedGames.push(item.value); 
+    if (item.type === 'game') {
+        if (!profile.unlockedGames.includes(item.value)) profile.unlockedGames.push(item.value);
     }
-    if (item.type === 'premium') { 
-        profile.premium = true; 
+    if (item.type === 'premium') {
+        profile.premium = true;
     }
 
     saveProfile();
@@ -1116,7 +1117,8 @@ function afterLoading() {
     normalizeProfile();
     if (pendingTreeOpen) { pendingTreeOpen = false; showToast('Ёлка сохранена!', 'Она в твоём профиле', '🎄'); openProfile(); return; }
     if (!profile.onboarded) setTimeout(() => startOnboarding(), 350);
-                                               }
+}
+
 /* ============================================================
    ONBOARDING
    ============================================================ */
@@ -2103,7 +2105,8 @@ function p15Move(idx) {
 function isP15Solved() {
     for (let i=0;i<15;i++) if (p15Board[i] !== i+1) return false;
     return true;
-        }
+}
+
 /* ============================================================
    POKER (Texas Hold'em)
    ============================================================ */
@@ -2754,8 +2757,8 @@ function applyVersionEverywhere() {
     if (menuVer) menuVer.textContent = `PRE-ALPHA // VERSION ${APP_VERSION}`;
     const settingsVer = document.querySelector('.settings-version');
     if (settingsVer) settingsVer.textContent = `BV // ${APP_VERSION}`;
-const footerVersion = $('footerVersion');
-if (footerVersion) footerVersion.textContent = `v${APP_VERSION}`;
+    const footerVersion = $('footerVersion');
+    if (footerVersion) footerVersion.textContent = `v${APP_VERSION}`;
 }
 
 /* ============================================================
@@ -2787,7 +2790,6 @@ function openAdmin() {
 
 function showAdminPanel() {
     const m = $('adminModal'); if (m) { m.style.display = 'flex'; return; }
-    // если модалки нет — создаём динамически
     const modal = document.createElement('div');
     modal.id = 'adminModal';
     modal.className = 'modal';
