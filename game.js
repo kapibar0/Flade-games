@@ -193,7 +193,7 @@ function loadProfile() {
             frame: Number.isFinite(s.frame) ? s.frame : 0,
             title: typeof s.title === 'string' ? s.title : '',
             avatarBg: typeof s.avatarBg === 'string' ? s.avatarBg : 'auto',
-            gotNY2027: true,
+            gotNY2027: !!s.gotNY2027,
             onboarded: !!s.onboarded,
             achievements: s.achievements && typeof s.achievements === 'object' ? s.achievements : {},
                 coins: Number.isFinite(s.coins) ? s.coins : 0,
@@ -219,8 +219,6 @@ function normalizeProfile() {
     if (typeof profile.title !== 'string') profile.title = '';
     if (typeof profile.avatarBg !== 'string' || !/^(auto|grad-[1-5]|pat-[1-3])$/.test(profile.avatarBg)) profile.avatarBg = 'auto';
     if (typeof profile.gotNY2027 !== 'boolean') profile.gotNY2027 = false;
-     profile.gotNY2027 = true;
-   if (typeof profile.gotNY2027 !== 'boolean') profile.gotNY2027 = false;
     if (typeof profile.onboarded !== 'boolean') profile.onboarded = false;
     if (!profile.achievements || typeof profile.achievements !== 'object') profile.achievements = {};
     if (!Number.isFinite(profile.coins)) profile.coins = 0;
@@ -228,8 +226,6 @@ function normalizeProfile() {
     if (!Array.isArray(profile.unlockedGames)) profile.unlockedGames = [];
     if (typeof profile.adminPass !== 'string') profile.adminPass = null;
 if (!Array.isArray(profile.unlockedThemes)) profile.unlockedThemes = [];
-profile.gotNY2027 = true;
-profile.title = 'legenda_ny';
 }
 
 function checkStreak() {
@@ -397,8 +393,6 @@ function updateProfileAvatar() {
 function renderProfile() {
     try {
         normalizeProfile();
-       profile.gotNY2027 = true;
-profile.title = 'legenda_ny';
         if (!$('profileName')) return;
         $('profileName').textContent = profile.nickname;
         const titleSub = $('profileSubtitle');
