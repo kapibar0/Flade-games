@@ -688,7 +688,6 @@ function updateThemeOptions() {
 
 try { const s = localStorage.getItem('flade-theme-v200'); if (s) setTheme(s); else setTheme('auto'); } catch(e){ setTheme('auto'); }
 if (themeSelect) themeSelect.addEventListener('change', () => { setTheme(themeSelect.value); Haptic.light(); });
-});
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (localStorage.getItem('flade-theme-v200') === 'auto') setTheme('auto'); });
 
 function initVolume() {
