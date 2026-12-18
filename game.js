@@ -3665,17 +3665,17 @@ function kozAdvanceTurn() {
    VERSION UI + INIT
    ============================================================ */
 function applyVersionEverywhere() {
-    document.title = `Flade Games;
+    document.title = 'Flade Games';
     const footer = $('footerText');
-if (footer) footer.textContent = 'FLADE GAMES © 2026 · v' + APP_VERSION + ' · Разработано: Kap Team';
+    if (footer) footer.textContent = 'FLADE GAMES © 2026 · v' + APP_VERSION + ' · Разработано: Kap Team';
     const aboutVer = $('aboutVersion');
     if (aboutVer) aboutVer.textContent = APP_VERSION;
     const menuVer = document.querySelector('.menu-version');
-    if (menuVer) menuVer.textContent = `PRE-ALPHA // VERSION ${APP_VERSION}`;
+    if (menuVer) menuVer.textContent = 'PRE-ALPHA // VERSION ' + APP_VERSION;
     const settingsVer = document.querySelector('.settings-version');
-    if (settingsVer) settingsVer.textContent = `BV // ${APP_VERSION}`;
+    if (settingsVer) settingsVer.textContent = 'BV // ' + APP_VERSION;
     const footerVersion = $('footerVersion');
-    if (footerVersion) footerVersion.textContent = `v${APP_VERSION}`;
+    if (footerVersion) footerVersion.textContent = 'v' + APP_VERSION;
 }
 
 /* ============================================================
