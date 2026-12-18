@@ -3801,11 +3801,16 @@ document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
 document.addEventListener('msfullscreenchange', updateFullscreenBtn);
 
 // Полный экран при первом касании на любой странице
-document.addEventListener('pointerdown', () => {
-  if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-    document.documentElement.requestFullscreen().catch(() => {});
-  }
-}, { once: true });
+(function () {
+  const goFs = () => {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    }
+  };
+  document.addEventListener('pointerdown', goFs, { once: true, capture: true });
+  document.addEventListener('touchend', goFs, { once: true, capture: true });
+})();
 
 applyVersionEverywhere();
 try { updateProfileButton(); } catch(e){}
