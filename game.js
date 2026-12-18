@@ -5,7 +5,7 @@ let cleanupGame = null;
 /* ============================================================
    VERSION
    ============================================================ */
-const APP_VERSION = '4.3.0';
+const APP_VERSION = '4.5.0';
 
 /* ============================================================
    HAPTIC
@@ -88,7 +88,7 @@ try {
    RIPPLE
    ============================================================ */
 document.addEventListener('pointerdown', function(e) {
-    const target = e.target.closest('.btn, .control-btn, .icon-btn, .category-card, .memory-card, .ttt-cell, .profile-button, .share-btn, .avatar-bg-choice');
+    const target = e.target.closest('.btn, .control-btn, .icon-btn, .category-card, .memory-card, .ttt-cell, .profile-button, .share-btn, .avatar-bg-choice, .wordle-key');
     if (!target) return;
     const rect = target.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -147,7 +147,7 @@ const I18N = {
         fold:'Фолд', call:'Колл', raise:'Рейз', check:'Чек', allin:'Олл-ин', pot:'Банк', hand:'Комбинация', trump:'Козырь', deck:'Колода', take:'Взять', done:'Бито', splitPot:'Банк разделён',
         shareTitle:'Поделиться', shareCopied:'Результат скопирован!', shareText:(game,score)=>`Я набрал ${score} в ${game} в Flade Games! Попробуй побить рекорд 🎮`,
         onbSkip:'Пропустить', onbNext:'Далее', onbDone:'Погнали!',
-        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг',breakout:'Arkanoid',puzzle15:'Пятнашки',poker:'Покер',durak:'Дурак',koz:'Козёл'}
+        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг',breakout:'Arkanoid',puzzle15:'Пятнашки',poker:'Покер',durak:'Дурак',koz:'Козёл',blackjack:'Блэкджек',wordle:'Вордли',checkers:'Шашки'}
     },
     en: {
         heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Play.', heroTitle2:'Win.', heroSub:'Pick a category and start playing.',
@@ -162,12 +162,19 @@ const I18N = {
         fold:'Fold', call:'Call', raise:'Raise', check:'Check', allin:'All-in', pot:'Pot', hand:'Hand', trump:'Trump', deck:'Deck', take:'Take', done:'Done', splitPot:'Split pot',
         shareTitle:'Share', shareCopied:'Result copied!', shareText:(game,score)=>`I scored ${score} in ${game} on Flade Games! Try to beat it 🎮`,
         onbSkip:'Skip', onbNext:'Next', onbDone:'Let\'s go!',
-        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Tic-tac-toe',pong:'Pong',breakout:'Arkanoid',puzzle15:'15 Puzzle',poker:'Poker',durak:'Durak',koz:'Kozel'}
+        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Tic-tac-toe',pong:'Pong',breakout:'Arkanoid',puzzle15:'15 Puzzle',poker:'Poker',durak:'Durak',koz:'Kozel',blackjack:'Blackjack',wordle:'Wordle',checkers:'Checkers'}
     }
 };
 let currentLang = 'ru';
 try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru') currentLang = l; } catch(e){}
 const t = k => I18N[currentLang][k] || k;
+
+/* ============================================================
+   PROMO CODES
+   ============================================================ */
+const PROMO_CODES = {
+    'FIRST': { type: 'coins', value: 150, desc: '150 монет' }
+};
 
 /* ============================================================
    PROFILE
@@ -177,7 +184,8 @@ const defaultProfile = {
     nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI:false, snow:true }, streak:{ count:0, lastDate:null },
     avatar:'', frame:0, title:'', avatarBg:'auto', gotNY2027:false, onboarded:false, achievements:{},
     coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: [],
-    unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false
+    unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false,
+    xp: 0, usedPromos: [], glass: false
 };
 let profile = loadProfile();
 
@@ -205,7 +213,10 @@ function loadProfile() {
             banner: Number.isFinite(s.banner) ? s.banner : 1,
             bannerImage: typeof s.bannerImage === 'string' ? s.bannerImage : '',
             bannerUnlocked: !!s.bannerUnlocked,
-            adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
+            xp: Number.isFinite(s.xp) ? s.xp : 0,
+            usedPromos: Array.isArray(s.usedPromos) ? s.usedPromos : [],
+            glass: !!s.glass,
+           adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
         };
     } catch(e){}
     return JSON.parse(JSON.stringify(defaultProfile));
@@ -235,6 +246,27 @@ function normalizeProfile() {
     if (!Number.isFinite(profile.banner) || profile.banner < 1 || profile.banner > 5) profile.banner = 1;
     if (typeof profile.bannerImage !== 'string') profile.bannerImage = '';
     if (typeof profile.bannerUnlocked !== 'boolean') profile.bannerUnlocked = false;
+    if (!Number.isFinite(profile.xp) || profile.xp < 0) profile.xp = 0;
+    if (!Array.isArray(profile.usedPromos)) profile.usedPromos = [];
+    if (typeof profile.glass !== 'boolean') profile.glass = false;
+}
+
+/* ============================================================
+   XP / LEVELS
+   ============================================================ */
+function getLevel() { return Math.floor(profile.xp / 100) + 1; }
+function getXpInLevel() { return profile.xp % 100; }
+function addXp(amount) {
+    normalizeProfile();
+    const beforeLevel = getLevel();
+    profile.xp = Math.max(0, (profile.xp || 0) + Math.floor(Number(amount) || 0));
+    const afterLevel = getLevel();
+    if (afterLevel > beforeLevel) {
+        showToast('Новый уровень!', `Ур. ${afterLevel}`, '⭐');
+        Sound.win(); spawnConfetti(); Haptic.heavy();
+        addCoins(50 * (afterLevel - beforeLevel));
+    }
+    saveProfile();
 }
 
 function checkStreak() {
@@ -303,11 +335,11 @@ function openAvatarPicker() {
         highlightAvatarChoice();
         applyAvatarBg();
         const frame11 = $('frame11'), titleLegenda = $('titleLegenda'), titlePremium = $('titlePremium'), titleVip = $('titleVip'), titlePro = $('titlePro');
-        if (frame11) frame11.style.display = profile.gotNY2027 || profile.premium ? 'block' : 'none';
-        if (titleLegenda) titleLegenda.style.display = profile.gotNY2027 || profile.premium ? 'block' : 'none';
+        if (frame11) frame11.style.display = profile.gotNY2027 ? 'block' : 'none';
+        if (titleLegenda) titleLegenda.style.display = profile.gotNY2027 ? 'block' : 'none';
         if (titlePremium) titlePremium.style.display = profile.premium ? 'block' : 'none';
-        if (titleVip) titleVip.style.display = (profile.unlockedTitles.includes('vip') || profile.premium) ? 'block' : 'none';
-        if (titlePro) titlePro.style.display = (profile.unlockedTitles.includes('pro') || profile.premium) ? 'block' : 'none';
+        if (titleVip) titleVip.style.display = profile.unlockedTitles.includes('vip') ? 'block' : 'none';
+        if (titlePro) titlePro.style.display = profile.unlockedTitles.includes('pro') ? 'block' : 'none';
         renderPremiumAvatarGrid();
         const m = $('avatarModal'); if (m) m.style.display = 'flex';
         Haptic.light();
@@ -365,29 +397,29 @@ function highlightAvatarChoice() {
 
 function setAvatar(emoji) { profile.avatar = emoji; highlightAvatarChoice(); const av = $('profileAvatar'); if (av) av.textContent = emoji || profile.nickname.trim().charAt(0).toUpperCase() || '?'; Haptic.medium(); }
 function setFrame(id) {
-    if (id === 11 && !(profile.gotNY2027 || profile.premium)) { showToast('Рамка 2027', 'Купи премиум или Новый год', '👑'); return; }
+    if (id === 11 && !profile.gotNY2027) { showToast('Рамка 2027', 'Получи за Новый год', '🎄'); return; }
     if (id === 12 && !profile.premium) { showToast('Премиум-рамка', 'Купи премиум в магазине', '👑'); return; }
     profile.frame = id; highlightAvatarChoice(); updateProfileAvatar();
     if ((profile.avatarBg || 'auto') === 'auto') applyAvatarBg();
     Haptic.light();
 }
 function setTitle(titleId) {
-    if (titleId === 'legenda_ny' && !(profile.gotNY2027 || profile.premium)) { showToast('Титул закрыт', 'Купи премиум', '👑'); return; }
+    if (titleId === 'legenda_ny' && !profile.gotNY2027) { showToast('Титул закрыт', 'Получи за Новый год', '🎄'); return; }
     if (titleId === 'premium' && !profile.premium) { showToast('Титул закрыт', 'Купи премиум', '👑'); return; }
-    if (titleId === 'vip' && !(profile.unlockedTitles.includes('vip') || profile.premium)) { showToast('Титул VIP закрыт', 'Купи в магазине', '💎'); return; }
-    if (titleId === 'pro' && !(profile.unlockedTitles.includes('pro') || profile.premium)) { showToast('Титул PRO закрыт', 'Купи в магазине', '🔥'); return; }
+    if (titleId === 'vip' && !profile.unlockedTitles.includes('vip')) { showToast('Титул VIP закрыт', 'Купи в магазине', '💎'); return; }
+    if (titleId === 'pro' && !profile.unlockedTitles.includes('pro')) { showToast('Титул PRO закрыт', 'Купи в магазине', '🔥'); return; }
     profile.title = titleId; highlightAvatarChoice(); Haptic.light();
 }
 function setAvatarBg(bg) { profile.avatarBg = bg; highlightAvatarChoice(); applyAvatarBg(); Haptic.light(); }
 
 function setBannerPreset(n) {
-    if (!(profile.bannerUnlocked || profile.premium)) { showToast('Баннер не куплен', 'Купи в магазине за 1000 🪙', '🖼️'); return; }
+    if (!profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 🪙', '🖼️'); return; }
     profile.banner = n;
     profile.bannerImage = '';
     saveProfile(); renderProfile(); highlightAvatarChoice(); Haptic.light();
 }
 function uploadBanner(ev) {
-    if (!(profile.bannerUnlocked || profile.premium)) { showToast('Баннер не куплен', 'Купи в магазине за 1000 🪙', '🖼️'); return; }
+    if (!profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 🪙', '🖼️'); return; }
     const file = ev.target.files && ev.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -475,11 +507,15 @@ function renderProfile() {
         }
         const av = $('profileAvatar'); if (av) av.textContent = profile.avatar || profile.nickname.trim().charAt(0).toUpperCase() || '?';
         updateProfileAvatar(); applyAvatarBg();
+        const levelLabel = $('levelLabel'); if (levelLabel) levelLabel.textContent = 'Уровень ' + getLevel();
+        const xpLabel = $('xpLabel'); if (xpLabel) xpLabel.textContent = getXpInLevel() + ' / 100 XP';
+        const xpFill = $('xpBarFill'); if (xpFill) xpFill.style.width = getXpInLevel() + '%';
         if ($('nicknameInput')) $('nicknameInput').value = profile.nickname;
         if ($('gamesPlayed')) $('gamesPlayed').textContent = profile.gamesPlayed;
         if ($('streakValue')) $('streakValue').textContent = profile.streak.count;
         if ($('aiToggle')) $('aiToggle').checked = !!profile.settings.smartAI;
         if ($('snowToggle')) $('snowToggle').checked = profile.settings.snow !== false;
+       if ($('glassToggle')) $('glassToggle').checked = !!profile.glass;
         if ($('coinsInProfile')) $('coinsInProfile').textContent = getCoins();
         if ($('premiumStatus')) $('premiumStatus').textContent = profile.premium ? '👑' : '—';
         if ($('achCount')) $('achCount').textContent = Object.keys(profile.achievements || {}).length + '/' + ACHIEVEMENTS.length;
@@ -490,7 +526,7 @@ function renderProfile() {
         const list = $('recordsList'); if (!list) return;
         list.innerHTML = '';
         if (!entries.length) { list.innerHTML = `<div class="empty-records">${t('noRecords')}</div>`; return; }
-        const order = ['snake','2048','memory','dodge','flappy','tetris','doodle','ttt','pong','breakout','puzzle15','poker','durak','koz'];
+        const order = ['snake','2048','memory','dodge','flappy','tetris','doodle','ttt','pong','breakout','puzzle15','poker','durak','koz','blackjack','wordle','checkers'];
         entries.sort((a,b) => order.indexOf(a[0]) - order.indexOf(b[0])).forEach(([k,v]) => {
             const row = document.createElement('div'); row.className = 'record-row';
             const l = document.createElement('span'); const s = document.createElement('span');
@@ -521,12 +557,23 @@ function saveNickname() {
 }
 function toggleAI(checked) { profile.settings.smartAI = checked; saveProfile(); Haptic.light(); }
 function toggleSnow(checked) { profile.settings.snow = checked; saveProfile(); applySnowSetting(); Haptic.light(); }
+function toggleGlass(checked) {
+    profile.glass = checked;
+    saveProfile();
+    applyGlassSetting();
+    Haptic.light();
+}
+function applyGlassSetting() {
+    document.body.classList.toggle('glass', !!profile.glass);
+    const gt = $('glassToggle');
+    if (gt) gt.checked = !!profile.glass;
+}
 function applySnowSetting() {
     const snowEl = document.querySelector('.snow');
     if (snowEl) { if (profile.settings.snow === false) snowEl.classList.add('hidden'); else snowEl.classList.remove('hidden'); }
     const st = $('snowToggle'); if (st) st.checked = profile.settings.snow !== false;
 }
-function registerGameLaunch(){ profile.gamesPlayed++; checkStreak(); saveProfile(); }
+function registerGameLaunch(){ profile.gamesPlayed++; addXp(10); checkStreak(); saveProfile(); }
 
 function updateRecord(game, value) {
     const score = Math.floor(Number(value) || 0);
@@ -536,6 +583,7 @@ function updateRecord(game, value) {
         profile.records[game] = score;
         const bonus = Math.max(5, Math.floor(score / 5));
         addCoins(bonus);
+        addXp(25);
         saveProfile();
         const names = t('gameNames');
         showToast(t('newRecord'), `${names[game] || game} — ${score} (+${bonus} 🪙)`);
@@ -550,6 +598,7 @@ function updateMemoryRecord(moves) {
     if (!previous || result < previous) {
         profile.records.memory = result;
         addCoins(15);
+        addXp(25);
         saveProfile();
         showToast(t('newRecord'), `${t('gameNames').memory} — ${result} ${t('moves')} (+15 🪙)`);
         Sound.rec(); spawnConfetti();
@@ -594,6 +643,175 @@ function fallbackCopy(text) {
     catch(e){ showToast(t('copyErr'),'','⚠️'); }
 }
 
+/* ============================================================
+   PROMO REDEEM
+   ============================================================ */
+function redeemPromo() {
+    const inp = $('promoInput'); if (!inp) return;
+    const code = inp.value.trim().toUpperCase();
+    if (!code) { showToast('Введи промокод', '', '🎟️'); return; }
+    if (profile.usedPromos.includes(code)) { showToast('Уже использован', code, '✔'); return; }
+    const promo = PROMO_CODES[code];
+    if (!promo) { showToast('Неверный промокод', code, '⚠️'); return; }
+    if (promo.type === 'coins') addCoins(promo.value);
+    if (promo.type === 'title' && !profile.unlockedTitles.includes(promo.value)) profile.unlockedTitles.push(promo.value);
+    if (promo.type === 'theme' && !profile.unlockedThemes.includes(promo.value)) profile.unlockedThemes.push(promo.value);
+    if (promo.type === 'banner') profile.bannerUnlocked = true;
+    if (promo.type === 'premium') profile.premium = true;
+    profile.usedPromos.push(code);
+    saveProfile();
+    Sound.win(); Haptic.heavy();
+    showToast('Промокод активирован!', promo.desc, '🎁');
+    inp.value = '';
+    renderProfile();
+    renderShop();
+    updateThemeOptions();
+}
+
+/* ============================================================
+   SHARE PROFILE (?p=...)
+   ============================================================ */
+function packProfile() {
+    const mini = {
+        nickname: profile.nickname,
+        avatar: profile.avatar,
+        frame: profile.frame,
+        title: profile.title,
+        banner: profile.banner,
+        bannerImage: profile.bannerImage,
+        gamesPlayed: profile.gamesPlayed,
+        level: getLevel(),
+        records: profile.records
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(mini));
+    let bin = ''; bytes.forEach(c => bin += String.fromCharCode(c));
+    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+
+function fallbackCopy(text) {
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+
+        if (ok) {
+            showToast('Ссылка скопирована');
+        } else {
+            prompt('Скопируйте ссылку:', text);
+        }
+        return ok;
+    } catch (e) {
+        prompt('Скопируйте ссылку:', text);
+        return false;
+    }
+}
+
+function shareProfile() {
+    const url = location.origin + location.pathname + '?p=' + packProfile();
+    const text = `Мой профиль в Flade Games: ${url}`;
+    if (typeof Haptic !== 'undefined' && Haptic.light) Haptic.light();
+
+    // 1) Сначала пробуем в буфер
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+            .then(() => showToast('Ссылка скопирована'))
+            .catch(() => fallbackCopy(text));
+        return;
+    }
+
+    // 2) Потом системный шаринг
+    if (navigator.share) {
+        navigator.share({ title: 'Flade Games', text, url })
+            .catch(() => fallbackCopy(text));
+        return;
+    }
+
+    // 3) Крайний случай
+    fallbackCopy(text);
+}
+
+function unpackProfile(str) {
+    try {
+        str = str.replace(/-/g,'+').replace(/_/g,'/');
+        while (str.length % 4) str += '=';
+        const bytes = Uint8Array.from(atob(str), c => c.charCodeAt(0));
+        const data = JSON.parse(new TextDecoder().decode(bytes));
+        return data && data.nickname ? data : null;
+    } catch(e) { return null; }
+}
+
+function openSharedProfile(data) {
+    if (!data) return;
+    const modal = $('sharedProfileModal'); if (!modal) return;
+    const banner = $('sharedBanner');
+    if (banner) {
+        if (data.bannerImage) {
+            banner.className = 'profile-banner custom';
+            banner.style.backgroundImage = `url(${data.bannerImage})`;
+        } else {
+            banner.className = 'profile-banner banner-' + (data.banner || 1);
+            banner.style.backgroundImage = '';
+        }
+    }
+    const av = $('sharedAvatar');
+    if (av) { av.textContent = data.avatar || data.nickname.charAt(0).toUpperCase() || '?'; av.className = 'profile-avatar avatar-frame-' + (data.frame || 0); }
+    const nm = $('sharedName'); if (nm) nm.textContent = data.nickname;
+    const sub = $('sharedSubtitle'); if (sub) {
+        if (data.title === 'legenda_ny') sub.innerHTML = '<div class="profile-title">🎄 Легенда Нового Года</div>';
+        else if (data.title === 'premium') sub.innerHTML = '<div class="profile-title">👑 Премиум</div>';
+        else if (data.title === 'vip') sub.innerHTML = '<div class="profile-title" style="color:#5da9ff;border-color:#5da9ff;">💎 VIP</div>';
+        else if (data.title === 'pro') sub.innerHTML = '<div class="profile-title" style="color:#ff7a59;border-color:#ff7a59;">🔥 PRO</div>';
+        else sub.textContent = 'Профиль Flade Games';
+    }
+    if ($('sharedGames')) $('sharedGames').textContent = data.gamesPlayed || 0;
+    const recs = data.records || {};
+    const entries = Object.entries(recs).filter(([,v]) => Number.isFinite(v));
+    if ($('sharedRecords')) $('sharedRecords').textContent = entries.length;
+    if ($('sharedLevel')) $('sharedLevel').textContent = data.level || 1;
+    const list = $('sharedRecordsList');
+    if (list) {
+        list.innerHTML = '';
+        if (!entries.length) { list.innerHTML = '<div class="empty-records">Рекордов пока нет</div>'; }
+        else {
+            const names = t('gameNames');
+            const order = ['snake','2048','memory','dodge','flappy','tetris','doodle','ttt','pong','breakout','puzzle15','poker','durak','koz','blackjack','wordle','checkers'];
+            entries.sort((a,b) => order.indexOf(a[0]) - order.indexOf(b[0])).forEach(([k,v]) => {
+                const row = document.createElement('div'); row.className = 'record-row';
+                const l = document.createElement('span'); const s = document.createElement('span');
+                l.textContent = names[k] || k;
+                s.textContent = (k==='memory') ? v+' '+t('moves') : (k==='ttt' ? v+' '+t('wins') : v);
+                row.append(l,s); list.appendChild(row);
+            });
+        }
+    }
+    modal.style.display = 'flex';
+    Haptic.light();
+}
+
+function hideSharedProfile() { const m = $('sharedProfileModal'); if (m) m.style.display = 'none'; }
+
+function checkSharedProfileFromUrl() {
+    try {
+        const params = new URLSearchParams(location.search);
+        const p = params.get('p');
+        if (!p) return;
+        const data = unpackProfile(p);
+        if (data) openSharedProfile(data);
+        history.replaceState(null, '', location.pathname);
+    } catch(e){}
+}
+
 function copyProfile() {
     const data = { version: APP_VERSION, exportedAt:new Date().toISOString(), profile };
     const text = JSON.stringify(data, null, 2);
@@ -603,6 +821,7 @@ function copyProfile() {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fail);
     else { if (ta) { ta.focus(); ta.select(); } try { document.execCommand('copy'); done(); } catch(e){ fail(); } }
 }
+
 function pasteProfile() {
     const ta = $('profileJson');
     const apply = (text) => {
@@ -630,6 +849,8 @@ function pasteProfile() {
             if (Number.isFinite(src.banner)) profile.banner = src.banner;
             if (typeof src.bannerImage === 'string') profile.bannerImage = src.bannerImage;
             if (typeof src.bannerUnlocked === 'boolean') profile.bannerUnlocked = src.bannerUnlocked;
+            if (Number.isFinite(src.xp)) profile.xp = Math.max(0, Math.floor(src.xp));
+            if (Array.isArray(src.usedPromos)) profile.usedPromos = src.usedPromos;
             profile.adminPass = null;
             adminUnlocked = false;
             normalizeProfile();
@@ -641,6 +862,7 @@ function pasteProfile() {
     if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(text => { if (!text) { showToast(t('pasteEmpty'), '', 'ℹ️'); return; } if (ta) ta.value = text; apply(text); }).catch(() => { showToast(t('pasteManual'), '', 'ℹ️'); if (ta) ta.focus(); });
     else { showToast(t('pasteManual'), '', 'ℹ️'); if (ta) ta.focus(); }
 }
+
 function resetProfile() {
     const msg = currentLang === 'en' ? 'Reset profile? All records will be lost.' : 'Сбросить профиль? Все рекорды будут удалены.';
     if (!confirm(msg)) return;
@@ -726,7 +948,9 @@ const CATEGORIES = {
         {id:'memory', emoji:'🧠', name:'Memory Match',    descRu:'Найди все пары. 4×4 / 6×6 / 8×8.', descEn:'Find all pairs. 4×4 / 6×6 / 8×8.'},
         {id:'tetris', emoji:'🧱', name:'Tetris',          descRu:'Собирай линии.', descEn:'Clear lines.'},
         {id:'ttt',    emoji:'❌⭕',name:'Tic-tac-toe',    descRu:'Сыграй против ИИ.', descEn:'Play vs AI.'},
-        {id:'puzzle15', emoji:'🔢', name:'Пятнашки',      descRu:'Собери числа от 1 до 15.', descEn:'Slide tiles 1 to 15.'}
+        {id:'puzzle15', emoji:'🔢', name:'Пятнашки',      descRu:'Собери числа от 1 до 15.', descEn:'Slide tiles 1 to 15.'},
+        {id:'wordle', emoji:'🟩', name:'Вордли',          descRu:'Угадай слово за 6 попыток. RU/EN.', descEn:'Guess the word in 6 tries. RU/EN.'},
+        {id:'checkers', emoji:'⚫', name:'Шашки',         descRu:'Классические шашки против ИИ.', descEn:'Classic checkers vs AI.'}
     ]},
     classic: { icon:'🎯', titleKey:'catClassic', games: [
         {id:'pong', emoji:'🏓', name:'Pong', descRu:'Классика против ИИ.', descEn:'Classic vs AI.'}
@@ -734,7 +958,8 @@ const CATEGORIES = {
     cards: { icon:'🃏', titleKey:'catCards', games: [
         {id:'poker', emoji:'♠️', name:'Покер (Холдем)', descRu:'Техасский холдем против трёх ИИ. Фишки — только для игры.', descEn:'Texas Hold\'em vs 3 AI. Chips are for fun only.'},
         {id:'durak', emoji:'🃏', name:'Дурак',           descRu:'Подкидной дурак против ИИ. 36 карт.', descEn:'Podkidnoy Durak vs AI. 36 cards.'},
-        {id:'koz',   emoji:'🐐', name:'Козёл',           descRu:'Командная игра 2 на 2. 36 карт.', descEn:'Team game 2v2. 36 cards.'}
+        {id:'koz',   emoji:'🐐', name:'Козёл',           descRu:'Командная игра 2 на 2. 36 карт.', descEn:'Team game 2v2. 36 cards.'},
+        {id:'blackjack', emoji:'🎴', name:'Блэкджек',    descRu:'Набери 21 и обыграй дилера.', descEn:'Get 21 and beat the dealer.'}
     ]}
 };
 let activeGameCategory = null;
@@ -808,7 +1033,8 @@ function openGame(id, categoryKey) {
     const launchers = {
         snake: startSnake, '2048': start2048, memory: () => startMemory(4), dodge: startDodge,
         flappy: startFlappy, tetris: startTetris, doodle: startDoodle, ttt: startTTT,
-        pong: startPong, breakout: startBreakout, puzzle15: startPuzzle15, poker: startPoker, durak: startDurak, koz: startKoz
+        pong: startPong, breakout: startBreakout, puzzle15: startPuzzle15, poker: startPoker, durak: startDurak, koz: startKoz,
+        blackjack: startBlackjack, wordle: startWordle, checkers: startCheckers
     };
     if (launchers[id]) launchers[id]();
     Sound.click(); Haptic.light();
@@ -837,11 +1063,11 @@ function applyLanguage() {
 }
 
 /* ============================================================
-   SHOP + PREMIUM + TITLES + BANNER
+   SHOP
    ============================================================ */
 const SHOP_ITEMS = [
-    { id:'frame-12', type:'frame', value:12, price:250, emoji:'✨', name:'Золотая радуга', desc:'Премиум-рамка (открывается и премиумом)' },
-    { id:'premium', type:'premium', value:true, price:7500, emoji:'👑', name:'Премиум', desc:'Открывает все игры, рамки, аватарки и титулы' },
+    { id:'frame-12', type:'frame', value:12, price:250, emoji:'✨', name:'Золотая радуга', desc:'Премиум-рамка' },
+    { id:'premium', type:'premium', value:true, price:1500, emoji:'👑', name:'Премиум', desc:'Открывает премиум-аватарки' },
     { id:'theme-toxic', type:'theme', value:'toxic', price:650, emoji:'☢️', name:'Тема: Toxic', desc:'Кислотно-зелёная тема оформления' },
     { id:'theme-dracula', type:'theme', value:'dracula', price:700, emoji:'🧛', name:'Тема: Dracula', desc:'Тёмно-бордовая тема оформления' },
     { id:'title-vip', type:'title', value:'vip', price:350, emoji:'💎', name:'Титул: VIP', desc:'Особый статус VIP в профиле' },
@@ -857,16 +1083,16 @@ function openShop() {
 function hideShop() { const m = $('shopModal'); if (m) m.style.display = 'none'; }
 function renderShop() {
     const grid = $('shopGrid'); if (!grid) return;
-    grid.innerHTML = '';
+        grid.innerHTML = '';
     updateCoinBadge();
     SHOP_ITEMS.forEach(item => {
         let owned = false;
         if (item.type === 'game') owned = profile.premium || profile.unlockedGames.includes(item.value);
         if (item.type === 'frame') owned = profile.premium;
         if (item.type === 'premium') owned = profile.premium;
-        if (item.type === 'theme') owned = profile.premium || profile.unlockedThemes.includes(item.value);
-        if (item.type === 'title') owned = profile.premium || profile.unlockedTitles.includes(item.value);
-        if (item.type === 'banner') owned = profile.premium || profile.bannerUnlocked;
+        if (item.type === 'theme') owned = profile.unlockedThemes.includes(item.value);
+        if (item.type === 'title') owned = profile.unlockedTitles.includes(item.value);
+        if (item.type === 'banner') owned = profile.bannerUnlocked;
         const div = document.createElement('div');
         div.className = 'shop-item' + (owned ? ' owned' : '');
         div.innerHTML = `
@@ -1193,6 +1419,7 @@ function runLoadingScreen() {
 function afterLoading() {
     document.body.classList.add('ready');
     normalizeProfile();
+    checkSharedProfileFromUrl();
     if (pendingTreeOpen) { pendingTreeOpen = false; showToast('Ёлка сохранена!', 'Она в твоём профиле', '🎄'); openProfile(); return; }
     if (!profile.onboarded) setTimeout(() => startOnboarding(), 350);
 }
@@ -1299,11 +1526,651 @@ function updateNyStreak() {
 }
 
 /* ============================================================
-   GAMES (SNAKE, 2048, MEMORY, DODGE, FLAPPY, TETRIS, DOODLE,
-          TTT, PONG, BREAKOUT, PUZZLE15, POKER, DURAK, KOZEL)
+   GAMES — существующие (Snake, 2048, Memory, Dodge, Flappy,
+   Tetris, Doodle, TTT, Pong, Breakout, Puzzle15, Poker, Durak, Kozel)
+   + новые (Blackjack, Wordle, Checkers)
    ============================================================ */
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
 
+/* ---- BLACKJACK ---- */
+let bjState = null;
+
+function startBlackjack() {
+    bjState = {
+        deck: shuffle(makeDeck(RANKS52)),
+        player: [],
+        dealer: [],
+        bet: 100,
+        phase: 'bet',
+        message: '',
+        over: false
+    };
+    renderBlackjack();
+    cleanupGame = () => { bjState = null; };
+}
+
+function bjScore(hand) {
+    let total = 0, aces = 0;
+    hand.forEach(c => {
+        const v = rankValue(c.r);
+        if (v === 14) { total += 11; aces++; }
+        else if (v > 10) total += 10;
+        else total += v;
+    });
+    while (total > 21 && aces > 0) { total -= 10; aces--; }
+    return total;
+}
+
+function bjSetBet(val) {
+    const st = bjState; if (!st) return;
+    let n = parseInt(val, 10);
+    if (!Number.isFinite(n)) n = 100;
+    if (n < 100) n = 100;
+    if (n > 5000) n = 5000;
+    st.bet = n;
+    const inp = $('bjBetInput');
+    if (inp) inp.value = n;
+}
+
+function bjDeal() {
+    const st = bjState; if (!st) return;
+    if (st.phase !== 'bet') return;
+
+    const inp = $('bjBetInput');
+    let bet = inp ? parseInt(inp.value, 10) : st.bet;
+    if (!Number.isFinite(bet)) bet = 100;
+    if (bet < 100) bet = 100;
+    if (bet > 5000) bet = 5000;
+    st.bet = bet;
+
+    if (getCoins() < st.bet) {
+        showToast('Недостаточно монет', '', '⚠️');
+        return;
+    }
+
+    addCoins(-st.bet);
+
+    st.deck = shuffle(makeDeck(RANKS52));
+    st.player = [st.deck.pop(), st.deck.pop()];
+    st.dealer = [st.deck.pop(), st.deck.pop()];
+    st.phase = 'player';
+    st.message = '';
+    renderBlackjack();
+    Sound.card(); Haptic.light();
+}
+
+function bjHit() {
+    const st = bjState; if (!st || st.phase !== 'player') return;
+    st.player.push(st.deck.pop());
+    Sound.card(); Haptic.light();
+    if (bjScore(st.player) > 21) { bjStand(); return; }
+    renderBlackjack();
+}
+
+function bjStand() {
+    const st = bjState; if (!st || st.phase !== 'player') return;
+    st.phase = 'dealer';
+    while (bjScore(st.dealer) < 17) st.dealer.push(st.deck.pop());
+
+    const p = bjScore(st.player), d = bjScore(st.dealer);
+    let result = '';
+
+    if (p > 21) result = 'Ты перебрал. Дилер победил.';
+    else if (d > 21) result = 'Дилер перебрал. Ты победил!';
+    else if (p > d) result = 'Ты победил!';
+    else if (p < d) result = 'Дилер победил.';
+    else result = 'Ничья.';
+
+    st.message = result;
+
+    if (p <= 21 && (d > 21 || p > d)) {
+        const payout = Math.floor(st.bet * 1.5);
+        addCoins(payout);
+        updateRecord('blackjack', getCoins());
+        Sound.win(); Haptic.heavy();
+    } else if (p === d) {
+        addCoins(st.bet);
+        Sound.score(); Haptic.medium();
+    } else {
+        Sound.gameover(); Haptic.heavy();
+    }
+
+    st.phase = 'over';
+    renderBlackjack();
+}
+
+function bjNew() { startBlackjack(); }
+
+// ✅ Шаринг результата Блэкджека (без ошибки копирования)
+function shareBjResult() {
+    const st = bjState; if (!st) return;
+    const p = bjScore(st.player), d = bjScore(st.dealer);
+    const text = `🎴 Блэкджек в Flade Games!\nТы: ${p} | Дилер: ${d}\n${st.message}\nИграй: ${location.origin + location.pathname}`;
+    if (typeof Haptic !== 'undefined' && Haptic.light) Haptic.light();
+
+    // 1) Буфер обмена
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+            .then(() => showToast('Результат скопирован'))
+            .catch(() => fallbackCopy(text));
+        return;
+    }
+    // 2) Системный шаринг
+    if (navigator.share) {
+        navigator.share({ title: 'Flade Games — Блэкджек', text })
+            .catch(() => fallbackCopy(text));
+        return;
+    }
+    // 3) Fallback
+    fallbackCopy(text);
+}
+
+function renderBlackjack() {
+    const st = bjState; if (!st) return;
+    const panel = $('gamePanel'); if (!panel) return;
+
+    panel.innerHTML = `
+        <div class="gamehead">
+            <h2>🎴 Блэкджек</h2>
+            <button class="btn secondary" onclick="back()">${t('back')}</button>
+        </div>
+        <div class="bj-table">
+            <div class="bj-label">Дилер (${bjScore(st.dealer)})</div>
+            <div class="bj-row">${st.dealer.map(c => cardHTML(c)).join('')}</div>
+
+            <div class="bj-label">Ты (${bjScore(st.player)})</div>
+            <div class="bj-row">${st.player.map(c => cardHTML(c)).join('')}</div>
+
+            ${st.message ? `<div class="hand-label">${st.message}</div>` : ''}
+
+            ${st.phase === 'bet' ? `
+                <div class="bj-bet-box">
+                    <label for="bjBetInput" class="bj-label">Ставка (100–5000)</label>
+                    <input id="bjBetInput" type="number" min="100" max="5000" step="50"
+                           value="${st.bet}" oninput="bjSetBet(this.value)"
+                           style="width:100%;padding:10px;border-radius:12px;border:1px solid #444;background:#1a1a2a;color:#fff;text-align:center;font-size:16px;margin-bottom:8px;">
+                    <button class="btn" onclick="bjDeal()">Раздать (${st.bet} 🪙)</button>
+                </div>
+            ` : ''}
+
+            ${st.phase === 'player' ? `
+                <div class="bj-actions">
+                    <button class="btn" onclick="bjHit()">Ещё</button>
+                    <button class="btn secondary" onclick="bjStand()">Хватит</button>
+                </div>
+            ` : ''}
+
+            ${st.phase === 'over' ? `
+                <div class="bj-actions">
+                    <button class="btn" onclick="bjNew()">${t('newGame')}</button>
+                    <button class="btn secondary" onclick="shareBjResult()">Поделиться</button>
+                </div>
+            ` : ''}
+        </div>`;
+}
+
+/* ---- WORDLE ---- */
+const WORDLE_RU = [
+'АБАЖУР','АББАТ','АБЗАЦ','АБРИКОС','АБСУРД','АВАНС','АВАРИЯ','АВГУСТ','АВИАЦИЯ','АВТОБУС',
+'АВТОР','АГЕНТ','АГОНИЯ','АДЕПТ','АДМИРАЛ','АДРЕС','АЖИОТАЖ','АЗАРТ','АЗБУКА','АЗИМУТ',
+'АЙСБЕРГ','АККОРД','АКУЛА','АКЦЕНТ','АЛЛЕЯ','АЛМАЗ','АЛТАРЬ','АЛФАВИТ','АЛЬБОМ','АЛЬЯНС',
+'АМБАР','АМПУЛА','АМУЛЕТ','АНАЛИЗ','АНАЛОГ','АНАНАС','АНАРХИЯ','АНГАР','АНГЕЛ','АНЕКДОТ',
+'АНКЕТА','АНФАС','АПАТИЯ','АППАРАТ','АППЕТИТ','АПРЕЛЬ','АПТЕКА','АРБУЗ','АРЕНА','АРЕСТ',
+'АРКА','АРОМАТ','АРСЕНАЛ','АРТЕЛЬ','АРТИСТ','АРХИВ','АРШИН','АСКЕТ','АСПЕКТ','АСТМА',
+'АТАКА','АТЕЛЬЕ','АТЛАНТ','АТЛЕТ','АТЛАС','АТОМ','АУКЦИОН','АФЕРА','АФИША','АФОРИЗМ',
+'АХИНЕЯ','БАБА','БАБОЧКА','БАГАЖ','БАГОР','БАЗАР','БАЙКА','БАК','БАЛАГАН','БАЛАНС',
+'БАЛЕТ','БАЛКА','БАЛКОН','БАЛЛ','БАЛЛАДА','БАМБУК','БАНАН','БАНДА','БАНДИТ','БАНК',
+'БАНКЕТ','БАРАБАН','БАРАК','БАРАН','БАРЖА','БАРМЕН','БАРОН','БАРХАТ','БАСНЯ','БАССЕЙН',
+'БАТАРЕЯ','БАТОН','БАШНЯ','БАЯН','БЕГ','БЕГЛЕЦ','БЕГУН','БЕДА','БЕДРО','БЕЗДНА',
+'БЕЛКА','БЕЛОК','БЕЛЫЙ','БЕРЕГ','БЕРЕТ','БЕРЕЗА','БЕСЕДА','БЕСИК','БЕТОН','БИВЕНЬ',
+'БИДОН','БИЗНЕС','БИЛЕТ','БИНОКЛЬ','БИОЛОГ','БИРЖА','БИРКА','БИРЮЗА','БИТВА','БЛАГО',
+'БЛЕСК','БЛИН','БЛОК','БЛОХА','БЛЮДО','БОБЕР','БОЕЦ','БОКАЛ','БОЛВАН','БОЛЕЗНЬ',
+'БОЛОТО','БОЛТ','БОМБА','БОР','БОРОДА','БОРТ','БОРЩ','БОТИНОК','БОЧКА','БОЯЗНЬ',
+'БРАК','БРАТ','БРЕВНО','БРЕД','БРИГАДА','БРИТВА','БРОВЬ','БРОД','БРОНЯ','БРОШЬ',
+'БРУС','БРЮКИ','БРЮХО','БУБЕН','БУГОР','БУДКА','БУДНИ','БУКВА','БУКЕТ','БУЛКА',
+'БУМАГА','БУНКЕР','БУНТ','БУРАН','БУРЯ','БУСЫ','БУТОН','БУФЕТ','БУХТА','БЫК',
+'БЫТ','БЮДЖЕТ','БЮРО','ВАГОН','ВАЗА','ВАЛ','ВАЛЕТ','ВАЛУН','ВАННА','ВАРЕНЬЕ',
+'ВАТА','ВАФЛЯ','ВАХТА','ВЕДРО','ВЕЕР','ВЕК','ВЕЛИКАН','ВЕНА','ВЕНИК','ВЕНОК',
+'ВЕРА','ВЕРХ','ВЕС','ВЕСНА','ВЕСТЬ','ВЕТВЬ','ВЕТЕР','ВЕЧЕР','ВЕЩЬ','ВЗГЛЯД',
+'ВЗДОХ','ВЗЛЕТ','ВЗНОС','ВЗРЫВ','ВИД','ВИЗИТ','ВИЛКА','ВИНА','ВИНТ','ВИСКИ',
+'ВИТОК','ВКЛАД','ВКУС','ВЛАСТЬ','ВНУК','ВОДА','ВОЖДЬ','ВОЗ','ВОЗДУХ','ВОЙНА',
+'ВОЛ','ВОЛК','ВОЛНА','ВОЛОС','ВОЛЯ','ВОПРОС','ВОРОН','ВОРОТ','ВОРОТА','ВОСТОК',
+'ВРАГ','ВРАЧ','ВРЕМЯ','ВРЕД','ВХОД','ВЫБОР','ВЫВОД','ВЫЕЗД','ВЫЗОВ','ВЫХОД',
+'ГАЗ','ГАЗЕТА','ГАЗОН','ГАЛКА','ГАММА','ГАРАЖ','ГВОЗДЬ','ГЕРОЙ','ГИБЕЛЬ','ГИМН',
+'ГЛАЗ','ГЛАС','ГЛИНА','ГЛУБИНА','ГЛУПЕЦ','ГНЕВ','ГНЕЗДО','ГОД','ГОЛОВА','ГОЛОС',
+'ГОЛУБЬ','ГОРА','ГОРЕ','ГОРОД','ГОРОХ','ГОСТЬ','ГРАБЛИ','ГРАДУС','ГРАНИЦА','ГРЕХ',
+'ГРИБ','ГРОМ','ГРОШ','ГРУДЬ','ГРУЗ','ГРУППА','ГРЯЗЬ','ГУБА','ГУСЬ','ДАВЛЕНИЕ',
+'ДАМА','ДАТА','ДВЕРЬ','ДВИЖЕНИЕ','ДВОР','ДЕБЮТ','ДЕВИЗ','ДЕВУШКА','ДЕД','ДЕЛО',
+'ДЕНЬ','ДЕНЬГИ','ДЕРЕВО','ДЕТАЛЬ','ДЕТИ','ДЖАЗ','ДЖИН','ДИВАН','ДИЕТА','ДИКАРЬ',
+'ДИСК','ДИЧЬ','ДЛИНА','ДНО','ДОБРО','ДОВОД','ДОГОВОР','ДОЖДЬ','ДОКТОР','ДОКУМЕНТ',
+'ДОЛГ','ДОЛЯ','ДОМ','ДОМА','ДОСКА','ДОСУГ','ДОХОД','ДОЧЬ','ДРАКА','ДРАМА',
+'ДРОБЬ','ДРУГ','ДУБ','ДУГА','ДУХ','ДУХИ','ДУЭЛЬ','ДЫМ','ДЫМКА','ДЫРА',
+'ДЫХАНИЕ','ДЮЖИНА','ЕДА','ЕДОК','ЕЗДА','ЖАБА','ЖАЖДА','ЖАЛО','ЖАРА','ЖГУТ',
+'ЖЕЛАНИЕ','ЖЕЛЕЗО','ЖЕЛТОК','ЖЕМЧУГ','ЖЕРТВА','ЖЕСТ','ЖЕСТЬ','ЖИВОТ','ЖИЗНЬ','ЖИЛА',
+'ЖИР','ЖИТЕЛЬ','ЖНЕЦ','ЖУК','ЖУЛИК','ЖУРАВЛЬ','ЗАБОР','ЗАВОД','ЗАВТРАК','ЗАГАР',
+'ЗАД','ЗАДАЧА','ЗАКАЗ','ЗАКАТ','ЗАКОН','ЗАЛ','ЗАМОК','ЗАПАД','ЗАПАХ','ЗАПОР',
+'ЗАРЯ','ЗАСУХА','ЗАТЕЯ','ЗАХВАТ','ЗВЕРЬ','ЗВОН','ЗВУК','ЗДАНИЕ','ЗЕБРА','ЗЕВ',
+'ЗЕЛЕНЬ','ЗЕМЛЯ','ЗЕРКАЛО','ЗЕРНО','ЗИМА','ЗЛО','ЗМЕЯ','ЗНАК','ЗНАНИЕ','ЗНОЙ',
+'ЗОЛА','ЗОЛОТО','ЗОНА','ЗОНТ','ЗООПАРК','ЗРАЧОК','ЗУБ','ЗУБР','ИГЛА','ИГРА',
+'ИГРОК','ИДЕЯ','ИЗБА','ИЗБЫТОК','ИЗВЕСТИЕ','ИЗГИБ','ИЗГНАНИЕ','ИЗДАНИЕ','ИЗЛОМ','ИЗМЕНА',
+'ИЗНОС','ИЗОБРЕТЕНИЕ','ИЗУМРУД','ИКОНА','ИКРА','ИЛ','ИМЯ','ИНДЕЕЦ','ИНЖЕНЕР','ИНСТРУМЕНТ',
+'ИНТЕРЕС','ИРИС','ИСК','ИСКРА','ИСПУГ','ИСТОК','ИСТОРИЯ','ИСТРЕБИТЕЛЬ','ИТОГ','ИЮЛЬ',
+'ИЮНЬ','КАБИНА','КАБЛУК','КАГОР','КАДР','КАЗАК','КАЗАН','КАЗИНО','КАЗНЬ','КАЛАЧ',
+'КАМЕРА','КАМЕНЬ','КАМПАНИЯ','КАНАЛ','КАНАТ','КАНДАЛЫ','КАПИТАН','КАПЛЯ','КАРАВАН','КАРАНДАШ',
+'КАРАУЛ','КАРКАС','КАРМАН','КАРТА','КАРТИНА','КАРТОН','КАРУСЕЛЬ','КАССА','КАСТА','КАТЕР',
+'КАТОК','КАТЮША','КАЧЕЛИ','КАША','КАШТАН','КВАДРАТ','КВАС','КВИТАНЦИЯ','КЕГЛЯ','КЕДР',
+'КЕКС','КЕПКА','КЕРОСИН','КЕФИР','КИВИ','КИЛО','КИЛОГРАММ','КИНО','КИОСК','КИПА',
+'КИПЕНИЕ','КИРПИЧ','КИСЕЛЬ','КИСТЬ','КИТ','КЛАД','КЛАДБИЩЕ','КЛАСС','КЛЕВЕР','КЛЕЙ',
+'КЛЕТКА','КЛЕЩ','КЛИЕНТ','КЛИМАТ','КЛИНОК','КЛОК','КЛОН','КЛОУН','КЛУБ','КЛУМБА',
+'КЛЮЧ','КЛЯТВА','КНИГА','КНОПКА','КНУТ','КОБРА','КОВЕР','КОВШ','КОГОТЬ','КОД',
+'КОЖА','КОЗА','КОЗЕЛ','КОЗЫРЬ','КОЙКА','КОКОН','КОКОС','КОЛ','КОЛБА','КОЛДУН',
+'КОЛЕНО','КОЛЕСО','КОЛИЧЕСТВО','КОЛЛЕДЖ','КОЛОДЕЦ','КОЛОКОЛ','КОЛОНИЯ','КОЛОС','КОЛПАК','КОЛЬЦО',
+'КОЛЮЧКА','КОМАНДА','КОМАР','КОМЕТА','КОМНАТА','КОМОД','КОМПАНИЯ','КОМПАС','КОМПЬЮТЕР','КОНВЕРТ',
+'КОНЕЦ','КОНКУРС','КОНТЕЙНЕР','КОНТРАКТ','КОНУС','КОНФЕТА','КОНЬ','КОНЬКИ','КОПЕЙКА','КОПИЛКА',
+'КОПНА','КОПЫТО','КОРА','КОРАБЛЬ','КОРЕНЬ','КОРЗИНА','КОРИДОР','КОРОБКА','КОРОВА','КОРОЛЬ',
+'КОРОНА','КОРПУС','КОРТ','КОСА','КОСМОС','КОСТЕР','КОСТЬ','КОСТЮМ','КОТ','КОТЕЛ',
+'КОТЕЛОК','КОТИК','КОФТА','КОЧКА','КОШЕЛЬ','КОШКА','КОШМАР','КРАБ','КРАЙ','КРАН',
+'КРАПИВА','КРАСКА','КРАСОТА','КРЕМ','КРЕПОСТЬ','КРЕСЛО','КРЕСТ','КРИК','КРОВ','КРОВАТЬ',
+'КРОЛИК','КРОНА','КРОТ','КРУГ','КРУЖКА','КРУПА','КРУТИЗНА','КРЫЛО','КРЫША','КРЮК',
+'КРЯЖ','КУБ','КУБИК','КУВШИН','КУДА','КУЗНЕЦ','КУЗОВ','КУКЛА','КУЛАК','КУЛИК',
+'КУЛИНАР','КУЛЬТУРА','КУПЕ','КУПОЛ','КУРГАН','КУРИЦА','КУРОРТ','КУРС','КУРТКА','КУСТ',
+'КУХНЯ','КУЧА','ЛАВКА','ЛАГЕРЬ','ЛАДОНЬ','ЛАЗ','ЛАЗЕР','ЛАМПА','ЛАПА','ЛАПША',
+'ЛАСКА','ЛЕБЕДЬ','ЛЕВ','ЛЕГЕНДА','ЛЕД','ЛЕЖАК','ЛЕЗВИЕ','ЛЕЙКА','ЛЕКАРСТВО','ЛЕНТА',
+'ЛЕС','ЛЕСТНИЦА','ЛЕТО','ЛЕТЧИК','ЛЕЩ','ЛИВЕНЬ','ЛИЛИЯ','ЛИМИТ','ЛИМОН','ЛИНИЯ',
+'ЛИПА','ЛИС','ЛИСТ','ЛИТР','ЛИФТ','ЛИЦО','ЛИШНИЙ','ЛОБ','ЛОВУШКА','ЛОДКА',
+'ЛОЖКА','ЛОЖЬ','ЛОКОТЬ','ЛОМ','ЛОМТИК','ЛОСК','ЛОСЬ','ЛОТОК','ЛОШАДЬ','ЛУГ',
+'ЛУК','ЛУНА','ЛУНКА','ЛУЧ','ЛЫЖИ','ЛЮБОВЬ','ЛЮК','ЛЮСТРА','ЛЯГУШКА','МАГАЗИН',
+'МАГИЯ','МАЗЬ','МАЙ','МАЙКА','МАК','МАКЕТ','МАКСИМУМ','МАЛЕНЬКИЙ','МАЛИНА','МАЛЬЧИК',
+'МАМА','МАНДАРИН','МАРКА','МАРТ','МАСКА','МАСЛО','МАСТЕР','МАСШТАБ','МАТЕРИЯ','МАТЧ',
+'МАТЬ','МАЧТА','МЕБЕЛЬ','МЕДАЛЬ','МЕДВЕДЬ','МЕДИЦИНА','МЕЛ','МЕЛЬНИЦА','МЕНЮ','МЕРА',
+'МЕСТО','МЕСЯЦ','МЕТАЛЛ','МЕТЕЛЬ','МЕТОД','МЕЧ','МЕЧТА','МЕШОК','МИГ','МИЛЛИОН',
+'МИНА','МИНУТА','МИР','МИСКА','МИССИЯ','МИТИНГ','МОДА','МОДЕЛЬ','МОЗГ','МОЛОКО',
+'МОЛОТ','МОЛЧАНИЕ','МОМЕНТ','МОНАХ','МОНИТОР','МОНОПОЛИЯ','МОРЕ','МОРКОВЬ','МОРОЗ','МОСТ',
+'МОТИВ','МОТОР','МОХ','МУЖ','МУЗЕЙ','МУЗЫКА','МУКА','МУРАВЕЙ','МУСОР','МУХА',
+'МЫЛО','МЫСЛЬ','МЫШКА','МЯЧ','НАБОР','НАВАЛ','НАВЕС','НАГРАДА','НАДЕЖДА','НАДПИСЬ',
+'НАЗВАНИЕ','НАКАЛ','НАЛЕТ','НАМЕК','НАПАДЕНИЕ','НАПИТОК','НАРОД','НАРЯД','НАСЛЕДСТВО','НАСТРОЕНИЕ',
+'НАУКА','НАХОДКА','НАЧАЛО','НЕБО','НЕВОД','НЕДЕЛЯ','НЕДОСТАТОК','НЕДУГ','НЕЖНОСТЬ','НЕЙРОН',
+'НЕКИЙ','НЕЛЕПИЦА','НЕНАВИСТЬ','НЕПРИЯТНОСТЬ','НЕРВ','НЕФТЬ','НИЗ','НИТКА','НИЩИЙ','НОВОСТЬ',
+'НОВЫЙ','НОГА','НОЖ','НОЖНИЦЫ','НОЛЬ','НОМЕР','НОРА','НОС','НОСОК','НОТА',
+'НОЧЬ','НОША','НРАВ','НУЛЬ','НЯНЯ','ОБЕД','ОБЛАКО','ОБЛИК','ОБМАН','ОБМЕН',
+'ОБРАЗ','ОБРАЗЕЦ','ОБУВЬ','ОБУЧЕНИЕ','ОБЪЕКТ','ОБЪЕМ','ОБЫЧАЙ','ОГОНЬ','ОГРАДА','ОДЕЖДА',
+'ОДИНОЧЕСТВО','ОЖЕРЕЛЬЕ','ОЗЕРО','ОКЕАН','ОКНО','ОКО','ОКРАИНА','ОКТЯБРЬ','ОЛЕНЬ','ОПАСНОСТЬ',
+'ОПЕРА','ОПЕРАЦИЯ','ОПОРА','ОПУШКА','ОПЫТ','ОРАНЖЕВЫЙ','ОРБИТА','ОРГАН','ОРЕЛ','ОРЕХ',
+'ОРУЖИЕ','ОСА','ОСЕНЬ','ОСКОЛОК','ОСНОВА','ОСТРОВ','ОСТРЫЙ','ОТВЕТ','ОТДЫХ','ОТЕЛЬ',
+'ОТЕЦ','ОТЗЫВ','ОТКРЫТИЕ','ОТЛИВ','ОТРЯД','ОТЧАЯНИЕ','ОФИС','ОХОТА','ОЦЕНКА','ОЧАГ',
+'ОЧЕРЕДЬ','ОЧКИ','ОШИБКА','ПАВЛИН','ПАДЕНИЕ','ПАКЕТ','ПАЛАТА','ПАЛЕЦ','ПАЛКА','ПАЛУБА',
+'ПАМЯТНИК','ПАМЯТЬ','ПАНАМА','ПАНДА','ПАНИКА','ПАПА','ПАРА','ПАРАД','ПАРЕНЬ','ПАРИ',
+'ПАРК','ПАРОВОЗ','ПАРОЛЬ','ПАРТА','ПАРТИЯ','ПАРУС','ПАССАЖИР','ПАСТЬ','ПАУК','ПАУЗА',
+'ПАХАРЬ','ПАЧКА','ПЕДАЛЬ','ПЕЙЗАЖ','ПЕНА','ПЕНАЛ','ПЕНИЕ','ПЕНСИЯ','ПЕПЕЛ','ПЕРВЫЙ',
+'ПЕРЕВОД','ПЕРЕД','ПЕРЕЛЕТ','ПЕРЕМЕНА','ПЕРИОД','ПЕРСИК','ПЕРСОНА','ПЕС','ПЕСНЯ','ПЕСОК',
+'ПЕТЛЯ','ПЕТУХ','ПЕЧАТЬ','ПЕЧЕНЬ','ПЕЧЬ','ПЕЩЕРА','ПИЛА','ПИЛОТ','ПИР','ПИРОГ',
+'ПИРОЖОК','ПИСТОЛЕТ','ПИСЬМО','ПИТАНИЕ','ПЛАМЯ','ПЛАН','ПЛАНЕТА','ПЛАТА','ПЛАТЬЕ','ПЛАЩ',
+'ПЛЕМЯ','ПЛЕН','ПЛЕСК','ПЛЕТЬ','ПЛОЩАДЬ','ПЛЮС','ПОБЕДА','ПОВАР','ПОВОРОТ','ПОГОДА',
+'ПОДАРОК','ПОДВИГ','ПОДВАЛ','ПОДЪЕЗД','ПОЕЗД','ПОЖАР','ПОЗОР','ПОИСК','ПОКАЗ','ПОКЛОН',
+'ПОКОЙ','ПОКРЫТИЕ','ПОЛ','ПОЛЕТ','ПОЛЕ','ПОЛКА','ПОЛК','ПОЛОВИНА','ПОЛОСА','ПОЛОТНО',
+'ПОЛУЧКА','ПОЛЮС','ПОМОЩЬ','ПОНЕДЕЛЬНИК','ПОНИМАНИЕ','ПОПА','ПОПЫТКА','ПОРТ','ПОРТРЕТ','ПОРЯДОК',
+'ПОСЕЛОК','ПОСЛЕДСТВИЕ','ПОСУДА','ПОТОК','ПОТОЛОК','ПОХОД','ПОЧВА','ПОЧЕТ','ПОЧТА','ПОЭТ',
+'ПОЯС','ПРАВДА','ПРАВИЛО','ПРАЗДНИК','ПРАКТИКА','ПРЕДМЕТ','ПРЕДОК','ПРЕЗИДЕНТ','ПРЕЛЕСТЬ','ПРЕМИЯ',
+'ПРЕПЯТСТВИЕ','ПРИБОР','ПРИВЕТ','ПРИЗ','ПРИЗНАК','ПРИКАЗ','ПРИМЕР','ПРИНЦИП','ПРИРОДА','ПРИЧИНА',
+'ПРОБА','ПРОВОД','ПРОГРАММА','ПРОДАЖА','ПРОЕКТ','ПРОЗРАК','ПРОК','ПРОМЫСЕЛ','ПРОПАСТЬ','ПРОСВЕТ',
+'ПРОСТОР','ПРОТЕСТ','ПРОФЕССОР','ПРОХОД','ПРОЦЕНТ','ПРУД','ПРЫЖОК','ПТИЦА','ПУГАЛО','ПУЗЫРЬ',
+'ПУЛЯ','ПУНКТ','ПУРГА','ПУСТЫНЯ','ПУТЕШЕСТВИЕ','ПУТЬ','ПЧЕЛА','ПЬЕСА','ПЯТКА','ПЯТНО',
+'РАБ','РАБОТА','РАВНИНА','РАДАР','РАДОСТЬ','РАЗБОР','РАЗВЕДКА','РАЗГОВОР','РАЗМЕР','РАЗУМ',
+'РАЙ','РАК','РАКЕТА','РАМА','РАНА','РАНЕЦ','РАСПИСАНИЕ','РАССВЕТ','РАССКАЗ','РАСТЕНИЕ',
+'РАСХОД','РЕАКЦИЯ','РЕБЕНОК','РЕБРО','РЕВОЛЬВЕР','РЕГИОН','РЕДАКТОР','РЕДИС','РЕЖИМ','РЕЗЕРВ',
+'РЕЗУЛЬТАТ','РЕЙС','РЕКА','РЕКЛАМА','РЕКОРД','РЕЛЬС','РЕМОНТ','РЕСНИЦА','РЕСТОРАН','РЕФОРМА',
+'РЕЦЕПТ','РЕЧЬ','РЕШЕНИЕ','РЕШЕТКА','РИС','РИСК','РИТМ','РИФМА','РОБОТ','РОД',
+'РОДИНА','РОЖЬ','РОЗА','РОЗЫГРЫШ','РОК','РОМАН','РОСА','РОСКОШЬ','РОСТ','РОТ',
+'РОЩА','РУБАШКА','РУБЕЖ','РУБЛЬ','РУДА','РУЖЬЕ','РУКА','РУКАВ','РУЛЕТ','РУЛЕТКА',
+'РУЛЬ','РУПОР','РУЧЕЙ','РЫБА','РЫБАК','РЫНОК','РЫСЬ','РЫЧАГ','РЮКЗАК','РЯД',
+'РЯБЬ','САД','САЖА','САЛАЗКИ','САЛАТ','САЛФЕТКА','САЛЮТ','САМОЛЕТ','САНИ','САПОГ',
+'САРАЙ','САХАР','СБОР','СВАДЬБА','СВАЛКА','СВЕКЛА','СВЕТ','СВЕЧА','СВИДАНИЕ','СВИНЬЯ',
+'СВОБОДА','СВОД','СВЯЗЬ','СЕДАЯ','СЕДЛО','СЕЗОН','СЕЙФ','СЕКРЕТ','СЕКЦИЯ','СЕЛО',
+'СЕМЬЯ','СЕНТЯБРЬ','СЕРДЦЕ','СЕРЕДИНА','СЕРИЯ','СЕТЬ','СЕЧА','СИГНАЛ','СИЛА','СИЛУЭТ',
+'СИМВОЛ','СИНИЦА','СИРОТА','СИСТЕМА','СИТУАЦИЯ','СКАЗКА','СКАЛА','СКАМЕЙКА','СКАФАНДР','СКВЕР',
+'СКЕЛЕТ','СКИДКА','СКЛАД','СКЛОН','СКОБКА','СКОТ','СКРИПКА','СКУКА','СЛАВА','СЛАДОСТЬ',
+'СЛЕД','СЛЕЗА','СЛИВ','СЛОВО','СЛОГ','СЛОН','СЛУХ','СЛУЧАЙ','СМЕЛОСТЬ','СМЕНА',
+'СМЕРТЬ','СМЕХ','СМЕСЬ','СМЕТАНА','СМОЛА','СМЫСЛ','СНЕГ','СНЕЖИНКА','СНОП','СОБАКА',
+'СОБРАНИЕ','СОВА','СОВЕТ','СОГЛАСИЕ','СОДЕРЖАНИЕ','СОЕДИНЕНИЕ','СОЗВЕЗДИЕ','СОК','СОКОЛ','СОКРОВИЩЕ',
+'СОЛДАТ','СОЛНЦЕ','СОЛО','СОЛОМА','СОН','СООБЩЕНИЕ','СООРУЖЕНИЕ','СОСЕД','СОСНА','СОСТАВ',
+'СОТНЯ','СОТРУДНИК','СОЧИНЕНИЕ','СПАЛЬНЯ','СПАСИТЕЛЬ','СПЕКТАКЛЬ','СПЕХ','СПИНА','СПИСОК','СПИЧКА',
+'СПОР','СПОСОБ','СПРАВКА','СПУСК','СРЕДА','СРОК','СТАВКА','СТАДИОН','СТАДО','СТАЖ',
+'СТАКАН','СТАЛЬ','СТАНОК','СТАНЦИЯ','СТАРАНИЕ','СТАРИК','СТАТЬЯ','СТВОЛ','СТЕКЛО','СТЕНА',
+'СТЕПЬ','СТИХ','СТОЛ','СТОЛБ','СТОЛИЦА','СТОЛОВАЯ','СТОРОНА','СТОЯНКА','СТРАНА','СТРАХ',
+'СТРАЖ','СТРЕЛА','СТРОКА','СТРОЙ','СТРУНА','СТУДЕНТ','СТУЛ','СТУПЕНЬ','СУД','СУДЬБА',
+'СУК','СУМКА','СУП','СУПРУГ','СУТЬ','СУХОЙ','СУША','СУЩНОСТЬ','СФЕРА','СХЕМА',
+'СХОД','СЦЕНА','СЧЕТ','СЪЕЗД','СЫН','СЫР','СЫРОСТЬ','ТАБЛИЦА','ТАБЛЕТКА','ТАБОР',
+'ТАЗ','ТАЙНА','ТАКСИ','ТАЛАНТ','ТАЛИЯ','ТАНЕЦ','ТАНК','ТАНЦОР','ТАПКА','ТАРЕЛКА',
+'ТАРИФ','ТАЯНИЕ','ТВЕРДОСТЬ','ТВОРЕЦ','ТЕАТР','ТЕКСТ','ТЕЛЕВИЗОР','ТЕЛЕФОН','ТЕЛО','ТЕМА',
+'ТЕМНОТА','ТЕМП','ТЕНЬ','ТЕПЛО','ТЕРЕМ','ТЕРМИН','ТЕРРИТОРИЯ','ТЕСТО','ТЕТРАДЬ','ТЕЧЕНИЕ',
+'ТИГР','ТИП','ТИРАЖ','ТИШИНА','ТКАНЬ','ТОВАР','ТОВАРИЩ','ТОК','ТОЛК','ТОЛПА',
+'ТОМ','ТОН','ТОННЕЛЬ','ТОПОР','ТОПОЛЬ','ТОРГ','ТОРМОЗ','ТОРТ','ТОСКА','ТОЧКА',
+'ТРАВА','ТРАВМА','ТРАКТОР','ТРАМВАЙ','ТРАССА','ТРЕБОВАНИЕ','ТРЕВОГА','ТРЕНИРОВКА','ТРЕСК','ТРЕУГОЛЬНИК',
+'ТРОПА','ТРОСТЬ','ТРУБА','ТРУД','ТРУП','ТРУС','ТРЮК','ТУМАН','ТУМБА','ТУННЕЛЬ',
+'ТУПИК','ТУФЛЯ','ТУЧА','ТУШЬ','ТЫЛ','ТЫСЯЧА','ТЮЛЬ','ТЯЖЕСТЬ','УБОРКА','УГОЛ',
+'УГОЛЬ','УДАР','УДАЧА','УЖИН','УЗЕЛ','УЗОР','УКАЗ','УКЛАД','УКРОП','УКСУС',
+'УЛИЦА','УЛЫБКА','УМ','УМЕНИЕ','УНИВЕРСИТЕТ','УПАДОК','УПОР','УРАГАН','УРОЖАЙ','УРОК',
+'УСПЕХ','УСТАЛОСТЬ','УСТРОЙСТВО','УТРО','УТЮГ','УХО','УЧАСТОК','УЧАСТНИК','УЧЕБНИК','УЧЕНИК',
+'УЧИТЕЛЬ','УЩЕРБ','ФАБРИКА','ФАЗА','ФАКЕЛ','ФАКТ','ФАЛЬШЬ','ФАМИЛИЯ','ФАНТАЗИЯ','ФАРШ',
+'ФЕВРАЛЬ','ФЕЙЕРВЕРК','ФЕРМА','ФЕСТИВАЛЬ','ФИГУРА','ФИЗИКА','ФИЛЬМ','ФИНИШ','ФИРМА','ФИТИЛЬ',
+'ФЛАГ','ФЛЕЙТА','ФЛОТ','ФОКУС','ФОНАРЬ','ФОНД','ФОНТАН','ФОРМА','ФОРТ','ФОРУМ',
+'ФОТО','ФРАЗА','ФРАНЦИЯ','ФРОНТ','ФРУКТ','ФУНКЦИЯ','ФУТБОЛ','ФУТЛЯР','ХАЛАТ','ХАОС',
+'ХАРАКТЕР','ХВОСТ','ХВОЯ','ХИЖИНА','ХИРУРГ','ХЛЕБ','ХЛОПОК','ХОД','ХОЗЯИН','ХОЛМ',
+'ХОЛОД','ХОР','ХРАМ','ХРАНИТЕЛЬ','ХРУСТАЛЬ','ХУДОЖНИК','ХУТОР','ЦАРЬ','ЦВЕТ','ЦВЕТОК',
+'ЦЕЛЬ','ЦЕНА','ЦЕНТР','ЦЕПЬ','ЦЕРЕМОНИЯ','ЦЕРКОВЬ','ЦИКЛ','ЦИРК','ЦИФРА','ЦУНАМИ',
+'ЧАЙ','ЧАЙКА','ЧАС','ЧАСТЬ','ЧАША','ЧЕЛОВЕК','ЧЕМОДАН','ЧЕРЕП','ЧЕРЕШНЯ','ЧЕРТА',
+'ЧЕРТЕЖ','ЧЕСТЬ','ЧЕТВЕРГ','ЧИСЛО','ЧИСТОТА','ЧЛЕН','ЧТЕНИЕ','ЧУВСТВО','ЧУДО','ЧУТЬЕ',
+'ШАГ','ШАЙБА','ШАЛАШ','ШАПКА','ШАРИК','ШАХТА','ШАХМАТЫ','ШВЕЯ','ШЕПОТ','ШЕСТ',
+'ШЕЯ','ШИНА','ШИНЕЛЬ','ШИРМА','ШИТЬЕ','ШКАФ','ШКОЛА','ШКУРА','ШЛЕМ','ШЛЮЗ',
+'ШНУР','ШОРОХ','ШОССЕ','ШПИОН','ШРАМ','ШТАБ','ШТАТ','ШТОРА','ШТОРМ','ШТРАФ',
+'ШТУКА','ШУБА','ШУМ','ШУТКА','ЩЕКА','ЩЕНОК','ЩЕТКА','ЩИТ','ЩУКА','ЭВАКУАЦИЯ',
+'ЭКЗАМЕН','ЭКРАН','ЭКСКУРСИЯ','ЭКСПЕРТ','ЭЛЕКТРИЧЕСТВО','ЭЛЕМЕНТ','ЭНЕРГИЯ','ЭПОХА','ЭСКАЛАТОР','ЭСКИЗ',
+'ЭСТАФЕТА','ЭТАЖ','ЭТАП','ЭТИКЕТ','ЭФФЕКТ','ЮБИЛЕЙ','ЮБКА','ЮГ','ЮМОР','ЮНОША',
+'ЯБЛОКО','ЯВЛЕНИЕ','ЯГОДА','ЯЗЫК','ЯКОРЬ','ЯМА','ЯРМАРКА','ЯРОСТЬ','ЯЩИК','ЯЩЕРИЦА'
+];
+const WORDLE_EN = [
+'ABOUT','ABOVE','ABUSE','ACTOR','ACUTE','ADMIT','ADOPT','ADULT','AFTER','AGAIN',
+'AGENT','AGREE','AHEAD','ALARM','ALBUM','ALERT','ALIKE','ALIVE','ALLOW','ALONE',
+'ALONG','ALTER','AMONG','ANGER','ANGLE','ANGRY','APART','APPLE','APPLY','ARENA',
+'ARGUE','ARISE','ARRAY','ASIDE','ASSET','AUDIO','AUDIT','AVOID','AWARD','AWARE',
+'AWFUL','BADLY','BAKER','BASES','BASIC','BASIS','BEACH','BEGAN','BEGIN','BEGUN',
+'BEING','BELOW','BENCH','BILLY','BIRTH','BLACK','BLAME','BLIND','BLOCK','BLOOD',
+'BOARD','BOOST','BOOTH','BOUND','BRAIN','BRAND','BREAD','BREAK','BREED','BRIEF',
+'BRING','BROAD','BROKE','BROWN','BUILD','BUILT','BUYER','CABLE','CALIF','CARRY',
+'CATCH','CAUSE','CHAIN','CHAIR','CHAOS','CHARM','CHART','CHASE','CHEAP','CHECK',
+'CHEST','CHIEF','CHILD','CHINA','CHOSE','CIVIL','CLAIM','CLASS','CLEAN','CLEAR',
+'CLICK','CLIMB','CLOCK','CLOSE','CLOUD','COACH','COAST','COULD','COUNT','COURT',
+'COVER','CRAFT','CRASH','CREAM','CRIME','CROSS','CROWD','CROWN','CURVE','CYCLE',
+'DAILY','DANCE','DATED','DEALT','DEATH','DEBUT','DELAY','DELTA','DENSE','DEPTH',
+'DOING','DOUBT','DOZEN','DRAFT','DRAMA','DRAWN','DREAM','DRESS','DRILL','DRINK',
+'DRIVE','DROVE','DYING','EAGER','EARLY','EARTH','EIGHT','ELITE','EMPTY','ENEMY',
+'ENJOY','ENTER','ENTRY','EQUAL','ERROR','EVENT','EVERY','EXACT','EXIST','EXTRA',
+'FAITH','FALSE','FAULT','FIBER','FIELD','FIFTH','FIFTY','FIGHT','FINAL','FIRST',
+'FIXED','FLASH','FLEET','FLOOR','FLUID','FOCUS','FORCE','FORTH','FORTY','FORUM',
+'FOUND','FRAME','FRANK','FRAUD','FRESH','FRONT','FRUIT','FULLY','FUNNY','GIANT',
+'GIVEN','GLASS','GLOBE','GOING','GRACE','GRADE','GRAND','GRANT','GRASS','GREAT',
+'GREEN','GROSS','GROUP','GROWN','GUARD','GUESS','GUEST','GUIDE','HAPPY','HARRY',
+'HEART','HEAVY','HENCE','HENRY','HORSE','HOTEL','HOUSE','HUMAN','IDEAL','IMAGE',
+'INDEX','INNER','INPUT','ISSUE','JAPAN','JIMMY','JOINT','JONES','JUDGE','KNOWN',
+'LABEL','LARGE','LASER','LATER','LAUGH','LAYER','LEARN','LEASE','LEAST','LEAVE',
+'LEGAL','LEVEL','LEWIS','LIGHT','LIMIT','LINKS','LIVES','LOCAL','LOGIC','LOOSE',
+'LOWER','LUCKY','LUNCH','LYING','MAGIC','MAJOR','MAKER','MARCH','MARIA','MATCH',
+'MAYBE','MAYOR','MEANT','MEDIA','METAL','MIGHT','MINOR','MINUS','MIXED','MODEL',
+'MONEY','MONTH','MORAL','MOTOR','MOUNT','MOUSE','MOUTH','MOVIE','MUSIC','NEEDS',
+'NEVER','NEWLY','NIGHT','NOISE','NORTH','NOTED','NOVEL','NURSE','OCCUR','OCEAN',
+'OFFER','OFTEN','ORDER','OTHER','OUGHT','PAINT','PANEL','PAPER','PARTY','PEACE',
+'PETER','PHASE','PHONE','PHOTO','PIECE','PILOT','PITCH','PLACE','PLAIN','PLANE',
+'PLANT','PLATE','POINT','POUND','POWER','PRESS','PRICE','PRIDE','PRIME','PRINT',
+'PRIOR','PRIZE','PROOF','PROUD','PROVE','QUEEN','QUICK','QUIET','QUITE','RADIO',
+'RAISE','RANGE','RAPID','RATIO','REACH','READY','REFER','RIGHT','RIVAL','RIVER',
+'ROBIN','ROGER','ROMAN','ROUGH','ROUND','ROUTE','ROYAL','RURAL','SCALE','SCENE',
+'SCOPE','SCORE','SENSE','SERVE','SEVEN','SHALL','SHAPE','SHARE','SHARP','SHEET',
+'SHELF','SHELL','SHIFT','SHIRT','SHOCK','SHOOT','SHORT','SHOWN','SIGHT','SINCE',
+'SIXTH','SIXTY','SIZED','SKILL','SLEEP','SLIDE','SMALL','SMART','SMILE','SMITH',
+'SMOKE','SOLID','SOLVE','SORRY','SOUND','SOUTH','SPACE','SPARE','SPEAK','SPEED',
+'SPEND','SPENT','SPLIT','SPOKE','SPORT','STAFF','STAGE','STAKE','STAND','START',
+'STATE','STEAM','STEEL','STICK','STILL','STOCK','STONE','STOOD','STORE','STORM',
+'STORY','STRIP','STUCK','STUDY','STUFF','STYLE','SUGAR','SUITE','SUPER','SWEET',
+'TABLE','TAKEN','TASTE','TAXES','TEACH','TEETH','TERRY','TEXAS','THANK','THEFT',
+'THEIR','THEME','THERE','THESE','THICK','THING','THINK','THIRD','THOSE','THREE',
+'THREW','THROW','TIGHT','TIMES','TIRED','TITLE','TODAY','TOPIC','TOTAL','TOUCH',
+'TOUGH','TOWER','TRACK','TRADE','TRAIN','TREAT','TREND','TRIAL','TRIED','TRIES',
+'TRUCK','TRULY','TRUST','TRUTH','TWICE','UNDER','UNDUE','UNION','UNITY','UNTIL',
+'UPPER','UPSET','URBAN','USAGE','USUAL','VALID','VALUE','VIDEO','VIRUS','VISIT',
+'VITAL','VOICE','WASTE','WATCH','WATER','WHEEL','WHERE','WHICH','WHILE','WHITE',
+'WHOLE','WHOSE','WOMAN','WOMEN','WORLD','WORRY','WORSE','WORST','WORTH','WOULD',
+'WOUND','WRITE','WRONG','WROTE','YIELD','YOUNG','YOUTH'
+];
+
+let wordleLang = null;
+let wordleState = null;
+
+function startWordle() {
+    const isRu = (wordleLang || currentLang) === 'ru';
+    const dict = isRu ? WORDLE_RU : WORDLE_EN;
+    const word = dict[Math.floor(Math.random() * dict.length)];
+    wordleState = { word, guesses: [], current: '', dict, len: word.length, over: false, won: false };
+    renderWordle();
+    cleanupGame = () => { wordleState = null; };
+}
+function setWordleLang(lang) {
+    wordleLang = lang;
+    startWordle();
+    Haptic.light();
+}
+function wordleType(letter) {
+    const st = wordleState; if (!st || st.over) return;
+    if (st.current.length >= st.len) return;
+    st.current += letter.toUpperCase();
+    renderWordle();
+}
+function wordleBackspace() {
+    const st = wordleState; if (!st || st.over) return;
+    st.current = st.current.slice(0, -1);
+    renderWordle();
+}
+function wordleEnter() {
+    const st = wordleState; if (!st || st.over) return;
+    if (st.current.length !== st.len) { showToast('Слово неполное', '', '⚠️'); return; }
+    if (!st.dict.includes(st.current)) { showToast('Слова нет в словаре', st.current, '⚠️'); return; }
+    st.guesses.push(st.current);
+    if (st.current === st.word) {
+        st.won = true; st.over = true;
+        showToast('Победа!', st.word, '🎉');
+        Sound.win(); Haptic.heavy(); spawnConfetti();
+        addCoins(100);
+        updateRecord('wordle', 100);
+        renderWordle();
+        return;
+    }
+    if (st.guesses.length >= 6) {
+        st.over = true;
+        showToast('Попытки кончились', `Слово: ${st.word}`, '😢');
+        Sound.gameover(); Haptic.heavy();
+    }
+    st.current = '';
+    renderWordle();
+}
+function wordleColor(guess, word, idx) {
+    if (guess[idx] === word[idx]) return 'correct';
+    if (word.includes(guess[idx])) return 'present';
+    return 'absent';
+}
+function renderWordle() {
+    const st = wordleState; if (!st) return;
+    const panel = $('gamePanel'); if (!panel) return;
+    const rows = [];
+    for (let i = 0; i < 6; i++) {
+        const guess = st.guesses[i] || (i === st.guesses.length ? st.current : '');
+        const cells = [];
+        for (let j = 0; j < st.len; j++) {
+            const ch = guess[j] || '';
+            let cls = '';
+            if (i < st.guesses.length && ch) cls = wordleColor(st.guesses[i], st.word, j);
+            cells.push(`<div class="wordle-cell ${cls}">${ch}</div>`);
+        }
+        rows.push(`<div class="wordle-row" style="--len:${st.len}">${cells.join('')}</div>`);
+    }
+    const kbRu = ['ЙЦУКЕНГШЩЗХЪ','ФЫВАПРОЛДЖЭ','ЯЧСМИТЬБЮ'];
+    const kbEn = ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];
+    const kb = st.len === 5 ? ((wordleLang || currentLang) === 'ru' ? kbRu : kbEn) : ((wordleLang || currentLang) === 'ru' ? kbRu : kbEn);
+    const kbHTML = kb.map(row => `<div class="wordle-keyboard-row">${row.split('').map(ch => `<button class="wordle-key" onclick="wordleType('${ch}')">${ch}</button>`).join('')}</div>`).join('');
+    panel.innerHTML = `
+        <div class="gamehead"><h2>🟩 Вордли</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="center">
+            <div class="controls" style="margin-bottom:8px">
+                <button class="btn ${(wordleLang||currentLang)==='ru' ? '' : 'secondary'}" onclick="setWordleLang('ru')">RU</button>
+                <button class="btn ${(wordleLang||currentLang)==='en' ? '' : 'secondary'}" onclick="setWordleLang('en')">EN</button>
+            </div>
+            <div class="wordle-grid">${rows.join('')}</div>
+            <div class="wordle-keyboard">${kbHTML}</div>
+            <div class="controls">
+                <button class="btn secondary" onclick="wordleBackspace()">⌫</button>
+                <button class="btn" onclick="wordleEnter()">Enter</button>
+            </div>
+            <button class="btn secondary" onclick="startWordle()">${t('newGame')}</button>
+        </div>`;
+}
+
+/* ---- CHECKERS ---- */
+let checkersState = null;
+
+function startCheckers() {
+    const board = Array.from({length: 8}, () => Array(8).fill(null));
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) board[r][c] = { color: 'black', king: false };
+    for (let r = 5; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) board[r][c] = { color: 'white', king: false };
+    const playerColor = Math.random() < 0.5 ? 'white' : 'black';
+    const aiColor = playerColor === 'white' ? 'black' : 'white';
+    checkersState = {
+        board,
+        playerColor,
+        aiColor,
+        turn: 'white',
+        selected: null,
+        over: false,
+        message: playerColor === 'white' ? 'Ты играешь белыми. Твой ход!' : 'Ты играешь чёрными. Ход ИИ...'
+    };
+    renderCheckers();
+    if (checkersState.turn === checkersState.aiColor) setTimeout(checkersAIMove, 600);
+    cleanupGame = () => { checkersState = null; };
+}
+
+function checkersMovesFor(r, c) {
+    const st = checkersState; if (!st) return [];
+    const piece = st.board[r][c];
+    if (!piece || piece.color !== st.playerColor) return [];
+    const moves = [];
+    const dirs = piece.king ? [-1, 1] : (st.playerColor === 'black' ? [1] : [-1]);
+    for (const dr of dirs) for (const dc of [-1, 1]) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !st.board[nr][nc]) moves.push([nr, nc]);
+        const jr = r + dr * 2, jc = c + dc * 2;
+        if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && !st.board[jr][jc]) {
+            const mid = st.board[r + dr][c + dc];
+            if (mid && mid.color === st.aiColor) moves.push([jr, jc]);
+        }
+    }
+    return moves;
+}
+
+function renderCheckers() {
+    const st = checkersState; if (!st) return;
+    const panel = $('gamePanel'); if (!panel) return;
+    const avail = st.selected && st.turn === st.playerColor
+        ? checkersMovesFor(st.selected[0], st.selected[1])
+        : [];
+    let cells = '';
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const piece = st.board[r][c];
+        const dark = (r + c) % 2 === 1;
+        const sel = st.selected && st.selected[0] === r && st.selected[1] === c;
+        const isAvail = avail.some(([ar, ac]) => ar === r && ac === c);
+        cells += `<div class="checkers-cell ${dark ? 'dark' : 'light'} ${sel ? 'selected' : ''} ${isAvail ? 'available' : ''}" onclick="checkersClick(${r},${c})">
+            ${piece ? `<div class="checkers-piece ${piece.color} ${piece.king ? 'king' : ''}"></div>` : ''}
+        </div>`;
+    }
+    panel.innerHTML = `
+        <div class="gamehead"><h2>⚫ Шашки</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="center">
+            <div class="hand-label">${st.message}</div>
+            <div class="checkers-board">${cells}</div>
+            <button class="btn secondary" onclick="startCheckers()">${t('newGame')}</button>
+        </div>`;
+}
+
+function checkersClick(r, c) {
+    const st = checkersState; if (!st || st.over || st.turn !== st.playerColor) return;
+    const piece = st.board[r][c];
+    if (piece && piece.color === st.playerColor) {
+        st.selected = [r, c];
+        renderCheckers();
+        return;
+    }
+    if (st.selected) {
+        const [sr, sc] = st.selected;
+        if (checkersMove(sr, sc, r, c)) {
+            st.selected = null;
+            st.turn = st.aiColor;
+            renderCheckers();
+            setTimeout(checkersAIMove, 500);
+        } else {
+            st.selected = null;
+            renderCheckers();
+        }
+    }
+}
+
+function checkersMove(sr, sc, r, c) {
+    const st = checkersState; if (!st) return false;
+    const piece = st.board[sr][sc]; if (!piece || piece.color !== st.playerColor) return false;
+    const dr = r - sr, dc = c - sc;
+    if (Math.abs(dr) !== Math.abs(dc)) return false;
+    const dist = Math.abs(dr);
+    if (dist === 1) {
+        if (!piece.king && ((st.playerColor === 'white' && dr !== -1) || (st.playerColor === 'black' && dr !== 1))) return false;
+        if (st.board[r][c]) return false;
+        st.board[r][c] = piece;
+        st.board[sr][sc] = null;
+        if ((st.playerColor === 'white' && r === 0) || (st.playerColor === 'black' && r === 7)) piece.king = true;
+        Sound.move(); Haptic.light();
+        return true;
+    }
+    if (dist === 2) {
+        const mr = (sr + r) / 2, mc = (sc + c) / 2;
+        const mid = st.board[mr][mc];
+        if (!mid || mid.color === piece.color) return false;
+        if (st.board[r][c]) return false;
+        st.board[r][c] = piece;
+        st.board[sr][sc] = null;
+        st.board[mr][mc] = null;
+        if ((st.playerColor === 'white' && r === 0) || (st.playerColor === 'black' && r === 7)) piece.king = true;
+        Sound.move(); Haptic.light();
+        return true;
+    }
+    return false;
+}
+
+function checkersAIMove() {
+    const st = checkersState; if (!st || st.over) return;
+    const moves = [];
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = st.board[r][c];
+        if (p && p.color === st.aiColor) {
+            const dirs = p.king ? [-1, 1] : (st.aiColor === 'black' ? [1] : [-1]);
+            for (const dr of dirs) for (const dc of [-1, 1]) {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !st.board[nr][nc]) moves.push({sr: r, sc: c, r: nr, c: nc});
+                const jr = r + dr * 2, jc = c + dc * 2;
+                if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && !st.board[jr][jc]) {
+                    const mid = st.board[r + dr][c + dc];
+                    if (mid && mid.color === st.playerColor) moves.push({sr: r, sc: c, r: jr, c: jc, jump: true});
+                }
+            }
+        }
+    }
+    if (!moves.length) {
+        st.over = true;
+        st.message = 'Ты победил! 🎉';
+        updateRecord('checkers', 1);
+        Sound.win(); Haptic.heavy();
+        renderCheckers();
+        return;
+    }
+    const jumpMoves = moves.filter(m => m.jump);
+    const move = jumpMoves.length
+        ? jumpMoves[Math.floor(Math.random() * jumpMoves.length)]
+        : moves[Math.floor(Math.random() * moves.length)];
+    const piece = st.board[move.sr][move.sc];
+    st.board[move.r][move.c] = piece;
+    st.board[move.sr][move.sc] = null;
+    if (move.jump) st.board[(move.sr + move.r) / 2][(move.sc + move.c) / 2] = null;
+    if ((st.aiColor === 'white' && move.r === 0) || (st.aiColor === 'black' && move.r === 7)) piece.king = true;
+    st.turn = st.playerColor;
+    st.message = 'Твой ход';
+    Sound.move(); Haptic.light();
+    renderCheckers();
+}
+           
 /* ---- NEON SNAKE ---- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
@@ -2595,7 +3462,7 @@ function durakAITurn() {
             st.hands.ai.splice(beatIdx, 1);
             Sound.card(); Haptic.light();
             const stillOpen = st.table.some(p => !p.defend);
-                        if (stillOpen) { renderDurak(); return; }
+            if (stillOpen) { renderDurak(); return; }
             st.phase = 'attack'; st.turn = 'human';
             renderDurak();
         } else { durakAITake(); }
@@ -2659,11 +3526,8 @@ function durakEnd(winner) {
     renderDurak();
 }
 
-/* ============================================================
-   KOZEL (2x2, 36 cards)
-   ============================================================ */
+/* ---- KOZEL ---- */
 let kozState = null;
-
 function startKoz() {
     const deck = shuffle(makeDeck(RANKS36));
     const hands = { you: [], ally: [], ai1: [], ai2: [] };
@@ -2801,9 +3665,9 @@ function kozAdvanceTurn() {
    VERSION UI + INIT
    ============================================================ */
 function applyVersionEverywhere() {
-    document.title = `Flade Games`;
+    document.title = `Flade Games;
     const footer = $('footerText');
-    if (footer) footer.textContent = `FLADE GAMES © 2026 · v${APP_VERSION} · Разработано: Kap Team`;
+if (footer) footer.textContent = 'FLADE GAMES © 2026 · v' + APP_VERSION + ' · Разработано: Kap Team';
     const aboutVer = $('aboutVersion');
     if (aboutVer) aboutVer.textContent = APP_VERSION;
     const menuVer = document.querySelector('.menu-version');
@@ -2945,6 +3809,7 @@ try { checkStreak(); } catch(e){}
 try { updateNyStreak(); } catch(e){}
 try { applyAvatarBg(); } catch(e){}
 try { applySnowSetting(); } catch(e){}
+try { applyGlassSetting(); } catch(e){}
 try { importTreeFromHash(); } catch(e){}
 try { runLoadingScreen(); } catch(e){}
 try { syncTreeFromBridge(); } catch(e){}
