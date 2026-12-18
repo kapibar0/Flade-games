@@ -5,7 +5,8 @@
 
     <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#071321">
-<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+</script>
     
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flade Games</title>
@@ -104,17 +105,17 @@
                 <button class="category-card" onclick="openCategory('puzzle')" data-cat="puzzle">
                     <div class="category-emoji">🧩</div>
                     <div class="category-title">Головоломки</div>
-                    <div class="category-sub">5 игр</div>
+                    <div class="category-sub">7 игр</div>
                 </button>
                 <button class="category-card" onclick="openCategory('classic')" data-cat="classic">
                     <div class="category-emoji">🎯</div>
                     <div class="category-title">Классика</div>
-                    <div class="category-sub">1 игра</div>
+                    <div class="category-sub">2 игры</div>
                 </button>
                 <button class="category-card" onclick="openCategory('cards')" data-cat="cards">
                     <div class="category-emoji">🃏</div>
                     <div class="category-title">Карточные</div>
-                    <div class="category-sub">3 игры</div>
+                    <div class="category-sub">4 игры</div>
                 </button>
             </div>
 
@@ -135,7 +136,7 @@
         <div id="gamePanel" class="card screen"></div>
     </main>
 
-    <div class="footer" id="footerText">FLADE GAMES © 2026 · v4.2.0 · Разработано: Kap Team</div>
+    <div class="footer" id="footerText">FLADE GAMES © 2026 · v4.5.0 · Разработано: Kap Team</div>
 </div>
 
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
@@ -147,8 +148,9 @@
             <li>Neon Snake</li><li>2048</li><li>Memory Match</li><li>Orbit Dodge</li><li>Flappy Bird</li>
             <li>Tetris</li><li>Doodle Jump</li><li>Крестики-нолики</li><li>Пинг понг</li><li>Arkanoid</li><li>Пятнашки</li>
             <li>Покер (Холдем)</li><li>Дурак</li><li>Козёл</li>
+            <li>Блэкджек</li><li>Вордли</li><li>Шашки</li>
         </ul>
-        <p><b>Version:</b> <span id="aboutVersion">4.2.0</span></p>
+        <p><b>Version:</b> <span id="aboutVersion">4.5.0</span></p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
         <div id="adminSecretTrigger" style="margin-top:16px;font-size:10px;color:var(--muted);opacity:.35;cursor:pointer;user-select:none;">•••</div>
     </div>
@@ -172,9 +174,26 @@
             </div>
         </div>
 
+        <div class="profile-xp">
+            <div class="profile-xp-top">
+                <span id="levelLabel">Уровень 1</span>
+                <span id="xpLabel">0 / 100 XP</span>
+            </div>
+            <div class="profile-xp-bar"><div id="xpBarFill"></div></div>
+        </div>
+
         <div class="profile-edit">
             <input id="nicknameInput" maxlength="20" placeholder="Новый никнейм" autocomplete="off">
             <button class="btn" onclick="saveNickname()">Сохранить</button>
+        </div>
+
+        <div class="profile-edit" style="margin-top:10px">
+            <input id="promoInput" placeholder="Промокод" autocomplete="off" maxlength="20">
+            <button class="btn" onclick="redeemPromo()">🎟️ Активировать</button>
+        </div>
+
+        <div class="profile-io" style="margin-top:10px">
+            <button class="btn secondary" id="shareProfileBtn" onclick="shareProfile()">📤 Поделиться профилем</button>
         </div>
 
         <div class="profile-volume">
@@ -202,6 +221,16 @@
                 <input type="checkbox" id="snowToggle" onchange="toggleSnow(this.checked)">
                 <span class="slider"></span>
             </label>
+        </div>
+        <div class="toggle-row">
+    <div>
+        <div class="toggle-label">Liquid Glass</div>
+        <div class="toggle-desc">Стеклянный стиль интерфейса</div>
+    </div>
+    <label class="switch">
+        <input type="checkbox" id="glassToggle" onchange="toggleGlass(this.checked)">
+        <span class="slider"></span>
+    </label>
         </div>
 
         <div class="profile-io">
@@ -352,6 +381,33 @@
         </div>
         <p style="text-align:center;font-size:16px;margin-bottom:15px">У тебя: <b id="shopCoins" style="color:#f4d35e;font-size:20px">0</b> 🪙</p>
         <div id="shopGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px"></div>
+    </div>
+</div>
+
+<div class="modal" id="sharedProfileModal" onclick="if(event.target===this)hideSharedProfile()">
+    <div class="modal-content">
+        <div class="gamehead">
+            <h2>👤 Профиль друга</h2>
+            <button class="btn secondary" onclick="hideSharedProfile()">✕</button>
+        </div>
+        <div class="profile-banner banner-1" id="sharedBanner"></div>
+        <div class="profile-top">
+            <div class="profile-avatar avatar-frame-0" id="sharedAvatar">И</div>
+            <div>
+                <div class="profile-name" id="sharedName">Игрок</div>
+                <div class="profile-subtitle" id="sharedSubtitle"></div>
+            </div>
+        </div>
+        <div class="profile-stats" style="margin-top:14px">
+            <div class="stat-box"><span class="stat-number" id="sharedGames">0</span><span class="stat-label">Запусков</span></div>
+            <div class="stat-box"><span class="stat-number" id="sharedRecords">0</span><span class="stat-label">Рекордов</span></div>
+            <div class="stat-box"><span class="stat-number" id="sharedLevel">1</span><span class="stat-label">Уровень</span></div>
+        </div>
+        <h3>Рекорды</h3>
+        <div class="records-list" id="sharedRecordsList"></div>
+        <div class="profile-io" style="margin-top:16px">
+            <button class="btn secondary" onclick="hideSharedProfile()">Закрыть</button>
+        </div>
     </div>
 </div>
 
