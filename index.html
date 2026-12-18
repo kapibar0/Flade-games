@@ -7,6 +7,17 @@
 <meta name="theme-color" content="#071321">
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 </script>
+
+    <script>
+window.addEventListener('error', function(e) {
+    if (!e.message) return;
+    const b = document.createElement('div');
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#d32f2f;color:#fff;font:13px/1.4 monospace;padding:10px 14px;white-space:pre-wrap;word-break:break-word;';
+    b.textContent = '⚠ ' + (e.filename ? e.filename.split('/').pop() : '') + ':' + e.lineno + ':' + e.colno + ' — ' + e.message + ' (нажми, чтобы скрыть)';
+    b.onclick = () => b.remove();
+    document.documentElement.appendChild(b);
+});
+    </script>
     
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flade Games</title>
