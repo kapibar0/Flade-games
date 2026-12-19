@@ -2013,40 +2013,45 @@ function renderWordle() {
 }
 
 /* ---- CHECKERS ---- */
-
-/* ---- CHECKERS ---- */
 let checkersState = null;
 
 function startCheckers() {
-    const board = Array.from({length: 8}, () => Array(8).fill(null));
+    const board = Array.from({ length: 8 }, () => Array(8).fill(null));
     for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) board[r][c] = { color: 'black', king: false };
     for (let r = 5; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) board[r][c] = { color: 'white', king: false };
+
     checkersState = {
-        board, turn: 'white', selected: null, over: false,
-        message: 'Твой ход', mustJump: null, // если есть обязательное взятие
-        combo: null // { r, c } — текущая фигура в цепочке взятий
+        board,
+        turn: 'white',
+        selected: null,
+        over: false,
+        message: 'Твой ход',
+        combo: null // { r, c } — если идёт цепочка взятий
     };
     renderCheckers();
     cleanupGame = () => { checkersState = null; };
 }
 
 function checkersClick(r, c) {
-    const st = checkersState; if (!st || st.over || st.turn !== 'white') return;
+    const st = checkersState;
+    if (!st || st.over || st.turn !== 'white') return;
     const piece = st.board[r][c];
 
-    // если идёт цепочка взятий — можно кликать только по достижимым клеткам
+    // Если идёт цепочка взятий — можно кликать только по достижимым клеткам
     if (st.combo) {
         const moves = getJumpMoves(st.board, st.combo.r, st.combo.c);
-        const m = moves.find(m => m.r === r && m.c === c);
-        if (m) {
-            applyJump(st, st.combo.r, st.combo.c, m.r, m.c);
-        }
+        const m = moves.find(x => x.r === r && x.c === c);
+        if (m) applyJump(st, st.combo.r, st.combo.c, r, c);
         return;
     }
 
     if (piece && piece.color === 'white') {
-        // если есть обязательное взятие — выбирать можно только фигуру, которая может бить
-        if (st.mustJump && !(st.mustJump.r === r && st.mustJump.c === c)) return;
+        // Если есть обязательное взятие — выбирать можно только фигуру, которая может бить
+        const anyJump = findAnyJump(st.board, 'white');
+        if (anyJump && !(anyJump.r === r && anyJump.c === c)) {
+            showToast('Есть обязательное взятие!', '', '⚠️');
+            return;
+        }
         st.selected = [r, c];
         renderCheckers();
         return;
@@ -2055,25 +2060,28 @@ function checkersClick(r, c) {
     if (st.selected) {
         const [sr, sc] = st.selected;
         const jumps = getJumpMoves(st.board, sr, sc);
-        const j = jumps.find(m => m.r === r && m.c === c);
+        const j = jumps.find(x => x.r === r && x.c === c);
         if (j) {
             applyJump(st, sr, sc, r, c);
             return;
         }
         const simple = getSimpleMoves(st.board, sr, sc);
-        const s = simple.find(m => m.r === r && m.c === c);
+        const s = simple.find(x => x.r === r && x.c === c);
         if (s) {
-            // проверяем, нет ли обязательного взятия у другой фигуры
+            // Если есть обязательное взятие — простой ход запрещён
             if (findAnyJump(st.board, 'white')) {
                 showToast('Есть обязательное взятие!', '', '⚠️');
                 return;
             }
-            st.board[r][c] = st.board[sr][sc];
+            const piece2 = st.board[sr][sc];
+            st.board[r][c] = piece2;
             st.board[sr][sc] = null;
-            if (r === 0) st.board[r][c].king = true;
+            if (r === 0 && !piece2.king) piece2.king = true;
             st.turn = 'black';
             st.selected = null;
+            st.message = 'Ход соперника';
             renderCheckers();
+            Sound.move(); Haptic.light();
             setTimeout(checkersAIMove, 500);
         }
     }
@@ -2099,7 +2107,9 @@ function getJumpMoves(board, r, c) {
         const mr = r + dr, mc = c + dc, nr = r + 2*dr, nc = c + 2*dc;
         if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
             const mid = board[mr][mc];
-            if (mid && mid.color !== p.color && !board[nr][nc]) res.push({ r: nr, c: nc, mr, mc });
+            if (mid && mid.color !== p.color && !board[nr][nc]) {
+                res.push({ r: nr, c: nc, mr, mc });
+            }
         }
     }
     return res;
@@ -2127,7 +2137,7 @@ function applyJump(st, sr, sc, r, c) {
 
     Sound.move(); Haptic.light();
 
-    // проверяем, может ли эта фигура бить дальше
+    // Проверяем, может ли эта же фигура бить дальше
     const more = getJumpMoves(st.board, r, c);
     if (more.length) {
         st.combo = { r, c };
@@ -2137,7 +2147,7 @@ function applyJump(st, sr, sc, r, c) {
         return;
     }
 
-    // цепочка закончилась
+    // Цепочка закончилась
     st.combo = null;
     st.selected = null;
     st.turn = 'black';
@@ -2146,10 +2156,11 @@ function applyJump(st, sr, sc, r, c) {
     setTimeout(checkersAIMove, 500);
 }
 
-// --- ИИ (тоже с цепочкой, упрощённо) ---
+// --- ИИ (с цепочкой взятий) ---
 function checkersAIMove() {
     const st = checkersState; if (!st || st.over || st.turn !== 'black') return;
-    // ищем любой прыжок
+
+    // Ищем любой прыжок
     let jump = null;
     for (let r = 0; r < 8 && !jump; r++) for (let c = 0; c < 8 && !jump; c++) {
         const p = st.board[r][c];
@@ -2158,26 +2169,35 @@ function checkersAIMove() {
             if (j.length) jump = { r, c, m: j[0] };
         }
     }
+
     if (jump) {
         const piece = st.board[jump.r][jump.c];
         st.board[jump.m.mr][jump.m.mc] = null;
         st.board[jump.m.r][jump.m.c] = piece;
         st.board[jump.r][jump.c] = null;
-        if (jump.m.r === 7) piece.king = true;
-        // если может бить дальше — ИИ тоже продолжает
-        const more = getJumpMoves(st.board, jump.m.r, jump.m.c);
-        if (more.length) {
-            // просто делаем ещё один прыжок (рекурсивно)
-            st.board[more[0].mr][more[0].mc] = null;
-            st.board[more[0].r][more[0].c] = piece;
-            st.board[jump.m.r][jump.m.c] = null;
+        if (jump.m.r === 7 && !piece.king) piece.king = true;
+
+        // ИИ продолжает цепочку, пока может
+        let cr = jump.m.r, cc = jump.m.c;
+        let more = getJumpMoves(st.board, cr, cc);
+        while (more.length) {
+            const nm = more[0];
+            st.board[nm.mr][nm.mc] = null;
+            st.board[nm.r][nm.c] = piece;
+            st.board[cr][cc] = null;
+            if (nm.r === 7 && !piece.king) piece.king = true;
+            cr = nm.r; cc = nm.c;
+            more = getJumpMoves(st.board, cr, cc);
         }
+
         st.turn = 'white';
         st.message = 'Твой ход';
         renderCheckers();
+        Sound.move(); Haptic.light();
         return;
     }
-    // если прыжков нет — простой ход
+
+    // Если прыжков нет — простой ход
     const all = [];
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         const p = st.board[r][c];
@@ -2185,15 +2205,50 @@ function checkersAIMove() {
             getSimpleMoves(st.board, r, c).forEach(m => all.push({ r, c, m }));
         }
     }
-    if (!all.length) { st.over = true; st.message = 'Ты победил!'; renderCheckers(); return; }
+    if (!all.length) {
+        st.over = true;
+        st.message = 'Ты победил!';
+        renderCheckers();
+        return;
+    }
     const pick = all[Math.floor(Math.random() * all.length)];
     const piece = st.board[pick.r][pick.c];
     st.board[pick.m.r][pick.m.c] = piece;
     st.board[pick.r][pick.c] = null;
-    if (pick.m.r === 7) piece.king = true;
+    if (pick.m.r === 7 && !piece.king) piece.king = true;
     st.turn = 'white';
     st.message = 'Твой ход';
     renderCheckers();
+    Sound.move(); Haptic.light();
+}
+
+// --- РЕНДЕР ---
+function renderCheckers() {
+    const st = checkersState; if (!st) return;
+    const panel = $('gamePanel'); if (!panel) return;
+
+    let cells = '';
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = st.board[r][c];
+        const dark = (r + c) % 2 === 1;
+        const sel = st.selected && st.selected[0] === r && st.selected[1] === c;
+        const isCombo = st.combo && st.combo.r === r && st.combo.c === c;
+        const canPick = p && p.color === 'white' && st.turn === 'white';
+        cells += `<div class="checkers-cell ${dark ? 'dark' : 'light'} ${sel || isCombo ? 'selected' : ''} ${canPick ? 'pickable' : ''}" onclick="checkersClick(${r},${c})">`
+            + (p ? `<div class="checkers-piece ${p.color} ${p.king ? 'king' : ''}"></div>` : '')
+            + `</div>`;
+    }
+
+    panel.innerHTML = `
+        <div class="gamehead">
+            <h2>⚫ Шашки</h2>
+            <button class="btn secondary" onclick="back()">${t('back')}</button>
+        </div>
+        <div class="center">
+            <div class="hand-label">${st.message}</div>
+            <div class="checkers-board">${cells}</div>
+            <button class="btn secondary" onclick="startCheckers()">${t('newGame')}</button>
+        </div>`;
 }
 
 /* ---- NEON SNAKE ---- */
