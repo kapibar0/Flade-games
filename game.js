@@ -1246,7 +1246,7 @@ function hideAchievements() {
 /* ============================================================
    TREE
    ============================================================ */
-const TREE_HOST = 'https://tree.fladegames.layero.app/';
+const TREE_HOST = 'https://flade-tree.layero.app/';
 const TREE_COLORS = { classic:['#1e7a3a','#2a9d4f'], snowy:['#1b6b36','#f4f8ff'], spruce:['#1f5f6b','#2f8aa0'] };
 const TREE_TYPES = ['ornament','garland','star','gift'];
 let pendingTreeOpen = false;
@@ -1280,7 +1280,7 @@ function unpackTree(str) {
 function getTree() { try { return sanitizeTree(JSON.parse(localStorage.getItem(treeKey()))); } catch(e) { return null; } }
 function openTreeEditor() {
     let url = TREE_HOST + '?user=' + encodeURIComponent(profile.nickname)
-        + '&back=' + encodeURIComponent(location.origin + '/')
+        + '&back=' + encodeURIComponent('https://fladegames.layero.app/')
         + '&lang=' + currentLang;
     const tr = getTree();
     if (tr) url += '#tree=' + packTree(tr);
