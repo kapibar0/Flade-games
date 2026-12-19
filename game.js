@@ -3908,3 +3908,37 @@ try { syncTreeFromBridge(); } catch(e){}
 try { updateThemeOptions(); } catch(e){}
 updateFullscreenBtn();
 initAdminTrigger();
+
+// === СКРЫТЬ ПЛАШКУ LAYERO ===
+(function hideLayeroBadge() {
+    function kill() {
+        // 1. Прячем саму ссылку на layero.ru (и layero.app, если появится)
+        document.querySelectorAll('a[href*="layero.ru"], a[href*="layero.app"]').forEach(el => {
+            el.style.display = 'none';
+            el.style.visibility = 'hidden';
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+
+            // 2. Прячем родительский контейнер, если он больше ни для чего не нужен
+            const parent = el.parentElement;
+            if (parent && parent !== document.body && parent.children.length <= 2) {
+                parent.style.display = 'none';
+            }
+        });
+
+        // 3. Если плашка вставлена как отдельный фиксированный блок без <a>, ищем по id/class
+        document.querySelectorAll('[id*="layero"], [class*="layero"]').forEach(el => {
+            // не трогаем сам контент игры
+            if (!el.closest('#gamePanel') && !el.closest('.wrap')) {
+                el.style.display = 'none';
+            }
+        });
+    }
+
+    // Запускаем сразу и несколько раз, т.к. плашка может вставиться позже
+    kill();
+    setTimeout(kill, 300);
+    setTimeout(kill, 1000);
+    setTimeout(kill, 2500);
+    setInterval(kill, 1500);
+})();
