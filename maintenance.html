@@ -89,5 +89,29 @@
 })();
 </script>
 
+  <script>
+(function hideLayeroBadge() {
+    function kill() {
+        document.querySelectorAll('a[href*="layero.ru"], a[href*="layero.app"]').forEach(el => {
+            el.style.display = 'none';
+            el.style.visibility = 'hidden';
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            const parent = el.parentElement;
+            if (parent && parent !== document.body && parent.children.length <= 2) {
+                parent.style.display = 'none';
+            }
+        });
+        document.querySelectorAll('[id*="layero"], [class*="layero"]').forEach(el => {
+            el.style.display = 'none';
+        });
+    }
+    kill();
+    setTimeout(kill, 300);
+    setTimeout(kill, 1000);
+    setTimeout(kill, 2500);
+    setInterval(kill, 1500);
+})();
+  </script>
 </body>
 </html>
