@@ -12,7 +12,7 @@
     color: #edf6ff; font-family: Arial, Helvetica, sans-serif; text-align: center; padding: 24px; box-sizing: border-box;
   }
   .box { max-width: 420px; }
-  .logo-img { width: 104px; height: 104px; border-radius: 22px; margin-bottom: 14px; }
+  .logo-img { width: 120px; height: 120px; border-radius: 22px; margin-bottom: 14px; }
   .logo { font-size: 30px; font-weight: 900; letter-spacing: 2px; margin: 0; }
   .logo span { color: #55d6c2; }
   h1 { font-size: 22px; margin: 28px 0 12px; }
@@ -26,7 +26,7 @@
 </head>
 <body>
 <div class="box">
-  <img class="logo-img" src="icon-192.png" alt="Flade Games">
+  <img class="logo-img" src="icon-512.png" alt="Flade Games">
   <div class="logo">FLADE <span>GAMES</span></div>
   <h1>Сайт временно недоступен</h1>
   <p>Мы скоро вернёмся. Следите за новостями в нашем канале: там можно следить за новостями сайта.</p>
@@ -44,10 +44,21 @@
 </script>
 
 <script>
-// === ОТЛАДКА НА СТРАНИЦЕ MAINTENANCE (только по ?debug=1) ===
+// === ОТЛАДКА НА MAINTENANCE ===
+// Включается:
+// 1) ?debug=1 в URL
+// 2) localStorage 'flade-debug' === '1' (для админа)
+// 3) sessionStorage 'flade-debug' === '1'
 (function() {
-    const debug = location.search.includes('debug=1') || location.search.includes('debug');
-    if (!debug) return;
+    let isDebug = false;
+    try {
+        isDebug = location.search.includes('debug=1')
+               || location.search.includes('debug')
+               || localStorage.getItem('flade-debug') === '1'
+               || sessionStorage.getItem('flade-debug') === '1';
+    } catch(e) {}
+
+    if (!isDebug) return;
 
     let err = null;
     try { err = JSON.parse(sessionStorage.getItem('flade-last-error')); } catch(_) {}
