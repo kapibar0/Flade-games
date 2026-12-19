@@ -1246,7 +1246,7 @@ function hideAchievements() {
 /* ============================================================
    TREE
    ============================================================ */
-const TREE_HOST = 'https://tree.fladegames.dpdns.org/';
+const TREE_HOST = 'https://tree.fladegames.layero.app/';
 const TREE_COLORS = { classic:['#1e7a3a','#2a9d4f'], snowy:['#1b6b36','#f4f8ff'], spruce:['#1f5f6b','#2f8aa0'] };
 const TREE_TYPES = ['ornament','garland','star','gift'];
 let pendingTreeOpen = false;
