@@ -3375,8 +3375,16 @@ const POKER_SEATS = ['Ты','Алиса','Боб','Карл'];
 
 function startPoker() {
     pokerState = {
-        players: POKER_SEATS.map((name,i)=>({ name, isHuman:i===0, stack:POKER_START, hand:[], bet:0, folded:false, allin:false, acted:false })),
-        deck:[], community:[], pot:0, currentBet:0, dealer:0, turn:0, phase:'preflop', over:false, handOver:false, winnerText:''
+        players: POKER_SEATS.map((name,i) => ({
+    name,
+    isHuman: i === 0,
+    stack: i === 0 ? getCoins() : Math.floor(1000 + Math.random() * 9000),
+    bet: 0,
+    folded: false,
+    allin: false,
+    acted: false
+})),
+       deck:[], community:[], pot:0, currentBet:0, dealer:0, turn:0, phase:'preflop', over:false, handOver:false, winnerText:''
     };
     renderPoker();
     nextPokerHand();
