@@ -87,6 +87,19 @@
     box.style.cssText = 'display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:92vw;background:#1a1a2a;color:#ff647c;font:13px/1.4 monospace;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,100,124,.4);white-space:pre-wrap;word-break:break-word;text-align:left;';
     document.documentElement.appendChild(box);
 })();
+window.addEventListener('error', function(e) {
+    if (!e.message) return;
+    try {
+        sessionStorage.setItem('flade-last-error', JSON.stringify({
+            file: e.filename ? e.filename.split('/').pop() : '',
+            line: e.lineno || 0,
+            col: e.colno || 0,
+            msg: e.message || 'Unknown error',
+            time: Date.now()
+        }));
+    } catch(_) {}
+});
+
 </script>
 
   <script>
@@ -113,5 +126,6 @@
     setInterval(kill, 1500);
 })();
   </script>
+
 </body>
 </html>
