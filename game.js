@@ -216,7 +216,7 @@ function loadProfile() {
             xp: Number.isFinite(s.xp) ? s.xp : 0,
             usedPromos: Array.isArray(s.usedPromos) ? s.usedPromos : [],
             glass: !!s.glass,
-           adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
+            adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
         };
     } catch(e){}
     return JSON.parse(JSON.stringify(defaultProfile));
@@ -515,7 +515,7 @@ function renderProfile() {
         if ($('streakValue')) $('streakValue').textContent = profile.streak.count;
         if ($('aiToggle')) $('aiToggle').checked = !!profile.settings.smartAI;
         if ($('snowToggle')) $('snowToggle').checked = profile.settings.snow !== false;
-       if ($('glassToggle')) $('glassToggle').checked = !!profile.glass;
+        if ($('glassToggle')) $('glassToggle').checked = !!profile.glass;
         if ($('coinsInProfile')) $('coinsInProfile').textContent = getCoins();
         if ($('premiumStatus')) $('premiumStatus').textContent = profile.premium ? '👑' : '—';
         if ($('achCount')) $('achCount').textContent = Object.keys(profile.achievements || {}).length + '/' + ACHIEVEMENTS.length;
@@ -639,8 +639,32 @@ function shareResult(gameId, score) {
     fallbackCopy(text);
 }
 function fallbackCopy(text) {
-    try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast(t('shareCopied'),'','📤'); }
-    catch(e){ showToast(t('copyErr'),'','⚠️'); }
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+
+        if (ok) {
+            showToast('Ссылка скопирована');
+        } else {
+            prompt('Скопируйте ссылку:', text);
+        }
+        return ok;
+    } catch (e) {
+        prompt('Скопируйте ссылку:', text);
+        return false;
+    }
 }
 
 /* ============================================================
@@ -688,35 +712,6 @@ function packProfile() {
     return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 
-function fallbackCopy(text) {
-    try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '-9999px';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        ta.setSelectionRange(0, text.length);
-
-        let ok = false;
-        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-        document.body.removeChild(ta);
-
-        if (ok) {
-            showToast('Ссылка скопирована');
-        } else {
-            prompt('Скопируйте ссылку:', text);
-        }
-        return ok;
-    } catch (e) {
-        prompt('Скопируйте ссылку:', text);
-        return false;
-    }
-}
-
 function shareProfile() {
     const url = location.origin + location.pathname + '?p=' + packProfile();
     const text = `Мой профиль в Flade Games: ${url}`;
@@ -750,6 +745,200 @@ function unpackProfile(str) {
         return data && data.nickname ? data : null;
     } catch(e) { return null; }
 }
+
+/* ============================================================
+   ADMIN (с установкой уровня)
+   ============================================================ */
+const ADMIN_CODE = 'kapze';
+let adminUnlocked = false;
+let adminTapCount = 0;
+let adminTapTimer = null;
+
+function openAdmin() {
+    normalizeProfile();
+    if (profile.adminPass === ADMIN_CODE) {
+        adminUnlocked = true;
+        showAdminPanel();
+    } else {
+        const p = prompt('Введите пароль администратора:');
+        if (p === null) return;
+        if (p.trim() !== ADMIN_CODE) {
+            showToast('Неверный пароль', '', '⚠️');
+            return;
+        }
+        profile.adminPass = ADMIN_CODE;
+        saveProfile();
+        adminUnlocked = true;
+        showAdminPanel();
+    }
+}
+
+function showAdminPanel() {
+    const m = $('adminModal'); if (m) { m.style.display = 'flex'; return; }
+    const modal = document.createElement('div');
+    modal.id = 'adminModal';
+    modal.className = 'modal';
+    modal.style.display = 'flex';
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    modal.innerHTML = `
+        <div class="modal-content">
+            <div class="gamehead">
+                <h2>🛠 Админ-панель</h2>
+                <button class="btn secondary" id="adminCloseBtn">✕</button>
+            </div>
+            <p style="color:var(--muted);font-size:13px;margin:0 0 16px 0">Доступ разрешён.</p>
+
+            <div class="setting-row" style="margin:12px 0">
+                <div class="setting-info">
+                    <label>МОНЕТЫ</label>
+                    <span>Текущий баланс: ${getCoins()}</span>
+                </div>
+                <div class="setting-control">
+                    <input id="adminCoinsInput" type="number" value="${getCoins()}" style="width:100px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-align:center;">
+                    <button class="btn secondary" id="adminSetCoinsBtn" style="padding:8px 12px;font-size:13px;">Установить</button>
+                </div>
+            </div>
+
+            <div class="setting-row" style="margin:12px 0">
+                <div class="setting-info">
+                    <label>УРОВЕНЬ</label>
+                    <span>Установить любой уровень (1–999)</span>
+                </div>
+                <div class="setting-control">
+                    <input id="adminLevelInput" type="number" min="1" max="999" value="${getLevel()}"
+                           style="width:80px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-align:center;">
+                    <button class="btn secondary" id="adminSetLevelBtn" style="padding:8px 12px;font-size:13px;">Установить</button>
+                </div>
+            </div>
+
+            <div class="setting-row" style="margin:12px 0">
+                <div class="setting-info">
+                    <label>ПРЕМИУМ</label>
+                    <span>Включить / выключить премиум</span>
+                </div>
+                <div class="setting-control">
+                    <button class="btn secondary" id="adminPremiumBtn" style="padding:8px 12px;font-size:13px;">${profile.premium ? 'Выключить' : 'Включить'}</button>
+                </div>
+            </div>
+
+            <div class="setting-row" style="margin:12px 0">
+                <div class="setting-info">
+                    <label>ДОСТИЖЕНИЯ</label>
+                    <span>Выдать все достижения</span>
+                </div>
+                <div class="setting-control">
+                    <button class="btn secondary" id="adminUnlockAchBtn" style="padding:8px 12px;font-size:13px;">Выдать все</button>
+                </div>
+            </div>
+
+            <button class="btn secondary" id="adminCloseBtn2" style="width:100%;margin-top:15px;">Закрыть</button>
+        </div>
+    `;
+    document.body.appendChild(modal);
+
+    const closeBtns = modal.querySelectorAll('#adminCloseBtn, #adminCloseBtn2');
+    closeBtns.forEach(b => b.onclick = () => modal.remove());
+
+    const setCoinsBtn = modal.querySelector('#adminSetCoinsBtn');
+    if (setCoinsBtn) {
+        setCoinsBtn.onclick = () => {
+            const inp = modal.querySelector('#adminCoinsInput');
+            let n = parseInt(inp ? inp.value : '0', 10);
+            if (!Number.isFinite(n)) n = 0;
+            profile.coins = Math.max(0, n);
+            saveProfile(); renderProfile(); updateCoinBadge();
+            showToast('Монеты установлены: ' + profile.coins, '', '🪙');
+        };
+    }
+
+    const setLevelBtn = modal.querySelector('#adminSetLevelBtn');
+    if (setLevelBtn) {
+        setLevelBtn.onclick = () => {
+            const inp = modal.querySelector('#adminLevelInput');
+            let lvl = parseInt(inp ? inp.value : '1', 10);
+            if (!Number.isFinite(lvl)) lvl = 1;
+            lvl = Math.max(1, Math.min(999, lvl));
+            profile.xp = (lvl - 1) * 100;
+            saveProfile(); renderProfile();
+            showToast('Уровень установлен: ' + lvl, '', '⭐');
+        };
+    }
+
+    const premBtn = modal.querySelector('#adminPremiumBtn');
+    if (premBtn) {
+        premBtn.onclick = () => {
+            profile.premium = !profile.premium;
+            saveProfile(); renderProfile();
+            premBtn.textContent = profile.premium ? 'Выключить' : 'Включить';
+            showToast('Премиум: ' + (profile.premium ? 'вкл' : 'выкл'), '', '👑');
+        };
+    }
+
+    const achBtn = modal.querySelector('#adminUnlockAchBtn');
+    if (achBtn) {
+        achBtn.onclick = () => {
+            if (typeof ACHIEVEMENTS !== 'undefined' && Array.isArray(ACHIEVEMENTS)) {
+                ACHIEVEMENTS.forEach(a => profile.achievements[a.id] = true);
+            }
+            saveProfile(); renderProfile();
+            showToast('Все достижения выданы', '', '🏆');
+        };
+    }
+}
+
+function initAdminTrigger() {
+    const trigger = $('adminSecretTrigger'); if (!trigger) return;
+    trigger.addEventListener('click', () => {
+        adminTapCount++;
+        clearTimeout(adminTapTimer);
+        adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 1500);
+        if (adminTapCount >= 5) {
+            adminTapCount = 0;
+            openAdmin();
+        }
+    });
+}
+
+function toggleFullscreen() {
+    const doc = document.documentElement;
+    if (!document.fullscreenElement) {
+        if (doc.requestFullscreen) {
+            doc.requestFullscreen().catch(() => {});
+        } else if (doc.webkitRequestFullscreen) {
+            doc.webkitRequestFullscreen();
+        } else if (doc.msRequestFullscreen) {
+            doc.msRequestFullscreen();
+        }
+    } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        else if (document.msExitFullscreen) document.msExitFullscreen();
+    }
+}
+
+function updateFullscreenBtn() {
+    const btn = document.getElementById('fullscreenBtn');
+    if (!btn) return;
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+    btn.textContent = isFs ? '✕' : '⛶';
+    btn.title = isFs ? 'Выйти из полноэкранного' : 'На весь экран';
+}
+
+document.addEventListener('fullscreenchange', updateFullscreenBtn);
+document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+document.addEventListener('msfullscreenchange', updateFullscreenBtn);
+
+// Полный экран при первом касании на любой странице
+(function() {
+    const goFs = () => {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && el.requestFullscreen) {
+            el.requestFullscreen().catch(() => {});
+        }
+    };
+    document.addEventListener('pointerdown', goFs, { once: true, capture: true });
+    document.addEventListener('touchstart', goFs, { once: true, capture: true });
+})();
 
 function openSharedProfile(data) {
     if (!data) return;
