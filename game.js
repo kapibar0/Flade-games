@@ -932,12 +932,19 @@ document.addEventListener('msfullscreenchange', updateFullscreenBtn);
 (function() {
     const goFs = () => {
         const el = document.documentElement;
-        if (!document.fullscreenElement && el.requestFullscreen) {
-            el.requestFullscreen().catch(() => {});
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+        if (!isFs) {
+            const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+            if (req) {
+                try {
+                    const res = req.call(el);
+                    if (res && res.catch) res.catch(() => {});
+                } catch (e) {}
+            }
         }
     };
-    document.addEventListener('pointerdown', goFs, { once: true, capture: true });
-    document.addEventListener('touchstart', goFs, { once: true, capture: true });
+    document.addEventListener('pointerdown', goFs, { capture: true });
+    document.addEventListener('touchstart', goFs, { capture: true });
 })();
 
 function openSharedProfile(data) {
