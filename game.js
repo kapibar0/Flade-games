@@ -173,7 +173,7 @@ const t = k => I18N[currentLang][k] || k;
    PROMO CODES
    ============================================================ */
 const PROMO_CODES = {
-    'FIRST': { type: 'coins', value: 150, desc: '150 монет' }
+    'NEWVER': { type: 'coins', value: 200, desc: '200 монет' }
 };
 
 /* ============================================================
