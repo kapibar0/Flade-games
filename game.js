@@ -813,13 +813,26 @@ function checkSharedProfileFromUrl() {
 }
 
 function copyProfile() {
-    const data = { version: APP_VERSION, exportedAt:new Date().toISOString(), profile };
+    const data = {
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        profile: {
+            ...profile,
+            xp: (typeof profile.xp === 'number' ? profile.xp : 0),
+            level: (typeof getLevel === 'function' ? getLevel() : 1)
+        }
+    };
     const text = JSON.stringify(data, null, 2);
-    const done = () => showToast(t('copyDone'),'','📋');
-    const fail = () => showToast(t('copyErr'),'','⚠️');
-    const ta = $('profileJson'); if (ta) ta.value = text;
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fail);
-    else { if (ta) { ta.focus(); ta.select(); } try { document.execCommand('copy'); done(); } catch(e){ fail(); } }
+    const done = () => showToast(t('copyDone'), '', '📋');
+    const fail = () => showToast(t('copyErr'), '', '⚠️');
+    const ta = $('profileJson');
+    if (ta) ta.value = text;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fail);
+    } else {
+        if (ta) { ta.focus(); ta.select(); }
+        try { document.execCommand('copy'); done(); } catch(e) { fail(); }
+    }
 }
 
 function pasteProfile() {
@@ -829,11 +842,23 @@ function pasteProfile() {
             const parsed = JSON.parse(text);
             const src = parsed && parsed.profile ? parsed.profile : parsed;
             if (!src || typeof src !== 'object') throw new Error('bad');
-            if (typeof src.nickname === 'string' && src.nickname.trim()) profile.nickname = src.nickname.trim().slice(0,20);
+
+            // ник и счётчики
+            if (typeof src.nickname === 'string' && src.nickname.trim()) {
+                profile.nickname = src.nickname.trim().slice(0, 20);
+            }
             if (Number.isFinite(src.gamesPlayed)) profile.gamesPlayed = src.gamesPlayed;
-            if (src.records && typeof src.records === 'object') { const clean={}; Object.entries(src.records).forEach(([k,v])=>{ if(Number.isFinite(Number(v))) clean[k]=Math.floor(Number(v)); }); profile.records=clean; }
+            if (src.records && typeof src.records === 'object') {
+                const clean = {};
+                Object.entries(src.records).forEach(([k, v]) => {
+                    if (Number.isFinite(Number(v))) clean[k] = Math.floor(Number(v));
+                });
+                profile.records = clean;
+            }
             if (src.settings) profile.settings = src.settings;
             if (src.streak) profile.streak = src.streak;
+
+            // внешний вид
             if (typeof src.avatar === 'string') profile.avatar = src.avatar;
             if (Number.isFinite(src.frame)) profile.frame = src.frame;
             if (typeof src.title === 'string') profile.title = src.title;
@@ -841,26 +866,61 @@ function pasteProfile() {
             if (typeof src.gotNY2027 === 'boolean') profile.gotNY2027 = src.gotNY2027;
             if (typeof src.onboarded === 'boolean') profile.onboarded = src.onboarded;
             if (src.achievements) profile.achievements = src.achievements;
+
+            // валюта и премиум
             if (Number.isFinite(src.coins)) profile.coins = Math.max(0, Math.floor(src.coins));
             if (typeof src.premium === 'boolean') profile.premium = src.premium;
+
+            // разблокировки
             if (Array.isArray(src.unlockedGames)) profile.unlockedGames = src.unlockedGames;
             if (Array.isArray(src.unlockedThemes)) profile.unlockedThemes = src.unlockedThemes;
             if (Array.isArray(src.unlockedTitles)) profile.unlockedTitles = src.unlockedTitles;
             if (Number.isFinite(src.banner)) profile.banner = src.banner;
             if (typeof src.bannerImage === 'string') profile.bannerImage = src.bannerImage;
             if (typeof src.bannerUnlocked === 'boolean') profile.bannerUnlocked = src.bannerUnlocked;
-            if (Number.isFinite(src.xp)) profile.xp = Math.max(0, Math.floor(src.xp));
+
+            // XP и уровень
+            if (Number.isFinite(src.xp)) {
+                profile.xp = Math.max(0, Math.floor(src.xp));
+            } else if (Number.isFinite(src.level)) {
+                // если в JSON только уровень — восстановим минимальный XP под него
+                profile.xp = Math.max(0, (Math.floor(src.level) - 1) * 100);
+            }
+
+            // промокоды
             if (Array.isArray(src.usedPromos)) profile.usedPromos = src.usedPromos;
+
+            // админ-доступ сбрасываем
             profile.adminPass = null;
             adminUnlocked = false;
+
             normalizeProfile();
-            saveProfile(); renderProfile();
+            saveProfile();
+            renderProfile();
             showToast(t('importDone'), '', '✅');
-        } catch(e) { showToast(t('importErr'), '', '⚠️'); }
+        } catch(e) {
+            showToast(t('importErr'), '', '⚠️');
+        }
     };
-    if (ta && ta.value.trim()) { apply(ta.value.trim()); return; }
-    if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(text => { if (!text) { showToast(t('pasteEmpty'), '', 'ℹ️'); return; } if (ta) ta.value = text; apply(text); }).catch(() => { showToast(t('pasteManual'), '', 'ℹ️'); if (ta) ta.focus(); });
-    else { showToast(t('pasteManual'), '', 'ℹ️'); if (ta) ta.focus(); }
+
+    if (ta && ta.value.trim()) {
+        apply(ta.value.trim());
+        return;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(text => {
+            if (!text) { showToast(t('pasteEmpty'), '', 'ℹ️'); return; }
+            if (ta) ta.value = text;
+            apply(text);
+        }).catch(() => {
+            showToast(t('pasteManual'), '', 'ℹ️');
+            if (ta) ta.focus();
+        });
+    } else {
+        showToast(t('pasteManual'), '', 'ℹ️');
+        if (ta) ta.focus();
+    }
 }
 
 function resetProfile() {
