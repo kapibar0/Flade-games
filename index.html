@@ -2,6 +2,18 @@
 <html lang="ru">
     <head>   
 <meta charset="UTF-8">
+
+<script>
+window.addEventListener('error', function(e) {
+    if (!e.message) return;
+    const b = document.createElement('div');
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#d32f2f;color:#fff;font:13px/1.4 monospace;padding:10px 14px;white-space:pre-wrap;word-break:break-word;';
+    b.textContent = '⚠ ' + (e.filename ? e.filename.split('/').pop() : '') + ':' + e.lineno + ':' + e.colno + ' — ' + e.message + ' (нажми, чтобы скрыть)';
+    b.onclick = () => b.remove();
+    document.documentElement.appendChild(b);
+});
+</script>
+        
 <meta name="yandex-verification" content="dc5c15c18843ac38" />
         
     <script>const MAINTENANCE = false; if (MAINTENANCE) location.replace('/maintenance.html');</script>
