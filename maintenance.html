@@ -34,5 +34,12 @@
   <a class="btn" href="https://t.me/kap_manager">Поддержка в Telegram</a>
   <a class="btn secondary" href="javascript:location.reload()">Обновить страницу</a>
 </div>
+<script>
+  document.addEventListener('pointerdown', () => {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  }, { once: true, capture: true });
+</script>
 </body>
 </html>
