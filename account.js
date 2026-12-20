@@ -276,6 +276,24 @@
     return data === true;
   };
 
+  // Промокоды: вся проверка и награда в базе (функция redeem_promo)
+  window.redeemPromo = async function () {
+    const code = $('promoInput').value.trim();
+    if (!code) { showToast('Введите промокод', '', '🎟️'); return; }
+    if (!user) { showToast('Войдите в аккаунт', 'Промокоды работают для вошедших', '🔑'); return; }
+
+    const { data, error } = await sb.rpc('redeem_promo', { p_code: code });
+    if (error) { showToast('Ошибка', error.message, '⚠️'); return; }
+
+    const ok = typeof data === 'string' && data.indexOf('активирован') !== -1;
+    showToast(ok ? 'Готово' : 'Промокод', data || '', ok ? '🎁' : '⚠️');
+    if (ok) {
+      $('promoInput').value = '';
+      // Подтягиваем облачный профиль, чтобы награда сразу появилась
+      await pullCloud();
+    }
+  };
+
   // Награда за Новый год 2027: открывает рамку 2027 и титул «Легенда НГ»
   function grantNY() {
     if (profile.gotNY2027 === true) return;
