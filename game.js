@@ -1203,8 +1203,10 @@ function applyLanguage() {
    SHOP
    ============================================================ */
 const SHOP_ITEMS = [
+    { id:'premium-week', type:'premium_time', value:'week', price:2500, emoji:'👑', name:'Премиум на неделю', desc:'7 дней премиума' },
+    { id:'premium-3w', type:'premium_time', value:'three_weeks', price:7000, emoji:'👑', name:'Премиум на 3 недели', desc:'21 день премиума' },
+    { id:'premium-month', type:'premium_time', value:'month', price:9500, emoji:'👑', name:'Премиум на месяц', desc:'30 дней премиума' },
     { id:'frame-12', type:'frame', value:12, price:250, emoji:'✨', name:'Золотая радуга', desc:'Премиум-рамка' },
-    { id:'premium', type:'premium', value:true, price:1500, emoji:'👑', name:'Премиум', desc:'Открывает премиум-аватарки' },
     { id:'theme-toxic', type:'theme', value:'toxic', price:650, emoji:'☢️', name:'Тема: Toxic', desc:'Кислотно-зелёная тема оформления' },
     { id:'theme-dracula', type:'theme', value:'dracula', price:700, emoji:'🧛', name:'Тема: Dracula', desc:'Тёмно-бордовая тема оформления' },
     { id:'title-vip', type:'title', value:'vip', price:350, emoji:'💎', name:'Титул: VIP', desc:'Особый статус VIP в профиле' },
@@ -1247,6 +1249,11 @@ function renderShop() {
 function buyShopItem(id) {
     const item = SHOP_ITEMS.find(i => i.id === id);
     if (!item) return;
+   if (item.type === 'premium_time') {
+        if (!window.buyPremium) { showToast('Магазин недоступен', 'Войдите в аккаунт', '🔑'); return; }
+        window.buyPremium(item.value).then(() => renderShop());
+        return;
+   }
 
     if (item.type === 'theme') {
         if (profile.unlockedThemes.includes(item.value)) { showToast('Уже куплено', '', '✔'); return; }
