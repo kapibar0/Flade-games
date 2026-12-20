@@ -398,7 +398,7 @@
     if (data === 'ok') await pullCloud();
     return data;
   };
-
+  
   (async function init() {
     const { data } = await sb.auth.getSession();
     if (data.session) {
