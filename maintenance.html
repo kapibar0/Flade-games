@@ -132,18 +132,20 @@
 })();
 </script>
 
-  <script>
+<button id="fsBtn" title="На весь экран" aria-label="На весь экран" style="position:fixed;top:14px;right:14px;width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#cfe0ea;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10">⛶</button>
+<script>
 (function () {
-  let done = false;
-  document.addEventListener('pointerdown', function () {
-    if (done) return;
-    done = true;
-    if (document.fullscreenElement || document.webkitFullscreenElement) return;
-    const el = document.documentElement;
-    const req = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (req) req.call(el).catch(function () {});
+  var btn = document.getElementById('fsBtn');
+  btn.addEventListener('click', function () {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document).catch(function () {});
+    } else {
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) req.call(el).catch(function () {});
+    }
   });
 })();
-  </script>
+</script>
 </body>
 </html>
