@@ -5,7 +5,7 @@
 
 <meta name="yandex-verification" content="dc5c15c18843ac38" />
 
-<script>const MAINTENANCE = true; if (MAINTENANCE) location.replace('/maintenance.html');</script>
+<script>const MAINTENANCE = false; if (MAINTENANCE) location.replace('/maintenance.html');</script>
         
 <script>
 // === ПЕРЕХВАТ ОШИБОК → MAINTENANCE ===
@@ -36,6 +36,13 @@ window.addEventListener('error', function(e) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flade Games</title>
 <link rel="stylesheet" href="style.css">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function (OneSignal) {
+    await OneSignal.init({ appId: "fd8443af-e805-407e-a72a-10fa74adaf28" });
+  });
+</script>
 </head>
 <body data-theme="newyear">
 <script>try{var __t=localStorage.getItem("flade-theme-v200");if(__t){if(__t==="auto")__t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.body.dataset.theme=__t}}catch(e){}</script>
@@ -110,6 +117,30 @@ window.addEventListener('error', function(e) {
             </select>
         </div>
     </header>
+
+<div id="nyCountdown" style="text-align:center;margin:12px auto 0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line);max-width:520px">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px">До Нового года 2027 осталось</div>
+        <div id="nyTimer" style="font-size:22px;font-weight:900;color:var(--accent);letter-spacing:1px">--:--:--</div>
+    </div>
+    <script>
+    (function () {
+        // 00:00 1 января 2027 по времени устройства
+        const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+        const out = document.getElementById('nyTimer');
+        const pad = n => String(n).padStart(2, '0');
+        function tick() {
+            const left = target - Date.now();
+            if (left <= 0) { out.textContent = 'С Новым годом!'; return; }
+            const d = Math.floor(left / 86400000);
+            const h = Math.floor(left % 86400000 / 3600000);
+            const m = Math.floor(left % 3600000 / 60000);
+            const s = Math.floor(left % 60000 / 1000);
+            out.textContent = (d ? d + ' д ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
+        }
+        tick();
+        setInterval(tick, 1000);
+    })();
+    </script>
 
     <section class="hero" id="hero">
         <div class="eyebrow">YOUR MINI ARCADE</div>
