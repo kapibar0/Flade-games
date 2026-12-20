@@ -187,6 +187,44 @@
     location.replace('start.html');
   }
 
+  // === Общая таблица рекордов ===
+  // Отправляет новый рекорд в таблицу scores (только для вошедших)
+  async function pushScore(game, value) {
+    if (!user || !account || !(value > 0)) return;
+    const { error } = await sb.from('scores').upsert({
+      user_id: user.id, username: account, game,
+      score: Math.floor(value), updated_at: new Date().toISOString()
+    });
+    if (error) console.warn('Score error:', error.message);
+  }
+
+  // Однократная выгрузка уже накопленных рекордов после первого входа
+  async function syncScoresOnce() {
+    if (!user || ls.get('flade-scores-synced')) return;
+    for (const [game, value] of Object.entries(profile.records || {})) {
+      await pushScore(game, Number(value) || 0);
+    }
+    ls.set('flade-scores-synced', '1');
+  }
+
+  // Обычные игры: больше — лучше
+  const origUpdateRecord = window.updateRecord;
+  window.updateRecord = function (game, value) {
+    const before = Number(profile.records[game]) || 0;
+    origUpdateRecord.apply(this, arguments);
+    const after = Number(profile.records[game]) || 0;
+    if (after !== before) pushScore(game, after);
+  };
+
+  // Память: меньше ходов — лучше, но записываем тот же результат
+  const origUpdateMemory = window.updateMemoryRecord;
+  window.updateMemoryRecord = function (moves) {
+    const before = Number(profile.records.memory) || 0;
+    origUpdateMemory.apply(this, arguments);
+    const after = Number(profile.records.memory) || 0;
+    if (after !== before) pushScore('memory', after);
+  };
+
   (async function init() {
     const { data } = await sb.auth.getSession();
     if (data.session) {
@@ -194,6 +232,7 @@
       account = ls.get('flade-account') || '';
     }
     updateAccUI();
+    syncScoresOnce();
 
     // Показываем меню после экрана загрузки (с запасным таймером)
     const wait = setInterval(() => {
