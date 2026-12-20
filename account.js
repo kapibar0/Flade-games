@@ -76,6 +76,11 @@
     $('accDateView').textContent = logged && regDate ? regDate : '—';
     $('accGuestMsg').style.display = logged ? 'none' : '';
     $('accPassRow').style.display = logged ? '' : 'none';
+
+    // Почта: служебная (@flade.local) не показывается как привязанная
+    const realMail = logged && user.email && !user.email.endsWith('@flade.local');
+    $('accEmailView').textContent = realMail ? user.email : '—';
+    $('accEmailRow').style.display = logged ? '' : 'none';
   }
 
   // Блок «Аккаунт» в профиле: раскрыть и свернуть
@@ -95,6 +100,19 @@
     if (error) { msg.textContent = 'Ошибка: ' + error.message; return; }
     $('accNewPass').value = '';
     msg.textContent = 'Пароль изменён';
+  };
+
+  // Смена почты: Supabase шлёт письмо на новый адрес, смена применяется после подтверждения
+  $('accEmailBtn').onclick = async () => {
+    const em = $('accEmailNew').value.trim().toLowerCase();
+    const msg = $('accEmailMsg');
+    if (!user) { msg.textContent = 'Войдите, чтобы сменить почту'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg.textContent = 'Укажите корректную почту'; return; }
+    msg.textContent = 'Подождите...';
+    const { error } = await sb.auth.updateUser({ email: em });
+    if (error) { msg.textContent = 'Ошибка: ' + error.message; return; }
+    $('accEmailNew').value = '';
+    msg.textContent = 'Письмо отправлено на новую почту. Подтвердите смену по ссылке.';
   };
 
   $('accOpenBtn').onclick = () => { location.href = 'start.html'; };
@@ -160,44 +178,48 @@
   function leaderShow(on) { $('leaderModal').style.display = on ? 'flex' : 'none'; }
 
   async function loadBoard(game) {
-    document.querySelectorAll('#leaderTabs button').forEach(b => {
-      b.classList.toggle('secondary', b.dataset.g !== game);
-    });
-    const list = $('leaderList');
-    list.innerHTML = '';
-    $('leaderStatus').textContent = 'Загрузка...';
+    try {
+      document.querySelectorAll('#leaderTabs button').forEach(b => {
+        b.classList.toggle('secondary', b.dataset.g !== game);
+      });
+      const list = $('leaderList');
+      list.innerHTML = '';
+      $('leaderStatus').textContent = 'Загрузка...';
 
-    const { data, error } = await sb.from('scores')
-      .select('username,avatar,premium,score')
-      .eq('game', game)
-      .order('score', { ascending: game === 'memory' })
-      .limit(20);
-    if (error) { $('leaderStatus').textContent = 'Ошибка: ' + error.message; return; }
-    $('leaderStatus').textContent = data.length ? '' : 'Пока никто не записал рекорд';
+      const { data, error } = await sb.from('scores')
+        .select('username,avatar,premium,score')
+        .eq('game', game)
+        .order('score', { ascending: game === 'memory' })
+        .limit(20);
+      if (error) { $('leaderStatus').textContent = 'Ошибка: ' + error.message; return; }
+      $('leaderStatus').textContent = data.length ? '' : 'Пока никто не записал рекорд';
 
-    data.forEach((r, i) => {
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)';
+      data.forEach((r, i) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)';
 
-      const rank = document.createElement('b');
-      rank.textContent = '#' + (i + 1);
-      rank.style.minWidth = '34px';
+        const rank = document.createElement('b');
+        rank.textContent = '#' + (i + 1);
+        rank.style.minWidth = '34px';
 
-      const av = document.createElement('span');
-      av.textContent = r.avatar || '🙂';
-      av.style.fontSize = '22px';
+        const av = document.createElement('span');
+        av.textContent = r.avatar || '🙂';
+        av.style.fontSize = '22px';
 
-      const name = document.createElement('span');
-      name.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-      name.textContent = (r.premium ? '★ ' : '') + r.username;
-      if (r.premium) name.style.color = '#f4d35e';
+        const name = document.createElement('span');
+        name.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+        name.textContent = (r.premium ? '★ ' : '') + r.username;
+        if (r.premium) name.style.color = '#f4d35e';
 
-      const sc = document.createElement('b');
-      sc.textContent = r.score;
+        const sc = document.createElement('b');
+        sc.textContent = r.score;
 
-      row.append(rank, av, name, sc);
-      list.appendChild(row);
-    });
+        row.append(rank, av, name, sc);
+        list.appendChild(row);
+      });
+    } catch (e) {
+      $('leaderStatus').textContent = 'Ошибка: ' + e.message;
+    }
   }
 
   function buildBoard() {
@@ -231,7 +253,11 @@
       regDate = user.created_at ? new Date(user.created_at).toLocaleDateString('ru-RU') : '';
       const { data: prof } = await sb.from('profiles')
         .select('username').eq('id', user.id).maybeSingle();
-      account = (prof && prof.username) || ls.get('flade-account') || '';
+      // Ник: из профиля, иначе из данных регистрации, иначе из локальной записи
+      account = (prof && prof.username)
+        || (user.user_metadata && user.user_metadata.username)
+        || ls.get('flade-account') || '';
+      if (account) ls.set('flade-account', account);
     }
     updateAccUI();
     syncScoresOnce();
