@@ -17,10 +17,16 @@
   let user = null, account = '', regDate = '', pushTimer = null, startShown = false;
   // Пока облачный профиль не загружен, ничего не отправляем, чтобы не затереть его пустым
   let cloudReady = false;
+  // Срок премиума (ISO-строка) из облака. Игра его не хранит, поэтому держим здесь
+  let premiumUntil = null;
+  // Автопродление премиума за монеты (флаг хранится в облаке)
+  let autorenew = false;
 
   function cleanProfile() {
     const p = JSON.parse(JSON.stringify(profile));
     delete p.adminPass;
+    if (premiumUntil) p.premium_until = premiumUntil;
+    if (autorenew) p.autorenew = true;
     return p;
   }
 
@@ -70,6 +76,10 @@
 
   // Загрузка облачного профиля при входе или старте на вошедшем аккаунте
   async function pullCloud() {
+    // Сначала автопродление на сервере (списание монет), потом чтение облака
+    const { error: arErr } = await sb.rpc('premium_autorenew');
+    if (arErr) console.warn('Autorenew error:', arErr.message);
+
     const { data: row, error } = await sb.from('game_profiles')
       .select('data').eq('user_id', user.id).maybeSingle();
     if (error) { console.warn('Load error:', error.message); return; }
@@ -78,6 +88,9 @@
       // Облачные данные заменяют локальные
       profile = row.data;
       normalizeProfile();
+      premiumUntil = row.data.premium_until || null;
+      autorenew = row.data.autorenew === true;
+      checkPremiumExpiry();
       origSave();
       renderProfile();
       cloudReady = true;
@@ -103,6 +116,10 @@
     const realMail = logged && user.email && !user.email.endsWith('@flade.local');
     $('accEmailView').textContent = realMail ? user.email : '—';
     $('accEmailRow').style.display = logged ? '' : 'none';
+
+    const ar = $('accAutorenew');
+    ar.checked = autorenew;
+    ar.disabled = !logged;
   }
 
   // Блок «Аккаунт» в профиле: раскрыть и свернуть
@@ -110,6 +127,17 @@
     const box = $('accDetails');
     box.hidden = !box.hidden;
     $('accArrow').textContent = box.hidden ? '▸' : '▾';
+  };
+
+  // Переключатель автопродления премиума (добавляется в блок «Аккаунт»)
+  const arLabel = document.createElement('label');
+  arLabel.style.cssText = 'display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;cursor:pointer';
+  arLabel.innerHTML = '<input type="checkbox" id="accAutorenew"> Автопродление премиума за монеты (7 дней = 2500)';
+  $('accDetails').appendChild(arLabel);
+  $('accAutorenew').onchange = e => {
+    if (!user) { e.target.checked = false; return; }
+    autorenew = e.target.checked;
+    scheduleUpload();
   };
 
   $('accPassBtn').onclick = async () => {
@@ -293,6 +321,16 @@
       await pullCloud();
     }
   };
+
+  // Срок премиума: когда время вышло, премиум снимается
+  function checkPremiumExpiry() {
+    if (!premiumUntil) return;
+    if (new Date(premiumUntil) > new Date()) return;
+    premiumUntil = null;
+    profile.premium = false;
+    origSave();
+    scheduleUpload();
+  }
 
   // Награда за Новый год 2027: открывает рамку 2027 и титул «Легенда НГ»
   function grantNY() {
