@@ -384,6 +384,21 @@
     if (typeof renderShop === 'function') renderShop();
   };
 
+  // Админка: включить на 30 дней / выключить премиум игроку (через сервер)
+  window.adminPlayerPremium = async function (pass, on) {
+    if (!account) return 'Войдите в аккаунт';
+    const { data, error } = await sb.rpc('admin_player_update', {
+      p_pass: pass,
+      p_nick: account,
+      p_coins: null,
+      p_premium_off: !on,
+      p_add_premium_days: on ? 30 : null
+    });
+    if (error) return error.message;
+    if (data === 'ok') await pullCloud();
+    return data;
+  };
+  
   (async function init() {
     const { data } = await sb.auth.getSession();
     if (data.session) {
