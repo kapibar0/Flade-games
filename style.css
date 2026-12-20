@@ -1,5 +1,5 @@
 /* ============================================================
-   FLADE GAMES — style.css (v4.5.0)
+   FLADE GAMES — style.css (v4.5.5)
    ============================================================ */
 
 :root {
@@ -944,3 +944,7 @@ select {
     user-select: text;
     -webkit-touch-callout: default;
 }
+
+#accChoice { display: flex; flex-direction: column; gap: 10px; }
+#accChoice .btn, #accForm .btn { width: 100%; }
+#accForm input { width: 100%; margin-bottom: 8px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 12px; }
