@@ -151,13 +151,16 @@
     origSave();
     renderProfile();
     updateAccUI();
+    if (window.hideProfile) hideProfile();
+    showChoice();
+    showModal(true);
   }
 
   $('accBtnReg').onclick = () => showForm('reg');
   $('accBtnLogin').onclick = () => showForm('login');
   $('accBtnGuest').onclick = () => finishStart();
   $('accBack').onclick = () => showChoice();
-  $('accOpenBtn').onclick = () => { showChoice(); showModal(true); };
+  $('accOpenBtn').onclick = () => { if (window.hideProfile) hideProfile(); showChoice(); showModal(true); };
   $('logoutBtn').onclick = logout;
 
   $('accGo').onclick = async () => {
