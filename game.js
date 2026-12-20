@@ -858,16 +858,11 @@ function showAdminPanel() {
 
     const premBtn = modal.querySelector('#adminPremiumBtn');
     if (premBtn) {
-        premBtn.onclick = async () => {
-            if (!window.adminPlayerPremium) { showToast('Недоступно', 'Войдите в аккаунт', '⚠️'); return; }
-            const on = !profile.premium;
-            const pass = prompt('Пароль администратора:');
-            if (!pass) return;
-            const res = await window.adminPlayerPremium(pass, on);
-            if (res !== 'ok') { showToast('Ошибка', res, '⚠️'); return; }
+        premBtn.onclick = () => {
+            profile.premium = !profile.premium;
+            saveProfile(); renderProfile();
             premBtn.textContent = profile.premium ? 'Выключить' : 'Включить';
-            showToast('Премиум: ' + (profile.premium ? 'вкл на 30 дней' : 'выкл'), '', '👑');
-            renderProfile();
+            showToast('Премиум: ' + (profile.premium ? 'вкл' : 'выкл'), '', '👑');
         };
     }
 
@@ -1493,7 +1488,7 @@ function renderTree() {
         return;
     }
     box.innerHTML = treeSVG(tr.tree, tr.garland);
-   tr.items.forEach(it => {
+    tr.items.forEach(it => {
         if (it.type === 'garland') return;
         const el = document.createElement('div');
         el.className = 'it'; el.textContent = it.kind;
@@ -2708,7 +2703,7 @@ const TETRIS_COLS=10, TETRIS_ROWS=15, TETRIS_BLOCK=24;
 const TETRIS_SHAPES = [
     {matrix:[[1,1,1,1]],color:'#55d6c2'},{matrix:[[1,1],[1,1]],color:'#f4d35e'},{matrix:[[0,1,0],[1,1,1]],color:'#b58cff'},
     {matrix:[[1,0,0],[1,1,1]],color:'#5da9ff'},{matrix:[[0,0,1],[1,1,1]],color:'#ff9f5a'},{matrix:[[0,1,1],[1,1,0]],color:'#70d68a'},{matrix:[[1,1,0],[0,1,1]],color:'#ff718b'}
-   ];
+];
 let tetrisCanvas=null, tetrisCtx=null, tetrisBoard=[], tetrisPiece=null, tetrisNext=null, tetrisScore=0, tetrisLines=0, tetrisLevel=1, tetrisOver=false, tetrisPaused=false, tetrisAnimation=null, tetrisLastTime=0, tetrisDropCounter=0;
 function randomTetrisPiece() { const s = TETRIS_SHAPES[Math.floor(Math.random()*TETRIS_SHAPES.length)]; return {matrix:s.matrix.map(r=>[...r]),color:s.color,x:Math.floor(TETRIS_COLS/2)-Math.ceil(s.matrix[0].length/2),y:0}; }
 function startTetris() {
