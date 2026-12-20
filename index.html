@@ -36,6 +36,7 @@ window.addEventListener('error', function(e) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flade Games</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="polish.css">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -349,6 +350,12 @@ window.addEventListener('error', function(e) {
             <div class="acc-details" id="accDetails" hidden>
                 <div class="acc-row"><span>Ник</span><b id="accNickView">—</b></div>
                 <div class="acc-row"><span>Дата регистрации</span><b id="accDateView">—</b></div>
+                <div class="acc-row"><span>Почта</span><b id="accEmailView">—</b></div>
+                <div class="acc-pass" id="accEmailRow" style="display:none">
+                    <input id="accEmailNew" type="email" placeholder="Новая почта" autocomplete="email">
+                    <button class="btn secondary" id="accEmailBtn" type="button">📧 Сменить почту</button>
+                </div>
+                <div id="accEmailMsg" class="acc-msg"></div>
                 <div id="accGuestMsg" class="acc-msg">Вы играете как гость. Войдите, чтобы увидеть данные аккаунта.</div>
                 <div class="acc-pass" id="accPassRow" style="display:none">
                     <input id="accNewPass" type="password" placeholder="Новый пароль (минимум 6)" autocomplete="new-password">
