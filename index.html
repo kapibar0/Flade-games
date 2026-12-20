@@ -297,6 +297,7 @@ window.addEventListener('error', function(e) {
             </div>
         </div>
 
+        <button class="btn secondary" id="boardBtn" style="width:100%;margin-bottom:12px">🏆 Таблица рекордов</button>
         <h3>Мои рекорды</h3>
         <div class="records-list" id="recordsList"></div>
 
@@ -450,6 +451,18 @@ window.addEventListener('error', function(e) {
         <div class="profile-io" style="margin-top:16px">
             <button class="btn secondary" onclick="hideSharedProfile()">Закрыть</button>
         </div>
+    </div>
+</div>
+
+<div class="modal" id="leaderModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-content">
+        <div class="gamehead">
+            <h2>🏆 Таблица рекордов</h2>
+            <button class="btn secondary" id="leaderClose">✕</button>
+        </div>
+        <div id="leaderTabs" style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0"></div>
+        <div id="leaderStatus" style="text-align:center;color:var(--muted);font-size:13px;min-height:18px"></div>
+        <div id="leaderList" style="display:grid;gap:8px"></div>
     </div>
 </div>
 
