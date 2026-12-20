@@ -464,7 +464,8 @@ window.addEventListener('error', function(e) {
             @keyframes authDrop { 0% { opacity:0; transform:translateY(-60px) scale(.7); } 60% { opacity:1; transform:translateY(8px) scale(1.04); } 80% { transform:translateY(-4px); } 100% { transform:none; } }
             @keyframes authJump { 0% { opacity:0; transform:translateY(40px) scale(.9); } 55% { opacity:1; transform:translateY(-10px) scale(1.03); } 75% { transform:translateY(3px); } 100% { transform:none; } }
             @keyframes authGlow { 0%,100% { text-shadow:0 0 12px rgba(72,227,255,.35); } 50% { text-shadow:0 0 26px rgba(72,227,255,.8); } }
-            #accModal .loading-logo { animation: authDrop .8s cubic-bezier(.2,.8,.2,1) both, authGlow 3s ease-in-out .8s infinite; }
+            body:has(#accModal[style*="flex"]) > :not(#accModal) { display: none !important; }
+            #accModal .loading-logo { animation: authDrop .8s cubic-bezier(.2,.8,.2,1) both; }
             #accModal .loading-tagline { animation: authJump .6s .35s cubic-bezier(.2,.8,.2,1) both; }
             #accTitle, #accChoice > *, #accForm > *, #accErr { animation: authJump .6s cubic-bezier(.2,.8,.2,1) both; }
             #accChoice > :nth-child(1), #accForm > :nth-child(1) { animation-delay: .5s; }
@@ -473,9 +474,14 @@ window.addEventListener('error', function(e) {
             #accForm > :nth-child(4) { animation-delay: .86s; }
             #accTitle { animation-delay: .4s; }
         </style>
-        <div class="loading-logo" style="margin:0 0 6px">FLADE <span>GAMES</span></div>
-        <div class="loading-tagline" style="margin:0 0 26px">Регистрация и вход</div>
-        <h2 id="accTitle">Добро пожаловать!</h2>
+        <div style="text-align:center">
+            <img src="icon-512.png" alt="" style="width:150px;height:150px;border-radius:34px;display:block;margin:0 auto 18px;animation:authDrop .8s cubic-bezier(.2,.8,.2,1) both">
+            <div class="loading-logo" style="margin:0 0 6px;font-size:34px">FLADE <span>GAMES</span></div>
+            <div class="loading-tagline" style="margin:0 0 18px">Your mini arcade</div>
+        </div>
+        </div>
+        <h2 id="accTitle" style="text-align:center;font-size:22px">Добро пожаловать!</h2>
+        <p id="accSub" style="text-align:center;color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 20px">Зарегистрируйтесь, войдите в аккаунт или играйте как гость. Прогресс сохраняется на этом устройстве.</p>
         <div id="accChoice">
             <button class="btn" id="accBtnReg" style="width:100%;margin-bottom:10px">📝 Регистрация</button>
             <button class="btn secondary" id="accBtnLogin" style="width:100%;margin-bottom:10px">🔑 Вход</button>
