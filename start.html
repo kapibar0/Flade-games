@@ -29,6 +29,11 @@
   .err { color: #ff7a59; min-height: 20px; font-size: 14px; margin: 4px 0 8px; }
   .back { background: none; border: 0; color: #9fb4c4; font-size: 14px; cursor: pointer; margin-top: 4px; font-family: inherit; }
   .hide { display: none !important; }
+  .fs-btn { position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.08); color: #cfe0ea; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .fs-btn:active { transform: scale(.94); }
+  .fs-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 0; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); text-align: left; font-size: 14px; color: #cfe0ea; }
+  .fs-row input { width: 20px; height: 20px; accent-color: #4fe0c8; cursor: pointer; }
+  [class*="layero"], [id*="layero"], [class*="Layero"], [id*="Layero"] { display: none !important; }
   #choice .btn:nth-of-type(1), #form .inp:nth-of-type(1) { animation-delay: .5s; }
   #choice .btn:nth-of-type(2), #form .inp:nth-of-type(2) { animation-delay: .6s; }
   #choice .btn:nth-of-type(3) { animation-delay: .7s; }
@@ -37,6 +42,7 @@
 </style>
 </head>
 <body>
+<button class="fs-btn" id="fsBtn" title="На весь экран" aria-label="На весь экран">⛶</button>
 <div class="box">
   <img class="logo" src="icon-512.png" alt="">
   <h1 class="title">FLADE <span>GAMES</span></h1>
@@ -48,6 +54,7 @@
     <button class="btn grad" id="bReg">📝 Регистрация</button>
     <button class="btn ghost" id="bLogin">🔑 Вход</button>
     <button class="btn ghost" id="bGuest">👤 Продолжить как гость</button>
+    <label class="fs-row"><span>Полный экран при первом касании</span><input type="checkbox" id="fsToggle"></label>
   </div>
 
   <div id="form" class="hide">
@@ -141,6 +148,28 @@
     show('form');
   };
   $('bGuest').onclick = goGame;
+
+  // Полный экран: кнопка ⛶ и (если включено) первое касание
+  const FS_KEY = 'flade-fullscreen-first-tap';
+  let fsTapDone = false;
+  const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function toggleFs() {
+    const el = document.documentElement;
+    if (isFs()) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document).catch(() => {});
+    } else {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) req.call(el).catch(() => {});
+    }
+  }
+  $('fsBtn').onclick = toggleFs;
+  try { $('fsToggle').checked = localStorage.getItem(FS_KEY) !== '0'; } catch (e) { $('fsToggle').checked = true; }
+  $('fsToggle').onchange = () => { try { localStorage.setItem(FS_KEY, $('fsToggle').checked ? '1' : '0'); } catch (e) {} };
+  document.addEventListener('pointerdown', e => {
+    if (fsTapDone || e.target.closest('#fsToggle')) return;
+    fsTapDone = true;
+    if ($('fsToggle').checked && !isFs()) toggleFs();
+  });
   $('back').onclick = () => show('choice');
 
   $('go').onclick = async () => {
@@ -162,6 +191,38 @@
       $('go').disabled = false;
     }
   };
+})();
+</script>
+<script>
+(function hideLayeroBadge() {
+    function kill() {
+        // 1. Прячем ссылку на layero.ru / layero.app
+        document.querySelectorAll('a[href*="layero.ru"], a[href*="layero.app"]').forEach(el => {
+            el.style.display = 'none';
+            el.style.visibility = 'hidden';
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+
+            // 2. Прячем родительский контейнер, если он больше ни для чего не нужен
+            const parent = el.parentElement;
+            if (parent && parent !== document.body && parent.children.length <= 2) {
+                parent.style.display = 'none';
+            }
+        });
+
+        // 3. Ищем отдельные блоки с layero в id/class
+        document.querySelectorAll('[id*="layero"], [class*="layero"]').forEach(el => {
+            if (!el.closest('#gamePanel') && !el.closest('.wrap')) {
+                el.style.display = 'none';
+            }
+        });
+    }
+
+    kill();
+    setTimeout(kill, 300);
+    setTimeout(kill, 1000);
+    setTimeout(kill, 2500);
+    setInterval(kill, 1500);
 })();
 </script>
 </body>
