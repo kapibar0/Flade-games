@@ -1008,26 +1008,6 @@ function checkSharedProfileFromUrl() {
     } catch(e){}
 }
 
-    if (ta && ta.value.trim()) {
-        apply(ta.value.trim());
-        return;
-    }
-
-    if (navigator.clipboard && navigator.clipboard.readText) {
-        navigator.clipboard.readText().then(text => {
-            if (!text) { showToast(t('pasteEmpty'), '', 'ℹ️'); return; }
-            if (ta) ta.value = text;
-            apply(text);
-        }).catch(() => {
-            showToast(t('pasteManual'), '', 'ℹ️');
-            if (ta) ta.focus();
-        });
-    } else {
-        showToast(t('pasteManual'), '', 'ℹ️');
-        if (ta) ta.focus();
-    }
-}
-
 function resetProfile() {
     const msg = currentLang === 'en' ? 'Reset profile? All records will be lost.' : 'Сбросить профиль? Все рекорды будут удалены.';
     if (!confirm(msg)) return;
