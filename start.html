@@ -54,7 +54,6 @@
     <button class="btn grad" id="bReg">📝 Регистрация</button>
     <button class="btn ghost" id="bLogin">🔑 Вход</button>
     <button class="btn ghost" id="bGuest">👤 Продолжить как гость</button>
-    <label class="fs-row"><span>Полный экран при первом касании</span><input type="checkbox" id="fsToggle"></label>
   </div>
 
   <div id="form" class="hide">
@@ -150,7 +149,6 @@
   $('bGuest').onclick = goGame;
 
   // Полный экран: кнопка ⛶ и (если включено) первое касание
-  const FS_KEY = 'flade-fullscreen-first-tap';
   let fsTapDone = false;
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   function toggleFs() {
@@ -163,12 +161,10 @@
     }
   }
   $('fsBtn').onclick = toggleFs;
-  try { $('fsToggle').checked = localStorage.getItem(FS_KEY) !== '0'; } catch (e) { $('fsToggle').checked = true; }
-  $('fsToggle').onchange = () => { try { localStorage.setItem(FS_KEY, $('fsToggle').checked ? '1' : '0'); } catch (e) {} };
-  document.addEventListener('pointerdown', e => {
-    if (fsTapDone || e.target.closest('#fsToggle')) return;
+  document.addEventListener('pointerdown', () => {
+    if (fsTapDone) return;
     fsTapDone = true;
-    if ($('fsToggle').checked && !isFs()) toggleFs();
+    if (!isFs()) toggleFs();
   });
   $('back').onclick = () => show('choice');
 
