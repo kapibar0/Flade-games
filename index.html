@@ -305,14 +305,17 @@ window.addEventListener('error', function(e) {
         <h3>Мои рекорды</h3>
         <div class="records-list" id="recordsList"></div>
 
-        <div class="profile-reset">
-    <div id="accStatus" class="toggle-desc" style="text-align:center;margin-bottom:10px"></div>
-    <button class="btn secondary" id="accOpenBtn" style="width:100%;margin-bottom:10px">🔐 Войти или зарегистрироваться</button>
-    <div class="profile-io" style="margin:0">
-        <button class="btn danger" id="resetBtn" onclick="resetProfile()">🗑️ Сбросить профиль</button>
-        <button class="btn secondary" id="logoutBtn" style="display:none">🚪 Выйти из аккаунта</button>
-    </div>
+        <div class="profile-io" style="margin-top:10px">
+            <button class="btn secondary" id="accOpenBtn">🔑 Войти / Регистрация</button>
+            <button class="btn secondary" id="logoutBtn" style="display:none">🚪 Выйти из аккаунта</button>
         </div>
+        <div id="accStatus" style="text-align:center;margin:8px 0;font-size:13px;color:var(--muted)"></div>
+
+        <div class="profile-reset">
+            <button class="btn danger" id="resetBtn" onclick="resetProfile()">🗑️ Сбросить профиль</button>
+        </div>
+    </div>
+</div>
 
 <div class="modal" id="avatarModal" onclick="if(event.target===this)hideAvatarPicker()">
     <div class="modal-content">
@@ -455,23 +458,23 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <div class="modal" id="accModal">
+<div class="modal" id="accModal">
     <div class="modal-content">
         <h2 id="accTitle">Добро пожаловать!</h2>
         <div id="accChoice">
-            <button class="btn" id="accBtnReg">📝 Регистрация</button>
-            <button class="btn secondary" id="accBtnLogin">🔑 Вход</button>
-            <button class="btn secondary" id="accBtnGuest">👤 Продолжить как гость</button>
+            <button class="btn" id="accBtnReg" style="width:100%;margin-bottom:10px">📝 Регистрация</button>
+            <button class="btn secondary" id="accBtnLogin" style="width:100%;margin-bottom:10px">🔑 Вход</button>
+            <button class="btn secondary" id="accBtnGuest" style="width:100%">👤 Продолжить как гость</button>
         </div>
         <div id="accForm" style="display:none">
-            <input id="accNick" placeholder="Ник" autocomplete="username" maxlength="20">
-            <input id="accPass" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password">
-            <button class="btn" id="accGo">Готово</button>
-            <button class="btn secondary" id="accBack" style="margin-top:8px">← Назад</button>
+            <input id="accNick" placeholder="Ник (латиница, цифры, _)" maxlength="20" autocomplete="username" style="width:100%;margin-bottom:10px">
+            <input id="accPass" type="password" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password" style="width:100%;margin-bottom:10px">
+            <button class="btn" id="accGo" style="width:100%;margin-bottom:10px">Войти</button>
+            <button class="btn secondary" id="accBack" style="width:100%">← Назад</button>
         </div>
-        <p id="accErr" style="color:#ff647c;min-height:18px;margin:10px 0 0"></p>
+        <p id="accErr" style="color:#ff7a59;min-height:18px;font-size:13px"></p>
     </div>
-    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="game.js"></script>
