@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071321">
+<title>Flade Games: вход</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #071321; color: #fff; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+    background: radial-gradient(ellipse at top, #16405e 0%, #0a2033 45%, #071321 100%);
+  }
+  .box { width: 100%; max-width: 420px; text-align: center; }
+  .logo { width: 150px; height: 150px; border-radius: 34px; display: block; margin: 0 auto 18px; animation: drop .8s cubic-bezier(.2,.8,.2,1) both; }
+  .title { font-size: 34px; font-weight: 900; letter-spacing: 3px; margin: 0; animation: jump .6s .15s cubic-bezier(.2,.8,.2,1) both; }
+  .title span { color: #4fe0c8; }
+  .tag { color: #7f9bb0; letter-spacing: 4px; font-size: 12px; margin: 8px 0 28px; animation: jump .6s .3s cubic-bezier(.2,.8,.2,1) both; }
+  h2 { font-size: 22px; margin: 0 0 10px; animation: jump .6s .4s cubic-bezier(.2,.8,.2,1) both; }
+  .sub { color: #9fb4c4; font-size: 14px; line-height: 1.5; margin: 0 0 22px; animation: jump .6s .45s cubic-bezier(.2,.8,.2,1) both; }
+  .btn, .inp { display: block; width: 100%; font-family: inherit; animation: jump .6s cubic-bezier(.2,.8,.2,1) both; }
+  .btn { border: 0; border-radius: 16px; padding: 16px; font-size: 17px; font-weight: 800; cursor: pointer; margin-bottom: 12px; }
+  .btn:active { transform: scale(.98); }
+  .grad { background: linear-gradient(90deg, #4fe0c8, #4aa8ff); color: #06202b; }
+  .ghost { background: rgba(255,255,255,.06); color: #fff; border: 1px solid rgba(255,255,255,.18); }
+  .inp { padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.15); background: rgba(0,0,0,.25); color: #fff; font-size: 16px; margin-bottom: 12px; }
+  .inp:focus { outline: none; border-color: #4fe0c8; }
+  .err { color: #ff7a59; min-height: 20px; font-size: 14px; margin: 4px 0 8px; }
+  .back { background: none; border: 0; color: #9fb4c4; font-size: 14px; cursor: pointer; margin-top: 4px; font-family: inherit; }
+  .hide { display: none !important; }
+  #choice .btn:nth-of-type(1), #form .inp:nth-of-type(1) { animation-delay: .5s; }
+  #choice .btn:nth-of-type(2), #form .inp:nth-of-type(2) { animation-delay: .6s; }
+  #choice .btn:nth-of-type(3) { animation-delay: .7s; }
+  @keyframes drop { 0% { opacity: 0; transform: translateY(-60px) scale(.7); } 60% { opacity: 1; transform: translateY(8px) scale(1.04); } 80% { transform: translateY(-4px); } 100% { transform: none; } }
+  @keyframes jump { 0% { opacity: 0; transform: translateY(40px) scale(.9); } 55% { opacity: 1; transform: translateY(-10px) scale(1.03); } 75% { transform: translateY(3px); } 100% { transform: none; } }
+</style>
+</head>
+<body>
+<div class="box">
+  <img class="logo" src="icon-512.png" alt="">
+  <h1 class="title">FLADE <span>GAMES</span></h1>
+  <div class="tag">YOUR MINI ARCADE</div>
+
+  <div id="choice">
+    <h2>Добро пожаловать!</h2>
+    <p class="sub">Зарегистрируйтесь, войдите в аккаунт или играйте как гость. Прогресс сохраняется на этом устройстве.</p>
+    <button class="btn grad" id="bReg">📝 Регистрация</button>
+    <button class="btn ghost" id="bLogin">🔑 Вход</button>
+    <button class="btn ghost" id="bGuest">👤 Продолжить как гость</button>
+  </div>
+
+  <div id="form" class="hide">
+    <h2 id="fTitle">Вход</h2>
+    <input class="inp" id="nick" placeholder="Ник (латиница, цифры, _)" maxlength="20" autocomplete="username">
+    <input class="inp" id="pass" type="password" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password">
+    <div class="err" id="err"></div>
+    <button class="btn grad" id="go">Войти</button>
+    <button class="back" id="back">← Назад</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  const sb = supabase.createClient('https://yoqxekubnixhxtvuqpiv.supabase.co', 'sb_publishable_elRx4Ys0bRNxHJeHjSwbYA_fA7tXng7');
+  const $ = id => document.getElementById(id);
+  const PK = 'flade-profile-v350';
+  let mode = '';
+
+  const emailOf = n => n + '@flade.local';
+  const setLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  function localProfile() {
+    try { return JSON.parse(localStorage.getItem(PK) || 'null') || {}; } catch (e) { return {}; }
+  }
+  function hasProgress(p) {
+    return (p.gamesPlayed || 0) > 0 || (p.coins || 0) > 0 || (p.xp || 0) > 0 || Object.keys(p.records || {}).length > 0;
+  }
+  function show(id) {
+    $('choice').classList.toggle('hide', id !== 'choice');
+    $('form').classList.toggle('hide', id !== 'form');
+    $('err').textContent = '';
+  }
+  function goGame() {
+    setLS('flade-start-done', '1');
+    location.replace('index.html');
+  }
+  async function pushCloud(uid, data) {
+    delete data.adminPass;
+    const { error } = await sb.from('game_profiles').upsert({ user_id: uid, data, updated_at: new Date().toISOString() });
+    if (error) throw new Error('Ошибка сохранения: ' + error.message);
+  }
+
+  async function register(n, p) {
+    const { data: taken } = await sb.from('profiles').select('id').eq('username', n).maybeSingle();
+    if (taken) throw new Error('Такой ник уже занят');
+
+    const { data, error } = await sb.auth.signUp({ email: emailOf(n), password: p });
+    if (error) throw new Error(error.message);
+    if (!data.session) {
+      const r = await sb.auth.signInWithPassword({ email: emailOf(n), password: p });
+      if (r.error) throw new Error('Аккаунт создан, войдите кнопкой «Вход»');
+    }
+
+    const { error: pe } = await sb.from('profiles')
+      .upsert({ id: data.user.id, username: n }, { onConflict: 'id', ignoreDuplicates: true });
+    if (pe) throw new Error('Ошибка профиля: ' + pe.message);
+
+    // Гостевой прогресс переходит в новый аккаунт
+    const lp = localProfile();
+    if (!lp.nickname || lp.nickname === 'Игрок') lp.nickname = n;
+    setLS(PK, JSON.stringify(lp));
+    setLS('flade-account', n);
+    await pushCloud(data.user.id, JSON.parse(JSON.stringify(lp)));
+  }
+
+  async function login(n, p) {
+    const { data, error } = await sb.auth.signInWithPassword({ email: emailOf(n), password: p });
+    if (error) throw new Error('Неверный ник или пароль');
+    setLS('flade-account', n);
+
+    const { data: row, error: e2 } = await sb.from('game_profiles')
+      .select('data').eq('user_id', data.user.id).maybeSingle();
+    if (e2) throw new Error('Ошибка загрузки: ' + e2.message);
+
+    // Данные аккаунта заменяют гостевые
+    if (row && row.data) setLS(PK, JSON.stringify(row.data));
+    else await pushCloud(data.user.id, JSON.parse(JSON.stringify(localProfile())));
+  }
+
+  $('bReg').onclick = () => {
+    mode = 'reg';
+    $('fTitle').textContent = 'Регистрация';
+    $('go').textContent = 'Зарегистрироваться';
+    show('form');
+  };
+  $('bLogin').onclick = () => {
+    mode = 'login';
+    $('fTitle').textContent = 'Вход';
+    $('go').textContent = 'Войти';
+    show('form');
+  };
+  $('bGuest').onclick = goGame;
+  $('back').onclick = () => show('choice');
+
+  $('go').onclick = async () => {
+    const n = $('nick').value.trim().toLowerCase();
+    const p = $('pass').value;
+    if (!/^[a-z0-9_]{3,20}$/.test(n)) { $('err').textContent = 'Ник: 3–20 символов, латиница, цифры или _'; return; }
+    if (p.length < 6) { $('err').textContent = 'Пароль: минимум 6 символов'; return; }
+    if (mode === 'login' && hasProgress(localProfile()) &&
+        !confirm('Гостевой прогресс на этом устройстве будет заменён данными аккаунта. Продолжить?')) return;
+
+    $('err').textContent = 'Подождите...';
+    $('go').disabled = true;
+    try {
+      if (mode === 'reg') await register(n, p);
+      else await login(n, p);
+      goGame();
+    } catch (e) {
+      $('err').textContent = e.message;
+      $('go').disabled = false;
+    }
+  };
+})();
+</script>
+</body>
+</html>
