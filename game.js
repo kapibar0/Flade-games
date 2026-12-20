@@ -5,7 +5,7 @@ let cleanupGame = null;
 /* ============================================================
    VERSION
    ============================================================ */
-const APP_VERSION = '4.5.2';
+const APP_VERSION = '4.5.5';
 
 /* ============================================================
    HAPTIC
@@ -1008,117 +1008,6 @@ function checkSharedProfileFromUrl() {
     } catch(e){}
 }
 
-function copyProfile() {
-    const data = {
-        version: APP_VERSION,
-        exportedAt: new Date().toISOString(),
-        profile: {
-            ...profile,
-            xp: (typeof profile.xp === 'number' ? profile.xp : 0),
-            level: (typeof getLevel === 'function' ? getLevel() : 1)
-        }
-    };
-    const text = JSON.stringify(data, null, 2);
-    const done = () => showToast(t('copyDone'), '', '📋');
-    const fail = () => showToast(t('copyErr'), '', '⚠️');
-    const ta = $('profileJson');
-    if (ta) ta.value = text;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(fail);
-    } else {
-        if (ta) { ta.focus(); ta.select(); }
-        try { document.execCommand('copy'); done(); } catch(e) { fail(); }
-    }
-}
-
-function pasteProfile() {
-    const ta = $('profileJson');
-    const apply = (text) => {
-        try {
-            const parsed = JSON.parse(text);
-            const src = parsed && parsed.profile ? parsed.profile : parsed;
-            if (!src || typeof src !== 'object') throw new Error('bad');
-
-            // ник и счётчики
-            if (typeof src.nickname === 'string' && src.nickname.trim()) {
-                profile.nickname = src.nickname.trim().slice(0, 20);
-            }
-            if (Number.isFinite(src.gamesPlayed)) profile.gamesPlayed = src.gamesPlayed;
-            if (src.records && typeof src.records === 'object') {
-                const clean = {};
-                Object.entries(src.records).forEach(([k, v]) => {
-                    if (Number.isFinite(Number(v))) clean[k] = Math.floor(Number(v));
-                });
-                profile.records = clean;
-            }
-            if (src.settings) profile.settings = src.settings;
-            if (src.streak) profile.streak = src.streak;
-
-            // внешний вид
-            if (typeof src.avatar === 'string') profile.avatar = src.avatar;
-            if (Number.isFinite(src.frame)) profile.frame = src.frame;
-            if (typeof src.title === 'string') profile.title = src.title;
-            if (typeof src.avatarBg === 'string') profile.avatarBg = src.avatarBg;
-            if (typeof src.gotNY2027 === 'boolean') profile.gotNY2027 = src.gotNY2027;
-            if (typeof src.onboarded === 'boolean') profile.onboarded = src.onboarded;
-            if (src.achievements) profile.achievements = src.achievements;
-
-            // валюта и премиум
-            if (Number.isFinite(src.coins)) profile.coins = Math.max(0, Math.floor(src.coins));
-            if (typeof src.premium === 'boolean') profile.premium = src.premium;
-
-            // разблокировки
-            if (Array.isArray(src.unlockedGames)) profile.unlockedGames = src.unlockedGames;
-            if (Array.isArray(src.unlockedThemes)) profile.unlockedThemes = src.unlockedThemes;
-            if (Array.isArray(src.unlockedTitles)) profile.unlockedTitles = src.unlockedTitles;
-            if (Number.isFinite(src.banner)) profile.banner = src.banner;
-            if (typeof src.bannerImage === 'string') profile.bannerImage = src.bannerImage;
-            if (typeof src.bannerUnlocked === 'boolean') profile.bannerUnlocked = src.bannerUnlocked;
-
-            // XP и уровень
-            if (Number.isFinite(src.xp)) {
-                profile.xp = Math.max(0, Math.floor(src.xp));
-            } else if (Number.isFinite(src.level)) {
-                // если в JSON только уровень — восстановим минимальный XP под него
-                profile.xp = Math.max(0, (Math.floor(src.level) - 1) * 100);
-            }
-
-            // промокоды
-            if (Array.isArray(src.usedPromos)) profile.usedPromos = src.usedPromos;
-
-            // админ-доступ сбрасываем
-            profile.adminPass = null;
-            adminUnlocked = false;
-
-            normalizeProfile();
-            saveProfile();
-            renderProfile();
-            showToast(t('importDone'), '', '✅');
-        } catch(e) {
-            showToast(t('importErr'), '', '⚠️');
-        }
-    };
-
-    if (ta && ta.value.trim()) {
-        apply(ta.value.trim());
-        return;
-    }
-
-    if (navigator.clipboard && navigator.clipboard.readText) {
-        navigator.clipboard.readText().then(text => {
-            if (!text) { showToast(t('pasteEmpty'), '', 'ℹ️'); return; }
-            if (ta) ta.value = text;
-            apply(text);
-        }).catch(() => {
-            showToast(t('pasteManual'), '', 'ℹ️');
-            if (ta) ta.focus();
-        });
-    } else {
-        showToast(t('pasteManual'), '', 'ℹ️');
-        if (ta) ta.focus();
-    }
-}
-
 function resetProfile() {
     const msg = currentLang === 'en' ? 'Reset profile? All records will be lost.' : 'Сбросить профиль? Все рекорды будут удалены.';
     if (!confirm(msg)) return;
@@ -1554,7 +1443,7 @@ function treeSVG(name, garland) {
     };
     let svg = `<svg viewBox="0 0 300 400"><rect x="135" y="340" width="30" height="40" fill="#6b4226"/>`
         + tier(230,240,120,c1) + tier(140,190,120,c2) + tier(60,140,110,c1);
-   if (name === 'snowy') {
+    if (name === 'snowy') {
         svg += cap(230,240,120,.55) + cap(140,190,120,.55) + cap(60,140,110,.6);
         svg += `<ellipse cx="150" cy="384" rx="125" ry="13" fill="#eaf4ff"/>`
             +  `<ellipse cx="90" cy="378" rx="30" ry="8" fill="#f7fbff"/><ellipse cx="215" cy="379" rx="34" ry="9" fill="#f7fbff"/>`
@@ -1614,7 +1503,7 @@ function renderTree() {
     if (edit) edit.textContent = '✏️ Редактировать';
 }
 function deleteMyTree() {
-    if (!confirm('Удалить твою ёлку?')) return;
+   if (!confirm('Удалить твою ёлку?')) return;
     try { localStorage.removeItem(treeKey()); } catch(e){}
     bridgeCall({ type: 'del' });
     renderTree(); Haptic.medium();
@@ -2803,7 +2692,7 @@ function drawFlappy() {
     ctx.beginPath(); ctx.ellipse(flappyBird.x,flappyBird.y,14,11,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
     ctx.fillStyle='white'; ctx.beginPath(); ctx.arc(flappyBird.x+5,flappyBird.y-4,4,0,Math.PI*2); ctx.fill();
     ctx.fillStyle='#222'; ctx.beginPath(); ctx.arc(flappyBird.x+6,flappyBird.y-4,1.8,0,Math.PI*2); ctx.fill();
-   ctx.fillStyle='#ef8b32'; ctx.beginPath(); ctx.moveTo(flappyBird.x+12,flappyBird.y); ctx.lineTo(flappyBird.x+22,flappyBird.y+3); ctx.lineTo(flappyBird.x+12,flappyBird.y+6); ctx.fill();
+    ctx.fillStyle='#ef8b32'; ctx.beginPath(); ctx.moveTo(flappyBird.x+12,flappyBird.y); ctx.lineTo(flappyBird.x+22,flappyBird.y+3); ctx.lineTo(flappyBird.x+12,flappyBird.y+6); ctx.fill();
     ctx.fillStyle='#c9a45b'; ctx.fillRect(0,286,480,14);
     if (!flappyStarted) { ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 23px Arial'; ctx.fillText('Нажми, чтобы начать',240,150); }
     if (flappyPaused && !flappyOver) { ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,480,300); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 28px Arial'; ctx.fillText(t('pause').toUpperCase(),240,155); }
