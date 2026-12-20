@@ -276,6 +276,14 @@
     return data === true;
   };
 
+  // Награда за Новый год 2027: открывает рамку 2027 и титул «Легенда НГ»
+  function grantNY() {
+    if (profile.gotNY2027 === true) return;
+    profile.gotNY2027 = true;
+    origSave();
+    scheduleUpload();
+  }
+
   (async function init() {
     const { data } = await sb.auth.getSession();
     if (data.session) {
@@ -290,6 +298,7 @@
       if (account) ls.set('flade-account', account);
       await pullCloud();
     }
+    grantNY();
     updateAccUI();
     syncScoresOnce();
     lastMeta = null;
