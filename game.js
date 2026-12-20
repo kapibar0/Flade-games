@@ -869,6 +869,7 @@ function showAdminPanel() {
             showToast('Премиум: ' + (profile.premium ? 'вкл на 30 дней' : 'выкл'), '', '👑');
             renderProfile();
         };
+    }
 
     const achBtn = modal.querySelector('#adminUnlockAchBtn');
     if (achBtn) {
