@@ -749,28 +749,20 @@ function unpackProfile(str) {
 /* ============================================================
    ADMIN (с установкой уровня)
    ============================================================ */
-const ADMIN_CODE = 'kapze';
 let adminUnlocked = false;
 let adminTapCount = 0;
 let adminTapTimer = null;
 
-function openAdmin() {
-    normalizeProfile();
-    if (profile.adminPass === ADMIN_CODE) {
-        adminUnlocked = true;
-        showAdminPanel();
-    } else {
-        const p = prompt('Введите пароль администратора:');
-        if (p === null) return;
-        if (p.trim() !== ADMIN_CODE) {
-            showToast('Неверный пароль', '', '⚠️');
-            return;
-        }
-        profile.adminPass = ADMIN_CODE;
-        saveProfile();
-        adminUnlocked = true;
-        showAdminPanel();
+async function openAdmin() {
+    const p = prompt('Введите пароль администратора:');
+    if (p === null) return;
+    const ok = window.adminCheck ? await window.adminCheck(p.trim()) : false;
+    if (!ok) {
+        showToast('Неверный пароль', '', '⚠️');
+        return;
     }
+    adminUnlocked = true;
+    showAdminPanel();
 }
 
 function showAdminPanel() {
