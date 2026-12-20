@@ -949,8 +949,8 @@ select {
 #accChoice .btn, #accForm .btn { width: 100%; }
 #accForm input { width: 100%; margin-bottom: 8px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 12px; }
 
-/* === Сугробы на краях блоков (только новогодняя тема) === */
-/* Замените им старый блок «Снег на краях блоков» в конце style.css */
+/* === Сугробы из выпуклых комков (только новогодняя тема) === */
+/* Замените им старые блоки снега в конце style.css */
 body[data-theme="newyear"] .category-card,
 body[data-theme="newyear"] .btn,
 body[data-theme="newyear"] #nyCountdown,
@@ -965,12 +965,12 @@ body[data-theme="newyear"] #nyStreak::before {
     position: absolute;
     left: -4px;
     right: -4px;
-    top: -12px;
-    height: 22px;
+    top: -14px;
+    height: 26px;
     pointer-events: none;
     z-index: 3;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 30' preserveAspectRatio='none'%3E%3Cpath d='M0 26 C4 14 10 12 16 18 C20 8 30 4 38 12 C44 6 54 4 60 13 C66 7 76 5 82 14 C88 8 98 6 104 15 C110 9 120 7 126 16 C132 10 142 5 150 13 C156 7 166 6 172 14 C178 9 188 10 194 18 C197 20 199 23 200 26 Z' fill='%23ffffff'/%3E%3Cpath d='M0 26 C4 20 12 19 18 23 C26 17 34 16 42 21 C50 16 58 16 66 22 C74 18 84 17 92 22 C100 17 110 17 118 22 C126 18 136 17 144 22 C152 17 162 17 170 22 C178 18 188 19 196 23 C198 24 199 25 200 26 Z' fill='%23dfeeff'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40 L0 22 C0 12 8 8 15 11 C18 3 30 0 38 7 C44 1 56 0 63 9 C70 4 82 4 88 12 C96 6 110 5 116 14 C122 8 134 6 140 14 C148 6 162 6 168 15 C174 10 186 12 190 20 C196 21 200 24 200 28 L200 40 Z' fill='%23ffffff'/%3E%3Cpath d='M0 40 L0 30 C6 26 14 27 20 30 C30 25 42 27 48 31 C56 27 70 28 76 32 C86 27 100 28 108 33 C118 28 130 28 138 33 C150 29 164 29 172 33 C182 30 192 31 200 34 L200 40 Z' fill='%23d6e8fa'/%3E%3C/svg%3E");
     background-size: 100% 100%;
     background-repeat: no-repeat;
-    filter: drop-shadow(0 2px 2px rgba(120, 170, 220, .35));
+    filter: drop-shadow(0 3px 3px rgba(110, 160, 215, .4));
 }
