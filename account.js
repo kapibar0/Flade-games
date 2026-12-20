@@ -129,6 +129,31 @@
     $('accArrow').textContent = box.hidden ? '▸' : '▾';
   };
 
+  // Отсчёт до конца премиума под ником в профиле
+  const pcEl = document.createElement('div');
+  pcEl.id = 'premCountdown';
+  pcEl.style.cssText = 'font-size:12px;color:#f4d35e;margin-top:4px;text-align:center';
+  $('profileName').insertAdjacentElement('afterend', pcEl);
+
+  function fmtLeft(ms) {
+    const s = Math.floor(ms / 1000);
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    const pad = n => String(n).padStart(2, '0');
+    const time = pad(h) + ':' + pad(m) + ':' + pad(sec);
+    return d > 0 ? d + ' д ' + time : time;
+  }
+
+  function tickPremium() {
+    if (!premiumUntil || !user) { pcEl.textContent = ''; return; }
+    const left = new Date(premiumUntil) - Date.now();
+    pcEl.textContent = left > 0 ? '⭐ Премиум: ' + fmtLeft(left) : '';
+  }
+  setInterval(tickPremium, 1000);
+  tickPremium();
+
   // Переключатель автопродления премиума (добавляется в блок «Аккаунт»)
   const arLabel = document.createElement('label');
   arLabel.style.cssText = 'display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;cursor:pointer';
