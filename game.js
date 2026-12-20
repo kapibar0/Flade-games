@@ -1492,7 +1492,7 @@ function renderTree() {
         return;
     }
     box.innerHTML = treeSVG(tr.tree, tr.garland);
-    tr.items.forEach(it => {
+tr.items.forEach(it => {
         if (it.type === 'garland') return;
         const el = document.createElement('div');
         el.className = 'it'; el.textContent = it.kind;
