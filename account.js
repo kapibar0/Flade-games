@@ -44,9 +44,23 @@
   }
 
   // Сохранение: как раньше локально, плюс отправка в облако для вошедших
+  // Аватар и премиум обновляются в таблице рекордов сразу, когда меняются
+  let lastMeta = null;
+  function syncMeta() {
+    if (!user) return;
+    const avatar = typeof profile.avatar === 'string' && profile.avatar.length <= 8 ? profile.avatar : null;
+    const premium = !!profile.premium;
+    const key = avatar + '|' + premium;
+    if (key === lastMeta) return;
+    lastMeta = key;
+    sb.from('scores').update({ avatar, premium }).eq('user_id', user.id)
+      .then(({ error }) => { if (error) console.warn('Meta error:', error.message); });
+  }
+
   window.saveProfile = function () {
     origSave.apply(this, arguments);
     scheduleUpload();
+    syncMeta();
   };
 
   // Сброс: если вошли, облачный профиль тоже становится пустым
@@ -193,7 +207,9 @@
     if (!user || !account || !(value > 0)) return;
     const { error } = await sb.from('scores').upsert({
       user_id: user.id, username: account, game,
-      score: Math.floor(value), updated_at: new Date().toISOString()
+      score: Math.floor(value), updated_at: new Date().toISOString(),
+      avatar: typeof profile.avatar === 'string' && profile.avatar.length <= 8 ? profile.avatar : null,
+      premium: !!profile.premium
     });
     if (error) console.warn('Score error:', error.message);
   }
@@ -225,6 +241,74 @@
     if (after !== before) pushScore('memory', after);
   };
 
+  // === Таблица рекордов: окно с вкладками по играм ===
+  function leaderShow(on) { $('leaderModal').style.display = on ? 'flex' : 'none'; }
+
+  async function loadBoard(game) {
+    document.querySelectorAll('#leaderTabs button').forEach(b => {
+      b.classList.toggle('secondary', b.dataset.g !== game);
+    });
+    const list = $('leaderList');
+    list.innerHTML = '';
+    $('leaderStatus').textContent = 'Загрузка...';
+
+    const { data, error } = await sb.from('scores')
+      .select('username,avatar,premium,score')
+      .eq('game', game)
+      .order('score', { ascending: game === 'memory' })
+      .limit(20);
+    if (error) { $('leaderStatus').textContent = 'Ошибка: ' + error.message; return; }
+    $('leaderStatus').textContent = data.length ? '' : 'Пока никто не записал рекорд';
+
+    data.forEach((r, i) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)';
+
+      const rank = document.createElement('b');
+      rank.textContent = '#' + (i + 1);
+      rank.style.minWidth = '34px';
+
+      const av = document.createElement('span');
+      av.textContent = r.avatar || '🙂';
+      av.style.fontSize = '22px';
+
+      const name = document.createElement('span');
+      name.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+      name.textContent = (r.premium ? '★ ' : '') + r.username;
+      if (r.premium) name.style.color = '#f4d35e';
+
+      const sc = document.createElement('b');
+      sc.textContent = r.score;
+
+      row.append(rank, av, name, sc);
+      list.appendChild(row);
+    });
+  }
+
+  function buildBoard() {
+    const names = t('gameNames') || {};
+    const tabs = $('leaderTabs');
+    tabs.innerHTML = '';
+    const keys = Object.keys(names);
+    keys.forEach(g => {
+      const b = document.createElement('button');
+      b.className = 'btn secondary';
+      b.dataset.g = g;
+      b.style.cssText = 'padding:6px 10px;font-size:12px';
+      b.textContent = names[g];
+      b.onclick = () => loadBoard(g);
+      tabs.appendChild(b);
+    });
+    if (keys.length) loadBoard(keys[0]);
+  }
+
+  $('boardBtn').onclick = () => {
+    if (window.hideProfile) hideProfile();
+    leaderShow(true);
+    buildBoard();
+  };
+  $('leaderClose').onclick = () => leaderShow(false);
+
   (async function init() {
     const { data } = await sb.auth.getSession();
     if (data.session) {
@@ -233,6 +317,8 @@
     }
     updateAccUI();
     syncScoresOnce();
+    lastMeta = null;
+    syncMeta();
 
     // Показываем меню после экрана загрузки (с запасным таймером)
     const wait = setInterval(() => {
