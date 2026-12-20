@@ -246,6 +246,14 @@
   };
   if ($('leaderClose')) $('leaderClose').onclick = () => leaderShow(false);
 
+  // Проверка пароля админки на сервере (функция admin_check в Supabase).
+  // Пароль в коде игры не хранится.
+  window.adminCheck = async (pass) => {
+    const { data, error } = await sb.rpc('admin_check', { p: pass });
+    if (error) return false;
+    return data === true;
+  };
+
   (async function init() {
     const { data } = await sb.auth.getSession();
     if (data.session) {
