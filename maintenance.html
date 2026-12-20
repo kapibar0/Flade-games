@@ -132,5 +132,18 @@
 })();
 </script>
 
+  <script>
+(function () {
+  let done = false;
+  document.addEventListener('pointerdown', function () {
+    if (done) return;
+    done = true;
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) req.call(el).catch(function () {});
+  });
+})();
+  </script>
 </body>
 </html>
