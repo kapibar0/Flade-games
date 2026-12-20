@@ -1503,7 +1503,7 @@ function renderTree() {
     if (edit) edit.textContent = '✏️ Редактировать';
 }
 function deleteMyTree() {
-    if (!confirm('Удалить твою ёлку?')) return;
+   if (!confirm('Удалить твою ёлку?')) return;
     try { localStorage.removeItem(treeKey()); } catch(e){}
     bridgeCall({ type: 'del' });
     renderTree(); Haptic.medium();
