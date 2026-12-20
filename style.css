@@ -948,3 +948,28 @@ select {
 #accChoice { display: flex; flex-direction: column; gap: 10px; }
 #accChoice .btn, #accForm .btn { width: 100%; }
 #accForm input { width: 100%; margin-bottom: 8px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 12px; }
+
+/* === Снег на краях блоков (только новогодняя тема) === */
+/* Вставьте этот блок в самый конец style.css */
+body[data-theme="newyear"] .category-card,
+body[data-theme="newyear"] .btn,
+body[data-theme="newyear"] #nyCountdown,
+body[data-theme="newyear"] #nyStreak {
+    position: relative;
+}
+body[data-theme="newyear"] .category-card::before,
+body[data-theme="newyear"] .btn::before,
+body[data-theme="newyear"] #nyCountdown::before,
+body[data-theme="newyear"] #nyStreak::before {
+    content: "";
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: -8px;
+    height: 14px;
+    pointer-events: none;
+    z-index: 3;
+    background: linear-gradient(180deg, #ffffff 0%, #e6f2ff 100%);
+    border-radius: 60% 60% 45% 45% / 70% 70% 40% 40%;
+    box-shadow: 0 2px 4px rgba(120, 170, 220, .45);
+}
