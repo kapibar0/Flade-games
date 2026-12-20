@@ -15,6 +15,8 @@
   const origOpen = openProfile;
 
   let user = null, account = '', regDate = '', pushTimer = null, startShown = false;
+  // Пока облачный профиль не загружен, ничего не отправляем, чтобы не затереть его пустым
+  let cloudReady = false;
 
   function cleanProfile() {
     const p = JSON.parse(JSON.stringify(profile));
@@ -23,7 +25,7 @@
   }
 
   async function pushCloud() {
-    if (!user) return;
+    if (!user || !cloudReady) return;
     const { error } = await sb.from('game_profiles').upsert({
       user_id: user.id, data: cleanProfile(), updated_at: new Date().toISOString()
     });
@@ -31,7 +33,7 @@
   }
 
   function scheduleUpload() {
-    if (!user) return;
+    if (!user || !cloudReady) return;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(pushCloud, 1500);
   }
@@ -65,6 +67,26 @@
     updateAccUI();
     origOpen.apply(this, arguments);
   };
+
+  // Загрузка облачного профиля при входе или старте на вошедшем аккаунте
+  async function pullCloud() {
+    const { data: row, error } = await sb.from('game_profiles')
+      .select('data').eq('user_id', user.id).maybeSingle();
+    if (error) { console.warn('Load error:', error.message); return; }
+
+    if (row && row.data) {
+      // Облачные данные заменяют локальные
+      profile = row.data;
+      normalizeProfile();
+      origSave();
+      renderProfile();
+      cloudReady = true;
+    } else {
+      // В облаке пусто: отправляем локальный прогресс
+      cloudReady = true;
+      await pushCloud();
+    }
+  }
 
   function updateAccUI() {
     const logged = !!user;
@@ -266,6 +288,7 @@
         || (user.user_metadata && user.user_metadata.username)
         || ls.get('flade-account') || '';
       if (account) ls.set('flade-account', account);
+      await pullCloud();
     }
     updateAccUI();
     syncScoresOnce();
