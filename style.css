@@ -949,8 +949,8 @@ select {
 #accChoice .btn, #accForm .btn { width: 100%; }
 #accForm input { width: 100%; margin-bottom: 8px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 12px; }
 
-/* === Снег на краях блоков (только новогодняя тема) === */
-/* Вставьте этот блок в самый конец style.css */
+/* === Сугробы на краях блоков (только новогодняя тема) === */
+/* Замените им старый блок «Снег на краях блоков» в конце style.css */
 body[data-theme="newyear"] .category-card,
 body[data-theme="newyear"] .btn,
 body[data-theme="newyear"] #nyCountdown,
@@ -963,13 +963,14 @@ body[data-theme="newyear"] #nyCountdown::before,
 body[data-theme="newyear"] #nyStreak::before {
     content: "";
     position: absolute;
-    left: 6%;
-    right: 6%;
-    top: -8px;
-    height: 14px;
+    left: -4px;
+    right: -4px;
+    top: -12px;
+    height: 22px;
     pointer-events: none;
     z-index: 3;
-    background: linear-gradient(180deg, #ffffff 0%, #e6f2ff 100%);
-    border-radius: 60% 60% 45% 45% / 70% 70% 40% 40%;
-    box-shadow: 0 2px 4px rgba(120, 170, 220, .45);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 30' preserveAspectRatio='none'%3E%3Cpath d='M0 26 C4 14 10 12 16 18 C20 8 30 4 38 12 C44 6 54 4 60 13 C66 7 76 5 82 14 C88 8 98 6 104 15 C110 9 120 7 126 16 C132 10 142 5 150 13 C156 7 166 6 172 14 C178 9 188 10 194 18 C197 20 199 23 200 26 Z' fill='%23ffffff'/%3E%3Cpath d='M0 26 C4 20 12 19 18 23 C26 17 34 16 42 21 C50 16 58 16 66 22 C74 18 84 17 92 22 C100 17 110 17 118 22 C126 18 136 17 144 22 C152 17 162 17 170 22 C178 18 188 19 196 23 C198 24 199 25 200 26 Z' fill='%23dfeeff'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 2px 2px rgba(120, 170, 220, .35));
 }
