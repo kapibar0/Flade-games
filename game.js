@@ -858,17 +858,13 @@ function showAdminPanel() {
 
     const premBtn = modal.querySelector('#adminPremiumBtn');
     if (premBtn) {
-        premBtn.onclick = async () => {
-            if (!window.adminPlayerPremium) { showToast('Недоступно', 'Войдите в аккаунт', '⚠️'); return; }
-            const on = !profile.premium;
-            const pass = prompt('Пароль администратора:');
-            if (!pass) return;
-            const res = await window.adminPlayerPremium(pass, on);
-            if (res !== 'ok') { showToast('Ошибка', res, '⚠️'); return; }
+        premBtn.onclick = () => {
+            profile.premium = !profile.premium;
+            saveProfile(); renderProfile();
             premBtn.textContent = profile.premium ? 'Выключить' : 'Включить';
-            showToast('Премиум: ' + (profile.premium ? 'вкл на 30 дней' : 'выкл'), '', '👑');
-            renderProfile();
+            showToast('Премиум: ' + (profile.premium ? 'вкл' : 'выкл'), '', '👑');
         };
+    }
 
     const achBtn = modal.querySelector('#adminUnlockAchBtn');
     if (achBtn) {
