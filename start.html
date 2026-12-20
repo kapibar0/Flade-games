@@ -9,7 +9,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; background: #071321; color: #fff; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   body {
-    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px;
     background: radial-gradient(ellipse at top, #16405e 0%, #0a2033 45%, #071321 100%);
   }
   .box { width: 100%; max-width: 420px; text-align: center; }
@@ -33,6 +33,8 @@
   .hide { display: none !important; }
   .hint { color: #cfe0ea; font-size: 14px; margin: 0 0 12px; }
   .hint button { background: none; border: 0; color: #4fe0c8; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; text-decoration: underline; padding: 0 0 0 4px; }
+  .support { margin: 22px auto 0; max-width: 420px; width: 100%; text-align: center; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: #cfe0ea; font-size: 14px; }
+  .support a { color: #4fe0c8; font-weight: 800; text-decoration: none; }
   .fs-btn { position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.08); color: #cfe0ea; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; }
   .fs-btn:active { transform: scale(.94); }
   [class*="layero"], [id*="layero"], [class*="Layero"], [id*="Layero"] { display: none !important; }
@@ -60,8 +62,8 @@
 
   <div id="form" class="hide">
     <h2 id="fTitle">Вход</h2>
-    <input class="inp hide" id="nick" placeholder="Ник (латиница, цифры, _)" maxlength="20" autocomplete="username">
-    <input class="inp" id="email" type="email" placeholder="Почта" autocomplete="email">
+    <input class="inp" id="nick" placeholder="Ник (латиница, цифры, _)" maxlength="20" autocomplete="username">
+    <input class="inp hide" id="email" type="email" placeholder="Почта" autocomplete="email">
     <input class="inp" id="pass" type="password" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password">
     <div class="err" id="err"></div>
     <div class="hint hide" id="hint">Такой аккаунт уже есть. <button id="toLogin">Войти?</button></div>
@@ -69,6 +71,10 @@
     <button class="back" id="forgotLink">Забыл пароль?</button>
     <button class="back" id="back">← Назад</button>
   </div>
+</div>
+
+<div class="support hide" id="support">
+  Поддержка: <a href="https://t.me/kap_manager" target="_blank" rel="noopener">@kap_manager</a>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -85,6 +91,7 @@
   const TITLES = { reg: 'Регистрация', login: 'Вход', forgot: 'Восстановление', newpass: 'Новый пароль' };
   const BTNS = { reg: 'Зарегистрироваться', login: 'Войти', forgot: 'Отправить письмо', newpass: 'Сохранить пароль' };
 
+  const nickOk = n => /^[a-z0-9_]{3,20}$/.test(n);
   const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
   const setLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   function localProfile() {
@@ -97,6 +104,7 @@
   function show(id) {
     $('choice').classList.toggle('hide', id !== 'choice');
     $('form').classList.toggle('hide', id !== 'form');
+    $('support').classList.toggle('hide', id !== 'form');
   }
 
   function setMode(m) {
@@ -104,8 +112,8 @@
     $('fTitle').textContent = TITLES[m];
     $('go').textContent = BTNS[m];
     $('go').disabled = false;
-    $('nick').classList.toggle('hide', m !== 'reg');
-    $('email').classList.toggle('hide', m === 'newpass');
+    $('nick').classList.toggle('hide', m === 'forgot' || m === 'newpass');
+    $('email').classList.toggle('hide', m === 'login' || m === 'newpass');
     $('pass').classList.toggle('hide', m === 'forgot');
     $('forgotLink').classList.toggle('hide', m !== 'login');
     $('pass').placeholder = m === 'newpass' ? 'Новый пароль (минимум 6 символов)' : 'Пароль (минимум 6 символов)';
@@ -166,13 +174,17 @@
     return 'ok';
   }
 
-  async function login(email, p) {
+  // Вход по нику: почту по нику отдаёт функция email_for_nick
+  async function login(n, p) {
+    const { data: email, error: e0 } = await sb.rpc('email_for_nick', { p_nick: n });
+    if (e0 || !email) throw new Error('Неверный ник или пароль');
+
     const { data, error } = await sb.auth.signInWithPassword({ email, password: p });
     if (error) {
       if (/not confirmed/i.test(error.message)) {
         throw new Error('Почта не подтверждена. Откройте письмо от Supabase и перейдите по ссылке.');
       }
-      throw new Error('Неверная почта или пароль');
+      throw new Error('Неверный ник или пароль');
     }
     await loadAccount(data.user.id);
   }
@@ -208,7 +220,7 @@
   };
   $('toLogin').onclick = () => {
     setMode('login');
-    $('email').focus();
+    $('nick').focus();
   };
 
   // Полный экран: кнопка ⛶ и первое касание
@@ -235,11 +247,11 @@
     const email = $('email').value.trim().toLowerCase();
     const p = $('pass').value;
 
-    if (mode === 'reg' && !/^[a-z0-9_]{3,20}$/.test(n)) {
+    if ((mode === 'reg' || mode === 'login') && !nickOk(n)) {
       $('err').textContent = 'Ник: 3–20 символов, латиница, цифры или _';
       return;
     }
-    if (mode !== 'newpass' && !emailOk(email)) {
+    if ((mode === 'reg' || mode === 'forgot') && !emailOk(email)) {
       $('err').textContent = 'Укажите корректную почту';
       return;
     }
@@ -259,13 +271,13 @@
         const r = await register(n, email, p);
         if (r === 'confirm') {
           setMode('login');
-          $('email').value = email;
+          $('nick').value = n;
           $('err').textContent = 'Мы отправили письмо. Подтвердите почту и войдите.';
           return;
         }
         goGame();
       } else if (mode === 'login') {
-        await login(email, p);
+        await login(n, p);
         goGame();
       } else if (mode === 'forgot') {
         await forgot(email);
