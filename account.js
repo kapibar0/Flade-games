@@ -151,16 +151,14 @@
     origSave();
     renderProfile();
     updateAccUI();
-    if (window.hideProfile) hideProfile();
-    showChoice();
-    showModal(true);
+    location.replace('start.html');
   }
 
   $('accBtnReg').onclick = () => showForm('reg');
   $('accBtnLogin').onclick = () => showForm('login');
   $('accBtnGuest').onclick = () => finishStart();
   $('accBack').onclick = () => showChoice();
-  $('accOpenBtn').onclick = () => { if (window.hideProfile) hideProfile(); showChoice(); showModal(true); };
+  $('accOpenBtn').onclick = () => { location.href = 'start.html'; };
   $('logoutBtn').onclick = logout;
 
   $('accGo').onclick = async () => {
@@ -186,8 +184,7 @@
   function showStartOnce() {
     if (startShown || user || ls.get('flade-start-done')) return;
     startShown = true;
-    showChoice();
-    showModal(true);
+    location.replace('start.html');
   }
 
   (async function init() {
