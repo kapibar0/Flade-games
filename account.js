@@ -14,14 +14,7 @@
   const origReset = resetProfile;
   const origOpen = openProfile;
 
-  let user = null, account = '', pushTimer = null, formMode = '', startShown = false;
-
-  const emailOf = nick => nick + '@flade.local';
-
-  function hasProgress() {
-    return profile.gamesPlayed > 0 || profile.coins > 0 || profile.xp > 0 ||
-      Object.keys(profile.records || {}).length > 0;
-  }
+  let user = null, account = '', regDate = '', pushTimer = null, startShown = false;
 
   function cleanProfile() {
     const p = JSON.parse(JSON.stringify(profile));
@@ -43,8 +36,7 @@
     pushTimer = setTimeout(pushCloud, 1500);
   }
 
-  // Сохранение: как раньше локально, плюс отправка в облако для вошедших
-  // Аватар и премиум обновляются в таблице рекордов сразу, когда меняются
+  // Аватар и премиум обновляются в таблице рекордов, когда меняются
   let lastMeta = null;
   function syncMeta() {
     if (!user) return;
@@ -74,85 +66,39 @@
     origOpen.apply(this, arguments);
   };
 
-  function applyFromCloud(data) {
-    profile = data;
-    normalizeProfile();
-    origSave();
-    renderProfile();
-  }
-
   function updateAccUI() {
     const logged = !!user;
     $('accStatus').textContent = logged ? 'Вы вошли как @' + account : 'Вы играете как гость';
     $('accOpenBtn').style.display = logged ? 'none' : '';
     $('logoutBtn').style.display = logged ? '' : 'none';
+
+    $('accNickView').textContent = logged ? account : '—';
+    $('accDateView').textContent = logged && regDate ? regDate : '—';
+    $('accGuestMsg').style.display = logged ? 'none' : '';
+    $('accPassRow').style.display = logged ? '' : 'none';
   }
 
-  function showModal(on) { $('accModal').style.display = on ? 'flex' : 'none'; }
+  // Блок «Аккаунт» в профиле: раскрыть и свернуть
+  $('accToggle').onclick = () => {
+    const box = $('accDetails');
+    box.hidden = !box.hidden;
+    $('accArrow').textContent = box.hidden ? '▸' : '▾';
+  };
 
-  function showChoice() {
-    $('accChoice').style.display = '';
-    $('accForm').style.display = 'none';
-    $('accErr').textContent = '';
-    $('accTitle').textContent = 'Добро пожаловать!';
-  }
+  $('accPassBtn').onclick = async () => {
+    const p = $('accNewPass').value;
+    const msg = $('accPassMsg');
+    if (!user) { msg.textContent = 'Войдите, чтобы сменить пароль'; return; }
+    if (p.length < 6) { msg.textContent = 'Пароль: минимум 6 символов'; return; }
+    msg.textContent = 'Подождите...';
+    const { error } = await sb.auth.updateUser({ password: p });
+    if (error) { msg.textContent = 'Ошибка: ' + error.message; return; }
+    $('accNewPass').value = '';
+    msg.textContent = 'Пароль изменён';
+  };
 
-  function showForm(mode) {
-    formMode = mode;
-    $('accChoice').style.display = 'none';
-    $('accForm').style.display = '';
-    $('accErr').textContent = '';
-    $('accTitle').textContent = mode === 'reg' ? 'Регистрация' : 'Вход';
-    $('accGo').textContent = mode === 'reg' ? 'Зарегистрироваться' : 'Войти';
-  }
-
-  function finishStart() {
-    ls.set('flade-start-done', '1');
-    showModal(false);
-    updateAccUI();
-  }
-
-  async function doRegister(nick, pass) {
-    const { data: taken } = await sb.from('profiles').select('id').eq('username', nick).maybeSingle();
-    if (taken) throw new Error('Такой ник уже занят');
-
-    const { data, error } = await sb.auth.signUp({ email: emailOf(nick), password: pass });
-    if (error) throw new Error(error.message);
-    if (!data.session) {
-      const r = await sb.auth.signInWithPassword({ email: emailOf(nick), password: pass });
-      if (r.error) throw new Error('Аккаунт создан, войдите кнопкой «Вход»');
-    }
-
-    const { error: pe } = await sb.from('profiles')
-      .upsert({ id: data.user.id, username: nick }, { onConflict: 'id', ignoreDuplicates: true });
-    if (pe) throw new Error('Ошибка профиля: ' + pe.message);
-
-    user = data.user;
-    account = nick;
-    ls.set('flade-account', nick);
-
-    // Гостевой прогресс переходит в новый аккаунт
-    if (profile.nickname === 'Игрок') profile.nickname = nick;
-    origSave();
-    await pushCloud();
-  }
-
-  async function doLogin(nick, pass) {
-    const { data, error } = await sb.auth.signInWithPassword({ email: emailOf(nick), password: pass });
-    if (error) throw new Error('Неверный ник или пароль');
-
-    user = data.user;
-    account = nick;
-    ls.set('flade-account', nick);
-
-    const { data: row, error: e2 } = await sb.from('game_profiles')
-      .select('data').eq('user_id', user.id).maybeSingle();
-    if (e2) throw new Error('Ошибка загрузки: ' + e2.message);
-
-    // Данные аккаунта заменяют гостевые
-    if (row && row.data) applyFromCloud(row.data);
-    else await pushCloud();
-  }
+  $('accOpenBtn').onclick = () => { location.href = 'start.html'; };
+  $('logoutBtn').onclick = logout;
 
   async function logout() {
     if (!confirm('Выйти? Прогресс на этом устройстве будет очищен. Данные аккаунта сохранятся в облаке.')) return;
@@ -161,39 +107,8 @@
     user = null;
     account = '';
     Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-')) ls.del(k); });
-    profile = JSON.parse(JSON.stringify(defaultProfile));
-    origSave();
-    renderProfile();
-    updateAccUI();
     location.replace('start.html');
   }
-
-  $('accBtnReg').onclick = () => showForm('reg');
-  $('accBtnLogin').onclick = () => showForm('login');
-  $('accBtnGuest').onclick = () => finishStart();
-  $('accBack').onclick = () => showChoice();
-  $('accOpenBtn').onclick = () => { location.href = 'start.html'; };
-  $('logoutBtn').onclick = logout;
-
-  $('accGo').onclick = async () => {
-    const nick = $('accNick').value.trim().toLowerCase();
-    const pass = $('accPass').value;
-    if (!/^[a-z0-9_]{3,20}$/.test(nick)) return $('accErr').textContent = 'Ник: 3–20 символов, латиница, цифры или _';
-    if (pass.length < 6) return $('accErr').textContent = 'Пароль: минимум 6 символов';
-    if (formMode === 'login' && hasProgress() &&
-        !confirm('Гостевой прогресс на этом устройстве будет заменён данными аккаунта. Продолжить?')) return;
-
-    $('accErr').textContent = 'Подождите...';
-    try {
-      if (formMode === 'reg') await doRegister(nick, pass);
-      else await doLogin(nick, pass);
-      $('accPass').value = '';
-      finishStart();
-      renderProfile();
-    } catch (e) {
-      $('accErr').textContent = e.message;
-    }
-  };
 
   function showStartOnce() {
     if (startShown || user || ls.get('flade-start-done')) return;
@@ -232,7 +147,7 @@
     if (after !== before) pushScore(game, after);
   };
 
-  // Память: меньше ходов — лучше, но записываем тот же результат
+  // Память: меньше ходов — лучше
   const origUpdateMemory = window.updateMemoryRecord;
   window.updateMemoryRecord = function (moves) {
     const before = Number(profile.records.memory) || 0;
@@ -241,7 +156,7 @@
     if (after !== before) pushScore('memory', after);
   };
 
-  // === Таблица рекордов: окно с вкладками по играм ===
+  // === Таблица рекордов ===
   function leaderShow(on) { $('leaderModal').style.display = on ? 'flex' : 'none'; }
 
   async function loadBoard(game) {
@@ -302,18 +217,21 @@
     if (keys.length) loadBoard(keys[0]);
   }
 
-  $('boardBtn').onclick = () => {
+  if ($('boardBtn')) $('boardBtn').onclick = () => {
     if (window.hideProfile) hideProfile();
     leaderShow(true);
     buildBoard();
   };
-  $('leaderClose').onclick = () => leaderShow(false);
+  if ($('leaderClose')) $('leaderClose').onclick = () => leaderShow(false);
 
   (async function init() {
     const { data } = await sb.auth.getSession();
     if (data.session) {
       user = data.session.user;
-      account = ls.get('flade-account') || '';
+      regDate = user.created_at ? new Date(user.created_at).toLocaleDateString('ru-RU') : '';
+      const { data: prof } = await sb.from('profiles')
+        .select('username').eq('id', user.id).maybeSingle();
+      account = (prof && prof.username) || ls.get('flade-account') || '';
     }
     updateAccUI();
     syncScoresOnce();
