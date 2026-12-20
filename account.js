@@ -340,6 +340,25 @@
     scheduleUpload();
   }
 
+  // Покупка премиума за монеты (вызывается из магазина)
+  window.buyPremium = async function (plan) {
+    if (!user) { showToast('Войдите в аккаунт', 'Покупки доступны для вошедших', '🔑'); return; }
+    // Сначала отправляем локальные монеты, чтобы серверное списание не затёрлось
+    await pushCloud();
+    const { data, error } = await sb.rpc('buy_premium', { p_plan: plan });
+    if (error) { showToast('Ошибка', error.message, '⚠️'); return; }
+    const msgs = {
+      ok: ['Премиум куплен', 'Срок продлён', '⭐'],
+      no_coins: ['Недостаточно монет', '', '🪙'],
+      bad_plan: ['Неизвестный тариф', '', '⚠️'],
+      no_profile: ['Нет профиля в облаке', 'Попробуйте позже', '⚠️']
+    };
+    const m = msgs[data] || ['Ошибка', data || '', '⚠️'];
+    showToast(m[0], m[1], m[2]);
+    if (data === 'ok') await pullCloud();
+    if (typeof renderShop === 'function') renderShop();
+  };
+
   (async function init() {
     const { data } = await sb.auth.getSession();
     if (data.session) {
