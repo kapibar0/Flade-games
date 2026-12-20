@@ -5,7 +5,7 @@ let cleanupGame = null;
 /* ============================================================
    VERSION
    ============================================================ */
-const APP_VERSION = '4.5.5';
+const APP_VERSION = '4.5.2';
 
 /* ============================================================
    HAPTIC
@@ -749,20 +749,28 @@ function unpackProfile(str) {
 /* ============================================================
    ADMIN (с установкой уровня)
    ============================================================ */
+const ADMIN_CODE = 'kapze';
 let adminUnlocked = false;
 let adminTapCount = 0;
 let adminTapTimer = null;
 
-async function openAdmin() {
-    const p = prompt('Введите пароль администратора:');
-    if (p === null) return;
-    const ok = window.adminCheck ? await window.adminCheck(p.trim()) : false;
-    if (!ok) {
-        showToast('Неверный пароль', '', '⚠️');
-        return;
+function openAdmin() {
+    normalizeProfile();
+    if (profile.adminPass === ADMIN_CODE) {
+        adminUnlocked = true;
+        showAdminPanel();
+    } else {
+        const p = prompt('Введите пароль администратора:');
+        if (p === null) return;
+        if (p.trim() !== ADMIN_CODE) {
+            showToast('Неверный пароль', '', '⚠️');
+            return;
+        }
+        profile.adminPass = ADMIN_CODE;
+        saveProfile();
+        adminUnlocked = true;
+        showAdminPanel();
     }
-    adminUnlocked = true;
-    showAdminPanel();
 }
 
 function showAdminPanel() {
@@ -1000,6 +1008,117 @@ function checkSharedProfileFromUrl() {
     } catch(e){}
 }
 
+function copyProfile() {
+    const data = {
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        profile: {
+            ...profile,
+            xp: (typeof profile.xp === 'number' ? profile.xp : 0),
+            level: (typeof getLevel === 'function' ? getLevel() : 1)
+        }
+    };
+    const text = JSON.stringify(data, null, 2);
+    const done = () => showToast(t('copyDone'), '', '📋');
+    const fail = () => showToast(t('copyErr'), '', '⚠️');
+    const ta = $('profileJson');
+    if (ta) ta.value = text;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fail);
+    } else {
+        if (ta) { ta.focus(); ta.select(); }
+        try { document.execCommand('copy'); done(); } catch(e) { fail(); }
+    }
+}
+
+function pasteProfile() {
+    const ta = $('profileJson');
+    const apply = (text) => {
+        try {
+            const parsed = JSON.parse(text);
+            const src = parsed && parsed.profile ? parsed.profile : parsed;
+            if (!src || typeof src !== 'object') throw new Error('bad');
+
+            // ник и счётчики
+            if (typeof src.nickname === 'string' && src.nickname.trim()) {
+                profile.nickname = src.nickname.trim().slice(0, 20);
+            }
+            if (Number.isFinite(src.gamesPlayed)) profile.gamesPlayed = src.gamesPlayed;
+            if (src.records && typeof src.records === 'object') {
+                const clean = {};
+                Object.entries(src.records).forEach(([k, v]) => {
+                    if (Number.isFinite(Number(v))) clean[k] = Math.floor(Number(v));
+                });
+                profile.records = clean;
+            }
+            if (src.settings) profile.settings = src.settings;
+            if (src.streak) profile.streak = src.streak;
+
+            // внешний вид
+            if (typeof src.avatar === 'string') profile.avatar = src.avatar;
+            if (Number.isFinite(src.frame)) profile.frame = src.frame;
+            if (typeof src.title === 'string') profile.title = src.title;
+            if (typeof src.avatarBg === 'string') profile.avatarBg = src.avatarBg;
+            if (typeof src.gotNY2027 === 'boolean') profile.gotNY2027 = src.gotNY2027;
+            if (typeof src.onboarded === 'boolean') profile.onboarded = src.onboarded;
+            if (src.achievements) profile.achievements = src.achievements;
+
+            // валюта и премиум
+            if (Number.isFinite(src.coins)) profile.coins = Math.max(0, Math.floor(src.coins));
+            if (typeof src.premium === 'boolean') profile.premium = src.premium;
+
+            // разблокировки
+            if (Array.isArray(src.unlockedGames)) profile.unlockedGames = src.unlockedGames;
+            if (Array.isArray(src.unlockedThemes)) profile.unlockedThemes = src.unlockedThemes;
+            if (Array.isArray(src.unlockedTitles)) profile.unlockedTitles = src.unlockedTitles;
+            if (Number.isFinite(src.banner)) profile.banner = src.banner;
+            if (typeof src.bannerImage === 'string') profile.bannerImage = src.bannerImage;
+            if (typeof src.bannerUnlocked === 'boolean') profile.bannerUnlocked = src.bannerUnlocked;
+
+            // XP и уровень
+            if (Number.isFinite(src.xp)) {
+                profile.xp = Math.max(0, Math.floor(src.xp));
+            } else if (Number.isFinite(src.level)) {
+                // если в JSON только уровень — восстановим минимальный XP под него
+                profile.xp = Math.max(0, (Math.floor(src.level) - 1) * 100);
+            }
+
+            // промокоды
+            if (Array.isArray(src.usedPromos)) profile.usedPromos = src.usedPromos;
+
+            // админ-доступ сбрасываем
+            profile.adminPass = null;
+            adminUnlocked = false;
+
+            normalizeProfile();
+            saveProfile();
+            renderProfile();
+            showToast(t('importDone'), '', '✅');
+        } catch(e) {
+            showToast(t('importErr'), '', '⚠️');
+        }
+    };
+
+    if (ta && ta.value.trim()) {
+        apply(ta.value.trim());
+        return;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(text => {
+            if (!text) { showToast(t('pasteEmpty'), '', 'ℹ️'); return; }
+            if (ta) ta.value = text;
+            apply(text);
+        }).catch(() => {
+            showToast(t('pasteManual'), '', 'ℹ️');
+            if (ta) ta.focus();
+        });
+    } else {
+        showToast(t('pasteManual'), '', 'ℹ️');
+        if (ta) ta.focus();
+    }
+}
+
 function resetProfile() {
     const msg = currentLang === 'en' ? 'Reset profile? All records will be lost.' : 'Сбросить профиль? Все рекорды будут удалены.';
     if (!confirm(msg)) return;
@@ -1203,10 +1322,8 @@ function applyLanguage() {
    SHOP
    ============================================================ */
 const SHOP_ITEMS = [
-    { id:'premium-week', type:'premium_time', value:'week', price:2500, emoji:'👑', name:'Премиум на неделю', desc:'7 дней премиума' },
-    { id:'premium-3w', type:'premium_time', value:'three_weeks', price:7000, emoji:'👑', name:'Премиум на 3 недели', desc:'21 день премиума' },
-    { id:'premium-month', type:'premium_time', value:'month', price:9500, emoji:'👑', name:'Премиум на месяц', desc:'30 дней премиума' },
     { id:'frame-12', type:'frame', value:12, price:250, emoji:'✨', name:'Золотая радуга', desc:'Премиум-рамка' },
+    { id:'premium', type:'premium', value:true, price:1500, emoji:'👑', name:'Премиум', desc:'Открывает премиум-аватарки' },
     { id:'theme-toxic', type:'theme', value:'toxic', price:650, emoji:'☢️', name:'Тема: Toxic', desc:'Кислотно-зелёная тема оформления' },
     { id:'theme-dracula', type:'theme', value:'dracula', price:700, emoji:'🧛', name:'Тема: Dracula', desc:'Тёмно-бордовая тема оформления' },
     { id:'title-vip', type:'title', value:'vip', price:350, emoji:'💎', name:'Титул: VIP', desc:'Особый статус VIP в профиле' },
@@ -1249,11 +1366,6 @@ function renderShop() {
 function buyShopItem(id) {
     const item = SHOP_ITEMS.find(i => i.id === id);
     if (!item) return;
-   if (item.type === 'premium_time') {
-        if (!window.buyPremium) { showToast('Магазин недоступен', 'Войдите в аккаунт', '🔑'); return; }
-        window.buyPremium(item.value).then(() => renderShop());
-        return;
-   }
 
     if (item.type === 'theme') {
         if (profile.unlockedThemes.includes(item.value)) { showToast('Уже куплено', '', '✔'); return; }
@@ -1442,7 +1554,7 @@ function treeSVG(name, garland) {
     };
     let svg = `<svg viewBox="0 0 300 400"><rect x="135" y="340" width="30" height="40" fill="#6b4226"/>`
         + tier(230,240,120,c1) + tier(140,190,120,c2) + tier(60,140,110,c1);
-    if (name === 'snowy') {
+   if (name === 'snowy') {
         svg += cap(230,240,120,.55) + cap(140,190,120,.55) + cap(60,140,110,.6);
         svg += `<ellipse cx="150" cy="384" rx="125" ry="13" fill="#eaf4ff"/>`
             +  `<ellipse cx="90" cy="378" rx="30" ry="8" fill="#f7fbff"/><ellipse cx="215" cy="379" rx="34" ry="9" fill="#f7fbff"/>`
@@ -1502,7 +1614,7 @@ function renderTree() {
     if (edit) edit.textContent = '✏️ Редактировать';
 }
 function deleteMyTree() {
-   if (!confirm('Удалить твою ёлку?')) return;
+    if (!confirm('Удалить твою ёлку?')) return;
     try { localStorage.removeItem(treeKey()); } catch(e){}
     bridgeCall({ type: 'del' });
     renderTree(); Haptic.medium();
@@ -2691,7 +2803,7 @@ function drawFlappy() {
     ctx.beginPath(); ctx.ellipse(flappyBird.x,flappyBird.y,14,11,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
     ctx.fillStyle='white'; ctx.beginPath(); ctx.arc(flappyBird.x+5,flappyBird.y-4,4,0,Math.PI*2); ctx.fill();
     ctx.fillStyle='#222'; ctx.beginPath(); ctx.arc(flappyBird.x+6,flappyBird.y-4,1.8,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#ef8b32'; ctx.beginPath(); ctx.moveTo(flappyBird.x+12,flappyBird.y); ctx.lineTo(flappyBird.x+22,flappyBird.y+3); ctx.lineTo(flappyBird.x+12,flappyBird.y+6); ctx.fill();
+   ctx.fillStyle='#ef8b32'; ctx.beginPath(); ctx.moveTo(flappyBird.x+12,flappyBird.y); ctx.lineTo(flappyBird.x+22,flappyBird.y+3); ctx.lineTo(flappyBird.x+12,flappyBird.y+6); ctx.fill();
     ctx.fillStyle='#c9a45b'; ctx.fillRect(0,286,480,14);
     if (!flappyStarted) { ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,480,300); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 23px Arial'; ctx.fillText('Нажми, чтобы начать',240,150); }
     if (flappyPaused && !flappyOver) { ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,480,300); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 28px Arial'; ctx.fillText(t('pause').toUpperCase(),240,155); }
