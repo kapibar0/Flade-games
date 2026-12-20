@@ -870,7 +870,6 @@ function showAdminPanel() {
             renderProfile();
         };
     }
-
     const achBtn = modal.querySelector('#adminUnlockAchBtn');
     if (achBtn) {
         achBtn.onclick = () => {
