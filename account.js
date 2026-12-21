@@ -464,6 +464,7 @@
     }
     grantNY();
     updateAccUI();
+    loadFriends();
     syncScoresOnce();
     lastMeta = null;
     syncMeta();
