@@ -115,7 +115,8 @@
     // Почта: служебная (@flade.local) не показывается как привязанная
     const realMail = logged && user.email && !user.email.endsWith('@flade.local');
     $('accEmailView').textContent = realMail ? user.email : '—';
-    $('accEmailRow').style.display = logged ? '' : 'none';
+    $('accEmailRow').style.display = 'none';
+    $('accEmailView').parentElement.style.display = 'none';
 
     const ar = $('accAutorenew');
     ar.checked = autorenew;
