@@ -157,6 +157,7 @@
   // Переключатель автопродления премиума (добавляется в блок «Аккаунт»)
   const arLabel = document.createElement('label');
   arLabel.style.cssText = 'display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;cursor:pointer';
+  arLabel.className = 'ar-check';
   arLabel.innerHTML = '<input type="checkbox" id="accAutorenew"> Автопродление премиума за монеты (7 дней = 2500)';
   $('accDetails').appendChild(arLabel);
   $('accAutorenew').onchange = e => {
