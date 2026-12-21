@@ -466,5 +466,11 @@
   const accT = document.getElementById('accToggle');
   if (accT) accT.addEventListener('click', loadFriends);
   window.loadFriends = loadFriends;
-  setTimeout(loadFriends, 1500);
+  let friendTries = 0;
+  const friendWait = setInterval(() => {
+    friendTries++;
+    const ce = document.getElementById('accFriendCode');
+    if (user && ce && ce.textContent.trim() === '—') loadFriends();
+    if ((ce && ce.textContent.trim() !== '—') || friendTries > 40) clearInterval(friendWait);
+  }, 1000);
 })();
