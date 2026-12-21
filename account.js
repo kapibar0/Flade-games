@@ -209,6 +209,55 @@
     location.replace('start.html');
   }
 
+ // === Друзья ===
+  const friendsBox = document.createElement('div');
+  friendsBox.style.cssText = 'margin-top:12px';
+  friendsBox.innerHTML = `
+    <div style="font-weight:700;margin-bottom:6px">Друзья</div>
+    <div style="display:flex;gap:8px">
+      <input id="frNick" placeholder="Ник друга" maxlength="20" style="flex:1">
+      <button class="btn secondary" id="frAddBtn" style="width:auto;padding:8px 12px">+</button>
+    </div>
+    <div id="frMsg" style="font-size:12px;margin-top:6px"></div>
+    <div id="frList" style="margin-top:8px;display:grid;gap:6px"></div>`;
+  $('accDetails').appendChild(friendsBox);
+
+  async function loadFriends() {
+    const list = $('frList');
+    list.innerHTML = '';
+    if (!user) return;
+    const { data, error } = await sb.rpc('friend_list');
+    if (error) { list.textContent = 'Ошибка: ' + error.message; return; }
+    if (!data || !data.length) { list.textContent = 'Пока нет друзей'; return; }
+    data.forEach(f => {
+      const row = document.createElement('div');
+      const label = f.status === 'accepted' ? '✔' : (f.direction === 'in' ? 'заявка тебе' : 'ожидание');
+      row.textContent = '@' + f.nick + ' — ' + label;
+      if (f.status === 'pending' && f.direction === 'in') {
+        const b = document.createElement('button');
+        b.className = 'btn secondary';
+        b.style.cssText = 'width:auto;padding:4px 8px;margin-left:8px';
+        b.textContent = 'принять';
+        b.onclick = async () => { await sb.rpc('friend_accept', { p_nick: f.nick }); loadFriends(); };
+        row.appendChild(b);
+      }
+      list.appendChild(row);
+    });
+  }
+
+  $('frAddBtn').onclick = async () => {
+    const nick = $('frNick').value.trim();
+    const msg = $('frMsg');
+    if (!user) { msg.textContent = 'Войдите, чтобы добавлять друзей'; return; }
+    if (!nick) return;
+    const { data, error } = await sb.rpc('friend_request', { p_nick: nick });
+    if (error) { msg.textContent = 'Ошибка: ' + error.message; return; }
+    const texts = { sent: 'Заявка отправлена', exists: 'Заявка уже есть', no_user: 'Игрок не найден', self: 'Это ты сам' };
+    msg.textContent = texts[data] || data;
+    $('frNick').value = '';
+    loadFriends();
+  };
+  
   // === Общая таблица рекордов ===
   // Отправляет новый рекорд в таблицу scores (только для вошедших)
   async function pushScore(game, value) {
