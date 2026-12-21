@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ru">
-    <head>   
+    <head>
 <meta charset="UTF-8">
 
 <meta name="yandex-verification" content="dc5c15c18843ac38" />
 
 <script>const MAINTENANCE = false; if (MAINTENANCE) location.replace('/maintenance.html');</script>
-        
+
 <script>
 // === ПЕРЕХВАТ ОШИБОК → MAINTENANCE ===
 window.addEventListener('error', function(e) {
@@ -23,19 +23,20 @@ window.addEventListener('error', function(e) {
         }));
     } catch(_) {}
 
-    // Переход на техработы отключён: ошибка только пишется в консоль
-    console.warn('Script error:', e.message);
+    // Перекидываем на страницу тех. работ
+    location.replace('/maintenance.html');
 });
 </script>
-                
+
     <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#071321">
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 </script>
-    
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flade Games</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="polish.css?v=6">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -334,6 +335,36 @@ window.addEventListener('error', function(e) {
         <h3>Мои рекорды</h3>
         <div class="records-list" id="recordsList"></div>
 
+        <div class="acc-box">
+            <style>
+              .acc-box { margin-top: 10px; }
+              .acc-details { margin-top: 8px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+              .acc-details[hidden] { display: none; }
+              .acc-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--muted); }
+              .acc-row b { color: #fff; }
+              .acc-pass { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+              .acc-pass input { flex: 1; min-width: 160px; }
+              .acc-msg { margin-top: 8px; font-size: 13px; text-align: center; color: var(--muted); min-height: 16px; }
+            </style>
+            <button class="btn secondary" id="accToggle" type="button" style="width:100%">👤 Аккаунт <span id="accArrow">▸</span></button>
+            <div class="acc-details" id="accDetails" hidden>
+                <div class="acc-row"><span>Ник</span><b id="accNickView">—</b></div>
+                <div class="acc-row"><span>Дата регистрации</span><b id="accDateView">—</b></div>
+                <div class="acc-row"><span>Почта</span><b id="accEmailView">—</b></div>
+                <div class="acc-pass" id="accEmailRow" style="display:none">
+                    <input id="accEmailNew" type="email" placeholder="Новая почта" autocomplete="email">
+                    <button class="btn secondary" id="accEmailBtn" type="button">📧 Сменить почту</button>
+                </div>
+                <div id="accEmailMsg" class="acc-msg"></div>
+                <div id="accGuestMsg" class="acc-msg">Вы играете как гость. Войдите, чтобы увидеть данные аккаунта.</div>
+                <div class="acc-pass" id="accPassRow" style="display:none">
+                    <input id="accNewPass" type="password" placeholder="Новый пароль (минимум 6)" autocomplete="new-password">
+                    <button class="btn secondary" id="accPassBtn" type="button">🔐 Сменить пароль</button>
+                </div>
+                <div id="accPassMsg" class="acc-msg"></div>
+            </div>
+        </div>
+
         <div class="profile-io" style="margin-top:10px">
             <button class="btn secondary" id="accOpenBtn">🔑 Войти / Регистрация</button>
             <button class="btn secondary" id="logoutBtn" style="display:none">🚪 Выйти из аккаунта</button>
@@ -499,46 +530,8 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-<div class="modal" id="accModal" style="position:fixed;inset:0;z-index:20000;background:#071321;align-items:center;justify-content:center;padding:16px;overflow:auto">
-    <div class="modal-content">
-        <style>
-            @keyframes authDrop { 0% { opacity:0; transform:translateY(-60px) scale(.7); } 60% { opacity:1; transform:translateY(8px) scale(1.04); } 80% { transform:translateY(-4px); } 100% { transform:none; } }
-            @keyframes authJump { 0% { opacity:0; transform:translateY(40px) scale(.9); } 55% { opacity:1; transform:translateY(-10px) scale(1.03); } 75% { transform:translateY(3px); } 100% { transform:none; } }
-            @keyframes authGlow { 0%,100% { text-shadow:0 0 12px rgba(72,227,255,.35); } 50% { text-shadow:0 0 26px rgba(72,227,255,.8); } }
-            body:has(#accModal[style*="flex"]) > :not(#accModal) { display: none !important; }
-            #accModal .loading-logo { animation: authDrop .8s cubic-bezier(.2,.8,.2,1) both; }
-            #accModal .loading-tagline { animation: authJump .6s .35s cubic-bezier(.2,.8,.2,1) both; }
-            #accTitle, #accChoice > *, #accForm > *, #accErr { animation: authJump .6s cubic-bezier(.2,.8,.2,1) both; }
-            #accChoice > :nth-child(1), #accForm > :nth-child(1) { animation-delay: .5s; }
-            #accChoice > :nth-child(2), #accForm > :nth-child(2) { animation-delay: .62s; }
-            #accChoice > :nth-child(3), #accForm > :nth-child(3) { animation-delay: .74s; }
-            #accForm > :nth-child(4) { animation-delay: .86s; }
-            #accTitle { animation-delay: .4s; }
-        </style>
-        <div style="text-align:center">
-            <img src="icon-512.png" alt="" style="width:150px;height:150px;border-radius:34px;display:block;margin:0 auto 18px;animation:authDrop .8s cubic-bezier(.2,.8,.2,1) both">
-            <div class="loading-logo" style="margin:0 0 6px;font-size:34px">FLADE <span>GAMES</span></div>
-            <div class="loading-tagline" style="margin:0 0 18px">Your mini arcade</div>
-        </div>
-        <h2 id="accTitle" style="text-align:center;font-size:22px">Добро пожаловать!</h2>
-        <p id="accSub" style="text-align:center;color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 20px">Зарегистрируйтесь, войдите в аккаунт или играйте как гость. Прогресс сохраняется на этом устройстве.</p>
-        <div id="accChoice">
-            <button class="btn" id="accBtnReg" style="width:100%;margin-bottom:10px">📝 Регистрация</button>
-            <button class="btn secondary" id="accBtnLogin" style="width:100%;margin-bottom:10px">🔑 Вход</button>
-            <button class="btn secondary" id="accBtnGuest" style="width:100%">👤 Продолжить как гость</button>
-        </div>
-        <div id="accForm" style="display:none">
-            <input id="accNick" placeholder="Ник (латиница, цифры, _)" maxlength="20" autocomplete="username" style="width:100%;margin-bottom:10px">
-            <input id="accPass" type="password" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password" style="width:100%;margin-bottom:10px">
-            <button class="btn" id="accGo" style="width:100%;margin-bottom:10px">Войти</button>
-            <button class="btn secondary" id="accBack" style="width:100%">← Назад</button>
-        </div>
-        <p id="accErr" style="color:#ff7a59;min-height:18px;font-size:13px"></p>
-    </div>
-</div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="game.js"></script>
-<script src="account.js"></script>
+<script src="game.js?v=6"></script>
+<script src="account.js?v=6"></script>
 </body>
 </html>
