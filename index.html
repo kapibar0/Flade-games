@@ -530,7 +530,60 @@ window.addEventListener('error', function(e) {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="game.js"></script>
+
+    <!-- Модалка: профиль друга -->
+<div class="modal" id="friendProfileModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-content friend-profile-content">
+    <div class="gamehead">
+      <h2 id="fpTitle">Профиль друга</h2>
+      <button class="btn secondary" onclick="document.getElementById('friendProfileModal').style.display='none'">✕</button>
+    </div>
+    <div class="profile-banner banner-1" id="fpBanner"></div>
+    <div class="profile-top">
+      <div class="profile-avatar avatar-frame-0" id="fpAvatar">И</div>
+      <div>
+        <div class="profile-name" id="fpName">—</div>
+        <div class="profile-subtitle" id="fpSubtitle"></div>
+      </div>
+    </div>
+    <div class="profile-stats" style="margin-top:14px">
+      <div class="stat-box"><span class="stat-number" id="fpGames">0</span><span class="stat-label">Запусков</span></div>
+      <div class="stat-box"><span class="stat-number" id="fpRecords">0</span><span class="stat-label">Рекордов</span></div>
+      <div class="stat-box"><span class="stat-number" id="fpLevel">1</span><span class="stat-label">Уровень</span></div>
+    </div>
+    <h3>Рекорды</h3>
+    <div class="records-list" id="fpRecordsList"></div>
+    <div class="profile-io" style="margin-top:16px">
+      <button class="btn" id="fpChatBtn">💬 Написать</button>
+      <button class="btn secondary" onclick="document.getElementById('friendProfileModal').style.display='none'">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка: чат -->
+<div class="modal" id="chatModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-content chat-content">
+    <div class="chat-header">
+      <button class="btn secondary chat-back" id="chatBack">←</button>
+      <div class="chat-peer">
+        <div class="chat-peer-avatar" id="chatPeerAvatar">🙂</div>
+        <div>
+          <div class="chat-peer-name" id="chatPeerName">Друг</div>
+          <div class="chat-peer-status" id="chatPeerStatus">в сети</div>
+        </div>
+      </div>
+      <button class="btn secondary" id="chatClose">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-emoji-bar" id="chatEmojiBar"></div>
+    <div class="chat-input-row">
+      <button class="btn secondary chat-emoji-btn" id="chatEmojiBtn" type="button">😊</button>
+      <input id="chatInput" type="text" placeholder="Напиши сообщение…" autocomplete="off" maxlength="500">
+      <button class="btn chat-send" id="chatSend" type="button">➤</button>
+    </div>
+  </div>
+</div>
+    <script src="game.js"></script>
 <script src="account.js"></script>
 </body>
 </html>
