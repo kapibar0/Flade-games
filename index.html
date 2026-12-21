@@ -12,7 +12,6 @@
 window.addEventListener('error', function(e) {
     if (!e.message || e.message === 'Script error.' || !e.filename) return;
 
-    // Сохраняем ошибку, чтобы maintenance.html мог её показать
     try {
         sessionStorage.setItem('flade-last-error', JSON.stringify({
             file: e.filename ? e.filename.split('/').pop() : '',
@@ -23,7 +22,6 @@ window.addEventListener('error', function(e) {
         }));
     } catch(_) {}
 
-    // Перекидываем на страницу тех. работ
     location.replace('/maintenance.html');
 });
 </script>
@@ -118,7 +116,6 @@ window.addEventListener('error', function(e) {
     </div>
     <script>
     (function () {
-        // 00:00 1 января 2027 по времени устройства
         const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
         const out = document.getElementById('nyTimer');
         const pad = n => String(n).padStart(2, '0');
@@ -301,7 +298,6 @@ window.addEventListener('error', function(e) {
         <span class="slider"></span>
     </label>
         </div>
-
 
         <div class="profile-stats">
             <div class="stat-box"><span class="stat-number" id="gamesPlayed">0</span><span class="stat-label">Запусков</span></div>
@@ -529,9 +525,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-
-    <!-- Модалка: профиль друга -->
+<!-- Профиль друга (отдельная модалка) -->
 <div class="modal" id="friendProfileModal" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-content friend-profile-content">
     <div class="gamehead">
@@ -560,7 +554,7 @@ window.addEventListener('error', function(e) {
   </div>
 </div>
 
-<!-- Модалка: чат -->
+<!-- Чат -->
 <div class="modal" id="chatModal" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-content chat-content">
     <div class="chat-header">
@@ -575,15 +569,15 @@ window.addEventListener('error', function(e) {
       <button class="btn secondary" id="chatClose">✕</button>
     </div>
     <div class="chat-messages" id="chatMessages"></div>
-    <div class="chat-emoji-bar" id="chatEmojiBar"></div>
     <div class="chat-input-row">
-      <button class="btn secondary chat-emoji-btn" id="chatEmojiBtn" type="button">😊</button>
       <input id="chatInput" type="text" placeholder="Напиши сообщение…" autocomplete="off" maxlength="500">
       <button class="btn chat-send" id="chatSend" type="button">➤</button>
     </div>
   </div>
 </div>
-    <script src="game.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="game.js"></script>
 <script src="account.js"></script>
 </body>
 </html>
