@@ -15,11 +15,8 @@
   const origOpen = openProfile;
 
   let user = null, account = '', regDate = '', pushTimer = null, startShown = false;
-  // Пока облачный профиль не загружен, ничего не отправляем, чтобы не затереть его пустым
   let cloudReady = false;
-  // Срок премиума (ISO-строка) из облака. Игра его не хранит, поэтому держим здесь
   let premiumUntil = null;
-  // Автопродление премиума за монеты (флаг хранится в облаке)
   let autorenew = false;
 
   function cleanProfile() {
@@ -44,7 +41,6 @@
     pushTimer = setTimeout(pushCloud, 1500);
   }
 
-  // Аватар и премиум обновляются в таблице рекордов, когда меняются
   let lastMeta = null;
   function syncMeta() {
     if (!user) return;
@@ -63,7 +59,6 @@
     syncMeta();
   };
 
-  // Сброс: если вошли, облачный профиль тоже становится пустым
   window.resetProfile = function () {
     origReset.apply(this, arguments);
     if (user) pushCloud();
@@ -74,9 +69,7 @@
     origOpen.apply(this, arguments);
   };
 
-  // Загрузка облачного профиля при входе или старте на вошедшем аккаунте
   async function pullCloud() {
-    // Сначала автопродление на сервере (списание монет), потом чтение облака
     const { error: arErr } = await sb.rpc('premium_autorenew');
     if (arErr) console.warn('Autorenew error:', arErr.message);
 
@@ -85,7 +78,6 @@
     if (error) { console.warn('Load error:', error.message); return; }
 
     if (row && row.data) {
-      // Облачные данные заменяют локальные
       profile = row.data;
       normalizeProfile();
       premiumUntil = row.data.premium_until || null;
@@ -95,7 +87,6 @@
       renderProfile();
       cloudReady = true;
     } else {
-      // В облаке пусто: отправляем локальный прогресс
       cloudReady = true;
       await pushCloud();
     }
@@ -112,25 +103,24 @@
     $('accGuestMsg').style.display = logged ? 'none' : '';
     $('accPassRow').style.display = logged ? '' : 'none';
 
-    // Почта: служебная (@flade.local) не показывается как привязанная
     const realMail = logged && user.email && !user.email.endsWith('@flade.local');
     $('accEmailView').textContent = realMail ? user.email : '—';
     $('accEmailRow').style.display = 'none';
     $('accEmailView').parentElement.style.display = 'none';
 
     const ar = $('accAutorenew');
-    ar.checked = autorenew;
-    ar.disabled = !logged;
+    if (ar) {
+      ar.checked = autorenew;
+      ar.disabled = !logged;
+    }
   }
 
-  // Блок «Аккаунт» в профиле: раскрыть и свернуть
   $('accToggle').onclick = () => {
     const box = $('accDetails');
     box.hidden = !box.hidden;
     $('accArrow').textContent = box.hidden ? '▸' : '▾';
   };
 
-  // Отсчёт до конца премиума под ником в профиле
   const pcEl = document.createElement('div');
   pcEl.id = 'premCountdown';
   pcEl.style.cssText = 'font-size:12px;color:#f4d35e;margin-top:4px;text-align:center';
@@ -155,7 +145,6 @@
   setInterval(tickPremium, 1000);
   tickPremium();
 
-  // Переключатель автопродления премиума (добавляется в блок «Аккаунт»)
   const arLabel = document.createElement('label');
   arLabel.style.cssText = 'display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;cursor:pointer';
   arLabel.className = 'ar-check';
@@ -179,7 +168,6 @@
     msg.textContent = 'Пароль изменён';
   };
 
-  // Смена почты: Supabase шлёт письмо на новый адрес, смена применяется после подтверждения
   $('accEmailBtn').onclick = async () => {
     const em = $('accEmailNew').value.trim().toLowerCase();
     const msg = $('accEmailMsg');
@@ -211,8 +199,6 @@
     location.replace('start.html');
   }
 
-  // === Общая таблица рекордов ===
-  // Отправляет новый рекорд в таблицу scores (только для вошедших)
   async function pushScore(game, value) {
     if (!user || !account || !(value > 0)) return;
     const { error } = await sb.from('scores').upsert({
@@ -224,7 +210,6 @@
     if (error) console.warn('Score error:', error.message);
   }
 
-  // Однократная выгрузка уже накопленных рекордов после первого входа
   async function syncScoresOnce() {
     if (!user || ls.get('flade-scores-synced')) return;
     for (const [game, value] of Object.entries(profile.records || {})) {
@@ -233,7 +218,6 @@
     ls.set('flade-scores-synced', '1');
   }
 
-  // Обычные игры: больше — лучше
   const origUpdateRecord = window.updateRecord;
   window.updateRecord = function (game, value) {
     const before = Number(profile.records[game]) || 0;
@@ -242,7 +226,6 @@
     if (after !== before) pushScore(game, after);
   };
 
-  // Память: меньше ходов — лучше
   const origUpdateMemory = window.updateMemoryRecord;
   window.updateMemoryRecord = function (moves) {
     const before = Number(profile.records.memory) || 0;
@@ -251,7 +234,6 @@
     if (after !== before) pushScore('memory', after);
   };
 
-  // === Таблица рекордов ===
   function leaderShow(on) { $('leaderModal').style.display = on ? 'flex' : 'none'; }
 
   async function loadBoard(game) {
@@ -323,15 +305,12 @@
   };
   if ($('leaderClose')) $('leaderClose').onclick = () => leaderShow(false);
 
-  // Проверка пароля админки на сервере (функция admin_check в Supabase).
-  // Пароль в коде игры не хранится.
   window.adminCheck = async (pass) => {
     const { data, error } = await sb.rpc('admin_check', { p: pass });
     if (error) return false;
     return data === true;
   };
 
-  // Промокоды: вся проверка и награда в базе (функция redeem_promo)
   window.redeemPromo = async function () {
     const code = $('promoInput').value.trim();
     if (!code) { showToast('Введите промокод', '', '🎟️'); return; }
@@ -340,16 +319,14 @@
     const { data, error } = await sb.rpc('redeem_promo', { p_code: code });
     if (error) { showToast('Ошибка', error.message, '⚠️'); return; }
 
-    const ok = typeof data === 'string' && data.indexOf('активирован') !== -1;
-    showToast(ok ? 'Готово' : 'Промокод', data || '', ok ? '🎁' : '⚠️');
+    const ok = data === 'ok';
+    showToast(ok ? 'Готово' : 'Промокод', ok ? 'Награда начислена' : (data || ''), ok ? '🎁' : '⚠️');
     if (ok) {
       $('promoInput').value = '';
-      // Подтягиваем облачный профиль, чтобы награда сразу появилась
       await pullCloud();
     }
   };
 
-  // Срок премиума: когда время вышло, премиум снимается
   function checkPremiumExpiry() {
     if (!premiumUntil) return;
     if (new Date(premiumUntil) > new Date()) return;
@@ -359,7 +336,6 @@
     scheduleUpload();
   }
 
-  // Награда за Новый год 2027: открывает рамку 2027 и титул «Легенда НГ»
   function grantNY() {
     if (profile.gotNY2027 === true) return;
     profile.gotNY2027 = true;
@@ -367,10 +343,8 @@
     scheduleUpload();
   }
 
-  // Покупка премиума за монеты (вызывается из магазина)
   window.buyPremium = async function (plan) {
     if (!user) { showToast('Войдите в аккаунт', 'Покупки доступны для вошедших', '🔑'); return; }
-    // Сначала отправляем локальные монеты, чтобы серверное списание не затёрлось
     await pushCloud();
     const { data, error } = await sb.rpc('buy_premium', { p_plan: plan });
     if (error) { showToast('Ошибка', error.message, '⚠️'); return; }
@@ -386,7 +360,6 @@
     if (typeof renderShop === 'function') renderShop();
   };
 
-  // Админка: включить на 30 дней / выключить премиум игроку (через сервер)
   window.adminPlayerPremium = async function (pass, on) {
     if (!account) return 'Войдите в аккаунт';
     const { data, error } = await sb.rpc('admin_player_update', {
@@ -408,7 +381,6 @@
       regDate = user.created_at ? new Date(user.created_at).toLocaleDateString('ru-RU') : '';
       const { data: prof } = await sb.from('profiles')
         .select('username').eq('id', user.id).maybeSingle();
-      // Ник: из профиля, иначе из данных регистрации, иначе из локальной записи
       account = (prof && prof.username)
         || (user.user_metadata && user.user_metadata.username)
         || ls.get('flade-account') || '';
@@ -421,13 +393,13 @@
     lastMeta = null;
     syncMeta();
 
-    // Показываем меню после экрана загрузки (с запасным таймером)
     const wait = setInterval(() => {
       const l = $('loadingScreen');
       if (!l || l.classList.contains('done')) { clearInterval(wait); showStartOnce(); }
     }, 300);
     setTimeout(showStartOnce, 8000);
   })();
+
   async function loadFriends() {
     const box = document.getElementById('friendsBox');
     const codeEl = document.getElementById('accFriendCode');
@@ -452,6 +424,7 @@
       showToast('Друзья', res || '', '👥'); loadFriends();
     });
   }
+
   const addBtn = document.getElementById('friendCodeBtn');
   if (addBtn) addBtn.onclick = async () => {
     const inp = document.getElementById('friendCodeInput');
@@ -464,6 +437,7 @@
     inp.value = '';
     loadFriends();
   };
+
   const copyBtn = document.getElementById('copyFriendCode');
   if (copyBtn) copyBtn.onclick = async () => {
     const code = (document.getElementById('accFriendCode').textContent || '').trim();
@@ -478,9 +452,11 @@
     }
     showToast('Скопировано', code, '📋');
   };
+
   const accT = document.getElementById('accToggle');
   if (accT) accT.addEventListener('click', loadFriends);
   window.loadFriends = loadFriends;
+
   let friendTries = 0;
   const friendWait = setInterval(() => {
     friendTries++;
