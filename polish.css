@@ -46,3 +46,207 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ===== Меню аккаунта: поля, галочка, друзья ===== */
+#accDetails { display:flex; flex-direction:column; gap:10px; }
+#accDetails input[type="email"],
+#accDetails input[type="password"],
+#accDetails input[type="text"],
+#friendCodeInput {
+  width:100%; box-sizing:border-box; padding:12px 14px; border-radius:14px;
+  border:1px solid rgba(167,139,250,.35); background:rgba(10,14,30,.65);
+  color:#f1f5ff; font:inherit; font-size:14px; outline:none;
+  transition:border-color .2s, box-shadow .2s, background .2s;
+}
+#accDetails input::placeholder, #friendCodeInput::placeholder { color:#7e8ab0; }
+#accDetails input:focus, #friendCodeInput:focus {
+  border-color:#a78bfa; box-shadow:0 0 0 3px rgba(167,139,250,.25); background:rgba(10,14,30,.9);
+}
+.acc-pass { display:flex; flex-direction:column; gap:8px; }
+.acc-pass .btn, #accDetails .btn, #friendCodeBtn {
+  border-radius:14px; padding:11px 16px; font-weight:700; align-self:stretch;
+  transition:transform .15s, filter .15s;
+}
+.acc-pass .btn:active, #friendCodeBtn:active { transform:scale(.97); }
+.acc-msg { font-size:13px; color:#a9b4d6; min-height:0; }
+.acc-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 2px;
+  border-bottom:1px dashed rgba(255,255,255,.08); }
+.acc-row span { color:#a9b4d6; }
+.acc-row b { color:#f1f5ff; text-align:right; word-break:break-all; }
+.acc-row button {
+  margin-left:6px; border:none; border-radius:10px; padding:4px 9px; cursor:pointer;
+  background:linear-gradient(135deg,#a78bfa,#5da9ff); color:#fff; font-weight:700;
+}
+#friendCodeBtn { background:linear-gradient(135deg,#a78bfa,#5da9ff); color:#fff; border:none; cursor:pointer; }
+
+/* Галочка автопродления как карточка-переключатель */
+.ar-check {
+  display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; cursor:pointer;
+  background:rgba(167,139,250,.10); border:1px solid rgba(167,139,250,.25);
+  color:#e6eaff; font-size:14px; line-height:1.35; user-select:none;
+}
+.ar-check input[type="checkbox"] {
+  appearance:none; -webkit-appearance:none; width:22px; height:22px; flex:0 0 22px; margin:0;
+  border-radius:7px; border:2px solid #a78bfa; background:rgba(10,14,30,.7); cursor:pointer; position:relative;
+  transition:background .2s, box-shadow .2s;
+}
+.ar-check input[type="checkbox"]:checked {
+  background:linear-gradient(135deg,#a78bfa,#5da9ff); box-shadow:0 0 12px rgba(167,139,250,.5);
+}
+.ar-check input[type="checkbox"]:checked::after {
+  content:""; position:absolute; left:6px; top:1px; width:6px; height:12px;
+  border:solid #fff; border-width:0 3px 3px 0; transform:rotate(45deg);
+}
+.ar-check input[type="checkbox"]:disabled { opacity:.5; cursor:not-allowed; }
+
+/* Друзья под блоком аккаунта */
+#friendsBox {
+  margin-top:12px; padding:14px; border-radius:18px;
+  background:rgba(15,20,45,.55); border:1px solid rgba(93,169,255,.25);
+}
+#friendsBox:empty { display:none; }
+#friendsBox .acc-row:last-child { border-bottom:none; }
+
+/* ============================================================
+   ДОПОЛНЕНИЕ: игровой опыт, отклик и доводка дизайна
+   Только декоративные свойства (transform, opacity, shadow, color),
+   без смены display / position / размеров, чтобы не сломать вёрстку.
+   ============================================================ */
+
+/* --- Фокус для клавиатуры (видно на любом фоне) --- */
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(167,139,250,.45);
+}
+
+/* --- Плавный переход экранов --- */
+.screen { animation: screenIn .3s ease-out both; }
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* --- Модальные окна: мягкий «поп» --- */
+.modal-content { animation: modalPop .22s cubic-bezier(.2,.9,.3,1.15) both; }
+@keyframes modalPop {
+  from { opacity: 0; transform: translateY(14px) scale(.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* --- Кнопки: нажатие и объём --- */
+.btn {
+  transition: transform .14s ease, filter .2s ease, box-shadow .2s ease, background .2s ease;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25);
+}
+.btn:not(:disabled):active { transform: scale(.96) translateY(1px); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+@media (hover: hover) {
+  .btn:not(:disabled):hover { filter: brightness(1.1); }
+}
+.icon-btn { transition: transform .15s ease, background .2s ease; }
+.icon-btn:active { transform: scale(.9); }
+
+/* --- Карточки категорий и игр --- */
+.category-card {
+  transition: transform .2s cubic-bezier(.2,.9,.3,1.2), box-shadow .25s ease, border-color .25s ease;
+}
+.category-card:active { transform: scale(.97); }
+@media (hover: hover) {
+  .category-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(0,0,0,.35), 0 0 0 1px rgba(167,139,250,.35);
+  }
+  .category-card:hover .category-emoji { transform: scale(1.12) rotate(-4deg); }
+}
+.category-emoji { display: inline-block; transition: transform .25s cubic-bezier(.2,.9,.3,1.3); }
+
+/* --- Статистика профиля: появление по очереди --- */
+.stat-box { animation: statIn .35s ease-out both; }
+.stat-box:nth-child(2) { animation-delay: .05s; }
+.stat-box:nth-child(3) { animation-delay: .1s; }
+.stat-box:nth-child(4) { animation-delay: .15s; }
+@keyframes statIn {
+  from { opacity: 0; transform: translateY(10px) scale(.96); }
+  to   { opacity: 1; transform: none; }
+}
+.stat-number { transition: transform .3s ease; display: inline-block; }
+
+/* --- Аватары: выбор с отскоком --- */
+.avatar-choice, .avatar-bg-choice {
+  transition: transform .18s cubic-bezier(.2,.9,.3,1.4), box-shadow .2s ease;
+}
+.avatar-choice:active, .avatar-bg-choice:active { transform: scale(.9); }
+@media (hover: hover) {
+  .avatar-choice:hover, .avatar-bg-choice:hover { transform: scale(1.08); }
+}
+
+/* --- Переключатели (switch) --- */
+.switch .slider { transition: background .25s ease, box-shadow .25s ease; }
+.switch .slider:before { transition: transform .3s cubic-bezier(.2,.9,.3,1.3); }
+.toggle-row { transition: background .2s ease; border-radius: 12px; }
+@media (hover: hover) {
+  .toggle-row:hover { background: rgba(167,139,250,.07); }
+}
+
+/* --- Профиль: плавное появление шапки --- */
+.profile-top { animation: screenIn .4s ease-out both; }
+.profile-name { transition: color .3s ease; }
+
+/* --- Блок аккаунта: строки появляются по очереди --- */
+#accDetails .acc-row, #accDetails .acc-pass, #accDetails .ar-check {
+  animation: rowIn .25s ease-out both;
+}
+#accDetails > *:nth-child(2) { animation-delay: .03s; }
+#accDetails > *:nth-child(3) { animation-delay: .06s; }
+#accDetails > *:nth-child(4) { animation-delay: .09s; }
+#accDetails > *:nth-child(5) { animation-delay: .12s; }
+#accDetails > *:nth-child(n+6) { animation-delay: .15s; }
+
+/* --- Друзья: мягкое появление карточки --- */
+#friendsBox:not(:empty) { animation: modalPop .3s ease-out both; }
+
+/* --- Список рекордов: подсветка своей строки при наведении --- */
+#leaderList > div { transition: background .2s ease, transform .2s ease; border-radius: 12px; }
+@media (hover: hover) {
+  #leaderList > div:hover { background: rgba(167,139,250,.08); transform: translateX(3px); }
+}
+
+/* --- Общий лёгкий «блеск» для премиум-элементов --- */
+.premium-badge, .premium-star, [data-premium="true"] {
+  background-size: 200% 100%;
+  animation: shine 3.5s linear infinite;
+}
+@keyframes shine {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* --- Загрузка: пульс --- */
+.loading-pulse, #loadingScreen .logo { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.06); opacity: .85; }
+}
+
+/* --- Прокрутка: тонкая и аккуратная --- */
+* { scrollbar-width: thin; scrollbar-color: rgba(167,139,250,.5) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(167,139,250,.45); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* --- Выделение текста --- */
+::selection { background: rgba(167,139,250,.35); color: #fff; }
+
+/* --- Телефон: чуть меньше движения, без лишних теней --- */
+@media (max-width: 600px) {
+  .category-card { box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+  .modal-content { animation-duration: .18s; }
+}
+
+/* --- Уважаем «уменьшить движение»: всё выше отключается блоком в начале файла --- */
+@media (prefers-reduced-motion: reduce) {
+  .premium-badge, .premium-star, [data-premium="true"], .loading-pulse, #loadingScreen .logo {
+    animation: none !important;
+  }
+}
