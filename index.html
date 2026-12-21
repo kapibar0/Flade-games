@@ -10,7 +10,7 @@
 <script>
 // === ПЕРЕХВАТ ОШИБОК → MAINTENANCE ===
 window.addEventListener('error', function(e) {
-    if (!e.message) return;
+    if (!e.message || e.message === 'Script error.' || !e.filename) return;
 
     // Сохраняем ошибку, чтобы maintenance.html мог её показать
     try {
@@ -37,13 +37,6 @@ window.addEventListener('error', function(e) {
 <title>Flade Games</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="polish.css">
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function (OneSignal) {
-    await OneSignal.init({ appId: "fd8443af-e805-407e-a72a-10fa74adaf28" });
-  });
-</script>
 </head>
 <body data-theme="newyear">
 <script>try{var __t=localStorage.getItem("flade-theme-v200");if(__t){if(__t==="auto")__t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.body.dataset.theme=__t}}catch(e){}</script>
