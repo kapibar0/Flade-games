@@ -35,8 +35,8 @@ window.addEventListener('error', function(e) {
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flade Games</title>
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="polish.css?v=6">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="polish.css">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -362,6 +362,12 @@ window.addEventListener('error', function(e) {
                     <button class="btn secondary" id="accPassBtn" type="button">🔐 Сменить пароль</button>
                 </div>
                 <div id="accPassMsg" class="acc-msg"></div>
+                <div class="acc-row"><span>Мой код друга</span><b id="accFriendCode">—</b></div>
+                <div class="acc-pass">
+                    <input id="friendCodeInput" placeholder="Код друга (8 символов)" maxlength="8" autocomplete="off">
+                    <button class="btn secondary" id="friendCodeBtn" type="button">➕ Добавить</button>
+                </div>
+                <div id="friendsBox"></div>
             </div>
         </div>
 
@@ -531,7 +537,7 @@ window.addEventListener('error', function(e) {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="game.js?v=6"></script>
-<script src="account.js?v=6"></script>
+<script src="game.js"></script>
+<script src="account.js"></script>
 </body>
 </html>
