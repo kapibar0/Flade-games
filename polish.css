@@ -250,3 +250,8 @@
     animation: none !important;
   }
 }
+
+/* Блок «Аккаунт»: кнопка стала заголовком, раскрытие отключено */
+#accToggle { pointer-events: none; cursor: default; }
+#accToggle:active { transform: none; }
+#accArrow { display: none; }
