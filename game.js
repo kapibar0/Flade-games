@@ -1712,13 +1712,15 @@ function bjScore(hand) {
 
 function bjSetBet(val) {
     const st = bjState; if (!st) return;
-    let n = parseInt(val, 10);
-    if (!Number.isFinite(n)) n = 100;
-    if (n < 100) n = 100;
-    if (n > 5000) n = 5000;
-    st.bet = n;
-    const inp = $('bjBetInput');
-    if (inp) inp.value = n;
+    const n = parseInt(val, 10);
+    if (Number.isFinite(n) && n >= 100 && n <= 50000) {
+        st.bet = n;
+    }
+    const btn = document.querySelector('.bj-bet-box .btn');
+    if (btn) {
+        const v = Number.isFinite(n) && n >= 100 && n <= 50000 ? n : st.bet;
+        btn.textContent = 'Раздать (' + v + ' 🪙)';
+    }
 }
 
 function bjDeal() {
@@ -1729,7 +1731,7 @@ function bjDeal() {
     let bet = inp ? parseInt(inp.value, 10) : st.bet;
     if (!Number.isFinite(bet)) bet = 100;
     if (bet < 100) bet = 100;
-    if (bet > 5000) bet = 5000;
+    if (bet > 50000) bet = 50000;
     st.bet = bet;
 
     if (getCoins() < st.bet) {
@@ -1834,8 +1836,8 @@ function renderBlackjack() {
 
             ${st.phase === 'bet' ? `
                 <div class="bj-bet-box">
-                    <label for="bjBetInput" class="bj-label">Ставка (100–5000)</label>
-                    <input id="bjBetInput" type="number" min="100" max="5000" step="50"
+                    <label for="bjBetInput" class="bj-label">Ставка (100–50 000)</label>
+                    <input id="bjBetInput" type="number" min="100" max="50000" step="50"
                            value="${st.bet}" oninput="bjSetBet(this.value)"
                            style="width:100%;padding:10px;border-radius:12px;border:1px solid #444;background:#1a1a2a;color:#fff;text-align:center;font-size:16px;margin-bottom:8px;">
                     <button class="btn" onclick="bjDeal()">Раздать (${st.bet} 🪙)</button>
