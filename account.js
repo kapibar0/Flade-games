@@ -391,9 +391,6 @@
      ============================================================ */
   let currentChatPeer = null;
   let chatChannel = null;
-  let chatEmojisOpen = false;
-
-  const CHAT_EMOJIS = ['😀','😁','😂','🤣','😊','😍','😎','🤩','😅','😉','🙃','😇','🤔','😴','😢','😭','😡','🥳','😱','🤯','👍','👎','👏','🙏','🤝','💪','🔥','✨','🎉','🎁','❤️','💙','💚','💛','⭐','🌟','💎','🏆','🎮','🕹️','⚽','🏀','🍕','🍔','🍩','☕','🎄','🎅','❄️','☃️','🤖','👾','🚀','🌙','☀️','🌈'];
 
   function escapeHTML(s) {
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -531,34 +528,9 @@
     }
   }
 
-  function renderEmojiBar() {
-    const bar = $('chatEmojiBar');
-    if (!bar || bar.dataset.ready) return;
-    bar.dataset.ready = '1';
-    CHAT_EMOJIS.forEach(e => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = e;
-      b.onclick = () => {
-        const inp = $('chatInput');
-        inp.value += e;
-        inp.focus();
-      };
-      bar.appendChild(b);
-    });
-  }
-
   (function bindChatUI() {
     if (window.__chatBound) return;
     window.__chatBound = true;
-
-    const btnEmoji = $('chatEmojiBtn');
-    if (btnEmoji) btnEmoji.onclick = () => {
-      renderEmojiBar();
-      const bar = $('chatEmojiBar');
-      chatEmojisOpen = !chatEmojisOpen;
-      bar.classList.toggle('open', chatEmojisOpen);
-    };
 
     const btnSend = $('chatSend');
     if (btnSend) btnSend.onclick = sendChatMessage;
@@ -573,8 +545,6 @@
       $('chatModal').style.display = 'none';
       if (chatChannel) { try { await sb.removeChannel(chatChannel); } catch(e){} chatChannel = null; }
       currentChatPeer = null;
-      chatEmojisOpen = false;
-      $('chatEmojiBar').classList.remove('open');
     };
 
     const btnBack = $('chatBack');
@@ -582,8 +552,6 @@
       $('chatModal').style.display = 'none';
       if (chatChannel) { try { sb.removeChannel(chatChannel); } catch(e){} chatChannel = null; }
       currentChatPeer = null;
-      chatEmojisOpen = false;
-      $('chatEmojiBar').classList.remove('open');
     };
   })();
 
@@ -595,7 +563,6 @@
 
     const { data: code } = await sb.rpc('friend_my_code');
     if (codeEl) codeEl.textContent = code || '—';
-
     const { data, error } = await sb.rpc('friend_list');
     if (error) { box.textContent = 'Ошибка загрузки друзей'; return; }
 
