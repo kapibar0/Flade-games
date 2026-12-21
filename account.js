@@ -109,10 +109,7 @@
     $('accEmailView').parentElement.style.display = 'none';
 
     const ar = $('accAutorenew');
-    if (ar) {
-      ar.checked = autorenew;
-      ar.disabled = !logged;
-    }
+    if (ar) { ar.checked = autorenew; ar.disabled = !logged; }
   }
 
   $('accToggle').onclick = () => {
@@ -234,6 +231,9 @@
     if (after !== before) pushScore('memory', after);
   };
 
+  /* ============================================================
+     ТАБЛИЦА РЕКОРДОВ
+     ============================================================ */
   function leaderShow(on) { $('leaderModal').style.display = on ? 'flex' : 'none'; }
 
   async function loadBoard(game) {
@@ -305,13 +305,16 @@
   };
   if ($('leaderClose')) $('leaderClose').onclick = () => leaderShow(false);
 
+  /* ============================================================
+     АДМИНКА / ПРОМОКОДЫ / ПРЕМИУМ
+     ============================================================ */
   window.adminCheck = async (pass) => {
     const { data, error } = await sb.rpc('admin_check', { p: pass });
     if (error) return false;
     return data === true;
   };
 
-window.redeemPromo = async function () {
+  window.redeemPromo = async function () {
     const code = $('promoInput').value.trim();
     if (!code) { showToast('Введи промокод', '', '🎟️'); return; }
     if (!user) { showToast('Войди в аккаунт', 'Промокоды работают для вошедших', '🔑'); return; }
@@ -321,20 +324,21 @@ window.redeemPromo = async function () {
 
     const ok = data === 'ok';
     const errText = {
-        used_up: 'Промокод закончился',
-        already: 'Ты уже активировал этот код',
-        expired: 'Срок действия истёк',
-        not_found: 'Такого промокода нет',
-        no_auth: 'Войди в аккаунт'
+      used_up: 'Промокод закончился',
+      already: 'Ты уже активировал этот код',
+      expired: 'Срок действия истёк',
+      not_found: 'Такого промокода нет',
+      no_auth: 'Войди в аккаунт'
     }[data] || 'Что-то пошло не так';
 
     showToast(ok ? 'Готово' : 'Не получилось', ok ? 'Награда начислена' : errText, ok ? '🎁' : '⚠️');
 
     if (ok) {
-        $('promoInput').value = '';
-        await pullCloud();
+      $('promoInput').value = '';
+      await pullCloud();
     }
-};
+  };
+
   function checkPremiumExpiry() {
     if (!premiumUntil) return;
     if (new Date(premiumUntil) > new Date()) return;
@@ -352,7 +356,7 @@ window.redeemPromo = async function () {
   }
 
   window.buyPremium = async function (plan) {
-    if (!user) { showToast('Войдите в аккаунт', 'Покупки доступны для вошедших', '🔑'); return; }
+    if (!user) { showToast('Войди в аккаунт', 'Покупки доступны для вошедших', '🔑'); return; }
     await pushCloud();
     const { data, error } = await sb.rpc('buy_premium', { p_plan: plan });
     if (error) { showToast('Ошибка', error.message, '⚠️'); return; }
@@ -369,7 +373,7 @@ window.redeemPromo = async function () {
   };
 
   window.adminPlayerPremium = async function (pass, on) {
-    if (!account) return 'Войдите в аккаунт';
+    if (!account) return 'Войди в аккаунт';
     const { data, error } = await sb.rpc('admin_player_update', {
       p_pass: pass,
       p_nick: account,
@@ -382,6 +386,262 @@ window.redeemPromo = async function () {
     return data;
   };
 
+  /* ============================================================
+     ДРУЗЬЯ + ПРОФИЛЬ ДРУГА + ЧАТ
+     ============================================================ */
+  let currentChatPeer = null;
+  let chatChannel = null;
+  let chatEmojisOpen = false;
+
+  const CHAT_EMOJIS = ['😀','😁','😂','🤣','😊','😍','😎','🤩','😅','😉','🙃','😇','🤔','😴','😢','😭','😡','🥳','😱','🤯','👍','👎','👏','🙏','🤝','💪','🔥','✨','🎉','🎁','❤️','💙','💚','💛','⭐','🌟','💎','🏆','🎮','🕹️','⚽','🏀','🍕','🍔','🍩','☕','🎄','🎅','❄️','☃️','🤖','👾','🚀','🌙','☀️','🌈'];
+
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function fmtChatTime(ts) {
+    const d = new Date(ts);
+    return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function openFriendProfile(nick, avatar) {
+    const modal = $('friendProfileModal');
+    if (!modal) return;
+    $('fpTitle').textContent = 'Профиль @' + nick;
+    $('fpName').textContent = nick;
+    $('fpAvatar').textContent = avatar || nick.charAt(0).toUpperCase();
+    $('fpAvatar').className = 'profile-avatar avatar-frame-0';
+    $('fpSubtitle').innerHTML = 'Профиль Flade Games';
+    $('fpBanner').className = 'profile-banner banner-1';
+    $('fpGames').textContent = '—';
+    $('fpRecords').textContent = '—';
+    $('fpLevel').textContent = '—';
+    $('fpRecordsList').innerHTML = '<div class="empty-records">Загрузка…</div>';
+
+    $('fpChatBtn').onclick = () => {
+      modal.style.display = 'none';
+      openChat(nick, avatar);
+    };
+
+    modal.style.display = 'flex';
+
+    sb.from('scores').select('game,score,avatar,premium').eq('username', nick)
+      .then(({ data }) => {
+        if (!data || !data.length) {
+          $('fpRecordsList').innerHTML = '<div class="empty-records">Рекордов пока нет</div>';
+          return;
+        }
+        const rec = data[0];
+        if (rec.avatar) $('fpAvatar').textContent = rec.avatar;
+        if (rec.premium) $('fpSubtitle').innerHTML = '<div class="profile-title">👑 Премиум</div>';
+        $('fpRecords').textContent = data.length;
+        const list = $('fpRecordsList');
+        list.innerHTML = '';
+        data.sort((a, b) => (a.game === 'memory' ? a.score - b.score : b.score - a.score))
+          .forEach(r => {
+            const row = document.createElement('div');
+            row.className = 'record-row';
+            const l = document.createElement('span');
+            const s = document.createElement('span');
+            const names = (typeof t === 'function' ? t('gameNames') : null) || {};
+            l.textContent = names[r.game] || r.game;
+            s.textContent = r.score;
+            row.append(l, s);
+            list.appendChild(row);
+          });
+      })
+      .catch(() => {
+        $('fpRecordsList').innerHTML = '<div class="empty-records">Не удалось загрузить</div>';
+      });
+  }
+
+  async function openChat(nick, avatar) {
+    const modal = $('chatModal');
+    if (!modal) return;
+    if (!user) { showToast('Войди в аккаунт', '', '🔑'); return; }
+
+    currentChatPeer = nick;
+    $('chatPeerName').textContent = nick;
+    $('chatPeerAvatar').textContent = avatar || nick.charAt(0).toUpperCase();
+    $('chatPeerStatus').textContent = 'в сети';
+    $('chatMessages').innerHTML = '<div class="chat-empty">Загрузка сообщений…</div>';
+    modal.style.display = 'flex';
+
+    await loadChatHistory(nick);
+
+    if (chatChannel) { try { await sb.removeChannel(chatChannel); } catch(e){} chatChannel = null; }
+    chatChannel = sb.channel('chat-' + user.id + '-' + nick)
+      .on('postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'direct_messages' },
+        payload => {
+          const m = payload.new;
+          if (!m) return;
+          const pair = [m.sender, m.recipient].sort().join('|');
+          const myPair = [account, nick].sort().join('|');
+          if (pair === myPair) appendChatMessage(m);
+        })
+      .subscribe();
+  }
+
+  async function loadChatHistory(nick) {
+    const box = $('chatMessages');
+    const { data, error } = await sb
+      .from('direct_messages')
+      .select('id,sender,recipient,body,created_at')
+      .or(`and(sender.eq.${account},recipient.eq.${nick}),and(sender.eq.${nick},recipient.eq.${account})`)
+      .order('created_at', { ascending: true })
+      .limit(200);
+
+    if (error) {
+      box.innerHTML = '<div class="chat-empty">Ошибка загрузки: ' + error.message + '</div>';
+      return;
+    }
+    box.innerHTML = '';
+    if (!data || !data.length) {
+      box.innerHTML = '<div class="chat-empty">Сообщений пока нет. Напиши первым 👋</div>';
+      return;
+    }
+    data.forEach(m => appendChatMessage(m, false));
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function appendChatMessage(m, scroll = true) {
+    const box = $('chatMessages');
+    if (!box) return;
+    if (box.querySelector('.chat-empty')) box.innerHTML = '';
+    const isMe = m.sender === account;
+    const div = document.createElement('div');
+    div.className = 'chat-msg ' + (isMe ? 'me' : 'them');
+    div.innerHTML = escapeHTML(m.body) +
+      '<span class="chat-msg-time">' + fmtChatTime(m.created_at) + '</span>';
+    box.appendChild(div);
+    if (scroll) box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendChatMessage() {
+    const inp = $('chatInput');
+    const body = (inp.value || '').trim();
+    if (!body || !currentChatPeer) return;
+    inp.value = '';
+    const { error } = await sb.from('direct_messages').insert({
+      sender: account, recipient: currentChatPeer, body
+    });
+    if (error) {
+      showToast('Не отправлено', error.message, '⚠️');
+    }
+  }
+
+  function renderEmojiBar() {
+    const bar = $('chatEmojiBar');
+    if (!bar || bar.dataset.ready) return;
+    bar.dataset.ready = '1';
+    CHAT_EMOJIS.forEach(e => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = e;
+      b.onclick = () => {
+        const inp = $('chatInput');
+        inp.value += e;
+        inp.focus();
+      };
+      bar.appendChild(b);
+    });
+  }
+
+  (function bindChatUI() {
+    if (window.__chatBound) return;
+    window.__chatBound = true;
+
+    const btnEmoji = $('chatEmojiBtn');
+    if (btnEmoji) btnEmoji.onclick = () => {
+      renderEmojiBar();
+      const bar = $('chatEmojiBar');
+      chatEmojisOpen = !chatEmojisOpen;
+      bar.classList.toggle('open', chatEmojisOpen);
+    };
+
+    const btnSend = $('chatSend');
+    if (btnSend) btnSend.onclick = sendChatMessage;
+
+    const inp = $('chatInput');
+    if (inp) inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); sendChatMessage(); }
+    });
+
+    const btnClose = $('chatClose');
+    if (btnClose) btnClose.onclick = async () => {
+      $('chatModal').style.display = 'none';
+      if (chatChannel) { try { await sb.removeChannel(chatChannel); } catch(e){} chatChannel = null; }
+      currentChatPeer = null;
+      chatEmojisOpen = false;
+      $('chatEmojiBar').classList.remove('open');
+    };
+
+    const btnBack = $('chatBack');
+    if (btnBack) btnBack.onclick = () => {
+      $('chatModal').style.display = 'none';
+      if (chatChannel) { try { sb.removeChannel(chatChannel); } catch(e){} chatChannel = null; }
+      currentChatPeer = null;
+      chatEmojisOpen = false;
+      $('chatEmojiBar').classList.remove('open');
+    };
+  })();
+
+  async function loadFriends() {
+    const box = document.getElementById('friendsBox');
+    const codeEl = document.getElementById('accFriendCode');
+    if (!box) return;
+    if (!user) { box.innerHTML = ''; if (codeEl) codeEl.textContent = '—'; return; }
+
+    const { data: code } = await sb.rpc('friend_my_code');
+    if (codeEl) codeEl.textContent = code || '—';
+
+    const { data, error } = await sb.rpc('friend_list');
+    if (error) { box.textContent = 'Ошибка загрузки друзей'; return; }
+
+    const rows = data || [];
+    const incoming = rows.filter(r => r.status === 'pending' && r.incoming);
+    const friends = rows.filter(r => r.status === 'accepted');
+
+    box.innerHTML =
+      '<div class="acc-row"><span>Входящие</span><b>' +
+        (incoming.map(r => r.nick + ' <button class="btn secondary" style="padding:4px 8px;font-size:12px" data-acc="' + r.nick + '">✓</button>').join(' ') || '—') +
+      '</b></div>' +
+      '<div class="acc-row"><span>Друзья</span><b>' +
+        (friends.map(r =>
+          '<span class="friend-chip" style="display:inline-flex;align-items:center;gap:4px;margin:2px 4px 2px 0">' +
+            '<span>' + r.nick + '</span>' +
+            '<button class="btn secondary" style="padding:4px 6px;font-size:12px" data-prof="' + r.nick + '" title="Профиль">👤</button>' +
+            '<button class="btn secondary" style="padding:4px 6px;font-size:12px" data-chat="' + r.nick + '" title="Чат">💬</button>' +
+            '<button class="btn secondary" style="padding:4px 6px;font-size:12px" data-rm="' + r.nick + '" title="Удалить">✕</button>' +
+          '</span>'
+        ).join(' ') || '—') +
+      '</b></div>';
+
+    box.querySelectorAll('[data-acc]').forEach(b => b.onclick = async () => {
+      const { data: res } = await sb.rpc('friend_accept', { p_nick: b.dataset.acc });
+      showToast('Друзья', res || '', '👥'); loadFriends();
+    });
+    box.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
+      const { data: res } = await sb.rpc('friend_remove', { p_nick: b.dataset.rm });
+      showToast('Друзья', res || '', '👥'); loadFriends();
+    });
+    box.querySelectorAll('[data-prof]').forEach(b => b.onclick = () => {
+      openFriendProfile(b.dataset.prof);
+    });
+    box.querySelectorAll('[data-chat]').forEach(b => b.onclick = async () => {
+      let avatar = null;
+      try {
+        const { data } = await sb.from('scores').select('avatar').eq('username', b.dataset.chat).limit(1);
+        if (data && data[0]) avatar = data[0].avatar;
+      } catch(e){}
+      openChat(b.dataset.chat, avatar);
+    });
+  }
+
+  /* ============================================================
+     ИНИЦИАЛИЗАЦИЯ
+     ============================================================ */
   (async function init() {
     const { data } = await sb.auth.getSession();
     if (data.session) {
@@ -408,37 +668,12 @@ window.redeemPromo = async function () {
     setTimeout(showStartOnce, 8000);
   })();
 
-  async function loadFriends() {
-    const box = document.getElementById('friendsBox');
-    const codeEl = document.getElementById('accFriendCode');
-    if (!box) return;
-    if (!user) { box.innerHTML = ''; if (codeEl) codeEl.textContent = '—'; return; }
-    const { data: code } = await sb.rpc('friend_my_code');
-    if (codeEl) codeEl.textContent = code || '—';
-    const { data, error } = await sb.rpc('friend_list');
-    if (error) { box.textContent = 'Ошибка загрузки друзей'; return; }
-    const rows = data || [];
-    const incoming = rows.filter(r => r.status === 'pending' && r.incoming);
-    const friends = rows.filter(r => r.status === 'accepted');
-    box.innerHTML =
-      '<div class="acc-row"><span>Входящие</span><b>' + (incoming.map(r => r.nick + ' <button data-acc="' + r.nick + '">✓</button>').join(' ') || '—') + '</b></div>' +
-      '<div class="acc-row"><span>Друзья</span><b>' + (friends.map(r => r.nick + ' <button data-rm="' + r.nick + '">✕</button>').join(' ') || '—') + '</b></div>';
-    box.querySelectorAll('[data-acc]').forEach(b => b.onclick = async () => {
-      const { data: res } = await sb.rpc('friend_accept', { p_nick: b.dataset.acc });
-      showToast('Друзья', res || '', '👥'); loadFriends();
-    });
-    box.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
-      const { data: res } = await sb.rpc('friend_remove', { p_nick: b.dataset.rm });
-      showToast('Друзья', res || '', '👥'); loadFriends();
-    });
-  }
-
   const addBtn = document.getElementById('friendCodeBtn');
   if (addBtn) addBtn.onclick = async () => {
     const inp = document.getElementById('friendCodeInput');
     const code = (inp.value || '').trim();
     if (!code) return;
-    if (!user) { showToast('Войдите в аккаунт', '', '🔑'); return; }
+    if (!user) { showToast('Войди в аккаунт', '', '🔑'); return; }
     const { data: res, error } = await sb.rpc('friend_add_by_code', { p_code: code });
     if (error) { showToast('Ошибка', error.message, '⚠️'); return; }
     showToast('Друзья', res || '', '👥');
