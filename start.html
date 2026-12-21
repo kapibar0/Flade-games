@@ -9,7 +9,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; background: #071321; color: #fff; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   body {
-    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
     background: radial-gradient(ellipse at top, #16405e 0%, #0a2033 45%, #071321 100%);
   }
   .box { width: 100%; max-width: 420px; text-align: center; }
@@ -22,21 +22,17 @@
   .btn, .inp { display: block; width: 100%; font-family: inherit; animation: jump .6s cubic-bezier(.2,.8,.2,1) both; }
   .btn { border: 0; border-radius: 16px; padding: 16px; font-size: 17px; font-weight: 800; cursor: pointer; margin-bottom: 12px; }
   .btn:active { transform: scale(.98); }
-  .btn:disabled { opacity: .6; }
   .grad { background: linear-gradient(90deg, #4fe0c8, #4aa8ff); color: #06202b; }
   .ghost { background: rgba(255,255,255,.06); color: #fff; border: 1px solid rgba(255,255,255,.18); }
   .inp { padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.15); background: rgba(0,0,0,.25); color: #fff; font-size: 16px; margin-bottom: 12px; }
   .inp:focus { outline: none; border-color: #4fe0c8; }
-  .err { color: #fff; background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .25); border-radius: 10px; padding: 8px 12px; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); font-size: 14px; margin: 4px 0 8px; }
-  .err:empty { display: none; }
-  .back { display: block; margin: 8px auto 0; background: none; border: 0; color: #9fb4c4; font-size: 14px; cursor: pointer; font-family: inherit; padding: 6px; }
+  .err { color: #ff7a59; min-height: 20px; font-size: 14px; margin: 4px 0 8px; }
+  .back { background: none; border: 0; color: #9fb4c4; font-size: 14px; cursor: pointer; margin-top: 4px; font-family: inherit; }
   .hide { display: none !important; }
-  .hint { color: #cfe0ea; font-size: 14px; margin: 0 0 12px; }
-  .hint button { background: none; border: 0; color: #4fe0c8; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; text-decoration: underline; padding: 0 0 0 4px; }
-  .support { margin: 22px auto 0; max-width: 420px; width: 100%; text-align: center; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: #cfe0ea; font-size: 14px; }
-  .support a { color: #4fe0c8; font-weight: 800; text-decoration: none; }
   .fs-btn { position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.08); color: #cfe0ea; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; }
   .fs-btn:active { transform: scale(.94); }
+  .fs-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 0; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); text-align: left; font-size: 14px; color: #cfe0ea; }
+  .fs-row input { width: 20px; height: 20px; accent-color: #4fe0c8; cursor: pointer; }
   [class*="layero"], [id*="layero"], [class*="Layero"], [id*="Layero"] { display: none !important; }
   #choice .btn:nth-of-type(1), #form .inp:nth-of-type(1) { animation-delay: .5s; }
   #choice .btn:nth-of-type(2), #form .inp:nth-of-type(2) { animation-delay: .6s; }
@@ -63,36 +59,22 @@
   <div id="form" class="hide">
     <h2 id="fTitle">Вход</h2>
     <input class="inp" id="nick" placeholder="Ник (латиница, цифры, _)" maxlength="20" autocomplete="username">
-    <input class="inp hide" id="email" type="email" placeholder="Почта" autocomplete="email">
     <input class="inp" id="pass" type="password" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password">
     <div class="err" id="err"></div>
-    <div class="hint hide" id="hint">Такой аккаунт уже есть. <button id="toLogin">Войти?</button></div>
     <button class="btn grad" id="go">Войти</button>
-    <button class="back" id="forgotLink">Забыл пароль?</button>
     <button class="back" id="back">← Назад</button>
   </div>
-</div>
-
-<div class="support hide" id="support">
-  Поддержка: <a href="https://t.me/kap_manager" target="_blank" rel="noopener">@kap_manager</a>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (function () {
-  const SB_URL = 'https://yoqxekubnixhxtvuqpiv.supabase.co';
-  const SB_KEY = 'sb_publishable_elRx4Ys0bRNxHJeHjSwbYA_fA7tXng7';
-  const sb = supabase.createClient(SB_URL, SB_KEY);
-
+  const sb = supabase.createClient('https://yoqxekubnixhxtvuqpiv.supabase.co', 'sb_publishable_elRx4Ys0bRNxHJeHjSwbYA_fA7tXng7');
   const $ = id => document.getElementById(id);
   const PK = 'flade-profile-v350';
-  let mode = 'login';
+  let mode = '';
 
-  const TITLES = { reg: 'Регистрация', login: 'Вход', forgot: 'Восстановление', newpass: 'Новый пароль' };
-  const BTNS = { reg: 'Зарегистрироваться', login: 'Войти', forgot: 'Отправить письмо', newpass: 'Сохранить пароль' };
-
-  const nickOk = n => /^[a-z0-9_]{3,20}$/.test(n);
-  const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  const emailOf = n => n + '@flade.local';
   const setLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   function localProfile() {
     try { return JSON.parse(localStorage.getItem(PK) || 'null') || {}; } catch (e) { return {}; }
@@ -100,130 +82,73 @@
   function hasProgress(p) {
     return (p.gamesPlayed || 0) > 0 || (p.coins || 0) > 0 || (p.xp || 0) > 0 || Object.keys(p.records || {}).length > 0;
   }
-
   function show(id) {
     $('choice').classList.toggle('hide', id !== 'choice');
     $('form').classList.toggle('hide', id !== 'form');
-    $('support').classList.toggle('hide', id !== 'form');
-  }
-
-  function setMode(m) {
-    mode = m;
-    $('fTitle').textContent = TITLES[m];
-    $('go').textContent = BTNS[m];
-    $('go').disabled = false;
-    $('nick').classList.toggle('hide', m === 'forgot' || m === 'newpass');
-    $('email').classList.toggle('hide', m === 'login' || m === 'newpass');
-    $('pass').classList.toggle('hide', m === 'forgot');
-    $('forgotLink').classList.toggle('hide', m !== 'login');
-    $('pass').placeholder = m === 'newpass' ? 'Новый пароль (минимум 6 символов)' : 'Пароль (минимум 6 символов)';
-    $('pass').autocomplete = m === 'reg' || m === 'newpass' ? 'new-password' : 'current-password';
     $('err').textContent = '';
-    $('hint').classList.add('hide');
   }
-
   function goGame() {
     setLS('flade-start-done', '1');
     location.replace('index.html');
   }
-
   async function pushCloud(uid, data) {
     delete data.adminPass;
-    const { error } = await sb.from('game_profiles')
-      .upsert({ user_id: uid, data, updated_at: new Date().toISOString() });
+    const { error } = await sb.from('game_profiles').upsert({ user_id: uid, data, updated_at: new Date().toISOString() });
     if (error) throw new Error('Ошибка сохранения: ' + error.message);
   }
 
-  // Подтягивает аккаунт: ник и данные из облака. Если облака нет, отправляет гостевой прогресс.
-  async function loadAccount(uid) {
-    const { data: prof } = await sb.from('profiles').select('username').eq('id', uid).maybeSingle();
-    const username = prof && prof.username ? prof.username : '';
-    if (username) setLS('flade-account', username);
-
-    const { data: row, error } = await sb.from('game_profiles')
-      .select('data').eq('user_id', uid).maybeSingle();
-    if (error) throw new Error('Ошибка загрузки: ' + error.message);
-
-    if (row && row.data) {
-      // Данные аккаунта заменяют гостевые
-      setLS(PK, JSON.stringify(row.data));
-    } else {
-      // Гостевой прогресс переходит в новый аккаунт
-      const lp = localProfile();
-      if (!lp.nickname || lp.nickname === 'Игрок') lp.nickname = username || lp.nickname;
-      setLS(PK, JSON.stringify(lp));
-      await pushCloud(uid, JSON.parse(JSON.stringify(lp)));
-    }
-  }
-
-  async function register(n, email, p) {
+  async function register(n, p) {
     const { data: taken } = await sb.from('profiles').select('id').eq('username', n).maybeSingle();
-    if (taken) { const e = new Error('Такой ник уже занят'); e.taken = true; throw e; }
+    if (taken) throw new Error('Такой ник уже занят');
 
-    const { data, error } = await sb.auth.signUp({
-      email,
-      password: p,
-      options: { data: { username: n } }
-    });
+    const { data, error } = await sb.auth.signUp({ email: emailOf(n), password: p });
     if (error) throw new Error(error.message);
+    if (!data.session) {
+      const r = await sb.auth.signInWithPassword({ email: emailOf(n), password: p });
+      if (r.error) throw new Error('Аккаунт создан, войдите кнопкой «Вход»');
+    }
 
-    // Почту нужно подтвердить: сессии ещё нет
-    if (!data.session) return 'confirm';
+    const { error: pe } = await sb.from('profiles')
+      .upsert({ id: data.user.id, username: n }, { onConflict: 'id', ignoreDuplicates: true });
+    if (pe) throw new Error('Ошибка профиля: ' + pe.message);
 
-    await loadAccount(data.user.id);
-    return 'ok';
+    // Гостевой прогресс переходит в новый аккаунт
+    const lp = localProfile();
+    if (!lp.nickname || lp.nickname === 'Игрок') lp.nickname = n;
+    setLS(PK, JSON.stringify(lp));
+    setLS('flade-account', n);
+    await pushCloud(data.user.id, JSON.parse(JSON.stringify(lp)));
   }
 
-  // Вход по нику: почту по нику отдаёт функция email_for_nick
   async function login(n, p) {
-    const { data: email, error: e0 } = await sb.rpc('email_for_nick', { p_nick: n });
-    if (e0 || !email) throw new Error('Неверный ник или пароль');
+    const { data, error } = await sb.auth.signInWithPassword({ email: emailOf(n), password: p });
+    if (error) throw new Error('Неверный ник или пароль');
+    setLS('flade-account', n);
 
-    const { data, error } = await sb.auth.signInWithPassword({ email, password: p });
-    if (error) {
-      if (/not confirmed/i.test(error.message)) {
-        throw new Error('Почта не подтверждена. Откройте письмо от Supabase и перейдите по ссылке.');
-      }
-      throw new Error('Неверный ник или пароль');
-    }
-    await loadAccount(data.user.id);
+    const { data: row, error: e2 } = await sb.from('game_profiles')
+      .select('data').eq('user_id', data.user.id).maybeSingle();
+    if (e2) throw new Error('Ошибка загрузки: ' + e2.message);
+
+    // Данные аккаунта заменяют гостевые
+    if (row && row.data) setLS(PK, JSON.stringify(row.data));
+    else await pushCloud(data.user.id, JSON.parse(JSON.stringify(localProfile())));
   }
 
-  async function forgot(email) {
-    const { error } = await sb.auth.resetPasswordForEmail(email, {
-      redirectTo: location.origin + location.pathname
-    });
-    if (error) throw new Error(error.message);
-  }
-
-  async function setNewPassword(p) {
-    const { data, error } = await sb.auth.updateUser({ password: p });
-    if (error) throw new Error(error.message);
-    await loadAccount(data.user.id);
-  }
-
-  // Ссылка из письма для сброса пароля: Supabase сам подхватывает сессию
-  sb.auth.onAuthStateChange((event) => {
-    if (event === 'PASSWORD_RECOVERY') {
-      show('form');
-      setMode('newpass');
-    }
-  });
-
-  $('bReg').onclick = () => { show('form'); setMode('reg'); };
-  $('bLogin').onclick = () => { show('form'); setMode('login'); };
+  $('bReg').onclick = () => {
+    mode = 'reg';
+    $('fTitle').textContent = 'Регистрация';
+    $('go').textContent = 'Зарегистрироваться';
+    show('form');
+  };
+  $('bLogin').onclick = () => {
+    mode = 'login';
+    $('fTitle').textContent = 'Вход';
+    $('go').textContent = 'Войти';
+    show('form');
+  };
   $('bGuest').onclick = goGame;
-  $('forgotLink').onclick = () => setMode('forgot');
-  $('back').onclick = () => {
-    if (mode === 'forgot') setMode('login');
-    else show('choice');
-  };
-  $('toLogin').onclick = () => {
-    setMode('login');
-    $('nick').focus();
-  };
 
-  // Полный экран: кнопка ⛶ и первое касание
+  // Полный экран: кнопка ⛶ и (если включено) первое касание
   let fsTapDone = false;
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   function toggleFs() {
@@ -241,54 +166,23 @@
     fsTapDone = true;
     if (!isFs()) toggleFs();
   });
+  $('back').onclick = () => show('choice');
 
   $('go').onclick = async () => {
     const n = $('nick').value.trim().toLowerCase();
-    const email = $('email').value.trim().toLowerCase();
     const p = $('pass').value;
-
-    if ((mode === 'reg' || mode === 'login') && !nickOk(n)) {
-      $('err').textContent = 'Ник: 3–20 символов, латиница, цифры или _';
-      return;
-    }
-    if ((mode === 'reg' || mode === 'forgot') && !emailOk(email)) {
-      $('err').textContent = 'Укажите корректную почту';
-      return;
-    }
-    if (mode !== 'forgot' && p.length < 6) {
-      $('err').textContent = 'Пароль: минимум 6 символов';
-      return;
-    }
+    if (!/^[a-z0-9_]{3,20}$/.test(n)) { $('err').textContent = 'Ник: 3–20 символов, латиница, цифры или _'; return; }
+    if (p.length < 6) { $('err').textContent = 'Пароль: минимум 6 символов'; return; }
     if (mode === 'login' && hasProgress(localProfile()) &&
         !confirm('Гостевой прогресс на этом устройстве будет заменён данными аккаунта. Продолжить?')) return;
 
     $('err').textContent = 'Подождите...';
-    $('hint').classList.add('hide');
     $('go').disabled = true;
-
     try {
-      if (mode === 'reg') {
-        const r = await register(n, email, p);
-        if (r === 'confirm') {
-          setMode('login');
-          $('nick').value = n;
-          $('err').textContent = 'Мы отправили письмо. Подтвердите почту и войдите.';
-          return;
-        }
-        goGame();
-      } else if (mode === 'login') {
-        await login(n, p);
-        goGame();
-      } else if (mode === 'forgot') {
-        await forgot(email);
-        $('err').textContent = 'Если такая почта зарегистрирована, письмо отправлено.';
-        $('go').disabled = false;
-      } else if (mode === 'newpass') {
-        await setNewPassword(p);
-        goGame();
-      }
+      if (mode === 'reg') await register(n, p);
+      else await login(n, p);
+      goGame();
     } catch (e) {
-      if (e.taken) $('hint').classList.remove('hide');
       $('err').textContent = e.message;
       $('go').disabled = false;
     }
@@ -298,22 +192,28 @@
 <script>
 (function hideLayeroBadge() {
     function kill() {
+        // 1. Прячем ссылку на layero.ru / layero.app
         document.querySelectorAll('a[href*="layero.ru"], a[href*="layero.app"]').forEach(el => {
             el.style.display = 'none';
             el.style.visibility = 'hidden';
             el.style.opacity = '0';
             el.style.pointerEvents = 'none';
+
+            // 2. Прячем родительский контейнер, если он больше ни для чего не нужен
             const parent = el.parentElement;
             if (parent && parent !== document.body && parent.children.length <= 2) {
                 parent.style.display = 'none';
             }
         });
+
+        // 3. Ищем отдельные блоки с layero в id/class
         document.querySelectorAll('[id*="layero"], [class*="layero"]').forEach(el => {
             if (!el.closest('#gamePanel') && !el.closest('.wrap')) {
                 el.style.display = 'none';
             }
         });
     }
+
     kill();
     setTimeout(kill, 300);
     setTimeout(kill, 1000);
