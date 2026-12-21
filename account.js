@@ -311,22 +311,30 @@
     return data === true;
   };
 
-  window.redeemPromo = async function () {
+window.redeemPromo = async function () {
     const code = $('promoInput').value.trim();
-    if (!code) { showToast('Введите промокод', '', '🎟️'); return; }
-    if (!user) { showToast('Войдите в аккаунт', 'Промокоды работают для вошедших', '🔑'); return; }
+    if (!code) { showToast('Введи промокод', '', '🎟️'); return; }
+    if (!user) { showToast('Войди в аккаунт', 'Промокоды работают для вошедших', '🔑'); return; }
 
     const { data, error } = await sb.rpc('redeem_promo', { p_code: code });
-    if (error) { showToast('Ошибка', error.message, '⚠️'); return; }
+    if (error) { showToast('Ошибка', 'Попробуй позже', '⚠️'); return; }
 
     const ok = data === 'ok';
-    showToast(ok ? 'Готово' : 'Промокод', ok ? 'Награда начислена' : (data || ''), ok ? '🎁' : '⚠️');
-    if (ok) {
-      $('promoInput').value = '';
-      await pullCloud();
-    }
-  };
+    const errText = {
+        used_up: 'Промокод закончился',
+        already: 'Ты уже активировал этот код',
+        expired: 'Срок действия истёк',
+        not_found: 'Такого промокода нет',
+        no_auth: 'Войди в аккаунт'
+    }[data] || 'Что-то пошло не так';
 
+    showToast(ok ? 'Готово' : 'Не получилось', ok ? 'Награда начислена' : errText, ok ? '🎁' : '⚠️');
+
+    if (ok) {
+        $('promoInput').value = '';
+        await pullCloud();
+    }
+};
   function checkPremiumExpiry() {
     if (!premiumUntil) return;
     if (new Date(premiumUntil) > new Date()) return;
