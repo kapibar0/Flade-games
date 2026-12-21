@@ -463,6 +463,20 @@
     inp.value = '';
     loadFriends();
   };
+  const copyBtn = document.getElementById('copyFriendCode');
+  if (copyBtn) copyBtn.onclick = async () => {
+    const code = (document.getElementById('accFriendCode').textContent || '').trim();
+    if (!code || code === '—') { showToast('Код пока не загружен', '', '⚠️'); return; }
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch (e) {
+      const t = document.createElement('textarea');
+      t.value = code; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (x) {}
+      t.remove();
+    }
+    showToast('Скопировано', code, '📋');
+  };
   const accT = document.getElementById('accToggle');
   if (accT) accT.addEventListener('click', loadFriends);
   window.loadFriends = loadFriends;
