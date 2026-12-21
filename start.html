@@ -113,9 +113,9 @@
     $('go').textContent = BTNS[m];
     $('go').disabled = false;
     $('nick').classList.toggle('hide', m === 'forgot' || m === 'newpass');
-    $('email').classList.toggle('hide', m === 'login' || m === 'newpass');
+    $('email').classList.add('hide');
     $('pass').classList.toggle('hide', m === 'forgot');
-    $('forgotLink').classList.toggle('hide', m !== 'login');
+    $('forgotLink').classList.add('hide');
     $('pass').placeholder = m === 'newpass' ? 'Новый пароль (минимум 6 символов)' : 'Пароль (минимум 6 символов)';
     $('pass').autocomplete = m === 'reg' || m === 'newpass' ? 'new-password' : 'current-password';
     $('err').textContent = '';
@@ -244,14 +244,14 @@
 
   $('go').onclick = async () => {
     const n = $('nick').value.trim().toLowerCase();
-    const email = $('email').value.trim().toLowerCase();
+    const email = n + '@flade.local';
     const p = $('pass').value;
 
     if ((mode === 'reg' || mode === 'login') && !nickOk(n)) {
       $('err').textContent = 'Ник: 3–20 символов, латиница, цифры или _';
       return;
     }
-    if ((mode === 'reg' || mode === 'forgot') && !emailOk(email)) {
+    if (false) {
       $('err').textContent = 'Укажите корректную почту';
       return;
     }
