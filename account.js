@@ -423,7 +423,16 @@
     $('fpLevel').textContent = '—';
     $('fpRecordsList').innerHTML = '<div class="empty-records">Загрузка…</div>';
     sb.rpc('public_profile_info', { p_nick: nick }).then(({ data }) => {
-      if (data && data.verified) $('fpName').innerHTML = BADGE + escapeHTML(nick);
+      if (!data) return;
+      if (data.verified) $('fpName').innerHTML = BADGE + escapeHTML(nick);
+      const fb = $('fpBanner');
+      if (data.bannerImage) {
+        fb.className = 'profile-banner custom';
+        fb.style.backgroundImage = 'url(' + data.bannerImage + ')';
+      } else {
+        fb.className = 'profile-banner banner-' + (data.banner || 1);
+        fb.style.backgroundImage = '';
+      }
     });
 
     $('fpChatBtn').onclick = () => {
