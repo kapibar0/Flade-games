@@ -700,13 +700,16 @@
     pop.setAttribute('role', 'tooltip');
     pop.innerHTML = 'Верификация<br>Kap Team';
     pop.style.cssText =
-      'position:absolute;z-index:9999;' +
-      'left:' + (r.left + window.scrollX) + 'px;' +
-      'top:' + (r.bottom + window.scrollY + 8) + 'px;' +
+      'position:absolute;z-index:9999;visibility:hidden;' +
       'padding:10px 16px;border-radius:16px;' +
       'background:#0b1a2e;border:1px solid #5da9ff;color:#eaf9ff;' +
       'font:600 14px/1.35 system-ui,sans-serif;text-align:center;' +
       'box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap;cursor:default;';
     document.body.appendChild(pop);
+    // над галочкой, слева от неё (как на наброске)
+    var h = pop.offsetHeight;
+    pop.style.left = (r.left + window.scrollX - 8) + 'px';
+    pop.style.top = (r.top + window.scrollY - h - 10) + 'px';
+    pop.style.visibility = 'visible';
   }, true);
 })();
