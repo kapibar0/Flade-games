@@ -16,14 +16,15 @@ jobs:
 
       - name: FTP Deploy
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_PATH }}/
-          local-dir: ./
-          protocol: ftp
-          timeout: 60000
-          exclude: |
+    with:
+  server: ${{ secrets.FTP_HOST }}
+  username: ${{ secrets.FTP_USER }}
+  password: ${{ secrets.FTP_PASSWORD }}
+  server-dir: ${{ secrets.FTP_PATH }}/
+  local-dir: ./
+  protocol: ftp
+  port: 21
+  timeout: 60000
+  log-level: verbose
             **/README.md
             **/*.zip
