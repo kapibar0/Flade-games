@@ -82,5 +82,22 @@ ul.facts li b { color: var(--teal); }
   });
 })();
 </script>
+
+  <script>
+(function () {
+  function toggleFs() {
+    var el = document.documentElement;
+    try {
+      if (!document.fullscreenElement) {
+        var p = el.requestFullscreen ? el.requestFullscreen() : null;
+        if (p && p.catch) p.catch(function () {});
+      } else {
+        document.exitFullscreen();
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('click', toggleFs);
+})();
+  </script>
 </body>
 </html>
