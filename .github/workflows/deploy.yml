@@ -24,3 +24,4 @@ jobs:
           source: "./*"
           target: "/home/p1104706/www/fladegames.us.ci"
           strip_components: 0
+          debug: true
