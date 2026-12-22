@@ -22,7 +22,7 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ${{ secrets.FTP_PATH }}/
           local-dir: ./
-          protocol: ftps
+          protocol: ftp
           timeout: 60000
           exclude: |
             **/README.md
