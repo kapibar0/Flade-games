@@ -7,8 +7,6 @@
 
 <script>const MAINTENANCE = false; if (MAINTENANCE) location.replace('/maintenance.html');</script>
 
-<script>const TECH_BREAK = false; if (TECH_BREAK && localStorage.getItem('flade-verified') !== 'true' && !location.pathname.endsWith('tech-break.html')) location.replace('tech-break.html');</script>
-        
 <script>
 // === ПЕРЕХВАТ ОШИБОК → MAINTENANCE ===
 window.addEventListener('error', function(e) {
@@ -596,7 +594,8 @@ window.addEventListener('error', function(e) {
       var res = await client.from('site_settings').select('value').eq('key', 'tech_break').single();
       var v = (res.data && res.data.value) || {};
       var active = v.on === true && Date.now() < Date.parse(v.until);
-      var verified = localStorage.getItem('flade-verified') === 'true';
+      var fv = localStorage.getItem('flade-verified');
+      var verified = fv === '1' || fv === 'true';
       if (active && !verified && !location.pathname.endsWith('tech-break.html')) {
         location.replace('tech-break.html');
       }
