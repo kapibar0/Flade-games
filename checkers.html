@@ -227,5 +227,29 @@ $('leave').onclick = () => {
   $('status').textContent = 'Вы вышли из комнаты.';
 };
 </script>
+
+  <button id="fsBtn" type="button" style="position:fixed; top:10px; right:10px; z-index:10; min-height:44px; padding:8px 14px; font-size:14px; opacity:.85;">⛶ Во весь экран</button>
+<script>
+(function () {
+  var btn = document.getElementById('fsBtn');
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function toggle() {
+    try {
+      if (isFs()) {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else {
+        var el = document.documentElement;
+        (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+      }
+    } catch (e) {
+      btn.textContent = 'Полный экран недоступен';
+    }
+  }
+  function refresh() { btn.textContent = isFs() ? '✕ Выйти из полного экрана' : '⛶ Во весь экран'; }
+  btn.addEventListener('click', toggle);
+  document.addEventListener('fullscreenchange', refresh);
+  document.addEventListener('webkitfullscreenchange', refresh);
+})();
+</script>
 </body>
 </html>
