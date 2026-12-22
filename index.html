@@ -5,9 +5,10 @@
 
 <meta name="yandex-verification" content="dc5c15c18843ac38" />
 
-<script>const TECH_BREAK = false; if (TECH_BREAK) location.replace('/tech-break.html');</script>
 <script>const MAINTENANCE = false; if (MAINTENANCE) location.replace('/maintenance.html');</script>
 
+<script>const TECH_BREAK = false; if (TECH_BREAK && localStorage.getItem('flade-verified') !== 'true' && !location.pathname.endsWith('tech-break.html')) location.replace('tech-break.html');</script>
+        
 <script>
 // === ПЕРЕХВАТ ОШИБОК → MAINTENANCE ===
 window.addEventListener('error', function(e) {
@@ -169,6 +170,10 @@ window.addEventListener('error', function(e) {
 
             <div style="text-align:center; margin: 20px auto 0;">
                 <button class="btn secondary" id="boardBtn" style="max-width:500px;width:100%">🏆 Таблица рекордов</button>
+            </div>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin: 20px auto 0; max-width:500px;">
+                <a class="btn" href="pong.html" style="flex:1; min-width:200px; text-align:center; text-decoration:none;">🌐 Онлайн: Понг</a>
+                <a class="btn" href="checkers.html" style="flex:1; min-width:200px; text-align:center; text-decoration:none;">🌐 Онлайн: Шашки</a>
             </div>
             <div id="nyStreak" style="display:block; text-align:center; margin: 20px auto; padding: 14px; background: rgba(0,0,0,.2); border-radius: 16px; border: 1px solid var(--line); max-width: 500px;">
                 <span style="font-size: 22px; margin-right: 8px; display: inline-block;">🎄</span>
@@ -580,5 +585,25 @@ window.addEventListener('error', function(e) {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="game.js"></script>
 <script src="account.js"></script>
+<script>
+// Тех-брейк: сайт сам проверяет таблицу site_settings. Галочка (verified) проходит.
+(function () {
+  var URL = 'https://yoqxekubnixhxtvuqpiv.supabase.co';
+  var KEY = 'sb_publishable_elRx4Ys0bRNxHJeHjSwbYA_fA7tXng7';
+  async function checkTechBreak() {
+    try {
+      var client = supabase.createClient(URL, KEY);
+      var res = await client.from('site_settings').select('value').eq('key', 'tech_break').single();
+      var v = (res.data && res.data.value) || {};
+      var active = v.on === true && Date.now() < Date.parse(v.until);
+      var verified = localStorage.getItem('flade-verified') === 'true';
+      if (active && !verified && !location.pathname.endsWith('tech-break.html')) {
+        location.replace('tech-break.html');
+      }
+    } catch (e) { /* нет связи: сайт открывается как обычно */ }
+  }
+  checkTechBreak();
+})();
+</script>
 </body>
 </html>
