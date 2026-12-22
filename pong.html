@@ -7,6 +7,7 @@
 <style>
 :root { --bg:#0b0c1a; --fg:#eaf9ff; --teal:#55d6c2; --blue:#5da9ff; --panel:#14162b; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 body { display:flex; flex-direction:column; align-items:center; padding: 16px; gap: 12px; }
 h1 { margin: 4px 0 0; font-size: 26px; }
@@ -54,7 +55,7 @@ canvas { width: min(100%, 520px); aspect-ratio: 4 / 3; background: #07081a; bord
 const SB_URL = 'https://yoqxekubnixhxtvuqpiv.supabase.co';
 const SB_KEY = 'ВСТАВЬТЕ_PUBLISHABLE_KEY';
 
-const sb = supabase.createClient(SB_URL, SB_KEY);
+const sb = typeof supabase !== 'undefined' ? supabase.createClient(SB_URL, SB_KEY) : null;
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const W = 800, H = 600, PAD_H = 110, PAD_W = 14, BALL = 12, WIN = 5;
@@ -80,6 +81,7 @@ function randomCode() {
 }
 
 async function connect(c, asHost) {
+  if (!sb) { setStatus('Не загрузилась библиотека Supabase. Проверьте интернет или VPN.'); return; }
   code = c;
   role = asHost ? 'host' : 'guest';
   channel = sb.channel('pong-' + code, { config: { broadcast: { self: false } } });
@@ -100,7 +102,7 @@ async function connect(c, asHost) {
       }
     })
     .subscribe(status => {
-      if (status !== 'SUBSCRIBED') return;
+      if (status !== 'SUBSCRIBED') { setStatus('Связь с сервером: ' + status + '. Проверьте интернет.'); return; }
       $('roomPanel').hidden = false;
       $('lobby').hidden = true;
       $('roomCode').textContent = code;
@@ -218,8 +220,7 @@ function draw() {
 }
 requestAnimationFrame(loop);
 </script>
-
-  <button id="fsBtn" type="button" style="position:fixed; top:10px; right:10px; z-index:10; min-height:44px; padding:8px 14px; font-size:14px; opacity:.85;">⛶ Во весь экран</button>
+<button id="fsBtn" type="button" aria-label="Полный экран" title="Полный экран" style="position:fixed; top:10px; right:10px; z-index:10; width:44px; height:44px; padding:0; font-size:20px; line-height:1; display:grid; place-items:center; border-radius:12px;">⛶</button>
 <script>
 (function () {
   var btn = document.getElementById('fsBtn');
@@ -233,13 +234,10 @@ requestAnimationFrame(loop);
         (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
       }
     } catch (e) {
-      btn.textContent = 'Полный экран недоступен';
+      btn.title = 'Полный экран недоступен';
     }
   }
-  function refresh() { btn.textContent = isFs() ? '✕ Выйти из полного экрана' : '⛶ Во весь экран'; }
   btn.addEventListener('click', toggle);
-  document.addEventListener('fullscreenchange', refresh);
-  document.addEventListener('webkitfullscreenchange', refresh);
 })();
 </script>
 </body>
