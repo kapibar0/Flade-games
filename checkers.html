@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flade Checkers</title>
+<style>
+:root { --bg:#0b0c1a; --fg:#eaf9ff; --teal:#55d6c2; --blue:#5da9ff; --panel:#14162b; }
+* { box-sizing: border-box; }
+html, body { margin:0; background:var(--bg); color:var(--fg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { display:flex; flex-direction:column; align-items:center; padding:16px; gap:12px; }
+h1 { margin:4px 0 0; font-size:26px; }
+.panel { background:var(--panel); border-radius:16px; padding:16px; width:min(100%, 480px); display:flex; flex-direction:column; gap:10px; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+input, button { font:inherit; border-radius:12px; border:1px solid #2a3159; padding:12px 14px; min-height:44px; }
+input { background:#0e1024; color:var(--fg); flex:1; text-transform:uppercase; letter-spacing:3px; min-width:0; }
+button { background:var(--teal); color:#06231f; font-weight:700; cursor:pointer; border:none; }
+button.alt { background:var(--blue); color:#06142b; }
+button:disabled { opacity:.4; cursor:default; }
+#status { color:#9fb6d6; font-size:15px; min-height:22px; }
+.code { font-size:22px; letter-spacing:6px; color:var(--teal); font-weight:800; }
+#board { width:min(100%, 480px); aspect-ratio:1; display:grid; grid-template-columns:repeat(8,1fr); border-radius:12px; overflow:hidden; border:2px solid #22305c; }
+.sq { display:grid; place-items:center; position:relative; }
+.sq.dark { background:#2a3a6a; }
+.sq.light { background:#c9d9f2; }
+.sq.sel { outline:3px solid var(--teal); outline-offset:-3px; }
+.sq.hint { box-shadow: inset 0 0 0 4px var(--teal); }
+.piece { width:76%; height:76%; border-radius:50%; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.piece.r { background:#ff7a8a; border:4px solid #ffc1c8; }
+.piece.b { background:#2b2f55; border:4px solid #5da9ff; }
+.piece.k::after { content:"♛"; display:block; text-align:center; font-size:22px; line-height:1; color:#fff; margin-top:10px; }
+.sq.dark:not(.sel)[data-t] { cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>Шашки</h1>
+
+<div class="panel" id="lobby">
+  <div class="row"><button id="create" type="button">Создать комнату</button></div>
+  <div class="row">
+    <input id="joinCode" maxlength="4" placeholder="КОД" autocomplete="off">
+    <button id="join" class="alt" type="button">Войти</button>
+  </div>
+  <div id="status">Создайте комнату или введите код друга.</div>
+</div>
+
+<div class="panel" id="roomPanel" hidden>
+  <div class="row">
+    <div>Код: <span class="code" id="roomCode">----</span></div>
+    <button id="leave" class="alt" type="button">Выйти</button>
+  </div>
+  <div id="turnInfo">Ждём соперника...</div>
+</div>
+
+<div id="board" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ЗАМЕНИТЕ на значения из game.js / account.js (publishable key)
+const SB_URL = 'https://yoqxekubnixhxtvuqpiv.supabase.co';
+const SB_KEY = 'sb_publishable_elRx4Ys0bRNxHJeHjSwbYA_fA7tXng7';
+const sb = supabase.createClient(SB_URL, SB_KEY);
+
+// Фигуры: 0 пусто, 1 красная, 2 синяя, +10 дамка
+// Красные (1) ходят вниз (к row 7), синие (2) вверх. Начинает синий (хост).
+let board = [];
+let myColor = null;      // 1 или 2
+let turn = 2;            // чей ход
+let channel = null, code = '', selected = null;
+const $ = id => document.getElementById(id);
+
+function initBoard() {
+  board = Array.from({length:8}, () => Array(8).fill(0));
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) if ((r+c)%2===1) board[r][c] = 1;
+  for (let r = 5; r < 8; r++) for (let c = 0; c < 8; c++) if ((r+c)%2===1) board[r][c] = 2;
+}
+
+function owner(p) { return p % 10; }
+function isKing(p) { return p >= 10; }
+
+// Возвращает список ходов: { from:[r,c], to:[r,c], cap:[r,c] | null }
+function movesFor(r, c, b = board) {
+  const p = b[r][c]; if (!p) return [];
+  const dirs = [];
+  const forward = owner(p) === 1 ? 1 : -1;
+  if (isKing(p)) dirs.push([1,1],[1,-1],[-1,1],[-1,-1]); else dirs.push([forward,1],[forward,-1]);
+  const out = [];
+  for (const [dr,dc] of dirs) {
+    const r1 = r+dr, c1 = c+dc;
+    if (inside(r1,c1) && !b[r1][c1]) out.push({ from:[r,c], to:[r1,c1], cap:null });
+    const r2 = r+2*dr, c2 = c+2*dc;
+    if (inside(r2,c2) && b[r1][c1] && owner(b[r1][c1]) !== owner(p) && !b[r2][c2])
+      out.push({ from:[r,c], to:[r2,c2], cap:[r1,c1] });
+  }
+  return out;
+}
+function inside(r,c) { return r>=0 && r<8 && c>=0 && c<8; }
+
+// Обязательное взятие: если есть взятие, обычные ходы запрещены
+function allMovesFor(color) {
+  let all = [];
+  for (let r=0;r<8;r++) for (let c=0;c<8;c++) if (board[r][c] && owner(board[r][c])===color) all.push(...movesFor(r,c));
+  const caps = all.filter(m => m.cap);
+  return caps.length ? caps : all;
+}
+
+function applyMove(m) {
+  const p = board[m.from[0]][m.from[1]];
+  board[m.from[0]][m.from[1]] = 0;
+  if (m.cap) board[m.cap[0]][m.cap[1]] = 0;
+  let np = p;
+  if (!isKing(p) && (m.to[0] === 0 || m.to[0] === 7)) np = p + 10; // дамка
+  board[m.to[0]][m.to[1]] = np;
+}
+
+function render() {
+  const el = $('board'); el.innerHTML = '';
+  // свои фигуры всегда внизу: красный (гость) видит доску перевёрнутой
+  const flip = myColor === 1;
+  for (let vr=0; vr<8; vr++) for (let vc=0; vc<8; vc++) {
+    const r = flip ? 7-vr : vr, c = flip ? 7-vc : vc;
+    const d = document.createElement('div');
+    d.className = 'sq ' + ((r+c)%2 ? 'dark' : 'light');
+    if (selected && selected[0]===r && selected[1]===c) d.classList.add('sel');
+    if (selected && (movesFor(selected[0], selected[1]).some(m => m.to[0]===r && m.to[1]===c && (!m.cap || true)))) {
+      if ((r+c)%2) d.classList.add('hint');
+    }
+    const p = board[r][c];
+    if (p) {
+      const pc = document.createElement('div');
+      pc.className = 'piece ' + (owner(p)===1 ? 'r' : 'b') + (isKing(p) ? ' k' : '');
+      d.appendChild(pc);
+    }
+    d.onclick = () => click(r, c);
+    el.appendChild(d);
+  }
+}
+
+function click(r, c) {
+  if (!myColor || turn !== myColor || gameOver) return;
+  const p = board[r][c];
+  if (p && owner(p) === myColor) {
+    const has = allMovesFor(myColor).some(m => m.from[0]===r && m.from[1]===c);
+    if (!has) { selected = null; render(); return; }
+    selected = [r,c]; render(); return;
+  }
+  if (!selected) return;
+  const m = allMovesFor(myColor).find(x => x.from[0]===selected[0] && x.from[1]===selected[1] && x.to[0]===r && x.to[1]===c);
+  if (!m) return;
+  applyMove(m);
+  selected = null;
+  turn = myColor === 1 ? 2 : 1;
+  send(); render(); updateTurn();
+}
+
+let gameOver = false;
+function updateTurn() {
+  const have = allMovesFor(turn).length > 0;
+  if (!have) { gameOver = true; $('turnInfo').textContent = turn === myColor ? 'Вы проиграли: нет ходов.' : 'Вы выиграли!'; return; }
+  $('turnInfo').textContent = turn === myColor ? 'Ваш ход' : 'Ход соперника';
+}
+
+function send() {
+  channel.send({ type:'broadcast', event:'move', payload: { board, turn } });
+}
+
+function connect(c, asHost) {
+  code = c;
+  channel = sb.channel('checkers-' + code, { config: { broadcast: { self: false } } });
+  channel
+    .on('broadcast', { event:'move' }, ({ payload }) => {
+      board = payload.board; turn = payload.turn; selected = null;
+      render(); updateTurn();
+    })
+    .on('broadcast', { event:'hello' }, () => {
+      if (asHost) {
+        channel.send({ type:'broadcast', event:'move', payload: { board, turn } });
+        $('turnInfo').textContent = 'Соперник подключился';
+        updateTurn();
+      }
+    })
+    .subscribe(status => {
+      if (status !== 'SUBSCRIBED') return;
+      $('roomPanel').hidden = false; $('lobby').hidden = true; $('board').hidden = false;
+      $('roomCode').textContent = code;
+      if (asHost) {
+        myColor = 2; // хост играет синими и ходит первым
+        initBoard(); turn = 2; render();
+        $('turnInfo').textContent = 'Ждём соперника. Код: ' + code;
+      } else {
+        myColor = 1; // гость играет красными
+        channel.send({ type:'broadcast', event:'hello', payload:{} });
+        $('turnInfo').textContent = 'Подключаемся...';
+      }
+    });
+}
+
+function randomCode() {
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  return Array.from({length:4}, () => letters[Math.floor(Math.random()*letters.length)]).join('');
+}
+$('create').onclick = () => connect(randomCode(), true);
+$('join').onclick = () => {
+  const c = $('joinCode').value.trim().toUpperCase();
+  if (c.length !== 4) { $('status').textContent = 'Код из 4 букв.'; return; }
+  connect(c, false);
+};
+$('leave').onclick = () => {
+  if (channel) sb.removeChannel(channel);
+  channel = null; myColor = null; gameOver = false; selected = null;
+  $('roomPanel').hidden = true; $('lobby').hidden = false; $('board').hidden = true;
+  $('status').textContent = 'Вы вышли из комнаты.';
+};
+</script>
+</body>
+</html>
