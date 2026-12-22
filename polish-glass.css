@@ -8,7 +8,7 @@
   --glass-bg: rgba(12, 22, 40, .55);
   --glass-line: rgba(255, 255, 255, .14);
   --glass-hi: rgba(255, 255, 255, .22);
-  --glass-blur: 12px;
+  --glass-blur: 8px;
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
 }
@@ -43,6 +43,7 @@ header,
 .category-card::after,
 .game-card::after {
   content: "";
+  display: none;
   position: absolute;
   inset: 0;
   background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, .12) 50%, transparent 70%);
@@ -52,28 +53,27 @@ header,
 }
 .category-card:hover,
 .game-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, .35);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
 }
-.category-card:hover::after,
-.game-card:hover::after { transform: translateX(120%); }
+
 
 /* 3. Кнопки: нажатие с пружиной */
 .btn {
   transition: transform .18s var(--ease-out), filter .18s, box-shadow .2s;
 }
 .btn:hover { filter: brightness(1.08); box-shadow: 0 8px 22px rgba(85, 214, 194, .25); }
-.btn:active { transform: scale(.96); transition-timing-function: var(--ease-spring); }
+.btn:active { transform: scale(.98); }
 
 /* 4. Появление модалок */
 .modal.open .modal-content,
 .modal[style*="display: flex"] .modal-content,
 .modal[style*="display:flex"] .modal-content {
-  animation: glassIn .35s var(--ease-spring) both;
+  animation: glassIn .2s ease-out both;
 }
 @keyframes glassIn {
-  from { opacity: 0; transform: translateY(14px) scale(.97); }
-  to   { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* 5. Тост с новым рекордом — заметнее */
@@ -105,3 +105,7 @@ body.low-power .modal-content {
 }
 body.low-power .category-card::after,
 body.low-power .game-card::after { display: none; }
+
+/* 7. Убираем большую волну при нажатии (ripple из game.js).
+   Она вылезала за кнопку и лагала. Чтобы вернуть, удали этот блок. */
+.ripple { display: none !important; }
