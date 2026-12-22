@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flade Pong</title>
+<style>
+:root { --bg:#0b0c1a; --fg:#eaf9ff; --teal:#55d6c2; --blue:#5da9ff; --panel:#14162b; }
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { display:flex; flex-direction:column; align-items:center; padding: 16px; gap: 12px; }
+h1 { margin: 4px 0 0; font-size: 26px; }
+.panel { background: var(--panel); border-radius: 16px; padding: 16px; width: min(100%, 520px); display:flex; flex-direction:column; gap:10px; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+input, button { font: inherit; border-radius: 12px; border: 1px solid #2a3159; padding: 12px 14px; min-height: 44px; }
+input { background: #0e1024; color: var(--fg); flex: 1; text-transform: uppercase; letter-spacing: 3px; min-width: 0; }
+button { background: var(--teal); color: #06231f; font-weight: 700; cursor: pointer; border: none; }
+button.alt { background: var(--blue); color: #06142b; }
+button:disabled { opacity: .4; cursor: default; }
+#status { color: #9fb6d6; font-size: 15px; min-height: 22px; }
+.score { font-size: 28px; font-weight: 800; text-align:center; letter-spacing: 6px; }
+canvas { width: min(100%, 520px); aspect-ratio: 4 / 3; background: #07081a; border-radius: 16px; touch-action: none; border: 1px solid #22305c; }
+.code { font-size: 22px; letter-spacing: 6px; color: var(--teal); font-weight: 800; }
+</style>
+</head>
+<body>
+<h1>Pong</h1>
+
+<div class="panel" id="lobby">
+  <div class="row">
+    <button id="create" type="button">Создать комнату</button>
+  </div>
+  <div class="row">
+    <input id="joinCode" maxlength="4" placeholder="КОД" autocomplete="off">
+    <button id="join" class="alt" type="button">Войти</button>
+  </div>
+  <div id="status">Создайте комнату или введите код друга.</div>
+</div>
+
+<div class="panel" id="roomPanel" hidden>
+  <div class="row" style="justify-content:space-between">
+    <div>Код комнаты: <span class="code" id="roomCode">----</span></div>
+    <button id="leave" class="alt" type="button">Выйти</button>
+  </div>
+  <div class="score" id="score">0 : 0</div>
+  <div id="status2">Ждём соперника...</div>
+</div>
+
+<canvas id="game" width="800" height="600"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ЗАМЕНИТЕ на значения из game.js / account.js (publishable key, это безопасно для клиента)
+const SB_URL = 'https://yoqxekubnixhxtvuqpiv.supabase.co';
+const SB_KEY = 'sb_publishable_elRx4Ys0bRNxHJeHjSwbYA_fA7tXng7';
+
+const sb = supabase.createClient(SB_URL, SB_KEY);
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = 800, H = 600, PAD_H = 110, PAD_W = 14, BALL = 12, WIN = 5;
+
+let role = null;          // 'host' или 'guest'
+let channel = null;
+let code = '';
+let state = null;         // { ball:{x,y,vx,vy}, left:y, right:y, score:[a,b], running:bool }
+let myY = H / 2;          // моя ракетка
+let oppY = H / 2;         // ракетка соперника (по сети)
+
+const $ = id => document.getElementById(id);
+const setStatus = t => { $('status').textContent = t; $('status2').textContent = t; };
+
+function newState() {
+  return { ball: { x: W/2, y: H/2, vx: 360 * (Math.random() < .5 ? -1 : 1), vy: 180 * (Math.random()*2-1) },
+           left: H/2, right: H/2, score: [0,0], running: true };
+}
+
+function randomCode() {
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  return Array.from({length:4}, () => letters[Math.floor(Math.random()*letters.length)]).join('');
+}
+
+async function connect(c, asHost) {
+  code = c;
+  role = asHost ? 'host' : 'guest';
+  channel = sb.channel('pong-' + code, { config: { broadcast: { self: false } } });
+  channel
+    .on('broadcast', { event: 'paddle' }, ({ payload }) => {
+      oppY = payload.y;
+      if (role === 'host' && state) state.right = payload.y;
+    })
+    .on('broadcast', { event: 'state' }, ({ payload }) => {
+      if (role === 'guest') state = payload;
+    })
+    .on('broadcast', { event: 'hello' }, () => {
+      // хост отвечает гостю стартом
+      if (role === 'host') {
+        state = newState();
+        channel.send({ type: 'broadcast', event: 'state', payload: state });
+        ready();
+      }
+    })
+    .subscribe(status => {
+      if (status !== 'SUBSCRIBED') return;
+      $('roomPanel').hidden = false;
+      $('lobby').hidden = true;
+      $('roomCode').textContent = code;
+      if (role === 'guest') {
+        setStatus('Подключаемся...');
+        channel.send({ type: 'broadcast', event: 'hello', payload: {} });
+      } else {
+        setStatus('Ждём соперника. Отправьте ему код: ' + code);
+      }
+    });
+}
+
+function ready() {
+  $('status2').textContent = 'Игра идёт';
+}
+
+$('create').onclick = () => connect(randomCode(), true);
+$('join').onclick = () => {
+  const c = $('joinCode').value.trim().toUpperCase();
+  if (c.length !== 4) { setStatus('Код из 4 букв.'); return; }
+  connect(c, false);
+};
+$('leave').onclick = () => {
+  if (channel) sb.removeChannel(channel);
+  channel = null; role = null; state = null;
+  $('roomPanel').hidden = true; $('lobby').hidden = false;
+  setStatus('Вы вышли из комнаты.');
+};
+
+// Управление: мышь/тач по высоте поля; сторона: хост — левая, гость — правая
+function setPaddle(clientY) {
+  const r = canvas.getBoundingClientRect();
+  const y = ((clientY - r.top) / r.height) * H;
+  myY = Math.max(PAD_H/2, Math.min(H - PAD_H/2, y));
+}
+canvas.addEventListener('pointermove', e => setPaddle(e.clientY));
+canvas.addEventListener('pointerdown', e => setPaddle(e.clientY));
+
+setInterval(() => {
+  if (channel && role) channel.send({ type: 'broadcast', event: 'paddle', payload: { y: myY } });
+}, 50);
+
+// Физика у хоста: мяч считает хост, гость только рисует
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  if (role === 'host' && state && state.running) {
+    const s = state, b = s.ball;
+    s.left = myY;
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.y < BALL || b.y > H - BALL) { b.vy = -b.vy; b.y = Math.max(BALL, Math.min(H-BALL, b.y)); }
+    // левая ракетка (хост)
+    if (b.x - BALL < PAD_W + 20 && b.x > 20 && Math.abs(b.y - s.left) < PAD_H/2 && b.vx < 0) {
+      b.vx = -b.vx * 1.05; b.vy += (b.y - s.left) * 4; b.x = PAD_W + 20 + BALL;
+    }
+    // правая ракетка (гость)
+    if (b.x + BALL > W - PAD_W - 20 && b.x < W - 20 && Math.abs(b.y - s.right) < PAD_H/2 && b.vx > 0) {
+      b.vx = -b.vx * 1.05; b.vy += (b.y - s.right) * 4; b.x = W - PAD_W - 20 - BALL;
+    }
+    if (b.x < 0) { s.score[1]++; Object.assign(s, newState(), { score: s.score }); }
+    if (b.x > W) { s.score[0]++; Object.assign(s, newState(), { score: s.score }); }
+    if (s.score[0] >= WIN || s.score[1] >= WIN) s.running = false;
+    channel.send({ type: 'broadcast', event: 'state', payload: s });
+  }
+  if (role === 'guest' && state) {
+    // гость двигает свою ракетку (правую) и шлёт её хосту
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function draw() {
+  ctx.fillStyle = '#07081a'; ctx.fillRect(0, 0, W, H);
+  ctx.setLineDash([10, 12]); ctx.strokeStyle = '#2a3a6a'; ctx.beginPath();
+  ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke(); ctx.setLineDash([]);
+  if (!state) return;
+  const mine = role === 'guest' ? 'right' : 'left';
+  const theirs = role === 'guest' ? 'left' : 'right';
+  // позиции: у хоста левая = myY, у гостя правая = myY
+  const leftY = role === 'guest' ? oppY : myY;
+  const rightY = role === 'guest' ? myY : oppY;
+  ctx.fillStyle = '#55d6c2';
+  ctx.fillRect(20, leftY - PAD_H/2, PAD_W, PAD_H);
+  ctx.fillStyle = '#5da9ff';
+  ctx.fillRect(W - 20 - PAD_W, rightY - PAD_H/2, PAD_W, PAD_H);
+  ctx.fillStyle = '#eaf9ff';
+  ctx.beginPath(); ctx.arc(state.ball.x, state.ball.y, BALL, 0, Math.PI*2); ctx.fill();
+  $('score').textContent = (role === 'guest' ? state.score[1] + ' : ' + state.score[0] : state.score[0] + ' : ' + state.score[1]);
+  if (!state.running) {
+    const win = (state.score[0] >= WIN) === (role === 'host');
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, H/2 - 50, W, 100);
+    ctx.fillStyle = '#eaf9ff'; ctx.font = 'bold 36px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(win ? 'Вы выиграли!' : 'Соперник выиграл', W/2, H/2 + 12);
+  }
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+
