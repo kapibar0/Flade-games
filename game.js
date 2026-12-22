@@ -1175,12 +1175,29 @@ function openGame(id, categoryKey) {
     const launchers = {
         snake: startSnake, '2048': start2048, memory: () => startMemory(4), dodge: startDodge,
         flappy: startFlappy, tetris: startTetris, doodle: startDoodle, ttt: startTTT,
-        pong: startPong, breakout: startBreakout, puzzle15: startPuzzle15, poker: startPoker, durak: startDurak, koz: startKoz,
-        blackjack: startBlackjack, wordle: startWordle, checkers: startCheckers
+        pong: () => openModePicker('pong'), breakout: startBreakout, puzzle15: startPuzzle15, poker: startPoker, durak: startDurak, koz: startKoz,
+        blackjack: startBlackjack, wordle: startWordle, checkers: () => openModePicker('checkers')
     };
     if (launchers[id]) launchers[id]();
     Sound.click(); Haptic.light();
     window.scrollTo({top:0,behavior:'smooth'});
+}
+function openModePicker(id) {
+    const panel = $('gamePanel');
+    const title = id === 'pong' ? '🏓 Пинг понг' : '⚫ Шашки';
+    panel.innerHTML = `
+        <div class="gamehead"><h2>${title}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div style="display:grid;gap:12px;margin-top:12px">
+            <button class="btn" onclick="startGameMode('${id}','offline')">🤖 Против ИИ</button>
+            <button class="btn secondary" onclick="startGameMode('${id}','online')">🌐 Онлайн с другом</button>
+        </div>`;
+}
+function startGameMode(id, mode) {
+    if (mode === 'online') {
+        window.location.href = id === 'pong' ? 'pong.html' : 'checkers.html';
+        return;
+    }
+    if (id === 'pong') startPong(); else startCheckers();
 }
 function back() { stopCurrentGame(); activeGame = null; if (activeGameCategory) openCategory(activeGameCategory); else backToCategories(); window.scrollTo({top:0,behavior:'smooth'}); }
 
@@ -1310,8 +1327,7 @@ function buyShopItem(id) {
     Sound.win(); Haptic.heavy();
     showToast('Куплено!', item.name, '✅');
     renderShop();
-
-    if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') {
+   if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') {
         openCategory(lastOpenedCategory);
     }
 }
@@ -2641,7 +2657,7 @@ function startFlappy() {
     cancelAnimationFrame(flappyAnimation); window.removeEventListener('keydown',flappyKeyHandler); flappyPaused=false;
     $('gamePanel').innerHTML = `
         <div class="gamehead"><h2>🐤 Flappy Bird</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
-        <div class="center">
+                <div class="center">
             <div class="game-stats"><span>${t('score')}: <b class="score" id="flappyScore">0</b></span><span>${t('record')}: <b class="score" id="flappyBest">${profile.records.flappy||0}</b></span></div>
             <canvas id="flappyCanvas" width="480" height="300"></canvas>
             <p class="hint" id="flappyHint">Нажми на экран, кнопку или пробел.</p>
