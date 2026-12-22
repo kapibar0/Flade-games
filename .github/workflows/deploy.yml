@@ -5,7 +5,7 @@ on:
     branches: [ main ]
 
 jobs:
-  ftp-deploy:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -14,17 +14,13 @@ jobs:
       - name: Remove .git and .github
         run: rm -rf .git .github
 
-      - name: FTP Deploy
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-    with:
-  server: ${{ secrets.FTP_HOST }}
-  username: ${{ secrets.FTP_USER }}
-  password: ${{ secrets.FTP_PASSWORD }}
-  server-dir: ${{ secrets.FTP_PATH }}/
-  local-dir: ./
-  protocol: ftp
-  port: 21
-  timeout: 60000
-  log-level: verbose
-            **/README.md
-            **/*.zip
+      - name: Upload via SCP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 22
+          source: "./*"
+          target: "/home/p1104706/www/fladegames.us.ci"
+          strip_components: 0
