@@ -59,7 +59,7 @@ button:disabled { opacity:.4; cursor:default; }
 <script>
 // ЗАМЕНИТЕ на значения из game.js / account.js (publishable key)
 const SB_URL = 'https://yoqxekubnixhxtvuqpiv.supabase.co';
-const SB_KEY = 'ВСТАВЬТЕ_PUBLISHABLE_KEY';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlvcXhla3Vibml4aHh0dnVxcGl2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MTIxMzMsImV4cCI6MjExMzI4ODEzM30.F5wHWs-pqOyxpMpYo-GkLnjkuCkEghn1HIZpfExyVeo';
 const sb = typeof supabase !== 'undefined' ? supabase.createClient(SB_URL, SB_KEY) : null;
 
 // Фигуры: 0 пусто, 1 красная, 2 синяя, +10 дамка
