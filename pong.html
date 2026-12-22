@@ -52,7 +52,7 @@ canvas { width: min(100%, 520px); aspect-ratio: 4 / 3; background: #07081a; bord
 <script>
 // ЗАМЕНИТЕ на значения из game.js / account.js (publishable key, это безопасно для клиента)
 const SB_URL = 'https://yoqxekubnixhxtvuqpiv.supabase.co';
-const SB_KEY = 'sb_publishable_elRx4Ys0bRNxHJeHjSwbYA_fA7tXng7';
+const SB_KEY = 'ВСТАВЬТЕ_PUBLISHABLE_KEY';
 
 const sb = supabase.createClient(SB_URL, SB_KEY);
 const canvas = document.getElementById('game');
@@ -137,7 +137,22 @@ function setPaddle(clientY) {
   myY = Math.max(PAD_H/2, Math.min(H - PAD_H/2, y));
 }
 canvas.addEventListener('pointermove', e => setPaddle(e.clientY));
-canvas.addEventListener('pointerdown', e => setPaddle(e.clientY));
+canvas.addEventListener('pointerdown', e => {
+  setPaddle(e.clientY);
+  // после конца матча хост нажатием запускает новый
+  if (role === 'host' && state && !state.running) {
+    state = newState();
+    channel.send({ type: 'broadcast', event: 'state', payload: state });
+  }
+});
+
+// Клавиатура: стрелки вверх/вниз или W/S
+const keys = {};
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['arrowup', 'arrowdown', 'w', 's'].includes(k)) { keys[k] = true; e.preventDefault(); }
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
 setInterval(() => {
   if (channel && role) channel.send({ type: 'broadcast', event: 'paddle', payload: { y: myY } });
@@ -147,6 +162,11 @@ setInterval(() => {
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  const up = keys['arrowup'] || keys['w'];
+  const down = keys['arrowdown'] || keys['s'];
+  if (up || down) {
+    myY = Math.max(PAD_H/2, Math.min(H - PAD_H/2, myY + (down ? 1 : -1) * 480 * dt));
+  }
   if (role === 'host' && state && state.running) {
     const s = state, b = s.ball;
     s.left = myY;
@@ -200,4 +220,3 @@ requestAnimationFrame(loop);
 </script>
 </body>
 </html>
-
