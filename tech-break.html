@@ -44,7 +44,7 @@ ul.facts li b { color: var(--teal); }
   <ul class="facts">
     <li><b>Онлайн-понг и шашки</b> с друзьями по коду комнаты.</li>
     <li><b>Друзья и профиль.</b> Добавляйте друзей по коду и смотрите их рекорды.</li>
-    <li><b>Новогодние поздравления и промокоды</b></b>Новые достижения.</li>
+    <li><b>Новогодние игры</b> и новые достижения.</li>
   </ul>
 
   <div class="actions">
@@ -65,6 +65,8 @@ ul.facts li b { color: var(--teal); }
     if (left <= 0) {
       timer.textContent = 'Открываем!';
       timer.classList.add('done');
+      clearInterval(iv);
+      setTimeout(function () { location.replace('/'); }, 1500);
       return;
     }
     var d = Math.floor(left / 86400000);
@@ -74,7 +76,7 @@ ul.facts li b { color: var(--teal); }
     timer.textContent = (d ? d + ' д ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
   }
   tick();
-  setInterval(tick, 1000);
+  var iv = setInterval(tick, 1000);
   document.getElementById('retry').addEventListener('click', function () {
     location.replace('/');
   });
