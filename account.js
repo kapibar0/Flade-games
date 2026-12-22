@@ -18,6 +18,8 @@
   let cloudReady = false;
   let premiumUntil = null;
   let autorenew = false;
+  let isVerified = false;
+  const BADGE = ' <img class="vbadge" src="badge/verified-v2.svg" alt="верифицирован" width="18" height="18" style="vertical-align:-3px">';
 
   function cleanProfile() {
     const p = JSON.parse(JSON.stringify(profile));
@@ -67,6 +69,11 @@
   window.openProfile = function () {
     updateAccUI();
     origOpen.apply(this, arguments);
+    const pn = $('profileName');
+    if (pn) {
+      pn.querySelectorAll('.vbadge').forEach(n => n.remove());
+      if (isVerified && user) pn.insertAdjacentHTML('beforeend', BADGE);
+    }
   };
 
   async function pullCloud() {
@@ -98,7 +105,7 @@
     $('accOpenBtn').style.display = logged ? 'none' : '';
     $('logoutBtn').style.display = logged ? '' : 'none';
 
-    $('accNickView').textContent = logged ? account : '—';
+    $('accNickView').innerHTML = logged ? escapeHTML(account) + (isVerified ? BADGE : '') : '—';
     $('accDateView').textContent = logged && regDate ? regDate : '—';
     $('accGuestMsg').style.display = logged ? 'none' : '';
     $('accPassRow').style.display = logged ? '' : 'none';
@@ -186,6 +193,7 @@
     await sb.auth.signOut();
     user = null;
     account = '';
+    isVerified = false;
     Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-')) ls.del(k); });
     location.replace('start.html');
   }
@@ -615,7 +623,9 @@
       user = data.session.user;
       regDate = user.created_at ? new Date(user.created_at).toLocaleDateString('ru-RU') : '';
       const { data: prof } = await sb.from('profiles')
-        .select('username').eq('id', user.id).maybeSingle();
+        .select('username,verified').eq('id', user.id).maybeSingle();
+      isVerified = !!(prof && prof.verified);
+      ls.set('flade-verified', isVerified ? '1' : '0');
       account = (prof && prof.username)
         || (user.user_metadata && user.user_metadata.username)
         || ls.get('flade-account') || '';
