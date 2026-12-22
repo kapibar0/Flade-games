@@ -1,4 +1,4 @@
-name: Deploy to IHC (git pull)
+name: Deploy to IHC
 
 on:
   push:
@@ -8,7 +8,7 @@ jobs:
   pull:
     runs-on: ubuntu-latest
     steps:
-      - name: SSH git pull
+      - name: SSH git pull / init
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.FTP_HOST }}
@@ -17,4 +17,11 @@ jobs:
           port: 22
           script: |
             cd ~/www/fladegames.us.ci
-            git pull
+            if [ ! -d .git ]; then
+              git init
+              git remote add origin https://github.com/kapibar0/Flade-games.git
+              git fetch --all
+              git reset --hard origin/main
+            else
+              git pull
+            fi
