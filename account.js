@@ -422,6 +422,9 @@
     $('fpRecords').textContent = '—';
     $('fpLevel').textContent = '—';
     $('fpRecordsList').innerHTML = '<div class="empty-records">Загрузка…</div>';
+    sb.rpc('public_profile_info', { p_nick: nick }).then(({ data }) => {
+      if (data && data.verified) $('fpName').innerHTML = BADGE + escapeHTML(nick);
+    });
 
     $('fpChatBtn').onclick = () => {
       modal.style.display = 'none';
