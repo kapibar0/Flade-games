@@ -592,6 +592,10 @@ window.addEventListener('error', function(e) {
     try {
       var client = supabase.createClient(URL, KEY);
       var res = await client.from('site_settings').select('value').eq('key', 'tech_break').single();
+      var dbg = document.createElement('div');
+      dbg.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#222;color:#0f0;font:12px monospace;padding:6px;word-break:break-all';
+      dbg.textContent = 'DEBUG ' + JSON.stringify({data: res.data, error: res.error}) + ' now=' + Date.now();
+      document.body.appendChild(dbg);
       var v = (res.data && res.data.value) || {};
       var active = v.on === true && Date.now() < Date.parse(v.until);
       var fv = localStorage.getItem('flade-verified');
@@ -599,7 +603,7 @@ window.addEventListener('error', function(e) {
       if (active && !verified && !location.pathname.endsWith('tech-break.html')) {
         location.replace('tech-break.html');
       }
-    } catch (e) { /* нет связи: сайт открывается как обычно */ }
+    } catch (e) { var d2 = document.createElement('div'); d2.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#400;color:#fff;font:12px monospace;padding:6px'; d2.textContent='DEBUG CATCH ' + e; document.body.appendChild(d2); }
   }
   checkTechBreak();
 })();
