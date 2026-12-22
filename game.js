@@ -254,8 +254,8 @@ function normalizeProfile() {
 /* ============================================================
    XP / LEVELS
    ============================================================ */
-function getLevel() { return Math.floor(profile.xp / 100) + 1; }
-function getXpInLevel() { return profile.xp % 100; }
+function getLevel() { return Math.floor(profile.xp / 350) + 1; }
+function getXpInLevel() { return profile.xp % 350; }
 function addXp(amount) {
     normalizeProfile();
     const beforeLevel = getLevel();
@@ -508,7 +508,7 @@ function renderProfile() {
         const av = $('profileAvatar'); if (av) av.textContent = profile.avatar || profile.nickname.trim().charAt(0).toUpperCase() || '?';
         updateProfileAvatar(); applyAvatarBg();
         const levelLabel = $('levelLabel'); if (levelLabel) levelLabel.textContent = 'Уровень ' + getLevel();
-        const xpLabel = $('xpLabel'); if (xpLabel) xpLabel.textContent = getXpInLevel() + ' / 100 XP';
+        const xpLabel = $('xpLabel'); if (xpLabel) xpLabel.textContent = getXpInLevel() + ' / 350 XP';
         const xpFill = $('xpBarFill'); if (xpFill) xpFill.style.width = getXpInLevel() + '%';
         if ($('nicknameInput')) $('nicknameInput').value = profile.nickname;
         if ($('gamesPlayed')) $('gamesPlayed').textContent = profile.gamesPlayed;
@@ -850,7 +850,7 @@ function showAdminPanel() {
             let lvl = parseInt(inp ? inp.value : '1', 10);
             if (!Number.isFinite(lvl)) lvl = 1;
             lvl = Math.max(1, Math.min(999, lvl));
-            profile.xp = (lvl - 1) * 100;
+            profile.xp = (lvl - 1) * 350;
             saveProfile(); renderProfile();
             showToast('Уровень установлен: ' + lvl, '', '⭐');
         };
