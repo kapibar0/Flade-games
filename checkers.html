@@ -58,7 +58,7 @@ button:disabled { opacity:.4; cursor:default; }
 <script>
 // ЗАМЕНИТЕ на значения из game.js / account.js (publishable key)
 const SB_URL = 'https://yoqxekubnixhxtvuqpiv.supabase.co';
-const SB_KEY = 'sb_publishable_elRx4Ys0bRNxHJeHjSwbYA_fA7tXng7';
+const SB_KEY = 'ВСТАВЬТЕ_PUBLISHABLE_KEY';
 const sb = supabase.createClient(SB_URL, SB_KEY);
 
 // Фигуры: 0 пусто, 1 красная, 2 синяя, +10 дамка
@@ -136,19 +136,30 @@ function render() {
   }
 }
 
+let chain = null; // фигура, которая продолжает серию взятий в этом ходу
+
 function click(r, c) {
-  if (!myColor || turn !== myColor || gameOver) return;
+  if (gameOver) { // новая партия: доска начинается заново
+    initBoard(); turn = 2; gameOver = false; chain = null; selected = null;
+    send(); render(); updateTurn(); return;
+  }
+  if (!myColor || turn !== myColor) return;
   const p = board[r][c];
-  if (p && owner(p) === myColor) {
+  if (!chain && p && owner(p) === myColor) {
     const has = allMovesFor(myColor).some(m => m.from[0]===r && m.from[1]===c);
-    if (!has) { selected = null; render(); return; }
-    selected = [r,c]; render(); return;
+    selected = has ? [r,c] : null; render(); return;
   }
   if (!selected) return;
   const m = allMovesFor(myColor).find(x => x.from[0]===selected[0] && x.from[1]===selected[1] && x.to[0]===r && x.to[1]===c);
   if (!m) return;
   applyMove(m);
-  selected = null;
+  // если та же фигура может бить дальше, ход не переходит
+  if (m.cap && movesFor(m.to[0], m.to[1]).some(x => x.cap)) {
+    chain = m.to; selected = m.to;
+    send(); render(); $('turnInfo').textContent = 'Продолжайте взятие';
+    return;
+  }
+  chain = null; selected = null;
   turn = myColor === 1 ? 2 : 1;
   send(); render(); updateTurn();
 }
@@ -156,7 +167,11 @@ function click(r, c) {
 let gameOver = false;
 function updateTurn() {
   const have = allMovesFor(turn).length > 0;
-  if (!have) { gameOver = true; $('turnInfo').textContent = turn === myColor ? 'Вы проиграли: нет ходов.' : 'Вы выиграли!'; return; }
+  if (!have) {
+    gameOver = true;
+    $('turnInfo').textContent = (turn === myColor ? 'Вы проиграли: нет ходов.' : 'Вы выиграли!') + ' Нажмите на доску, чтобы начать заново.';
+    return;
+  }
   $('turnInfo').textContent = turn === myColor ? 'Ваш ход' : 'Ход соперника';
 }
 
@@ -169,7 +184,7 @@ function connect(c, asHost) {
   channel = sb.channel('checkers-' + code, { config: { broadcast: { self: false } } });
   channel
     .on('broadcast', { event:'move' }, ({ payload }) => {
-      board = payload.board; turn = payload.turn; selected = null;
+      board = payload.board; turn = payload.turn; selected = null; chain = null; gameOver = false;
       render(); updateTurn();
     })
     .on('broadcast', { event:'hello' }, () => {
