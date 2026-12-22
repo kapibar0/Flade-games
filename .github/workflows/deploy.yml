@@ -11,6 +11,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Remove .git and .github
+        run: rm -rf .git .github
+
       - name: FTP Deploy
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -20,8 +23,5 @@ jobs:
           server-dir: ${{ secrets.FTP_PATH }}/
           local-dir: ./
           exclude: |
-            **/.git*
-            **/.github*
             **/README.md
-            **/node_modules/**
             **/*.zip
