@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Sitemap: https://fladegames.layero.app/sitemap.xml
+Sitemap: https://fladegames.us.ci/sitemap.xml
