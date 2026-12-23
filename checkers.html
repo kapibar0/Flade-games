@@ -59,7 +59,7 @@ button:disabled { opacity:.4; cursor:default; }
 <script>
 // ЗАМЕНИТЕ на значения из game.js / account.js (publishable key)
 const SB_URL = 'https://d5dg91s4cb3utdqsb6t5.sive1a5y.apigw.yandexcloud.net';
-const SB_KEY = 'ВСТАВЬТЕ_PUBLISHABLE_KEY';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlvcXhla3Vibml4aHh0dnVxcGl2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MTIxMzMsImV4cCI6MjExMzI4ODEzM30.F5wHWs-pqOyxpMpYo-GkLnjkuCkEghn1HIZpfExyVeo';
 const sb = typeof supabase !== 'undefined' ? supabase.createClient(SB_URL, SB_KEY) : null;
 
 // Фигуры: 0 пусто, 1 красная, 2 синяя, +10 дамка
@@ -67,7 +67,7 @@ const sb = typeof supabase !== 'undefined' ? supabase.createClient(SB_URL, SB_KE
 let board = [];
 let myColor = null;      // 1 или 2
 let turn = 2;            // чей ход
-let channel = null, code = '', selected = null;
+let code = '', selected = null;
 const $ = id => document.getElementById(id);
 
 function initBoard() {
@@ -176,40 +176,53 @@ function updateTurn() {
   $('turnInfo').textContent = turn === myColor ? 'Ваш ход' : 'Ход соперника';
 }
 
-function send() {
-  channel.send({ type:'broadcast', event:'move', payload: { board, turn } });
+let seq = 0;          // номер последнего сохранённого хода
+let poll = null;      // таймер опроса
+
+async function send() {
+  if (!sb || !code) return;
+  const next = seq + 1;
+  const { error } = await sb.from('game_rooms')
+    .update({ state: { board, turn, seq: next, joined: true }, updated_at: new Date().toISOString() })
+    .eq('code', code).eq('game', 'checkers')
+    .filter('state->>seq', 'eq', String(seq));
+  if (error) { $('turnInfo').textContent = 'Ход не сохранился, проверьте связь.'; return; }
+  seq = next;
 }
 
-function connect(c, asHost) {
+async function pollOnce() {
+  if (!sb || !code) return;
+  const { data, error } = await sb.from('game_rooms').select('state').eq('code', code).eq('game', 'checkers').maybeSingle();
+  if (error || !data) return;
+  const st = data.state || {};
+  if (typeof st.seq !== 'number' || st.seq <= seq) return;
+  board = st.board; turn = st.turn; seq = st.seq;
+  selected = null; chain = null; gameOver = false;
+  render(); updateTurn();
+}
+
+async function connect(c, asHost) {
   if (!sb) { $('status').textContent = 'Не загрузилась библиотека Supabase. Проверьте интернет или VPN.'; return; }
   code = c;
-  channel = sb.channel('checkers-' + code, { config: { broadcast: { self: false } } });
-  channel
-    .on('broadcast', { event:'move' }, ({ payload }) => {
-      board = payload.board; turn = payload.turn; selected = null; chain = null; gameOver = false;
-      render(); updateTurn();
-    })
-    .on('broadcast', { event:'hello' }, () => {
-      if (asHost) {
-        channel.send({ type:'broadcast', event:'move', payload: { board, turn } });
-        $('turnInfo').textContent = 'Соперник подключился';
-        updateTurn();
-      }
-    })
-    .subscribe(status => {
-      if (status !== 'SUBSCRIBED') { $('status').textContent = 'Связь с сервером: ' + status + '. Проверьте интернет.'; return; }
-      $('roomPanel').hidden = false; $('lobby').hidden = true; $('board').hidden = false;
-      $('roomCode').textContent = code;
-      if (asHost) {
-        myColor = 2; // хост играет синими и ходит первым
-        initBoard(); turn = 2; render();
-        $('turnInfo').textContent = 'Ждём соперника. Код: ' + code;
-      } else {
-        myColor = 1; // гость играет красными
-        channel.send({ type:'broadcast', event:'hello', payload:{} });
-        $('turnInfo').textContent = 'Подключаемся...';
-      }
-    });
+  if (asHost) {
+    initBoard(); turn = 2; seq = 0; myColor = 2;
+    const { error } = await sb.from('game_rooms').insert({ code, game: 'checkers', state: { board, turn, seq: 0, joined: false } });
+    if (error) { $('status').textContent = 'Не удалось создать комнату. Попробуйте ещё раз.'; code = ''; return; }
+  } else {
+    const { data, error } = await sb.from('game_rooms').select('state').eq('code', code).eq('game', 'checkers').maybeSingle();
+    if (error || !data) { $('status').textContent = 'Комната не найдена. Проверьте код.'; code = ''; return; }
+    board = data.state.board; turn = data.state.turn; seq = data.state.seq; myColor = 1;
+  }
+  $('roomPanel').hidden = false; $('lobby').hidden = true; $('board').hidden = false;
+  $('roomCode').textContent = code;
+  render();
+  if (asHost) {
+    $('turnInfo').textContent = 'Ждём соперника. Код: ' + code;
+  } else {
+    await send(); // сообщаем хосту, что гость подключился
+    updateTurn();
+  }
+  poll = setInterval(pollOnce, 1000);
 }
 
 function randomCode() {
@@ -223,8 +236,8 @@ $('join').onclick = () => {
   connect(c, false);
 };
 $('leave').onclick = () => {
-  if (channel) sb.removeChannel(channel);
-  channel = null; myColor = null; gameOver = false; selected = null;
+  if (poll) clearInterval(poll);
+  poll = null; code = ''; myColor = null; gameOver = false; selected = null; seq = 0;
   $('roomPanel').hidden = true; $('lobby').hidden = false; $('board').hidden = true;
   $('status').textContent = 'Вы вышли из комнаты.';
 };
