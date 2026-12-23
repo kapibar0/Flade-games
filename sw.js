@@ -1,5 +1,5 @@
-const CACHE = 'flade-v6';
-const FILES = ['/', '/index.html', '/style.css', '/game.js', '/manifest.json'];
+const CACHE = 'flade-v7';
+const FILES = ['/supabase.js', '/', '/index.html', '/style.css', '/game.js', '/manifest.json'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
