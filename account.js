@@ -1,5 +1,5 @@
 (function () {
-  const SB_URL = 'https://fladegames.us.ci/sb';
+  const SB_URL = 'https://yoqxekubnixhxtvuqpiv.supabase.co';
   const SB_KEY = 'sb_publishable_elRx4Ys0bRNxHJeHjSwbYA_fA7tXng7';
   const sb = supabase.createClient(SB_URL, SB_KEY);
   const $ = id => document.getElementById(id);
