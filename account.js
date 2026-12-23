@@ -281,6 +281,8 @@
         const sc = document.createElement('b');
         sc.textContent = r.score;
 
+        row.style.cursor = 'pointer';
+        row.addEventListener('click', () => openFriendProfile(r.username, r.avatar));
         row.append(rank, av, name, sc);
         list.appendChild(row);
       });
@@ -409,22 +411,45 @@
     return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   }
 
+  const AV_BG = {
+    'grad-1': 'linear-gradient(135deg,#55d6c2,#5da9ff)',
+    'grad-2': 'linear-gradient(135deg,#a78bfa,#ff647c)',
+    'grad-3': 'linear-gradient(135deg,#f4d35e,#ee964b)',
+    'grad-4': 'linear-gradient(135deg,#70d68a,#43d9d0)',
+    'grad-5': 'linear-gradient(135deg,#1a2d44,#2b4b6f)',
+    'pat-1': 'radial-gradient(circle,#ffffff33 2px,transparent 2px) 0 0/12px 12px,linear-gradient(135deg,#071321,#1a2d44)',
+    'pat-2': 'repeating-linear-gradient(45deg,#55d6c2,#55d6c2 6px,#5da9ff 6px,#5da9ff 12px)',
+    'pat-3': 'radial-gradient(circle at 30% 30%,#a78bfa55,transparent 60%),radial-gradient(circle at 70% 70%,#ff647c55,transparent 60%),#071321'
+  };
+  const TITLE_TEXT = {
+    legenda_ny: '🎄 Легенда Нового Года',
+    premium: '👑 Премиум',
+    vip: '💎 VIP',
+    pro: '🔥 PRO'
+  };
+
   function openFriendProfile(nick, avatar) {
     const modal = $('friendProfileModal');
     if (!modal) return;
+    let profileLoaded = false;
     $('fpTitle').textContent = 'Профиль @' + nick;
     $('fpName').textContent = nick;
     $('fpAvatar').textContent = avatar || nick.charAt(0).toUpperCase();
     $('fpAvatar').className = 'profile-avatar avatar-frame-0';
+    $('fpAvatar').style.background = 'linear-gradient(135deg, var(--accent), var(--accent2))';
     $('fpSubtitle').innerHTML = 'Профиль Flade Games';
     $('fpBanner').className = 'profile-banner banner-1';
+    $('fpBanner').style.backgroundImage = '';
     $('fpGames').textContent = '—';
     $('fpRecords').textContent = '—';
     $('fpLevel').textContent = '—';
     $('fpRecordsList').innerHTML = '<div class="empty-records">Загрузка…</div>';
+
     sb.rpc('public_profile_info', { p_nick: nick }).then(({ data }) => {
       if (!data) return;
+      profileLoaded = true;
       if (data.verified) $('fpName').innerHTML = BADGE + escapeHTML(nick);
+
       const fb = $('fpBanner');
       if (data.bannerImage) {
         fb.className = 'profile-banner custom';
@@ -433,6 +458,20 @@
         fb.className = 'profile-banner banner-' + (data.banner || 1);
         fb.style.backgroundImage = '';
       }
+
+      const av = $('fpAvatar');
+      const frame = Number.isFinite(data.frame) ? data.frame : 0;
+      av.className = 'profile-avatar avatar-frame-' + frame;
+      av.textContent = data.avatar || avatar || nick.charAt(0).toUpperCase();
+      const bg = data.avatarBg || 'auto';
+      av.style.background = AV_BG[bg] || 'linear-gradient(135deg, var(--accent), var(--accent2))';
+
+      const sub = TITLE_TEXT[data.title];
+      $('fpSubtitle').innerHTML = sub ? '<div class="profile-title">' + sub + '</div>' : 'Профиль Flade Games';
+
+      const xp = Number(data.xp) || 0;
+      $('fpLevel').textContent = Math.floor(xp / 350) + 1;
+      $('fpGames').textContent = Number(data.gamesPlayed) || 0;
     });
 
     $('fpChatBtn').onclick = () => {
@@ -446,11 +485,12 @@
       .then(({ data }) => {
         if (!data || !data.length) {
           $('fpRecordsList').innerHTML = '<div class="empty-records">Рекордов пока нет</div>';
+          $('fpRecords').textContent = 0;
           return;
         }
         const rec = data[0];
-        if (rec.avatar) $('fpAvatar').textContent = rec.avatar;
-        if (rec.premium) $('fpSubtitle').innerHTML = '<div class="profile-title">👑 Премиум</div>';
+        if (!profileLoaded && rec.avatar) $('fpAvatar').textContent = rec.avatar;
+        if (rec.premium && !profileLoaded) $('fpSubtitle').innerHTML = '<div class="profile-title">👑 Премиум</div>';
         $('fpRecords').textContent = data.length;
         const list = $('fpRecordsList');
         list.innerHTML = '';
