@@ -22,10 +22,26 @@ button:disabled { opacity: .4; cursor: default; }
 .score { font-size: 28px; font-weight: 800; text-align:center; letter-spacing: 6px; }
 canvas { width: min(100%, 520px); aspect-ratio: 4 / 3; background: #07081a; border-radius: 16px; touch-action: none; border: 1px solid #22305c; }
 .code { font-size: 22px; letter-spacing: 6px; color: var(--teal); font-weight: 800; }
+
+.notice-bg { position: fixed; inset: 0; background: rgba(5,6,16,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+.notice { width: min(100%, 360px); background: linear-gradient(160deg, #1d2250, #11132a); border: 1px solid #2f3a6e; border-radius: 20px; padding: 24px 22px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.5); text-align: center; color: var(--fg); }
+.notice .ico { width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 12px; display: grid; place-items: center; font-size: 28px; background: linear-gradient(135deg, var(--teal), var(--blue)); }
+.notice h2 { margin: 0 0 8px; font-size: 20px; }
+.notice p { margin: 0 0 18px; color: #9fb6d6; font-size: 15px; line-height: 1.5; }
+.notice button { width: 100%; }
 </style>
 </head>
 <body>
 <h1>Pong</h1>
+<div class="notice-bg" id="noticeBg">
+  <div class="notice" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+    <div class="ico">!</div>
+    <h2 id="noticeTitle">Внимание</h2>
+    <p>Онлайн-игра в понге работает только с VPN. Без VPN комната может не создаться.</p>
+    <button id="noticeOk" type="button">Понятно</button>
+  </div>
+</div>
+
 
 <div class="panel" id="lobby">
   <div class="row">
@@ -238,6 +254,14 @@ requestAnimationFrame(loop);
     }
   }
   btn.addEventListener('click', toggle);
+})();
+</script>
+<script>
+(function () {
+  var bg = document.getElementById('noticeBg');
+  function close() { bg.hidden = true; }
+  document.getElementById('noticeOk').addEventListener('click', close);
+  bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
 })();
 </script>
 </body>
