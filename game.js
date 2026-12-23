@@ -714,8 +714,21 @@ function packProfile() {
 
 function shareProfile() {
     const url = location.origin + location.pathname + '?p=' + packProfile();
-    const text = `Мой профиль в Flade Games: ${url}`;
+    const text = `🔥 Мой профиль в Flade Games: смотреть ${url}`;
+    const html = `🔥 Мой профиль в Flade Games: <a href="${url}">смотреть</a>`;
     if (typeof Haptic !== 'undefined' && Haptic.light) Haptic.light();
+
+    // 0) Буфер с HTML: слово «смотреть» становится ссылкой, обычный текст — запасной вариант
+    if (navigator.clipboard && window.ClipboardItem) {
+        const item = new ClipboardItem({
+            'text/plain': new Blob([text], { type: 'text/plain' }),
+            'text/html': new Blob([html], { type: 'text/html' })
+        });
+        navigator.clipboard.write([item])
+            .then(() => showToast('Ссылка скопирована'))
+            .catch(() => fallbackCopy(text));
+        return;
+    }
 
     // 1) Сначала пробуем в буфер
     if (navigator.clipboard && navigator.clipboard.writeText) {
