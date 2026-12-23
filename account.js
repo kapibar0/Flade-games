@@ -1,5 +1,5 @@
 (function () {
-  const SB_URL = 'https://yoqxekubnixhxtvuqpiv.supabase.co';
+  const SB_URL = 'https://d5dg91s4cb3utdqsb6t5.sive1a5y.apigw.yandexcloud.net';
   const SB_KEY = 'sb_publishable_elRx4Ys0bRNxHJeHjSwbYA_fA7tXng7';
   const sb = supabase.createClient(SB_URL, SB_KEY);
   const $ = id => document.getElementById(id);
