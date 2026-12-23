@@ -8,7 +8,7 @@ jobs:
   pull:
     runs-on: ubuntu-latest
     steps:
-      - name: SSH git pull / init
+      - name: SSH git sync
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.FTP_HOST }}
@@ -23,5 +23,6 @@ jobs:
               git fetch --all
               git reset --hard origin/main
             else
-              git pull
+              git fetch origin
+              git reset --hard origin/main
             fi
