@@ -31,9 +31,11 @@ button:disabled { opacity:.4; cursor:default; }
 .piece.b { background:#2b2f55; border:4px solid #5da9ff; }
 .piece.k::after { content:"♛"; position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(14px, 4.5vw, 22px); line-height:1; color:#fff; }
 .sq.dark:not(.sel)[data-t] { cursor:pointer; }
+.back { align-self: flex-start; color: var(--teal); font-weight: 700; text-decoration: none; padding: 8px 4px; }
 </style>
 </head>
 <body>
+<a class="back" href="index.html">← Назад</a>
 <h1>Шашки</h1>
 
 <div class="panel" id="lobby">
