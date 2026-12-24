@@ -63,10 +63,13 @@ jobs:
           done
 
       - name: Use fixed signing key
-        if: env.DEBUG_KEYSTORE_B64 != ''
         env:
           DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
         run: |
+          if [ -z "$DEBUG_KEYSTORE_B64" ]; then
+            echo "DEBUG_KEYSTORE_B64 not set, using the runner's random debug key"
+            exit 0
+          fi
           mkdir -p "$HOME/.android"
           printf '%s' "$DEBUG_KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
 
