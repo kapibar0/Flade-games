@@ -198,6 +198,8 @@
     account = '';
     isVerified = false;
     isDev = false;
+    ls.set('flade-dev', '0');
+    if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
     Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-')) ls.del(k); });
     location.replace('start.html');
   }
@@ -519,6 +521,23 @@
       });
   }
 
+  let presenceTimer = null;
+  function startPresence() {
+    const ping = () => { try { sb.rpc('touch_presence'); } catch (e) {} };
+    ping();
+    if (presenceTimer) clearInterval(presenceTimer);
+    presenceTimer = setInterval(ping, 60000);
+  }
+  async function setPeerStatus(nick) {
+    const el = $('chatPeerStatus');
+    try {
+      const { data } = await sb.rpc('peer_last_seen', { p_nick: nick });
+      if (!data) { el.textContent = 'не в сети'; return; }
+      const online = Date.now() - Date.parse(data) < 3 * 60 * 1000;
+      el.textContent = online ? 'в сети' : 'был(а) в сети ' + new Date(data).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { el.textContent = ''; }
+  }
+
   async function openChat(nick, avatar) {
     const modal = $('chatModal');
     if (!modal) return;
@@ -527,7 +546,8 @@
     currentChatPeer = nick;
     $('chatPeerName').textContent = nick;
     $('chatPeerAvatar').textContent = avatar || nick.charAt(0).toUpperCase();
-    $('chatPeerStatus').textContent = 'в сети';
+    $('chatPeerStatus').textContent = '…';
+    setPeerStatus(nick);
     $('chatMessages').innerHTML = '<div class="chat-empty">Загрузка сообщений…</div>';
     modal.style.display = 'flex';
 
@@ -685,6 +705,8 @@
         .select('username,verified,developer').eq('id', user.id).maybeSingle();
       isVerified = !!(prof && prof.verified);
       isDev = !!(prof && prof.developer);
+      ls.set('flade-dev', isDev ? '1' : '0');
+      startPresence();
       ls.set('flade-verified', isVerified ? '1' : '0');
       account = (prof && prof.username)
         || (user.user_metadata && user.user_metadata.username)

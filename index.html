@@ -6,7 +6,7 @@
 
 <meta name="yandex-verification" content="dc5c15c18843ac38" />
 
-<script>const MAINTENANCE = false; if (MAINTENANCE) location.replace('/maintenance.html');</script>
+<script>const MAINTENANCE = false; var __dev = false; try { __dev = localStorage.getItem('flade-dev') === '1'; } catch (e) {} if (MAINTENANCE && !__dev) location.replace('/maintenance.html');</script>
 
 <script>
 // === ПЕРЕХВАТ ОШИБОК → MAINTENANCE ===
@@ -597,7 +597,7 @@ window.addEventListener('error', function(e) {
       var v = (res.data && res.data.value) || {};
       var active = v.on === true && Date.now() < Date.parse(v.until);
       var fv = localStorage.getItem('flade-verified');
-      var verified = fv === '1' || fv === 'true';
+      var verified = fv === '1' || fv === 'true' || localStorage.getItem('flade-dev') === '1';
       if (active && !verified && !location.pathname.endsWith('tech-break.html')) {
         location.replace('tech-break.html');
       }
