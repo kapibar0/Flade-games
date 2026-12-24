@@ -39,13 +39,31 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: App icon from game icon
+        run: |
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          declare -A SIZES=( [mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192 )
+          for d in "${!SIZES[@]}"; do
+            dir=android/app/src/main/res/mipmap-$d
+            mkdir -p "$dir"
+            convert icon-512.png -resize "${SIZES[$d]}x${SIZES[$d]}" "$dir/ic_launcher.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
+          done
+
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Name APK
+        id: name
+        run: |
+          short=${GITHUB_SHA::7}
+          echo "short=$short" >> "$GITHUB_OUTPUT"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "flade-$short.apk"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: flade-games-apk-${{ github.sha }}
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: flade-${{ steps.name.outputs.short }}
+          path: flade-${{ steps.name.outputs.short }}.apk
