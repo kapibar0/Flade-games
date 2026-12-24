@@ -27,8 +27,7 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: |
           VERSION=$(grep -oP "APP_VERSION = '\K[^']+" game.js || true)
-          msg=$(printf 'Создание файла началось.
-%s' "${GITHUB_REPOSITORY#*/}")
+          msg=$(printf 'Создание файла началось.\n%s' "${GITHUB_REPOSITORY#*/}")
           bash .github/tg.sh "$msg"
 
       - name: Collect web files
