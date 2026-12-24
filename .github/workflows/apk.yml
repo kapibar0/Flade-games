@@ -73,12 +73,15 @@ jobs:
 
       - name: Notify Telegram
         if: always()
+        continue-on-error: true
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           JOB_STATUS: ${{ job.status }}
           VERSION: ${{ steps.name.outputs.version }}
         run: |
+          TG_TOKEN=$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]')
+          TG_CHAT_ID=$(printf '%s' "$TG_CHAT_ID" | tr -d '[:space:]')
           if [ -z "$TG_TOKEN" ] || [ -z "$TG_CHAT_ID" ]; then
             echo "Telegram secrets not set, skipping"
             exit 0
@@ -90,6 +93,9 @@ jobs:
           fi
           text="${text}
           ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+          code=$(curl -sS -o /tmp/tg.json -w '%{http_code}' -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TG_CHAT_ID}" \
-            --data-urlencode "text=${text}" > /dev/null
+            --data-urlencode "text=${text}") || true
+          echo "Telegram HTTP code: ${code}"
+          cat /tmp/tg.json || true
+          echo
