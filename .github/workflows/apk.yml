@@ -26,9 +26,10 @@ jobs:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: |
-          VERSION=$(grep -oP "APP_VERSION = '\K[^']+" game.js || true)
-          msg=$(printf 'Создание файла началось.\n%s' "${GITHUB_REPOSITORY#*/}")
-          bash .github/tg.sh "$msg"
+          nl=$'\n'
+          repo="${GITHUB_REPOSITORY#*/}"
+          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          bash .github/tg.sh "🛠 Создание файла началось:${nl}<a href=\"${url}\">${repo}</a>"
 
       - name: Collect web files
         run: |
@@ -100,10 +101,12 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           JOB_STATUS: ${{ job.status }}
         run: |
+          nl=$'\n'
+          repo="${GITHUB_REPOSITORY#*/}"
+          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
           if [ "$JOB_STATUS" = "success" ]; then
-            head='Создание файла закончилось:'
+            head='✅ Создание файла закончилось:'
           else
-            head='Создание файла закончилось с ошибкой:'
+            head='❌ Создание файла закончилось с ошибкой:'
           fi
-          msg=$(printf '%s\n%s' "$head" "${GITHUB_REPOSITORY#*/}")
-          bash .github/tg.sh "$msg"
+          bash .github/tg.sh "${head}${nl}<a href=\"${url}\">${repo}</a>"
