@@ -20,6 +20,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Notify start
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          VERSION=$(grep -oP "APP_VERSION = '\K[^']+" game.js || true)
+          bash .github/tg.sh "🔨 Flade Games ${VERSION:-?}: сборка APK началась
+          ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
       - name: Collect web files
         run: |
           mkdir -p www
@@ -80,22 +90,10 @@ jobs:
           JOB_STATUS: ${{ job.status }}
           VERSION: ${{ steps.name.outputs.version }}
         run: |
-          TG_TOKEN=$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]')
-          TG_CHAT_ID=$(printf '%s' "$TG_CHAT_ID" | tr -d '[:space:]')
-          if [ -z "$TG_TOKEN" ] || [ -z "$TG_CHAT_ID" ]; then
-            echo "Telegram secrets not set, skipping"
-            exit 0
-          fi
           if [ "$JOB_STATUS" = "success" ]; then
             text="✅ Flade Games ${VERSION}: APK собран"
           else
             text="❌ Сборка APK упала (версия ${VERSION:-неизвестна})"
           fi
-          text="${text}
+          bash .github/tg.sh "${text}
           ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          code=$(curl -sS -o /tmp/tg.json -w '%{http_code}' -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${TG_CHAT_ID}" \
-            --data-urlencode "text=${text}") || true
-          echo "Telegram HTTP code: ${code}"
-          cat /tmp/tg.json || true
-          echo
