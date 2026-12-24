@@ -19,7 +19,9 @@
   let premiumUntil = null;
   let autorenew = false;
   let isVerified = false;
+  let isDev = false;
   const BADGE = '<svg class="vbadge" viewBox="0 0 24 24" width="20" height="20" role="img" aria-label="Верифицирован" style="vertical-align:-4px;margin-right:6px;flex:none"><defs> <linearGradient id="vbg" x1="0" y1="0" x2="1" y2="1"> <stop offset="0" stop-color="#5da9ff"/> <stop offset="1" stop-color="#2563eb"/> </linearGradient> </defs> <path fill="url(#vbg)" d="M21.750 12.000 L21.736 12.170 L21.697 12.339 L21.632 12.505 L21.545 12.667 L21.439 12.826 L21.319 12.979 L21.188 13.128 L21.054 13.272 L20.919 13.413 L20.789 13.550 L20.670 13.685 L20.564 13.820 L20.475 13.957 L20.405 14.096 L20.355 14.239 L20.326 14.388 L20.318 14.543 L20.327 14.705 L20.351 14.875 L20.387 15.053 L20.430 15.236 L20.477 15.425 L20.522 15.617 L20.560 15.811 L20.587 16.004 L20.600 16.194 L20.594 16.379 L20.567 16.555 L20.517 16.721 L20.444 16.875 L20.347 17.015 L20.228 17.142 L20.089 17.253 L19.932 17.350 L19.761 17.435 L19.580 17.508 L19.393 17.571 L19.204 17.629 L19.018 17.683 L18.837 17.737 L18.666 17.794 L18.506 17.858 L18.361 17.932 L18.231 18.017 L18.116 18.116 L18.017 18.231 L17.932 18.361 L17.858 18.506 L17.794 18.666 L17.737 18.837 L17.683 19.018 L17.629 19.204 L17.571 19.393 L17.508 19.580 L17.435 19.761 L17.350 19.932 L17.253 20.089 L17.142 20.228 L17.015 20.347 L16.875 20.444 L16.721 20.517 L16.555 20.567 L16.379 20.594 L16.194 20.600 L16.004 20.587 L15.811 20.560 L15.617 20.522 L15.425 20.477 L15.236 20.430 L15.053 20.387 L14.875 20.351 L14.705 20.327 L14.543 20.318 L14.388 20.326 L14.239 20.355 L14.096 20.405 L13.957 20.475 L13.820 20.564 L13.685 20.670 L13.550 20.789 L13.413 20.919 L13.272 21.054 L13.128 21.188 L12.979 21.319 L12.826 21.439 L12.667 21.545 L12.505 21.632 L12.339 21.697 L12.170 21.736 L12.000 21.750 L11.830 21.736 L11.661 21.697 L11.495 21.632 L11.333 21.545 L11.174 21.439 L11.021 21.319 L10.872 21.188 L10.728 21.054 L10.587 20.919 L10.450 20.789 L10.315 20.670 L10.180 20.564 L10.043 20.475 L9.904 20.405 L9.761 20.355 L9.612 20.326 L9.457 20.318 L9.295 20.327 L9.125 20.351 L8.947 20.387 L8.764 20.430 L8.575 20.477 L8.383 20.522 L8.189 20.560 L7.996 20.587 L7.806 20.600 L7.621 20.594 L7.445 20.567 L7.279 20.517 L7.125 20.444 L6.985 20.347 L6.858 20.228 L6.747 20.089 L6.650 19.932 L6.565 19.761 L6.492 19.580 L6.429 19.393 L6.371 19.204 L6.317 19.018 L6.263 18.837 L6.206 18.666 L6.142 18.506 L6.068 18.361 L5.983 18.231 L5.884 18.116 L5.769 18.017 L5.639 17.932 L5.494 17.858 L5.334 17.794 L5.163 17.737 L4.982 17.683 L4.796 17.629 L4.607 17.571 L4.420 17.508 L4.239 17.435 L4.068 17.350 L3.911 17.253 L3.772 17.142 L3.653 17.015 L3.556 16.875 L3.483 16.721 L3.433 16.555 L3.406 16.379 L3.400 16.194 L3.413 16.004 L3.440 15.811 L3.478 15.617 L3.523 15.425 L3.570 15.236 L3.613 15.053 L3.649 14.875 L3.673 14.705 L3.682 14.543 L3.674 14.388 L3.645 14.239 L3.595 14.096 L3.525 13.957 L3.436 13.820 L3.330 13.685 L3.211 13.550 L3.081 13.413 L2.946 13.272 L2.812 13.128 L2.681 12.979 L2.561 12.826 L2.455 12.667 L2.368 12.505 L2.303 12.339 L2.264 12.170 L2.250 12.000 L2.264 11.830 L2.303 11.661 L2.368 11.495 L2.455 11.333 L2.561 11.174 L2.681 11.021 L2.812 10.872 L2.946 10.728 L3.081 10.587 L3.211 10.450 L3.330 10.315 L3.436 10.180 L3.525 10.043 L3.595 9.904 L3.645 9.761 L3.674 9.612 L3.682 9.457 L3.673 9.295 L3.649 9.125 L3.613 8.947 L3.570 8.764 L3.523 8.575 L3.478 8.383 L3.440 8.189 L3.413 7.996 L3.400 7.806 L3.406 7.621 L3.433 7.445 L3.483 7.279 L3.556 7.125 L3.653 6.985 L3.772 6.858 L3.911 6.747 L4.068 6.650 L4.239 6.565 L4.420 6.492 L4.607 6.429 L4.796 6.371 L4.982 6.317 L5.163 6.263 L5.334 6.206 L5.494 6.142 L5.639 6.068 L5.769 5.983 L5.884 5.884 L5.983 5.769 L6.068 5.639 L6.142 5.494 L6.206 5.334 L6.263 5.163 L6.317 4.982 L6.371 4.796 L6.429 4.607 L6.492 4.420 L6.565 4.239 L6.650 4.068 L6.747 3.911 L6.858 3.772 L6.985 3.653 L7.125 3.556 L7.279 3.483 L7.445 3.433 L7.621 3.406 L7.806 3.400 L7.996 3.413 L8.189 3.440 L8.383 3.478 L8.575 3.523 L8.764 3.570 L8.947 3.613 L9.125 3.649 L9.295 3.673 L9.457 3.682 L9.612 3.674 L9.761 3.645 L9.904 3.595 L10.043 3.525 L10.180 3.436 L10.315 3.330 L10.450 3.211 L10.587 3.081 L10.728 2.946 L10.872 2.812 L11.021 2.681 L11.174 2.561 L11.333 2.455 L11.495 2.368 L11.661 2.303 L11.830 2.264 L12.000 2.250 L12.170 2.264 L12.339 2.303 L12.505 2.368 L12.667 2.455 L12.826 2.561 L12.979 2.681 L13.128 2.812 L13.272 2.946 L13.413 3.081 L13.550 3.211 L13.685 3.330 L13.820 3.436 L13.957 3.525 L14.096 3.595 L14.239 3.645 L14.388 3.674 L14.543 3.682 L14.705 3.673 L14.875 3.649 L15.053 3.613 L15.236 3.570 L15.425 3.523 L15.617 3.478 L15.811 3.440 L16.004 3.413 L16.194 3.400 L16.379 3.406 L16.555 3.433 L16.721 3.483 L16.875 3.556 L17.015 3.653 L17.142 3.772 L17.253 3.911 L17.350 4.068 L17.435 4.239 L17.508 4.420 L17.571 4.607 L17.629 4.796 L17.683 4.982 L17.737 5.163 L17.794 5.334 L17.858 5.494 L17.932 5.639 L18.017 5.769 L18.116 5.884 L18.231 5.983 L18.361 6.068 L18.506 6.142 L18.666 6.206 L18.837 6.263 L19.018 6.317 L19.204 6.371 L19.393 6.429 L19.580 6.492 L19.761 6.565 L19.932 6.650 L20.089 6.747 L20.228 6.858 L20.347 6.985 L20.444 7.125 L20.517 7.279 L20.567 7.445 L20.594 7.621 L20.600 7.806 L20.587 7.996 L20.560 8.189 L20.522 8.383 L20.477 8.575 L20.430 8.764 L20.387 8.947 L20.351 9.125 L20.327 9.295 L20.318 9.457 L20.326 9.612 L20.355 9.761 L20.405 9.904 L20.475 10.043 L20.564 10.180 L20.670 10.315 L20.789 10.450 L20.919 10.587 L21.054 10.728 L21.188 10.872 L21.319 11.021 L21.439 11.174 L21.545 11.333 L21.632 11.495 L21.697 11.661 L21.736 11.830 Z"/> <path fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7.6 12.2 L10.6 15.2 L16.4 9.2"/></svg>';
+  const DEV_BADGE = '<svg class="dbadge" viewBox="0 0 24 24" width="20" height="20" role="img" aria-label="Разработчик Flade Games" style="vertical-align:-4px;margin-right:6px;flex:none"><rect x="1" y="1" width="22" height="22" rx="6" fill="#a855f7"/><text x="12" y="15.5" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#fff">&lt;_&gt;</text></svg>';
 
   function cleanProfile() {
     const p = JSON.parse(JSON.stringify(profile));
@@ -71,8 +73,9 @@
     origOpen.apply(this, arguments);
     const pn = $('profileName');
     if (pn) {
-      pn.querySelectorAll('.vbadge').forEach(n => n.remove());
-      if (isVerified && user) pn.insertAdjacentHTML('afterbegin', BADGE);
+      pn.querySelectorAll('.vbadge, .dbadge').forEach(n => n.remove());
+      const pre = (isDev ? DEV_BADGE : '') + (isVerified ? BADGE : '');
+      if (pre && user) pn.insertAdjacentHTML('afterbegin', pre);
     }
   };
 
@@ -105,7 +108,7 @@
     $('accOpenBtn').style.display = logged ? 'none' : '';
     $('logoutBtn').style.display = logged ? '' : 'none';
 
-    $('accNickView').innerHTML = logged ? (isVerified ? BADGE : '') + escapeHTML(account) : '—';
+    $('accNickView').innerHTML = logged ? ((isDev ? DEV_BADGE : '') + (isVerified ? BADGE : '')) + escapeHTML(account) : '—';
     $('accDateView').textContent = logged && regDate ? regDate : '—';
     $('accGuestMsg').style.display = logged ? 'none' : '';
     $('accPassRow').style.display = logged ? '' : 'none';
@@ -194,6 +197,7 @@
     user = null;
     account = '';
     isVerified = false;
+    isDev = false;
     Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-')) ls.del(k); });
     location.replace('start.html');
   }
@@ -448,7 +452,10 @@
     sb.rpc('public_profile_info', { p_nick: nick }).then(({ data }) => {
       if (!data) return;
       profileLoaded = true;
-      if (data.verified) $('fpName').innerHTML = BADGE + escapeHTML(nick);
+      sb.rpc('public_is_developer', { p_nick: nick }).then(({ data: isDevP }) => {
+        const pre = (isDevP ? DEV_BADGE : '') + (data.verified ? BADGE : '');
+        if (pre) $('fpName').innerHTML = pre + escapeHTML(nick);
+      }).catch(() => {});
 
       const fb = $('fpBanner');
       if (data.bannerImage) {
@@ -675,8 +682,9 @@
       user = data.session.user;
       regDate = user.created_at ? new Date(user.created_at).toLocaleDateString('ru-RU') : '';
       const { data: prof } = await sb.from('profiles')
-        .select('username,verified').eq('id', user.id).maybeSingle();
+        .select('username,verified,developer').eq('id', user.id).maybeSingle();
       isVerified = !!(prof && prof.verified);
+      isDev = !!(prof && prof.developer);
       ls.set('flade-verified', isVerified ? '1' : '0');
       account = (prof && prof.username)
         || (user.user_metadata && user.user_metadata.username)
@@ -743,14 +751,14 @@
   document.addEventListener('click', function (e) {
     var old = document.getElementById('vbPop');
     if (old) old.remove();
-    var b = e.target && e.target.closest ? e.target.closest('.vbadge') : null;
+    var b = e.target && e.target.closest ? e.target.closest('.vbadge, .dbadge') : null;
     if (!b) return;
     e.stopPropagation();
     var r = b.getBoundingClientRect();
     var pop = document.createElement('div');
     pop.id = 'vbPop';
     pop.setAttribute('role', 'tooltip');
-    pop.innerHTML = 'Верификация<br>Kap Team';
+    pop.innerHTML = b.classList.contains('dbadge') ? 'Разработчик<br>Flade Games' : 'Верификация<br>Kap Team';
     pop.style.cssText =
       'position:absolute;z-index:9999;visibility:hidden;' +
       'padding:10px 16px;border-radius:16px;' +
