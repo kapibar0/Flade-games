@@ -7,6 +7,7 @@
   try {
     standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   } catch (e) {}
+  if (/Electron/.test(navigator.userAgent)) native = true;
   if (!native && !standalone) return;
   window.FLADE_IN_APP = true;
   document.documentElement.classList.add('in-app');

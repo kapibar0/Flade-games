@@ -30,7 +30,7 @@ jobs:
           ver=$(grep -oP "APP_VERSION = '\K[^']+" game.js || echo '?')
           repo="${GITHUB_REPOSITORY#*/}"
           url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
-          bash .github/tg.sh "🛠 Создание файла началось:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
+          bash .github/tg.sh "🛠 Сборка на андроид (.APK) началась:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
 
       - name: Collect web files
         run: |
@@ -107,8 +107,132 @@ jobs:
           repo="${GITHUB_REPOSITORY#*/}"
           url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
           if [ "$JOB_STATUS" = "success" ]; then
-            bash .github/tg.sh "✅ Создание файла закончилось:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
+            bash .github/tg.sh "✅ Сборка на андроид (.APK) закончилась:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
           else
             logs="${url}/actions/runs/${GITHUB_RUN_ID}"
-            bash .github/tg.sh "❌ Создание файла закончилось с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
+            bash .github/tg.sh "❌ Сборка на андроид (.APK) закончилась с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
+          fi
+
+  exe:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        run: |
+          ver=$(grep -oP "APP_VERSION = '\K[^']+" game.js)
+          echo "ver=$ver" >> "$GITHUB_OUTPUT"
+
+      - name: Notify start
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          nl=$'\n'
+          repo="${GITHUB_REPOSITORY#*/}"
+          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          ver="${{ steps.v.outputs.ver }}"
+          bash .github/tg.sh "🛠 Сборка на Виндоус (.exe) началась:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
+
+      - name: Prepare Electron app
+        run: |
+          mkdir -p electron/app
+          for f in *; do
+            case "$f" in android|www|node_modules|README.md|electron) continue ;; esac
+            cp -r "$f" electron/app/
+          done
+
+      - name: Write Electron project
+        run: |
+          ver="${{ steps.v.outputs.ver }}"
+          cat > electron/main.js <<'JS'
+          const { app, BrowserWindow } = require('electron');
+          const path = require('path');
+
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1280,
+              height: 800,
+              autoHideMenuBar: true,
+              backgroundColor: '#07081a',
+              webPreferences: { contextIsolation: true }
+            });
+            win.maximize();
+            win.loadFile(path.join(__dirname, 'app', 'index.html'));
+          }
+
+          app.whenReady().then(() => {
+            createWindow();
+            app.on('activate', () => {
+              if (BrowserWindow.getAllWindows().length === 0) createWindow();
+            });
+          });
+
+          app.on('window-all-closed', () => {
+            if (process.platform !== 'darwin') app.quit();
+          });
+          JS
+          cat > electron/package.json <<EOF
+          {
+            "name": "flade-games",
+            "version": "${ver}",
+            "description": "Flade Games",
+            "main": "main.js",
+            "license": "UNLICENSED",
+            "devDependencies": {
+              "electron": "31.7.7",
+              "electron-builder": "25.1.8"
+            },
+            "build": {
+              "appId": "com.fladegames.app",
+              "productName": "Flade Games",
+              "artifactName": "flade-${ver}.exe",
+              "files": ["**/*"],
+              "directories": { "output": "dist" },
+              "win": { "target": ["portable"] }
+            }
+          }
+          EOF
+
+      - name: Install Electron
+        run: |
+          cd electron
+          npm install --no-audit --no-fund
+
+      - name: Build exe
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          cd electron
+          npx electron-builder --win portable --publish never
+
+      - name: Upload exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: flade-${{ steps.v.outputs.ver }}-windows
+          path: electron/dist/flade-${{ steps.v.outputs.ver }}.exe
+          if-no-files-found: error
+
+      - name: Notify Telegram
+        if: always()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          nl=$'\n'
+          repo="${GITHUB_REPOSITORY#*/}"
+          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          logs="${url}/actions/runs/${GITHUB_RUN_ID}"
+          ver="${{ steps.v.outputs.ver }}"
+          if [ "$JOB_STATUS" = "success" ]; then
+            bash .github/tg.sh "✅ Сборка на Виндоус (.exe) закончилась:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
+          else
+            bash .github/tg.sh "❌ Сборка на Виндоус (.exe) закончилась с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
           fi
