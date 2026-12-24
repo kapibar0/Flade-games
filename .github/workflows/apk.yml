@@ -27,9 +27,10 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: |
           nl=$'\n'
+          ver=$(grep -oP "APP_VERSION = '\K[^']+" game.js || echo '?')
           repo="${GITHUB_REPOSITORY#*/}"
           url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
-          bash .github/tg.sh "🛠 Создание файла началось:${nl}<a href=\"${url}\">${repo}</a>"
+          bash .github/tg.sh "🛠 Создание файла началось:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
 
       - name: Collect web files
         run: |
@@ -102,11 +103,12 @@ jobs:
           JOB_STATUS: ${{ job.status }}
         run: |
           nl=$'\n'
+          ver=$(grep -oP "APP_VERSION = '\K[^']+" game.js || echo '?')
           repo="${GITHUB_REPOSITORY#*/}"
           url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
           if [ "$JOB_STATUS" = "success" ]; then
-            bash .github/tg.sh "✅ Создание файла закончилось:${nl}<a href=\"${url}\">${repo}</a>"
+            bash .github/tg.sh "✅ Создание файла закончилось:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
           else
             logs="${url}/actions/runs/${GITHUB_RUN_ID}"
-            bash .github/tg.sh "❌ Создание файла закончилось с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>"
+            bash .github/tg.sh "❌ Создание файла закончилось с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
           fi
