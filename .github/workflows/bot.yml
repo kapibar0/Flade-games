@@ -31,32 +31,6 @@ jobs:
           }
           pass() { jq -nc --arg p "$ADMIN_PASS" "$@"; }
 
-          # 1. команды из Telegram (/stats)
-          offset=$(rpc bot_get "$(pass '{p_pass:$p, p_key:"tg_offset"}')" 2>/dev/null || echo null)
-          offset=${offset:-0}
-          if [ "$offset" = "null" ]; then offset=0; fi
-          updates=$(curl -sS "https://api.telegram.org/bot$TG_TOKEN/getUpdates?offset=$offset" 2>/dev/null || echo '{"result":[]}')
-          maxid=$(echo "$updates" | jq -r '[.result[].update_id] | max // empty')
-
-          echo "$updates" | jq -r '.result[] | select(.message.text != null) | [(.message.chat.id|tostring), .message.text] | @tsv' \
-            | while IFS=$'\t' read -r chat text; do
-              if [ "$chat" = "$TG_CHAT_ID" ] && [ "$text" = "/stats" ]; then
-                stats=$(rpc bot_stats "$(pass '{p_pass:$p}')" 2>/dev/null || echo '{}')
-                nu=$(echo "$stats" | jq '(.users // []) | length')
-                nv=$(echo "$stats" | jq '(.verified // []) | length')
-                nd=$(echo "$stats" | jq '(.developers // []) | length')
-                su=$(echo "$stats" | jq -r '(.users // []) | join(", ")')
-                sv=$(echo "$stats" | jq -r '(.verified // []) | join(", ")')
-                sd=$(echo "$stats" | jq -r '(.developers // []) | join(", ")')
-                msg="📊 Сегодня с 00:00 МСК${nl}Новые игроки: $nu${su:+ — $su}${nl}Галочки: $nv${sv:+ — $sv}${nl}Значки разработчика: $nd${sd:+ — $sd}"
-                bash .github/tg.sh "$msg"
-              fi
-            done
-
-          if [ -n "$maxid" ]; then
-            rpc bot_set "$(pass --argjson v "$((maxid + 1))" '{p_pass:$p, p_key:"tg_offset", p_val:$v}')" >/dev/null 2>&1 || true
-          fi
-
           # 2. уведомления о новых регистрациях, галочках и значках разработчика
           ev=$(rpc bot_poll "$(pass '{p_pass:$p}')" 2>/dev/null || echo '{}')
           lines=$(echo "$ev" | jq -r '
