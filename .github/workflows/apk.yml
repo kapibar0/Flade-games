@@ -21,6 +21,7 @@ jobs:
           java-version: '17'
 
       - name: Notify start
+        id: tgstart
         continue-on-error: true
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
@@ -107,10 +108,10 @@ jobs:
           repo="${GITHUB_REPOSITORY#*/}"
           url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
           if [ "$JOB_STATUS" = "success" ]; then
-            bash .github/tg.sh "✅ Сборка на андроид (.APK) закончилась:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
+            bash .github/tg.sh edit "${{ steps.tgstart.outputs.msg_id }}" "✅ Сборка на андроид (.APK) закончилась:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
           else
             logs="${url}/actions/runs/${GITHUB_RUN_ID}"
-            bash .github/tg.sh "❌ Сборка на андроид (.APK) закончилась с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
+            bash .github/tg.sh edit "${{ steps.tgstart.outputs.msg_id }}" "❌ Сборка на андроид (.APK) закончилась с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
           fi
 
   exe:
@@ -128,6 +129,7 @@ jobs:
           echo "ver=$ver" >> "$GITHUB_OUTPUT"
 
       - name: Notify start
+        id: tgstart
         continue-on-error: true
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
@@ -232,7 +234,7 @@ jobs:
           logs="${url}/actions/runs/${GITHUB_RUN_ID}"
           ver="${{ steps.v.outputs.ver }}"
           if [ "$JOB_STATUS" = "success" ]; then
-            bash .github/tg.sh "✅ Сборка на Виндоус (.exe) закончилась:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
+            bash .github/tg.sh edit "${{ steps.tgstart.outputs.msg_id }}" "✅ Сборка на Виндоус (.exe) закончилась:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
           else
-            bash .github/tg.sh "❌ Сборка на Виндоус (.exe) закончилась с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
+            bash .github/tg.sh edit "${{ steps.tgstart.outputs.msg_id }}" "❌ Сборка на Виндоус (.exe) закончилась с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
           fi
