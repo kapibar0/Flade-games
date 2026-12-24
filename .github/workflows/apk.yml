@@ -41,12 +41,14 @@ jobs:
 
       - name: App icon from game icon
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           declare -A SIZES=( [mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192 )
           for d in "${!SIZES[@]}"; do
             dir=android/app/src/main/res/mipmap-$d
             mkdir -p "$dir"
-            convert icon-512.png -resize "${SIZES[$d]}x${SIZES[$d]}" "$dir/ic_launcher.png"
+            magick icon-512.png -resize "${SIZES[$d]}x${SIZES[$d]}" "$dir/ic_launcher.png"
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
           done
 
