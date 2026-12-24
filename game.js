@@ -1468,16 +1468,29 @@ function openTreeEditor() {
 function treeSVG(name, garland) {
     const [c1,c2] = TREE_COLORS[name] || TREE_COLORS.classic;
     const tier = (y,w,h,c) => `<polygon points="${150-w/2},${y+h} 150,${y} ${150+w/2},${y+h}" fill="${c}"/>`;
-    const cap = (y,w,h,f) => {
-        const hw = w/2*f, ry = y + h*f, sw = hw/2;
-        let d = `M150 ${y-1} L${150+hw} ${ry}`;
-        for (let i=0;i<4;i++) d += ` q${-sw/2} 9 ${-sw} 0`;
-        return `<path d="${d} Z" fill="#f7fbff" stroke="#d3e6f7" stroke-width="1"/>`;
+    // Снег: верхняя половина яруса, граница посередине с неровным краем
+    const snowCap = (y,w,h) => {
+        const Y0 = y + h*0.5;
+        const half = Y => (w/2)*(Y-y)/h;
+        const dy = [4,-5,7,-2,5,-6,3,-4];
+        const xr = 150 + half(Y0), xl = 150 - half(Y0), n = dy.length + 1;
+        let d = `M150 ${y-1} L${xr.toFixed(1)} ${Y0}`;
+        dy.forEach((o,k) => {
+            const x = xr - (xr-xl)*(k+1)/n;
+            d += ` L${x.toFixed(1)} ${(Y0+o).toFixed(1)}`;
+        });
+        d += ` L${xl.toFixed(1)} ${Y0} Z`;
+        return `<path d="${d}" fill="#f7fbff" stroke="#d3e6f7" stroke-width="1" stroke-linejoin="round"/>`;
     };
+    const snowy = name === 'snowy';
     let svg = `<svg viewBox="0 0 300 400"><rect x="135" y="340" width="30" height="40" fill="#6b4226"/>`
-        + tier(230,240,120,c1) + tier(140,190,120,c2) + tier(60,140,110,c1);
-    if (name === 'snowy') {
-        svg += cap(230,240,120,.55) + cap(140,190,120,.55) + cap(60,140,110,.6);
+        + tier(230,240,120,c1);
+    if (snowy) svg += snowCap(230,240,120);
+    svg += tier(140,190,120,c2);
+    if (snowy) svg += snowCap(140,190,120);
+    svg += tier(60,140,110,c1);
+    if (snowy) {
+        svg += snowCap(60,140,110);
         svg += `<ellipse cx="150" cy="384" rx="125" ry="13" fill="#eaf4ff"/>`
             +  `<ellipse cx="90" cy="378" rx="30" ry="8" fill="#f7fbff"/><ellipse cx="215" cy="379" rx="34" ry="9" fill="#f7fbff"/>`
             +  `<circle cx="60" cy="90" r="2" fill="#fff" opacity=".8"/><circle cx="245" cy="140" r="2.4" fill="#fff" opacity=".8"/>`
