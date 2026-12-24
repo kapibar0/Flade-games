@@ -40,3 +40,10 @@ jobs:
           if [ -n "$lines" ]; then
             bash .github/tg.sh "$lines"
           fi
+
+          # 3. напоминания об истекающих промокодах
+          rem=$(rpc bot_promo_remind "$(pass '{p_pass:$p}')" 2>/dev/null || echo '[]')
+          remtxt=$(echo "$rem" | jq -r 'if type == "array" then .[] | "⏰ Промокод " + .code + " истекает до " + .when + " МСК" else empty end')
+          if [ -n "$remtxt" ]; then
+            bash .github/tg.sh "$remtxt"
+          fi
