@@ -27,8 +27,9 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: |
           VERSION=$(grep -oP "APP_VERSION = '\K[^']+" game.js || true)
-          bash .github/tg.sh "🔨 Flade Games ${VERSION:-?}: сборка APK началась
-          ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          msg=$(printf 'Создание файла началось.
+%s' "${GITHUB_REPOSITORY#*/}")
+          bash .github/tg.sh "$msg"
 
       - name: Collect web files
         run: |
@@ -99,12 +100,11 @@ jobs:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           JOB_STATUS: ${{ job.status }}
-          VERSION: ${{ steps.name.outputs.version }}
         run: |
           if [ "$JOB_STATUS" = "success" ]; then
-            text="✅ Flade Games ${VERSION}: APK собран"
+            head='Создание файла закончилось:'
           else
-            text="❌ Сборка APK упала (версия ${VERSION:-неизвестна})"
+            head='Создание файла закончилось с ошибкой:'
           fi
-          bash .github/tg.sh "${text}
-          ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          msg=$(printf '%s\n%s' "$head" "${GITHUB_REPOSITORY#*/}")
+          bash .github/tg.sh "$msg"
