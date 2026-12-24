@@ -1463,23 +1463,7 @@ function openTreeEditor() {
     const tr = getTree();
     if (tr) url += '#tree=' + packTree(tr);
     Haptic.light();
-    showTreeNotice(() => { location.href = url; });
-}
-function showTreeNotice(onClose) {
-    const bg = document.createElement('div');
-    bg.style.cssText = 'position:fixed;inset:0;background:rgba(5,6,16,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100000;';
-    const card = document.createElement('div');
-    card.setAttribute('role', 'dialog');
-    card.style.cssText = 'width:min(100%,360px);background:linear-gradient(160deg,#1d2250,#11132a);border:1px solid #2f3a6e;border-radius:20px;padding:24px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:center;color:#eaf9ff;';
-    card.innerHTML = '<div style="width:56px;height:56px;border-radius:16px;margin:0 auto 12px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#55d6c2,#5da9ff);">🎄</div>'
-        + '<h2 style="margin:0 0 8px;font-size:20px;">Внимание</h2>'
-        + '<p style="margin:0 0 18px;color:#9fb6d6;font-size:15px;line-height:1.5;">Редактор ёлки может работать только с VPN. Без него он может не открыться.</p>'
-        + '<button type="button" style="width:100%;min-height:44px;border:none;border-radius:12px;background:#55d6c2;color:#06231f;font-weight:700;font-size:16px;cursor:pointer;">Понятно</button>';
-    bg.appendChild(card);
-    document.body.appendChild(bg);
-    const go = () => { bg.remove(); onClose(); };
-    card.querySelector('button').onclick = go;
-    bg.addEventListener('click', e => { if (e.target === bg) go(); });
+    location.href = url;
 }
 function treeSVG(name, garland) {
     const [c1,c2] = TREE_COLORS[name] || TREE_COLORS.classic;
