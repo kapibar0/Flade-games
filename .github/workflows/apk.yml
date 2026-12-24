@@ -43,6 +43,18 @@ jobs:
           mkdir -p www
           rsync -a --exclude='.git' --exclude='.github' --exclude='www' --exclude='node_modules' --exclude='android' --exclude='README.md' ./ www/
 
+      - name: Progress
+        if: always()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
+          STEPS: ${{ toJSON(steps) }}
+          TITLE: "🛠 Сборка на андроид (.APK) началась:"
+          STAGES: "sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен"
+        run: bash .github/progress.sh
+
       - name: Create Capacitor project
         id: sa6
         run: |
@@ -58,6 +70,18 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Progress
+        if: always()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
+          STEPS: ${{ toJSON(steps) }}
+          TITLE: "🛠 Сборка на андроид (.APK) началась:"
+          STAGES: "sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен"
+        run: bash .github/progress.sh
+
       - name: App icon from game icon
         id: sa7
         run: |
@@ -71,6 +95,18 @@ jobs:
             magick icon-512.png -resize "${SIZES[$d]}x${SIZES[$d]}" "$dir/ic_launcher.png"
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
           done
+
+      - name: Progress
+        if: always()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
+          STEPS: ${{ toJSON(steps) }}
+          TITLE: "🛠 Сборка на андроид (.APK) началась:"
+          STAGES: "sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен"
+        run: bash .github/progress.sh
 
       - name: Use fixed signing key
         id: sa8
@@ -91,6 +127,18 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Progress
+        if: always()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
+          STEPS: ${{ toJSON(steps) }}
+          TITLE: "🛠 Сборка на андроид (.APK) началась:"
+          STAGES: "sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен"
+        run: bash .github/progress.sh
+
       - name: Name APK by game version
         id: name
         run: |
@@ -99,11 +147,35 @@ jobs:
           mkdir -p out
           cp android/app/build/outputs/apk/debug/app-debug.apk "out/flade-$version.apk"
 
+      - name: Progress
+        if: always()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
+          STEPS: ${{ toJSON(steps) }}
+          TITLE: "🛠 Сборка на андроид (.APK) началась:"
+          STAGES: "sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен"
+        run: bash .github/progress.sh
+
       - uses: actions/upload-artifact@v4
         id: sa11
         with:
           name: flade-${{ steps.name.outputs.version }}
           path: out/flade-${{ steps.name.outputs.version }}.apk
+
+      - name: Progress
+        if: always()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
+          STEPS: ${{ toJSON(steps) }}
+          TITLE: "🛠 Сборка на андроид (.APK) началась:"
+          STAGES: "sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен"
+        run: bash .github/progress.sh
 
       - name: Notify Telegram
         if: always()
@@ -173,6 +245,18 @@ jobs:
             cp -r "$f" electron/app/
           done
 
+      - name: Progress
+        if: always()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
+          STEPS: ${{ toJSON(steps) }}
+          TITLE: "🛠 Сборка на Виндоус (.exe) началась:"
+          STAGES: "se4|Файлы подготовлены;se5|Electron настроен;se6|Зависимости установлены;se7|EXE собран;se8|Файл загружен"
+        run: bash .github/progress.sh
+
       - name: Write Electron project
         id: se5
         run: |
@@ -226,11 +310,35 @@ jobs:
           }
           EOF
 
+      - name: Progress
+        if: always()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
+          STEPS: ${{ toJSON(steps) }}
+          TITLE: "🛠 Сборка на Виндоус (.exe) началась:"
+          STAGES: "se4|Файлы подготовлены;se5|Electron настроен;se6|Зависимости установлены;se7|EXE собран;se8|Файл загружен"
+        run: bash .github/progress.sh
+
       - name: Install Electron
         id: se6
         run: |
           cd electron
           npm install --no-audit --no-fund
+
+      - name: Progress
+        if: always()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
+          STEPS: ${{ toJSON(steps) }}
+          TITLE: "🛠 Сборка на Виндоус (.exe) началась:"
+          STAGES: "se4|Файлы подготовлены;se5|Electron настроен;se6|Зависимости установлены;se7|EXE собран;se8|Файл загружен"
+        run: bash .github/progress.sh
 
       - name: Build exe
         id: se7
@@ -240,6 +348,18 @@ jobs:
           cd electron
           npx electron-builder --win portable --publish never
 
+      - name: Progress
+        if: always()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
+          STEPS: ${{ toJSON(steps) }}
+          TITLE: "🛠 Сборка на Виндоус (.exe) началась:"
+          STAGES: "se4|Файлы подготовлены;se5|Electron настроен;se6|Зависимости установлены;se7|EXE собран;se8|Файл загружен"
+        run: bash .github/progress.sh
+
       - name: Upload exe
         id: se8
         uses: actions/upload-artifact@v4
@@ -247,6 +367,18 @@ jobs:
           name: flade-${{ steps.v.outputs.ver }}-windows
           path: electron/dist/flade-${{ steps.v.outputs.ver }}.exe
           if-no-files-found: error
+
+      - name: Progress
+        if: always()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
+          STEPS: ${{ toJSON(steps) }}
+          TITLE: "🛠 Сборка на Виндоус (.exe) началась:"
+          STAGES: "se4|Файлы подготовлены;se5|Electron настроен;se6|Зависимости установлены;se7|EXE собран;se8|Файл загружен"
+        run: bash .github/progress.sh
 
       - name: Notify Telegram
         if: always()
