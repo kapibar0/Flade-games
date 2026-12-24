@@ -157,15 +157,34 @@ function setPaddle(clientY) {
   const y = ((clientY - r.top) / r.height) * H;
   myY = Math.max(PAD_H/2, Math.min(H - PAD_H/2, y));
 }
-canvas.addEventListener('pointermove', e => setPaddle(e.clientY));
+// Тач и мышь: касание ракетки и протягивание. Палец может уйти за пределы поля, захват сохраняет управление.
+let dragging = false, lastGameY = 0;
+const toGameY = clientY => { const r = canvas.getBoundingClientRect(); return ((clientY - r.top) / r.height) * H; };
+const clampPaddle = y => Math.max(PAD_H/2, Math.min(H - PAD_H/2, y));
 canvas.addEventListener('pointerdown', e => {
-  setPaddle(e.clientY);
+  dragging = true;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  lastGameY = toGameY(e.clientY);
+  myY = clampPaddle(lastGameY);
   // после конца матча хост нажатием запускает новый
   if (role === 'host' && state && !state.running) {
     state = newState();
     channel.send({ type: 'broadcast', event: 'state', payload: state });
   }
 });
+canvas.addEventListener('pointermove', e => {
+  if (dragging) {
+    const y = toGameY(e.clientY);
+    myY = clampPaddle(myY + (y - lastGameY));
+    lastGameY = y;
+  } else if (e.pointerType === 'mouse') {
+    myY = clampPaddle(toGameY(e.clientY));
+  }
+});
+const endDrag = () => { dragging = false; };
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('lostpointercapture', endDrag);
 
 // Клавиатура: стрелки вверх/вниз или W/S
 const keys = {};
