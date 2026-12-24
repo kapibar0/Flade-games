@@ -105,8 +105,8 @@ jobs:
           repo="${GITHUB_REPOSITORY#*/}"
           url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
           if [ "$JOB_STATUS" = "success" ]; then
-            head='✅ Создание файла закончилось:'
+            bash .github/tg.sh "✅ Создание файла закончилось:${nl}<a href=\"${url}\">${repo}</a>"
           else
-            head='❌ Создание файла закончилось с ошибкой:'
+            logs="${url}/actions/runs/${GITHUB_RUN_ID}"
+            bash .github/tg.sh "❌ Создание файла закончилось с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>"
           fi
-          bash .github/tg.sh "${head}${nl}<a href=\"${url}\">${repo}</a>"
