@@ -606,44 +606,5 @@ window.addEventListener('error', function(e) {
   checkTechBreak();
 })();
 </script>
-<div id="nyBg" hidden style="position:fixed;inset:0;z-index:99999;background:rgba(3,4,12,.6);display:flex;align-items:center;justify-content:center;padding:16px;">
-  <div role="dialog" aria-modal="true" aria-labelledby="nyTitle" style="position:relative;width:min(92vw,360px);background:#0b1a2e;border:1px solid #2dd4bf;border-radius:20px;padding:26px 20px;text-align:center;color:#eaf9ff;box-shadow:0 12px 40px rgba(0,0,0,.5);font-family:system-ui,sans-serif;">
-    <div style="font-size:42px;line-height:1;margin-bottom:10px;">🎄</div>
-    <div id="nyTitle" style="font:700 22px/1.2 system-ui,sans-serif;margin-bottom:10px;">С Новым 2027 годом!</div>
-    <div style="font-size:15px;line-height:1.45;color:#b8d9e6;margin-bottom:14px;">Flade Games желает тебе удачи, новых рекордов и весёлых игр с друзьями.</div>
-    <div style="background:#07162a;border:1px dashed #2dd4bf;border-radius:14px;padding:12px;margin-bottom:18px;font-size:14px;line-height:1.45;">
-      Промокод <b style="color:#2dd4bf;letter-spacing:1px;">NEW2027</b><br>2500 монет и 5 дней премиума.<br>
-      <span style="color:#b8d9e6;">Активируй в разделе промокодов до 6 января 2027.</span>
-    </div>
-    <button id="nyOk" type="button" style="background:#2dd4bf;color:#06231f;border:none;border-radius:12px;padding:12px 28px;font:700 16px system-ui,sans-serif;cursor:pointer;">Ура!</button>
-  </div>
-</div>
-<script>
-// Поздравление один раз в браузере, только с 00:00 1 января 2027 по Москве
-(function () {
-  var KEY = 'flade-ny-2027-shown';
-  var START = Date.parse('2027-01-01T00:00:00+03:00');
-  try {
-    if (Date.now() < START) return;
-    if (localStorage.getItem(KEY) === '1') return;
-    var bg = document.getElementById('nyBg');
-    if (!bg) return;
-    var close = function () {
-      bg.hidden = true;
-      try { localStorage.setItem(KEY, '1'); } catch (e) {}
-    };
-    document.addEventListener('click', function (e) {
-      var t = e.target;
-      if (t && t.closest && (t.closest('#nyOk') || t === bg)) close();
-    });
-    bg.hidden = false;
-    if (typeof spawnConfetti === 'function') {
-      spawnConfetti();
-      setTimeout(spawnConfetti, 700);
-      setTimeout(spawnConfetti, 1400);
-    }
-  } catch (e) {}
-})();
-</script>
 </body>
 </html>
