@@ -44,6 +44,8 @@ exports.handler = async function (event) {
   // Одноразовая настройка: открой в браузере PUBLIC_URL?setup=WEBHOOK_SECRET
   if (event.httpMethod === 'GET') {
     if (!SECRET || query.setup !== SECRET) return forbidden();
+    // сначала сбрасываем старый webhook, иначе Telegram может оставить старый секрет
+    await tg('deleteWebhook', { drop_pending_updates: false });
     const res = await tg('setWebhook', {
       url: PUBLIC_URL,
       secret_token: SECRET,
