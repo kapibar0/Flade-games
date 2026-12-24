@@ -910,6 +910,7 @@ function initAdminTrigger() {
 }
 
 function toggleFullscreen() {
+    if (window.FLADE_IN_APP) return;
     const doc = document.documentElement;
     if (!document.fullscreenElement) {
         if (doc.requestFullscreen) {
@@ -940,6 +941,7 @@ document.addEventListener('msfullscreenchange', updateFullscreenBtn);
 
 // Полный экран при первом касании на любой странице
 (function() {
+    if (window.FLADE_IN_APP) return;
     const goFs = () => {
         const el = document.documentElement;
         const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
