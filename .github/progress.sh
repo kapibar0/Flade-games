@@ -6,6 +6,7 @@ repo="${GITHUB_REPOSITORY#*/}"
 url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
 ver=$(grep -oP "APP_VERSION = '\K[^']+" game.js || echo '?')
 text="${TITLE}${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
+if [ -n "$EXTRA" ]; then text="${text}${nl}${EXTRA}"; fi
 IFS=';' read -ra items <<< "$STAGES"
 for it in "${items[@]}"; do
   id="${it%%|*}"

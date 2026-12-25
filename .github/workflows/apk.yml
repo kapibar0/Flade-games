@@ -203,7 +203,7 @@ jobs:
           fi
           failed=$(node -e 'const s=JSON.parse(process.env.STEPS||"{}");const n={"sa1": "actions/checkout@v4", "sa2": "actions/setup-node@v4", "sa3": "actions/setup-java@v4", "tgstart": "Notify start", "sa5": "Collect web files", "sa6": "Create Capacitor project", "sa7": "App icon from game icon", "sa8": "Use fixed signing key", "sa9": "Build debug APK", "name": "Name APK by game version", "sa11": "actions/upload-artifact@v4", "sa12": "Notify Telegram"};const k=Object.keys(s).find(x=>s[x].outcome==="failure");process.stdout.write(k?(n[k]||k):"")')
           if [ "$JOB_STATUS" = "success" ]; then
-            bash .github/tg.sh edit "$MSG_ID" "✅ Сборка на андроид (.APK) закончилась:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}${nl}Время: ${durtxt}${sizetxt}"
+            TITLE="✅ Сборка на андроид (.APK) закончилась:" EXTRA="Время: ${durtxt}${sizetxt}" STAGES="sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен" bash .github/progress.sh
           else
             bash .github/tg.sh edit "$MSG_ID" "❌ Сборка на андроид (.APK) закончилась с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>${nl}Версия ${ver}${nl}Время: ${durtxt}${nl}Упал шаг: ${failed:-неизвестно}"
           fi
@@ -406,7 +406,7 @@ jobs:
           fi
           failed=$(node -e 'const s=JSON.parse(process.env.STEPS||"{}");const n={"se1": "actions/checkout@v4", "v": "Read version", "tgstart": "Notify start", "se4": "Prepare Electron app", "se5": "Write Electron project", "se6": "Install Electron", "se7": "Build exe", "se8": "Upload exe", "se9": "Notify Telegram"};const k=Object.keys(s).find(x=>s[x].outcome==="failure");process.stdout.write(k?(n[k]||k):"")')
           if [ "$JOB_STATUS" = "success" ]; then
-            bash .github/tg.sh edit "$MSG_ID" "✅ Сборка на Виндоус (.exe) закончилась:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}${nl}Время: ${durtxt}${sizetxt}"
+            TITLE="✅ Сборка на Виндоус (.exe) закончилась:" EXTRA="Время: ${durtxt}${sizetxt}" STAGES="se4|Файлы подготовлены;se5|Electron настроен;se6|Зависимости установлены;se7|EXE собран;se8|Файл загружен" bash .github/progress.sh
           else
             bash .github/tg.sh edit "$MSG_ID" "❌ Сборка на Виндоус (.exe) закончилась с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>${nl}Версия ${ver}${nl}Время: ${durtxt}${nl}Упал шаг: ${failed:-неизвестно}"
           fi
