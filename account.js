@@ -74,7 +74,7 @@
     const pn = $('profileName');
     if (pn) {
       pn.querySelectorAll('.vbadge, .dbadge').forEach(n => n.remove());
-      const pre = (isDev ? DEV_BADGE : '') + (isVerified ? BADGE : '');
+      const pre = (isVerified ? BADGE : '') + (isDev ? DEV_BADGE : '');
       if (pre && user) pn.insertAdjacentHTML('afterbegin', pre);
     }
   };
@@ -108,7 +108,7 @@
     $('accOpenBtn').style.display = logged ? 'none' : '';
     $('logoutBtn').style.display = logged ? '' : 'none';
 
-    $('accNickView').innerHTML = logged ? ((isDev ? DEV_BADGE : '') + (isVerified ? BADGE : '')) + escapeHTML(account) : '—';
+    $('accNickView').innerHTML = logged ? ((isVerified ? BADGE : '') + (isDev ? DEV_BADGE : '')) + escapeHTML(account) : '—';
     $('accDateView').textContent = logged && regDate ? regDate : '—';
     $('accGuestMsg').style.display = logged ? 'none' : '';
     $('accPassRow').style.display = logged ? '' : 'none';
@@ -455,7 +455,7 @@
       if (!data) return;
       profileLoaded = true;
       sb.rpc('public_is_developer', { p_nick: nick }).then(({ data: isDevP }) => {
-        const pre = (isDevP ? DEV_BADGE : '') + (data.verified ? BADGE : '');
+        const pre = (data.verified ? BADGE : '') + (isDevP ? DEV_BADGE : '');
         if (pre) $('fpName').innerHTML = pre + escapeHTML(nick);
       }).catch(() => {});
 
@@ -782,16 +782,24 @@
     pop.setAttribute('role', 'tooltip');
     pop.innerHTML = b.classList.contains('dbadge') ? 'Разработчик<br>Flade Games' : 'Верификация<br>Kap Team';
     pop.style.cssText =
-      'position:absolute;z-index:9999;visibility:hidden;' +
+      'position:fixed;z-index:9999;visibility:hidden;' +
       'padding:10px 16px;border-radius:16px;' +
       'background:#0b1a2e;border:1px solid #5da9ff;color:#eaf9ff;' +
       'font:600 14px/1.35 system-ui,sans-serif;text-align:center;' +
       'box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap;cursor:default;';
     document.body.appendChild(pop);
     // над галочкой, слева от неё (как на наброске)
-    var h = pop.offsetHeight;
-    pop.style.left = (r.left + window.scrollX - 8) + 'px';
-    pop.style.top = (r.top + window.scrollY - h - 10) + 'px';
-    pop.style.visibility = 'visible';
+    var place = function () {
+      var rr = b.getBoundingClientRect();
+      pop.style.left = (rr.left - 8) + 'px';
+      pop.style.top = (rr.top - pop.offsetHeight - 10) + 'px';
+      pop.style.visibility = (rr.bottom < 0 || rr.top > innerHeight) ? 'hidden' : 'visible';
+    };
+    place();
+    var follow = function () {
+      if (!document.getElementById('vbPop')) { removeEventListener('scroll', follow, true); return; }
+      place();
+    };
+    addEventListener('scroll', follow, true);
   }, true);
 })();
