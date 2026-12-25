@@ -265,10 +265,7 @@ window.addEventListener('error', function(e) {
         <div class="profile-edit" style="margin-top:10px">
             <input id="promoInput" placeholder="Промокод" autocomplete="off" maxlength="20">
             <button class="btn" onclick="redeemPromo()">🎟️ Активировать</button>
-            <div id="inviteBox" hidden style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                <span>Твой код для друга: <b id="inviteCode" style="letter-spacing:1px;"></b></span>
-                <button class="btn" id="inviteCopy" type="button">📋 Скопировать текст</button>
-            </div>
+            
         </div>
 
         <div class="profile-io" style="margin-top:10px">
@@ -370,7 +367,11 @@ window.addEventListener('error', function(e) {
                     <button class="btn secondary" id="friendCodeBtn" type="button">➕ Добавить</button>
                 </div>
             </div>
-            <div id="friendsBox"></div>
+            <div style="margin-top:10px;"><div id="inviteBox" hidden style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <span>Твой код для друга: <b id="inviteCode" style="letter-spacing:1px;"></b></span>
+                <button class="btn" id="inviteCopy" type="button">📋 Скопировать текст</button>
+            </div></div>
+                <div id="friendsBox"></div>
         </div>
 
         <div class="profile-io" style="margin-top:10px">

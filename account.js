@@ -201,7 +201,10 @@
     isDev = false;
     ls.set('flade-dev', '0');
     if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('flade-theme-v200'); } catch (e) {}
     Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-')) ls.del(k); });
+    if (savedTheme) { try { localStorage.setItem('flade-theme-v200', savedTheme); } catch (e) {} }
     location.replace('start.html');
   }
 
