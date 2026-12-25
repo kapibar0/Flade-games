@@ -332,8 +332,28 @@
 
   window.redeemPromo = async function () {
     const code = $('promoInput').value.trim();
-    if (!code) { showToast('Введи промокод', '', '🎟️'); return; }
     if (!user) { showToast('Войди в аккаунт', 'Промокоды работают для вошедших', '🔑'); return; }
+    if (!code) {
+      const { data: mine } = await sb.rpc('get_invite_code');
+      if (mine && mine !== 'no_auth') showToast('Твой код для друзей', mine + ' — друг вводит его здесь, вы оба получаете 300 монет', '👥');
+      else showToast('Введи промокод', '', '🎟️');
+      return;
+    }
+    if (/^FR[A-Z0-9]{6}$/i.test(code)) {
+      const { data: r, error: e } = await sb.rpc('redeem_invite', { p_code: code.toUpperCase() });
+      if (e) { showToast('Ошибка', 'Попробуй позже', '⚠️'); return; }
+      const msg = {
+        ok: ['Готово', '+300 монет тебе и другу'],
+        already: ['Не получилось', 'Ты уже вводил код приглашения'],
+        self: ['Не получилось', 'Нельзя вводить свой код'],
+        not_found: ['Не получилось', 'Такого кода нет'],
+        limit: ['Не получилось', 'У этого игрока закончились приглашения'],
+        no_auth: ['Не получилось', 'Войди в аккаунт']
+      }[r] || ['Что-то пошло не так', ''];
+      showToast(msg[0], msg[1], r === 'ok' ? '🎁' : '⚠️');
+      if (r === 'ok') { $('promoInput').value = ''; await pullCloud(); }
+      return;
+    }
 
     const { data, error } = await sb.rpc('redeem_promo', { p_code: code });
     if (error) { showToast('Ошибка', 'Попробуй позже', '⚠️'); return; }
