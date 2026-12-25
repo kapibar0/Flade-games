@@ -345,6 +345,7 @@
       return;
     }
     if (/^FR[A-Z0-9]{6}$/i.test(code)) {
+      const { data: fc } = await sb.rpc('invite_friend_code', { p_code: code.toUpperCase() });
       const { data: r, error: e } = await sb.rpc('redeem_invite', { p_code: code.toUpperCase() });
       if (e) { showToast('Ошибка', 'Попробуй позже', '⚠️'); return; }
       const msg = {
@@ -356,7 +357,14 @@
         no_auth: ['Не получилось', 'Войди в аккаунт']
       }[r] || ['Что-то пошло не так', ''];
       showToast(msg[0], msg[1], r === 'ok' ? '🎁' : '⚠️');
-      if (r === 'ok') { $('promoInput').value = ''; await pullCloud(); }
+      if (r === 'ok') {
+        $('promoInput').value = ''; await pullCloud();
+        if (fc) {
+          const { data: fr } = await sb.rpc('friend_add_by_code', { p_code: fc });
+          showToast('Друзья', fr || 'Заявка отправлена', '👥');
+          loadFriends();
+        }
+      }
       return;
     }
 
@@ -720,6 +728,7 @@
 
   async function loadInvite() {
     const box = $('inviteBox'), codeEl = $('inviteCode'), btn = $('inviteCopy');
+    if (!window.__inviteTimer) window.__inviteTimer = setInterval(loadInvite, 5 * 60 * 1000);
     if (!box || !codeEl || !btn) return;
     const { data: code, error } = await sb.rpc('get_invite_code');
     if (error || !code || code === 'no_auth') return;
