@@ -613,11 +613,12 @@ window.addEventListener('error', function(e) {
   checkTechBreak();
 })();
 </script>
+<style>#dailyModal[hidden]{display:none !important}</style>
 <div id="dailyModal" hidden style="position:fixed;inset:0;z-index:9000;background:rgba(3,4,12,.7);display:flex;align-items:center;justify-content:center;padding:16px;">
   <div style="width:min(92vw,380px);max-height:86vh;overflow:auto;background:#0b1a2e;border:1px solid #22305c;border-radius:20px;padding:20px;color:#eaf9ff;">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <b style="font-size:18px;">🎁 Ежедневная награда</b>
-      <button onclick="document.getElementById('dailyModal').hidden=true" style="background:none;border:none;color:inherit;font-size:22px;cursor:pointer;">✕</button>
+      <button onclick="document.getElementById('dailyModal').hidden=true" aria-label="Закрыть" style="background:none;border:none;color:inherit;font-size:22px;cursor:pointer;">✕</button>
     </div>
     <div style="text-align:center;margin:16px 0;">
       <div style="color:#8aa7b8;font-size:13px;">Твой стрик</div>
