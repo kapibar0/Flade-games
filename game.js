@@ -277,8 +277,57 @@ function checkStreak() {
     if (profile.streak.lastDate === yesterday) profile.streak.count++;
     else profile.streak.count = 1;
     profile.streak.lastDate = today;
-    addCoins(10 * Math.min(profile.streak.count, 7));
     saveProfile();
+}
+
+// Награды: обычные дни 50–150, 7 дней 250, 14 дней 400, 21+ (каждые 7) 500, праздники 500
+const DAILY_CYCLE = [50, 100, 75, 100, 125, 150];
+const DAILY_HOLIDAYS = {
+    '01-01': 'Новый год', '02-23': 'День защитника', '03-08': '8 марта',
+    '05-09': 'День Победы', '06-12': 'День России', '12-31': 'Канун Нового года'
+};
+function dailyReward(day, dateStr) {
+    const md = dateStr.slice(5);
+    if (DAILY_HOLIDAYS[md]) return { coins: 500, label: DAILY_HOLIDAYS[md] + ' — праздничная награда' };
+    if (day >= 21 && day % 7 === 0) return { coins: 500, label: day + ' дней — большая награда' };
+    if (day === 14) return { coins: 400, label: '14 дней — важная дата' };
+    if (day === 7) return { coins: 250, label: '7 дней — важная дата' };
+    return { coins: DAILY_CYCLE[(day - 1) % DAILY_CYCLE.length], label: 'День ' + day };
+}
+
+function claimDaily() {
+    normalizeProfile();
+    const today = new Date().toISOString().slice(0,10);
+    if (profile.streak.claimedDate === today) { showToast('Уже получено', 'Приходи завтра', '🎁'); return; }
+    const base = Math.max(1, profile.streak.count || 1);
+    const r = dailyReward(base, today);
+    addCoins(r.coins);
+    profile.streak.claimedDate = today;
+    saveProfile();
+    showToast('Награда получена', '+' + r.coins + ' монет · ' + r.label, '🎁');
+    Sound.win(); spawnConfetti();
+    openDaily();
+}
+
+function openDaily() {
+    normalizeProfile();
+    const today = new Date().toISOString().slice(0,10);
+    const base = Math.max(1, profile.streak.count || 1);
+    const claimed = profile.streak.claimedDate === today;
+    const todayR = dailyReward(base, today);
+    $('dailyStreak').textContent = profile.streak.count || 0;
+    $('dailyToday').textContent = '+' + todayR.coins + ' монет · ' + todayR.label;
+    $('dailyClaim').disabled = claimed;
+    $('dailyClaim').textContent = claimed ? 'Получено сегодня' : 'Забрать награду';
+    const rows = [];
+    for (let i = 0; i < 7; i++) {
+        const day = base + i;
+        const d = new Date(Date.now() + i * 86400000).toISOString().slice(0,10);
+        const r = dailyReward(day, d);
+        rows.push('<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #22305c;"><span>День ' + day + (i === 0 ? ' (сегодня)' : '') + '</span><b>' + r.coins + '</b></div>');
+    }
+    $('dailyList').innerHTML = rows.join('');
+    $('dailyModal').hidden = false;
 }
 
 function saveProfile() {

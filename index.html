@@ -140,7 +140,7 @@ window.addEventListener('error', function(e) {
         <h1>Играй. <span>Побеждай.</span></h1>
         <p>Выбери категорию и начни играть.</p>
         <button class="btn" onclick="playRandomGame()" style="margin-top:15px;">🎲 Случайная игра</button>
-        <button class="btn" id="treeBtn" onclick="openTreeEditor()" style="margin-top:15px;">🎄 Создать ёлку</button>
+        <button class="btn" id="dailyBtn" onclick="openDaily()" style="margin-top:15px;">🎁 Ежедневная награда</button>
     </section>
 
     <main>
@@ -174,6 +174,9 @@ window.addEventListener('error', function(e) {
             <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin: 20px auto 0; max-width:500px;">
                 <a class="btn" href="pong.html" style="flex:1; min-width:200px; text-align:center; text-decoration:none;">🌐 Онлайн: Понг</a>
                 <a class="btn" href="checkers.html" style="flex:1; min-width:200px; text-align:center; text-decoration:none;">🌐 Онлайн: Шашки</a>
+            </div>
+            <div style="text-align:center; margin: 20px auto 0;">
+                <button class="btn" id="treeBtn" onclick="openTreeEditor()" style="max-width:500px;width:100%">🎄 Создать ёлку</button>
             </div>
             <div id="nyStreak" style="display:block; text-align:center; margin: 20px auto; padding: 14px; background: rgba(0,0,0,.2); border-radius: 16px; border: 1px solid var(--line); max-width: 500px;">
                 <span style="font-size: 22px; margin-right: 8px; display: inline-block;">🎄</span>
@@ -606,5 +609,20 @@ window.addEventListener('error', function(e) {
   checkTechBreak();
 })();
 </script>
+<div id="dailyModal" hidden style="position:fixed;inset:0;z-index:9000;background:rgba(3,4,12,.7);display:flex;align-items:center;justify-content:center;padding:16px;">
+  <div style="width:min(92vw,380px);max-height:86vh;overflow:auto;background:#0b1a2e;border:1px solid #22305c;border-radius:20px;padding:20px;color:#eaf9ff;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <b style="font-size:18px;">🎁 Ежедневная награда</b>
+      <button onclick="document.getElementById('dailyModal').hidden=true" style="background:none;border:none;color:inherit;font-size:22px;cursor:pointer;">✕</button>
+    </div>
+    <div style="text-align:center;margin:16px 0;">
+      <div style="color:#8aa7b8;font-size:13px;">Твой стрик</div>
+      <div style="font-size:40px;font-weight:700;"><span id="dailyStreak">0</span> дн.</div>
+    </div>
+    <div id="dailyToday" style="text-align:center;margin-bottom:12px;"></div>
+    <button class="btn" id="dailyClaim" onclick="claimDaily()" style="width:100%;">Забрать награду</button>
+    <div id="dailyList" style="margin-top:16px;"></div>
+  </div>
+</div>
 </body>
 </html>
