@@ -616,18 +616,21 @@ window.addEventListener('error', function(e) {
 </script>
 <style>
 #dailyModal[hidden]{display:none !important}
-#dailyGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.dweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:11px;color:#8aa7b8;text-align:center;margin-bottom:6px}
-.dtile{aspect-ratio:1;border-radius:10px;border:1px solid #22305c;background:#10203a;color:#eaf9ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;font:inherit;cursor:pointer;min-width:0;overflow:hidden}
-.dnum{font-weight:700;font-size:14px}
-.dcoins{font-size:10px;color:#8aa7b8}
-.dprem{font-size:10px;line-height:1;min-height:10px}
-.dicon{font-size:11px;line-height:1}
-.dtile-holiday{box-shadow:inset 0 0 0 1px #ffd166}
-.dtile-today{border:2px solid #ffd166;background:#1a2d52}
-.dtile-got{opacity:.85}
-.dtile-missed{opacity:.45}
-.dtile-locked{opacity:.6}
+#dailyModal, #dailyModal * { box-sizing: border-box; }
+#dailyGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:12px;color:#a9c7e0;text-align:center;margin-bottom:6px}
+.dtile{position:relative;min-height:62px;border-radius:10px;border:1px solid #2c4170;background:#14294a;color:#f3fbff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px 6px;font:inherit;font-size:12px;line-height:1.2;cursor:pointer;min-width:0;overflow:visible}
+.dnum{display:block;font-weight:700;font-size:15px;color:#ffffff}
+.dcoins{display:block;font-size:11px;color:#a9c7e0}
+.dprem{position:absolute;top:3px;right:4px;font-size:10px;line-height:1}
+.dicon{position:absolute;bottom:3px;right:4px;font-size:10px;line-height:1}
+.dtile-holiday{border-color:#ffd166}
+.dtile-today{border:2px solid #ffd166;background:#1d3863;padding:5px 1px}
+.dtile-got{background:#15344f}
+.dtile-missed{opacity:.5}
+.dtile-locked{opacity:.75}
+#dailyClaim:disabled{opacity:.55;cursor:not-allowed}
+.dlegend{font-size:13px;line-height:1.6;color:#b8d0e6;margin-top:12px;text-align:center}
 </style>
 <div id="dailyModal" hidden style="position:fixed;inset:0;z-index:9000;background:rgba(3,4,12,.7);display:flex;align-items:center;justify-content:center;padding:16px;">
   <div style="width:min(96vw,440px);max-height:90vh;overflow:auto;background:#0b1a2e;border:1px solid #22305c;border-radius:20px;padding:18px;color:#eaf9ff;">
@@ -640,7 +643,7 @@ window.addEventListener('error', function(e) {
     <div class="dweek"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
     <div id="dailyGrid"></div>
     <button class="btn" id="dailyClaim" onclick="claimDaily()" style="width:100%;margin-top:14px;">Забрать награду</button>
-    <div style="font-size:12px;color:#8aa7b8;margin-top:10px;">⭐ премиум · ✅ получено · ✖ пропущено · 🔒 откроется. Забрать можно только награду за сегодня.</div>
+    <div class="dlegend">⭐ премиум · ✅ получено<br>✖ пропущено · 🔒 откроется<br>Забрать можно только награду за сегодня</div>
   </div>
 </div>
 </body>
