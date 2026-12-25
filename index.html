@@ -613,20 +613,33 @@ window.addEventListener('error', function(e) {
   checkTechBreak();
 })();
 </script>
-<style>#dailyModal[hidden]{display:none !important}</style>
+<style>
+#dailyModal[hidden]{display:none !important}
+#dailyGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:11px;color:#8aa7b8;text-align:center;margin-bottom:6px}
+.dtile{aspect-ratio:1;border-radius:10px;border:1px solid #22305c;background:#10203a;color:#eaf9ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;font:inherit;cursor:pointer;min-width:0;overflow:hidden}
+.dnum{font-weight:700;font-size:14px}
+.dcoins{font-size:10px;color:#8aa7b8}
+.dprem{font-size:10px;line-height:1;min-height:10px}
+.dicon{font-size:11px;line-height:1}
+.dtile-holiday{box-shadow:inset 0 0 0 1px #ffd166}
+.dtile-today{border:2px solid #ffd166;background:#1a2d52}
+.dtile-got{opacity:.85}
+.dtile-missed{opacity:.45}
+.dtile-locked{opacity:.6}
+</style>
 <div id="dailyModal" hidden style="position:fixed;inset:0;z-index:9000;background:rgba(3,4,12,.7);display:flex;align-items:center;justify-content:center;padding:16px;">
-  <div style="width:min(92vw,380px);max-height:86vh;overflow:auto;background:#0b1a2e;border:1px solid #22305c;border-radius:20px;padding:20px;color:#eaf9ff;">
+  <div style="width:min(96vw,440px);max-height:90vh;overflow:auto;background:#0b1a2e;border:1px solid #22305c;border-radius:20px;padding:18px;color:#eaf9ff;">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <b style="font-size:18px;">🎁 Ежедневная награда</b>
+      <b id="dailyMonth" style="font-size:18px;"></b>
       <button onclick="document.getElementById('dailyModal').hidden=true" aria-label="Закрыть" style="background:none;border:none;color:inherit;font-size:22px;cursor:pointer;">✕</button>
     </div>
-    <div style="text-align:center;margin:16px 0;">
-      <div style="color:#8aa7b8;font-size:13px;">Твой стрик</div>
-      <div style="font-size:40px;font-weight:700;"><span id="dailyStreak">0</span> дн.</div>
-    </div>
-    <div id="dailyToday" style="text-align:center;margin-bottom:12px;"></div>
-    <button class="btn" id="dailyClaim" onclick="claimDaily()" style="width:100%;">Забрать награду</button>
-    <div id="dailyList" style="margin-top:16px;"></div>
+    <div style="text-align:center;margin:10px 0;">Стрик: <b id="dailyStreak">0</b> дн.</div>
+    <div id="dailyToday" style="text-align:center;font-size:13px;margin-bottom:10px;"></div>
+    <div class="dweek"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+    <div id="dailyGrid"></div>
+    <button class="btn" id="dailyClaim" onclick="claimDaily()" style="width:100%;margin-top:14px;">Забрать награду</button>
+    <div style="font-size:12px;color:#8aa7b8;margin-top:10px;">⭐ премиум · ✅ получено · ✖ пропущено · 🔒 откроется. Забрать можно только награду за сегодня.</div>
   </div>
 </div>
 </body>

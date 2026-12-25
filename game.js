@@ -281,52 +281,68 @@ function checkStreak() {
 }
 
 // Награды: обычные дни 50–150, 7 дней 250, 14 дней 400, 21+ (каждые 7) 500, праздники 500
-const DAILY_CYCLE = [50, 100, 75, 100, 125, 150];
 const DAILY_HOLIDAYS = {
-    '01-01': 'Новый год', '02-23': 'День защитника', '03-08': '8 марта',
+    '01-01': 'Новый год', '02-23': 'День защитника Отечества', '03-08': '8 марта',
     '05-09': 'День Победы', '06-12': 'День России', '12-31': 'Канун Нового года'
 };
-function dailyReward(day, dateStr) {
-    const md = dateStr.slice(5);
-    if (DAILY_HOLIDAYS[md]) return { coins: 500, label: DAILY_HOLIDAYS[md] + ' — праздничная награда' };
-    if (day >= 21 && day % 7 === 0) return { coins: 500, label: day + ' дней — большая награда' };
-    if (day === 14) return { coins: 400, label: '14 дней — важная дата' };
-    if (day === 7) return { coins: 250, label: '7 дней — важная дата' };
-    return { coins: DAILY_CYCLE[(day - 1) % DAILY_CYCLE.length], label: 'День ' + day };
+const MONTHS_RU = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+function mskToday() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Moscow' }); }
+function dailyReward(dateStr) {
+    const d = parseInt(dateStr.slice(8), 10), md = dateStr.slice(5);
+    if (DAILY_HOLIDAYS[md]) return { coins: 500, prem: 3, label: DAILY_HOLIDAYS[md], holiday: true };
+    const big = { 7: 250, 14: 400, 21: 500, 28: 500 };
+    if (big[d]) return { coins: big[d], prem: 3, label: d + ' число — важная дата', holiday: false };
+    return { coins: 50 + ((d - 1) % 6) * 25, prem: 0, label: d + ' число', holiday: false };
 }
-
-function claimDaily() {
-    normalizeProfile();
-    const today = new Date().toISOString().slice(0,10);
-    if (profile.streak.claimedDate === today) { showToast('Уже получено', 'Приходи завтра', '🎁'); return; }
-    const base = Math.max(1, profile.streak.count || 1);
-    const r = dailyReward(base, today);
-    addCoins(r.coins);
-    profile.streak.claimedDate = today;
-    saveProfile();
-    showToast('Награда получена', '+' + r.coins + ' монет · ' + r.label, '🎁');
-    Sound.win(); spawnConfetti();
+async function claimDaily() {
+    const { data, error } = await sb.rpc('claim_daily');
+    if (error) { showToast('Не получилось', /no_auth/.test(error.message) ? 'Войди в аккаунт' : 'Попробуй позже', '⚠️'); return; }
+    if (!data || !data.ok) { showToast('Уже получено', 'Приходи завтра', '🎁'); openDaily(); return; }
+    showToast('Награда получена', '+' + data.coins + ' монет' + (data.premium_days ? ' и премиум на ' + data.premium_days + ' дн.' : ''), '🎁');
+    if (typeof Sound !== 'undefined' && Sound.win) Sound.win();
+    if (typeof spawnConfetti === 'function') spawnConfetti();
+    if (window.pullCloud) await window.pullCloud();
     openDaily();
 }
-
-function openDaily() {
+function dailyTileTap(ds, state) {
+    const r = dailyReward(ds), day = ds.slice(8).replace(/^0/, '');
+    if (state === 'got') showToast('Уже получено', day + ' число', '✅');
+    else if (state === 'today') claimDaily();
+    else if (state === 'missed') showToast('Пропущено', 'Награду за ' + day + ' число уже не забрать', '✖');
+    else showToast('Ещё закрыто', 'Откроется ' + day + ' числа: ' + r.coins + ' монет' + (r.prem ? ' и премиум' : ''), '🔒');
+}
+async function openDaily() {
     normalizeProfile();
-    const today = new Date().toISOString().slice(0,10);
-    const base = Math.max(1, profile.streak.count || 1);
-    const claimed = profile.streak.claimedDate === today;
-    const todayR = dailyReward(base, today);
-    $('dailyStreak').textContent = profile.streak.count || 0;
-    $('dailyToday').textContent = '+' + todayR.coins + ' монет · ' + todayR.label;
-    $('dailyClaim').disabled = claimed;
-    $('dailyClaim').textContent = claimed ? 'Получено сегодня' : 'Забрать награду';
-    const rows = [];
-    for (let i = 0; i < 7; i++) {
-        const day = base + i;
-        const d = new Date(Date.now() + i * 86400000).toISOString().slice(0,10);
-        const r = dailyReward(day, d);
-        rows.push('<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #22305c;"><span>День ' + day + (i === 0 ? ' (сегодня)' : '') + '</span><b>' + r.coins + '</b></div>');
+    const today = mskToday();
+    const y = parseInt(today.slice(0, 4), 10), m = parseInt(today.slice(5, 7), 10);
+    const days = new Date(y, m, 0).getDate();
+    const offset = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+    const { data: hist } = await sb.rpc('daily_history');
+    const claimed = new Set(Array.isArray(hist) ? hist : []);
+    let cells = '';
+    for (let i = 0; i < offset; i++) cells += '<div></div>';
+    for (let d = 1; d <= days; d++) {
+        const ds = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const r = dailyReward(ds);
+        let state, icon;
+        if (claimed.has(ds)) { state = 'got'; icon = '✅'; }
+        else if (ds === today) { state = 'today'; icon = '🎁'; }
+        else if (ds < today) { state = 'missed'; icon = '✖'; }
+        else { state = 'locked'; icon = '🔒'; }
+        cells += '<button type="button" class="dtile dtile-' + state + (r.holiday ? ' dtile-holiday' : '') + '" data-date="' + ds + '" data-state="' + state + '">'
+            + '<span class="dnum">' + d + '</span>'
+            + '<span class="dcoins">+' + r.coins + '</span>'
+            + '<span class="dprem">' + (r.prem ? '⭐' : '') + '</span>'
+            + '<span class="dicon">' + icon + '</span></button>';
     }
-    $('dailyList').innerHTML = rows.join('');
+    $('dailyMonth').textContent = MONTHS_RU[m - 1] + ' ' + y;
+    $('dailyStreak').textContent = profile.streak.count || 0;
+    $('dailyGrid').innerHTML = cells;
+    $('dailyGrid').querySelectorAll('.dtile').forEach(b => b.onclick = () => dailyTileTap(b.dataset.date, b.dataset.state));
+    const tr = dailyReward(today);
+    $('dailyToday').textContent = 'Сегодня: +' + tr.coins + ' монет' + (tr.prem ? ' и премиум на 3 дня' : '') + ' · ' + tr.label;
+    $('dailyClaim').disabled = claimed.has(today);
+    $('dailyClaim').textContent = claimed.has(today) ? 'Получено сегодня' : 'Забрать награду';
     $('dailyModal').hidden = false;
 }
 

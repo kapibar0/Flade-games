@@ -330,6 +330,7 @@
     return data === true;
   };
 
+  window.pullCloud = pullCloud;
   window.redeemPromo = async function () {
     const code = $('promoInput').value.trim();
     if (!user) { showToast('Войди в аккаунт', 'Промокоды работают для вошедших', '🔑'); return; }
