@@ -88,18 +88,32 @@ function isKing(p) { return p >= 10; }
 const ALL_DIRS = [[1,1],[1,-1],[-1,1],[-1,-1]];
 function movesFor(r, c, b = board) {
   const p = b[r][c]; if (!p) return [];
+  const me = owner(p), king = isKing(p);
+  const forward = me === 1 ? 1 : -1;
   const out = [];
-  const forward = owner(p) === 1 ? 1 : -1;
-  const stepDirs = isKing(p) ? ALL_DIRS : [[forward,1],[forward,-1]];
-  for (const [dr,dc] of stepDirs) {
-    const r1 = r+dr, c1 = c+dc;
-    if (inside(r1,c1) && !b[r1][c1]) out.push({ from:[r,c], to:[r1,c1], cap:null });
-  }
-  for (const [dr,dc] of ALL_DIRS) {
-    const r1 = r+dr, c1 = c+dc, r2 = r+2*dr, c2 = c+2*dc;
-    if (!inside(r2,c2)) continue;
-    const mid = b[r1][c1];
-    if (mid && owner(mid) !== owner(p) && !b[r2][c2]) out.push({ from:[r,c], to:[r2,c2], cap:[r1,c1] });
+  for (const [dr, dc] of ALL_DIRS) {
+    if (king) {
+      // дамка летает по диагонали на любое расстояние
+      let r1 = r+dr, c1 = c+dc;
+      while (inside(r1,c1) && !b[r1][c1]) {
+        out.push({ from:[r,c], to:[r1,c1], cap:null });
+        r1 += dr; c1 += dc;
+      }
+      // взятие: одна чужая фигура, за ней любая свободная клетка по прямой
+      if (inside(r1,c1) && owner(b[r1][c1]) !== me) {
+        let r2 = r1+dr, c2 = c1+dc;
+        while (inside(r2,c2) && !b[r2][c2]) {
+          out.push({ from:[r,c], to:[r2,c2], cap:[r1,c1] });
+          r2 += dr; c2 += dc;
+        }
+      }
+    } else {
+      const r1 = r+dr, c1 = c+dc, r2 = r+2*dr, c2 = c+2*dc;
+      if (dr === forward && inside(r1,c1) && !b[r1][c1]) out.push({ from:[r,c], to:[r1,c1], cap:null });
+      // шашка бьёт во все стороны, в том числе назад
+      if (inside(r2,c2) && b[r1][c1] && owner(b[r1][c1]) !== me && !b[r2][c2])
+        out.push({ from:[r,c], to:[r2,c2], cap:[r1,c1] });
+    }
   }
   return out;
 }
