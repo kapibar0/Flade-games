@@ -73,58 +73,24 @@ const HELP = `🤖 <b>Команды Flade</b>
 📊 /stats — новые игроки, галочки и значки разработчика за сегодня
 🎟 /promo — активные промокоды
 ⏰ /remind N — напоминание о промокодах за N часов до конца (1–168)
-➕ /newpromo КОД МОНЕТЫ [ЛИМИТ] [ДНЕЙ] — создать промокод на монеты. ЛИМИТ 0 — без лимита, ДНЕЙ 0 — бессрочно
-💰 /grant НИК СУММА — выдать монеты (минус — забрать)
-⭐ /premium НИК ДНЕЙ — выдать премиум
-✅ /verify НИК on|off — галочка верификации
-🛠 /dev НИК on|off — значок разработчика
+🟢 /status — пинг сайта и базы
 ❓ /help — этот список`;
 
-const ADMIN_ERR = {
-  forbidden: 'Нет доступа: проверь ADMIN_PASS',
-  no_user: 'Игрок с таким ником не найден',
-  bad_value: 'Значение вне допустимого диапазона',
-  bad_code: 'Код: 3–20 символов, латиница, цифры, _ и -',
-  bad_coins: 'Монеты: от 1 до 100000',
-  exists: 'Такой промокод уже есть'
-};
-
-async function handleNewPromo(parts) {
-  const [, code, coinsS, maxS = '0', daysS = '0'] = parts;
-  if (!code || !coinsS) return 'Формат: /newpromo КОД МОНЕТЫ [ЛИМИТ] [ДНЕЙ]\nНапример: /newpromo WINTER 500 100 7';
-  const res = await rpc('bot_promo_create', {
-    p_pass: ADMIN_PASS, p_code: code, p_coins: parseInt(coinsS, 10),
-    p_max: parseInt(maxS, 10) || 0, p_days: parseInt(daysS, 10) || 0
-  });
-  if (res === 'ok') return `Промокод ${esc(code.toUpperCase())} создан: ${esc(coinsS)} монет`;
-  return ADMIN_ERR[res] || 'Ошибка: ' + esc(JSON.stringify(res));
-}
-
-async function handleGrant(parts) {
-  const [, nick, amountS] = parts;
-  const n = parseInt(amountS, 10);
-  if (!nick || !Number.isInteger(n)) return 'Формат: /grant НИК СУММА\nНапример: /grant dogma 500';
-  const res = await rpc('bot_grant', { p_pass: ADMIN_PASS, p_nick: nick, p_coins: n });
-  if (res === 'ok') return `${esc(nick)}: ${n > 0 ? '+' : ''}${n} монет`;
-  return ADMIN_ERR[res] || 'Ошибка: ' + esc(JSON.stringify(res));
-}
-
-async function handlePremium(parts) {
-  const [, nick, daysS] = parts;
-  const n = parseInt(daysS, 10);
-  if (!nick || !Number.isInteger(n)) return 'Формат: /premium НИК ДНЕЙ\nНапример: /premium dogma 7';
-  const res = await rpc('bot_premium', { p_pass: ADMIN_PASS, p_nick: nick, p_days: n });
-  if (res === 'ok') return `${esc(nick)}: премиум +${n} дн.`;
-  return ADMIN_ERR[res] || 'Ошибка: ' + esc(JSON.stringify(res));
-}
-
-async function handleFlag(parts, fn, label) {
-  const [, nick, onOff] = parts;
-  const v = (onOff || '').toLowerCase();
-  if (!nick || (v !== 'on' && v !== 'off')) return `Формат: /${label} НИК on|off`;
-  const res = await rpc(fn, { p_pass: ADMIN_PASS, p_nick: nick, p_on: v === 'on' });
-  if (res === 'ok') return `${esc(nick)}: ${label === 'verify' ? 'галочка' : 'значок разработчика'} ${v === 'on' ? 'выдан' : 'снят'}`;
-  return ADMIN_ERR[res] || 'Ошибка: ' + esc(JSON.stringify(res));
+async function handleStatus() {
+  const t0 = Date.now();
+  let db = 'нет ответа';
+  try {
+    const r = await fetch(`${API}/rest/v1/`, { headers: { apikey: KEY } });
+    db = `${r.status}, ${Date.now() - t0} мс`;
+  } catch (e) {}
+  const t1 = Date.now();
+  let site = 'нет ответа';
+  try {
+    const r = await fetch('https://fladegames.us.ci/', { method: 'HEAD' });
+    site = `${r.status}, ${Date.now() - t1} мс`;
+  } catch (e) {}
+  const now = new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' });
+  return `🟢 Статус на ${now} МСК\nСайт: ${site}\nSupabase: ${db}`;
 }
 
 exports.handler = async function (event) {
@@ -149,17 +115,12 @@ exports.handler = async function (event) {
   if (!msg || !msg.text || !msg.chat) return ok();
   if (String(msg.chat.id) !== TG_CHAT_ID) return ok();
 
-  const parts = msg.text.trim().split(/\s+/);
-  const cmd = parts[0].toLowerCase();
+  const cmd = msg.text.trim().split(/\s+/)[0].toLowerCase();
   let text;
   if (cmd === '/stats') text = await handleStats();
   else if (cmd === '/promo') text = await handlePromo();
   else if (cmd === '/remind') text = await handleRemind(msg.text.trim());
-  else if (cmd === '/newpromo') text = await handleNewPromo(parts);
-  else if (cmd === '/grant') text = await handleGrant(parts);
-  else if (cmd === '/premium') text = await handlePremium(parts);
-  else if (cmd === '/verify') text = await handleFlag(parts, 'bot_verify', 'verify');
-  else if (cmd === '/dev') text = await handleFlag(parts, 'bot_dev', 'dev');
+  else if (cmd === '/status') text = await handleStatus();
   else text = HELP;
 
   await reply(msg.chat.id, text);
