@@ -713,6 +713,25 @@
     });
   }
 
+  async function loadInvite() {
+    const box = $('inviteBox'), codeEl = $('inviteCode'), btn = $('inviteCopy');
+    if (!box || !codeEl || !btn) return;
+    const { data: code, error } = await sb.rpc('get_invite_code');
+    if (error || !code || code === 'no_auth') return;
+    codeEl.textContent = code;
+    box.hidden = false;
+    btn.onclick = async () => {
+      const text = 'Еще не играешь в Flade Games? Я играю и уже получил промокод на монеты: https://fladegames.us.ci\n'
+        + 'Мой промокод: ' + code + ' (введи его в разделе промокодов, получим оба по 300 монет)';
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Скопировано', 'Отправь другу', '📋');
+      } catch (e) {
+        showToast('Не скопировалось', 'Выдели код и скопируй вручную: ' + code, '⚠️');
+      }
+    };
+  }
+
   /* ============================================================
      ИНИЦИАЛИЗАЦИЯ
      ============================================================ */
@@ -720,6 +739,7 @@
     const { data } = await sb.auth.getSession();
     if (data.session) {
       user = data.session.user;
+      loadInvite();
       regDate = user.created_at ? new Date(user.created_at).toLocaleDateString('ru-RU') : '';
       const { data: prof } = await sb.from('profiles')
         .select('username,verified,developer').eq('id', user.id).maybeSingle();

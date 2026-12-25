@@ -265,6 +265,10 @@ window.addEventListener('error', function(e) {
         <div class="profile-edit" style="margin-top:10px">
             <input id="promoInput" placeholder="Промокод" autocomplete="off" maxlength="20">
             <button class="btn" onclick="redeemPromo()">🎟️ Активировать</button>
+            <div id="inviteBox" hidden style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <span>Твой код для друга: <b id="inviteCode" style="letter-spacing:1px;"></b></span>
+                <button class="btn" id="inviteCopy" type="button">📋 Скопировать текст</button>
+            </div>
         </div>
 
         <div class="profile-io" style="margin-top:10px">
