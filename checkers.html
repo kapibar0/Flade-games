@@ -83,18 +83,23 @@ function owner(p) { return p % 10; }
 function isKing(p) { return p >= 10; }
 
 // Возвращает список ходов: { from:[r,c], to:[r,c], cap:[r,c] | null }
+// Простой ход: шашка — вперёд, дамка — во все стороны.
+// Взятие: во все стороны, в том числе назад.
+const ALL_DIRS = [[1,1],[1,-1],[-1,1],[-1,-1]];
 function movesFor(r, c, b = board) {
   const p = b[r][c]; if (!p) return [];
-  const dirs = [];
-  const forward = owner(p) === 1 ? 1 : -1;
-  if (isKing(p)) dirs.push([1,1],[1,-1],[-1,1],[-1,-1]); else dirs.push([forward,1],[forward,-1]);
   const out = [];
-  for (const [dr,dc] of dirs) {
+  const forward = owner(p) === 1 ? 1 : -1;
+  const stepDirs = isKing(p) ? ALL_DIRS : [[forward,1],[forward,-1]];
+  for (const [dr,dc] of stepDirs) {
     const r1 = r+dr, c1 = c+dc;
     if (inside(r1,c1) && !b[r1][c1]) out.push({ from:[r,c], to:[r1,c1], cap:null });
-    const r2 = r+2*dr, c2 = c+2*dc;
-    if (inside(r2,c2) && b[r1][c1] && owner(b[r1][c1]) !== owner(p) && !b[r2][c2])
-      out.push({ from:[r,c], to:[r2,c2], cap:[r1,c1] });
+  }
+  for (const [dr,dc] of ALL_DIRS) {
+    const r1 = r+dr, c1 = c+dc, r2 = r+2*dr, c2 = c+2*dc;
+    if (!inside(r2,c2)) continue;
+    const mid = b[r1][c1];
+    if (mid && owner(mid) !== owner(p) && !b[r2][c2]) out.push({ from:[r,c], to:[r2,c2], cap:[r1,c1] });
   }
   return out;
 }
@@ -112,9 +117,7 @@ function applyMove(m) {
   const p = board[m.from[0]][m.from[1]];
   board[m.from[0]][m.from[1]] = 0;
   if (m.cap) board[m.cap[0]][m.cap[1]] = 0;
-  let np = p;
-  if (!isKing(p) && (m.to[0] === 0 || m.to[0] === 7)) np = p + 10; // дамка
-  board[m.to[0]][m.to[1]] = np;
+  board[m.to[0]][m.to[1]] = p;
 }
 
 function render() {
@@ -126,8 +129,8 @@ function render() {
     const d = document.createElement('div');
     d.className = 'sq ' + ((r+c)%2 ? 'dark' : 'light');
     if (selected && selected[0]===r && selected[1]===c) d.classList.add('sel');
-    if (selected && (movesFor(selected[0], selected[1]).some(m => m.to[0]===r && m.to[1]===c && (!m.cap || true)))) {
-      if ((r+c)%2) d.classList.add('hint');
+    if (selected && myColor && allMovesFor(myColor).some(m => m.from[0]===selected[0] && m.from[1]===selected[1] && m.to[0]===r && m.to[1]===c)) {
+      d.classList.add('hint');
     }
     const p = board[r][c];
     if (p) {
@@ -164,8 +167,17 @@ function click(r, c) {
     return;
   }
   chain = null; selected = null;
+  promoteKings();
   turn = myColor === 1 ? 2 : 1;
   send(); render(); updateTurn();
+}
+
+// Превращение в дамку: только когда ход полностью закончен
+function promoteKings() {
+  for (let c = 0; c < 8; c++) {
+    if (board[7][c] === 1) board[7][c] = 11;
+    if (board[0][c] === 2) board[0][c] = 12;
+  }
 }
 
 let gameOver = false;
