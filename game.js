@@ -496,13 +496,13 @@ function setTitle(titleId) {
 function setAvatarBg(bg) { profile.avatarBg = bg; highlightAvatarChoice(); applyAvatarBg(); Haptic.light(); }
 
 function setBannerPreset(n) {
-    if (!profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 🪙', '🖼️'); return; }
+    if (!profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 FCoins', '🖼️'); return; }
     profile.banner = n;
     profile.bannerImage = '';
     saveProfile(); renderProfile(); highlightAvatarChoice(); Haptic.light();
 }
 function uploadBanner(ev) {
-    if (!profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 🪙', '🖼️'); return; }
+    if (!profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 FCoins', '🖼️'); return; }
     const file = ev.target.files && ev.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -775,7 +775,7 @@ function updateRecord(game, value) {
         addXp(Math.round(25 * m.xp));
         saveProfile();
         const names = t('gameNames');
-        showToast(t('newRecord'), `${names[game] || game} — ${score} (+${bonus} 🪙)`);
+        showToast(t('newRecord'), `${names[game] || game} — ${score} (+${bonus} FCoins)`);
         Sound.rec(); spawnConfetti();
         setTimeout(() => showShareButton(game, score), 400);
     }
@@ -790,7 +790,7 @@ function updateMemoryRecord(moves) {
         addCoins(Math.floor(Math.min(500, Math.max(50, Math.floor(1000 / result))) * m.coins), 'Рекорд: Memory Match');
         addXp(Math.round(25 * m.xp));
         saveProfile();
-        showToast(t('newRecord'), `${t('gameNames').memory} — ${result} ${t('moves')} (+${Math.floor(Math.min(500, Math.max(50, Math.floor(1000 / result))) * m.coins)} 🪙)`);
+        showToast(t('newRecord'), `${t('gameNames').memory} — ${result} ${t('moves')} (+${Math.floor(Math.min(500, Math.max(50, Math.floor(1000 / result))) * m.coins)} FCoins)`);
         Sound.rec(); spawnConfetti();
         setTimeout(() => showShareButton('memory', result), 400);
         checkAchievements('memory', result);
@@ -1250,7 +1250,7 @@ function updateThemeOptions() {
             const price = item ? item.price : 500;
             o.disabled = !unlocked;
             o.textContent = (o.value === 'toxic' ? '☢ Toxic' : '🧛 Dracula')
-                + (unlocked ? '' : ` (${price} 🪙)`);
+                + (unlocked ? '' : ` (${price} FCoins)`);
         }
     });
 }
@@ -1354,7 +1354,7 @@ function openCategory(key) {
         card.style.animationDelay = (idx * 70) + 'ms';
         const desc = currentLang === 'en' ? g.descEn : g.descRu;
         const isLocked = !!g.price && !profile.premium && !profile.unlockedGames.includes(g.id);
-        const btnText = isLocked ? `🔒 ${g.price} 🪙` : t('play');
+        const btnText = isLocked ? `🔒 ${g.price} FCoins` : t('play');
         card.innerHTML = `<div class="emoji">${g.emoji}</div><h2>${g.name}</h2><p>${desc}</p><button class="btn" style="${isLocked?'background:rgba(244,211,94,.15);color:#f4d35e;border:1px solid rgba(244,211,94,.5)':''}">${btnText}</button>`;
         card.querySelector('button').onclick = () => openGame(g.id, key);
         grid.appendChild(card);
@@ -1522,11 +1522,11 @@ function shopCard(item) {
         const chosen = (profile.skins || {})[gid] === key;
         action = owned
             ? `<button class="btn" style="width:100%;padding:8px;font-size:12px" onclick="buyShopItem('${item.id}')">${chosen ? '✔ Выбрано' : 'Выбрать'}</button>`
-            : `<button class="btn" style="width:100%;padding:8px;font-size:12px" onclick="buyShopItem('${item.id}')">${item.price} 🪙</button>`;
+            : `<button class="btn" style="width:100%;padding:8px;font-size:12px" onclick="buyShopItem('${item.id}')">${item.price} FCoins</button>`;
     } else {
         action = owned
             ? `<div class="shop-price" style="color:var(--accent)">✔ Получено</div>`
-            : `<button class="btn" style="width:100%;padding:8px;font-size:12px" onclick="buyShopItem('${item.id}')">${item.price} 🪙</button>`;
+            : `<button class="btn" style="width:100%;padding:8px;font-size:12px" onclick="buyShopItem('${item.id}')">${item.price} FCoins</button>`;
     }
     div.innerHTML = `
         <div class="shop-emoji">${item.emoji}</div>
@@ -1591,7 +1591,7 @@ function buyShopItem(id) {
             profile.skins[gid] = key; saveProfile(); applySkin(gid);
             showToast('Фон выбран', item.name, '🎨'); renderShop(); return;
         }
-        if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
+        if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} FCoins`, '⚠️'); return; }
         addCoins(-item.price, 'Покупка: ' + item.name);
         profile.unlockedSkins.push(item.id);
         profile.skins[gid] = key;
@@ -1604,7 +1604,7 @@ function buyShopItem(id) {
 
     if (item.type === 'theme') {
         if (profile.unlockedThemes.includes(item.value)) { showToast('Уже куплено', '', '✔'); return; }
-        if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
+        if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} FCoins`, '⚠️'); return; }
         addCoins(-item.price, 'Покупка: ' + item.name);
         profile.unlockedThemes.push(item.value);
         saveProfile();
@@ -1618,7 +1618,7 @@ function buyShopItem(id) {
 
     if (item.type === 'title') {
         if (profile.unlockedTitles.includes(item.value)) { showToast('Уже куплено', '', '✔'); return; }
-        if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
+        if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} FCoins`, '⚠️'); return; }
         addCoins(-item.price, 'Покупка: ' + item.name);
         profile.unlockedTitles.push(item.value);
         saveProfile();
@@ -1630,7 +1630,7 @@ function buyShopItem(id) {
 
     if (item.type === 'banner') {
         if (profile.bannerUnlocked) { showToast('Уже куплено', '', '✔'); return; }
-        if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
+        if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} FCoins`, '⚠️'); return; }
         addCoins(-item.price, 'Покупка: ' + item.name);
         profile.bannerUnlocked = true;
         saveProfile();
@@ -1642,7 +1642,7 @@ function buyShopItem(id) {
 
     if (item.type === 'game' && (profile.premium || profile.unlockedGames.includes(item.value))) { showToast('Уже открыто', '', '✔'); return; }
     if (item.type === 'premium' && profile.premium) { showToast('Премиум уже куплен', '', '👑'); return; }
-    if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
+    if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} FCoins`, '⚠️'); return; }
 
     addCoins(-item.price, 'Покупка: ' + item.name);
     if (item.type === 'game') { if (!profile.unlockedGames.includes(item.value)) profile.unlockedGames.push(item.value); }
@@ -2073,7 +2073,7 @@ function bjSetBet(val) {
     const btn = document.querySelector('.bj-bet-box .btn');
     if (btn) {
         const v = Number.isFinite(n) && n >= 100 && n <= 50000 ? n : st.bet;
-        btn.textContent = 'Раздать (' + v + ' 🪙)';
+        btn.textContent = 'Раздать (' + v + ' FCoins)';
     }
 }
 
@@ -2194,7 +2194,7 @@ function renderBlackjack() {
                     <input id="bjBetInput" type="number" min="100" max="50000" step="50"
                            value="${st.bet}" oninput="bjSetBet(this.value)"
                            style="width:100%;padding:10px;border-radius:12px;border:1px solid #444;background:#1a1a2a;color:#fff;text-align:center;font-size:16px;margin-bottom:8px;">
-                    <button class="btn" onclick="bjDeal()">Раздать (${st.bet} 🪙)</button>
+                    <button class="btn" onclick="bjDeal()">Раздать (${st.bet} FCoins)</button>
                 </div>
             ` : ''}
 
@@ -3891,8 +3891,8 @@ function renderPoker() {
         const cardsHTML = p.hand.map(c=>cardHTML(c, true, !showCards)).join('');
         seat.innerHTML = `
             <div class="seat-name">${p.name}${i===st.dealer?' 🎩':''}</div>
-            <div class="seat-stack">${p.stack} 🪙</div>
-            <div class="seat-bet">${p.bet>0?p.bet+' 🪙':''}</div>
+            <div class="seat-stack">${p.stack} FCoins</div>
+            <div class="seat-bet">${p.bet>0?p.bet+' FCoins':''}</div>
             <div class="seat-cards">${cardsHTML}</div>
         `;
         if (top && (i===1 || i===2)) top.appendChild(seat);
@@ -4402,7 +4402,7 @@ function renderCoins() {
         const left = document.createElement('div');
         left.textContent = new Date(e.t).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + e.r;
         const right = document.createElement('b');
-        right.textContent = (e.a > 0 ? '+' : '') + e.a + ' 🪙';
+        right.textContent = (e.a > 0 ? '+' : '') + e.a + ' FCoins';
         right.style.color = e.a > 0 ? '#34d399' : '#f87171';
         row.appendChild(left); row.appendChild(right);
         list.appendChild(row);
