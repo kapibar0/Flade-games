@@ -638,7 +638,44 @@ function applySnowSetting() {
     if (snowEl) { if (profile.settings.snow === false) snowEl.classList.add('hidden'); else snowEl.classList.remove('hidden'); }
     const st = $('snowToggle'); if (st) st.checked = profile.settings.snow !== false;
 }
-function registerGameLaunch(){ profile.gamesPlayed++; addXp(10); checkStreak(); saveProfile(); }
+function registerGameLaunch(id){ profile.gamesPlayed++; addXp(Math.round(10 * eventMult(id).xp)); checkStreak(); saveProfile(); }
+
+// События из базы (таблица site_events): множители монет и опыта, бонусная игра дня
+window.FLADE_EVENTS = [];
+function eventMult(game) {
+    let coins = 1, xp = 1;
+    for (const e of window.FLADE_EVENTS || []) {
+        coins *= Number(e.coin_mult) || 1;
+        xp *= Number(e.xp_mult) || 1;
+        if (game && e.bonus_game === game) { coins *= 2; xp *= 2; }
+    }
+    return { coins, xp };
+}
+function renderEventBanner() {
+    const el = $('eventBanner'); if (!el) return;
+    const names = { pong: 'Pong', checkers: 'Шашки', wordle: 'Вордли', memory: 'Memory Match' };
+    const ev = window.FLADE_EVENTS || [];
+    el.textContent = '';
+    if (!ev.length) { el.hidden = true; return; }
+    for (const e of ev) {
+        const line = document.createElement('div');
+        let text = '🎉 ' + e.title;
+        if (Number(e.coin_mult) > 1) text += ' · монеты ×' + e.coin_mult;
+        if (Number(e.xp_mult) > 1) text += ' · опыт ×' + e.xp_mult;
+        if (e.bonus_game) text += ' · бонусная игра: ' + (names[e.bonus_game] || e.bonus_game) + ' ×2';
+        line.textContent = text;
+        el.appendChild(line);
+    }
+    el.hidden = false;
+}
+async function loadEvents() {
+    try {
+        const { data } = await window.sb.rpc('active_events');
+        window.FLADE_EVENTS = Array.isArray(data) ? data : [];
+    } catch (e) { window.FLADE_EVENTS = []; }
+    renderEventBanner();
+}
+window.addEventListener('load', () => { if (window.sb) loadEvents(); });
 
 function updateRecord(game, value) {
     const score = Math.floor(Number(value) || 0);
@@ -646,9 +683,10 @@ function updateRecord(game, value) {
     const previous = Number(profile.records[game]) || 0;
     if (score > previous) {
         profile.records[game] = score;
-        const bonus = Math.max(5, Math.floor(score / 5));
+        const m = eventMult(game);
+        const bonus = Math.floor(Math.max(5, Math.floor(score / 5)) * m.coins);
         addCoins(bonus);
-        addXp(25);
+        addXp(Math.round(25 * m.xp));
         saveProfile();
         const names = t('gameNames');
         showToast(t('newRecord'), `${names[game] || game} — ${score} (+${bonus} 🪙)`);
@@ -662,8 +700,9 @@ function updateMemoryRecord(moves) {
     const previous = Number(profile.records.memory);
     if (!previous || result < previous) {
         profile.records.memory = result;
-        addCoins(15);
-        addXp(25);
+        const m = eventMult('memory');
+        addCoins(Math.floor(15 * m.coins));
+        addXp(Math.round(25 * m.xp));
         saveProfile();
         showToast(t('newRecord'), `${t('gameNames').memory} — ${result} ${t('moves')} (+15 🪙)`);
         Sound.rec(); spawnConfetti();
@@ -1249,7 +1288,9 @@ function openGame(id, categoryKey) {
     }
     stopCurrentGame(); activeGame = id;
     activeGameCategory = categoryKey || null;
-    registerGameLaunch();
+    registerGameLaunch(id);
+    const bonusNow = (window.FLADE_EVENTS || []).some(e => e.bonus_game === id);
+    if (bonusNow) showToast('Бонусная игра', 'Сегодня двойные монеты и опыт', '🎁');
     const cur = ['categoriesScreen','categoryScreen'].find(id=>$(id).style.display!=='none');
     switchScreen(cur||'categoryScreen', 'gamePanel');
     const launchers = {
@@ -2218,7 +2259,7 @@ function wordleEnter() {
         st.won = true; st.over = true;
         showToast('Победа!', st.word, '🎉');
         Sound.win(); Haptic.heavy(); spawnConfetti();
-        addCoins(100);
+        addCoins(Math.floor(100 * eventMult('wordle').coins));
         updateRecord('wordle', 100);
         renderWordle();
         return;
