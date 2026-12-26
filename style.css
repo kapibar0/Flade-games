@@ -973,3 +973,6 @@ body[data-theme="newyear"] #nyStreak::before {
     background-repeat: no-repeat;
     filter: drop-shadow(0 2px 2px rgba(110, 160, 215, .45));
 }
+
+/* Фоны игр: холст прозрачный, фон задаёт панель игры */
+#gamePanel[data-skin] canvas { background: transparent !important; }

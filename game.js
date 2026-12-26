@@ -183,7 +183,7 @@ const PROFILE_KEY = 'flade-profile-v350';
 const defaultProfile = {
     nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI:false, snow:true }, streak:{ count:0, lastDate:null },
     avatar:'', frame:0, title:'', avatarBg:'auto', gotNY2027:false, onboarded:false, achievements:{},
-    coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: [],
+    coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: [], unlockedSkins: [], skins: {},
     unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false,
     xp: 0, usedPromos: [], glass: false
 };
@@ -209,6 +209,8 @@ function loadProfile() {
             premium: !!s.premium,
             unlockedGames: Array.isArray(s.unlockedGames) ? s.unlockedGames : [],
             unlockedThemes: Array.isArray(s.unlockedThemes) ? s.unlockedThemes : [],
+            unlockedSkins: Array.isArray(s.unlockedSkins) ? s.unlockedSkins : [],
+            skins: (s.skins && typeof s.skins === 'object') ? s.skins : {},
             unlockedTitles: Array.isArray(s.unlockedTitles) ? s.unlockedTitles : [],
             banner: Number.isFinite(s.banner) ? s.banner : 1,
             bannerImage: typeof s.bannerImage === 'string' ? s.bannerImage : '',
@@ -242,6 +244,8 @@ function normalizeProfile() {
     if (!Array.isArray(profile.unlockedGames)) profile.unlockedGames = [];
     if (typeof profile.adminPass !== 'string') profile.adminPass = null;
     if (!Array.isArray(profile.unlockedThemes)) profile.unlockedThemes = [];
+    if (!Array.isArray(profile.unlockedSkins)) profile.unlockedSkins = [];
+    if (!profile.skins || typeof profile.skins !== 'object') profile.skins = {};
     if (!Array.isArray(profile.unlockedTitles)) profile.unlockedTitles = [];
     if (!Number.isFinite(profile.banner) || profile.banner < 1 || profile.banner > 5) profile.banner = 1;
     if (typeof profile.bannerImage !== 'string') profile.bannerImage = '';
@@ -637,6 +641,14 @@ function applySnowSetting() {
     const snowEl = document.querySelector('.snow');
     if (snowEl) { if (profile.settings.snow === false) snowEl.classList.add('hidden'); else snowEl.classList.remove('hidden'); }
     const st = $('snowToggle'); if (st) st.checked = profile.settings.snow !== false;
+}
+// Фон игры: ставим на панель игры, холст делаем прозрачным (см. style.css)
+function applySkin(gid) {
+    const panel = $('gamePanel'); if (!panel) return;
+    const s = activeSkinFor(gid);
+    window.skinOn = !!s;
+    if (s) { panel.style.background = s.css; panel.dataset.skin = '1'; }
+    else { panel.style.background = ''; delete panel.dataset.skin; }
 }
 function registerGameLaunch(id){ profile.gamesPlayed++; addXp(Math.round(10 * eventMult(id).xp)); checkStreak(); saveProfile(); }
 
@@ -1289,6 +1301,7 @@ function openGame(id, categoryKey) {
     stopCurrentGame(); activeGame = id;
     activeGameCategory = categoryKey || null;
     registerGameLaunch(id);
+    applySkin(id);
     const bonusNow = (window.FLADE_EVENTS || []).some(e => e.bonus_game === id);
     if (bonusNow) showToast('Бонусная игра', 'Сегодня двойные монеты и опыт', '🎁');
     const cur = ['categoriesScreen','categoryScreen'].find(id=>$(id).style.display!=='none');
@@ -1357,6 +1370,67 @@ const SHOP_ITEMS = [
     { id:'banner-custom', type:'banner', value:'custom', price:1000, emoji:'🖼️', name:'Баннер профиля', desc:'Свой баннер + фоны на выбор' }
 ];
 
+// Фоны игр: покупаются в магазине, применяются при запуске игры
+const GAME_SKINS = [
+    { key:'city', game:'snake', name:"Ночной город", price:200, css:'linear-gradient(160deg,#0b0a2a,#2b0f4f)' },
+    { key:'grid', game:'snake', name:"Неон-сетка", price:250, css:'linear-gradient(160deg,#05131f,#0f3d4a)' },
+    { key:'lava', game:'snake', name:"Лава", price:300, css:'linear-gradient(160deg,#2a0a05,#7a1f0a)' },
+    { key:'sunset', game:'flappy', name:"Закат", price:200, css:'linear-gradient(160deg,#ff9a5a,#ff5e87)' },
+    { key:'night', game:'flappy', name:"Ночное небо", price:250, css:'linear-gradient(160deg,#0b1d3a,#1f3f77)' },
+    { key:'mint', game:'flappy', name:"Мятная роса", price:300, css:'linear-gradient(160deg,#7fe3c2,#2aa9a0)' },
+    { key:'clouds', game:'doodle', name:"Облака", price:200, css:'linear-gradient(160deg,#bfe9ff,#e6f8ff)' },
+    { key:'space', game:'doodle', name:"Космос", price:250, css:'linear-gradient(160deg,#100833,#3b1a7a)' },
+    { key:'forest', game:'doodle', name:"Лес", price:300, css:'linear-gradient(160deg,#1e4d2b,#5fae6e)' },
+    { key:'stars', game:'dodge', name:"Звёздное поле", price:200, css:'linear-gradient(160deg,#02030a,#1a1f40)' },
+    { key:'nebula', game:'dodge', name:"Туманность", price:250, css:'linear-gradient(160deg,#2a0f3d,#7a2b8a)' },
+    { key:'ice', game:'dodge', name:"Синий лёд", price:300, css:'linear-gradient(160deg,#06224a,#2b7bb9)' },
+    { key:'brick', game:'breakout', name:"Кирпичная стена", price:200, css:'linear-gradient(160deg,#2b1a12,#6b3b25)' },
+    { key:'neon', game:'breakout', name:"Неон", price:250, css:'linear-gradient(160deg,#050510,#1d0d3f)' },
+    { key:'glass', game:'breakout', name:"Стекло", price:300, css:'linear-gradient(160deg,#0f2730,#2c6d7a)' },
+    { key:'sand', game:'2048', name:"Песок", price:200, css:'linear-gradient(160deg,#f2e6cc,#e0c79b)' },
+    { key:'marble', game:'2048', name:"Мрамор", price:250, css:'linear-gradient(160deg,#e9edf2,#b9c2cf)' },
+    { key:'choco', game:'2048', name:"Шоколад", price:300, css:'linear-gradient(160deg,#3b2517,#7a4a2c)' },
+    { key:'velvet', game:'memory', name:"Бархат", price:200, css:'linear-gradient(160deg,#2a0b14,#6b1d33)' },
+    { key:'ice', game:'memory', name:"Ледяной", price:250, css:'linear-gradient(160deg,#dff3ff,#9fd6f0)' },
+    { key:'emerald', game:'memory', name:"Изумруд", price:300, css:'linear-gradient(160deg,#0a2f1f,#1f7a4d)' },
+    { key:'night', game:'tetris', name:"Ночной", price:200, css:'linear-gradient(160deg,#0a0d1f,#1f2a5a)' },
+    { key:'synth', game:'tetris', name:"Синтвейв", price:250, css:'linear-gradient(160deg,#2a0a3d,#c0307a)' },
+    { key:'bamboo', game:'tetris', name:"Бамбук", price:300, css:'linear-gradient(160deg,#1c3a1a,#6fa35a)' },
+    { key:'chalk', game:'ttt', name:"Мел", price:200, css:'linear-gradient(160deg,#1e2a2f,#3e5560)' },
+    { key:'paper', game:'ttt', name:"Бумага", price:250, css:'linear-gradient(160deg,#f4f1ea,#dcd6c6)' },
+    { key:'podium', game:'ttt', name:"Подиум", price:300, css:'linear-gradient(160deg,#2d1f4d,#6a4fb0)' },
+    { key:'wood', game:'puzzle15', name:"Дерево", price:200, css:'linear-gradient(160deg,#4a2f1d,#8b5e34)' },
+    { key:'ivory', game:'puzzle15', name:"Слоновая кость", price:250, css:'linear-gradient(160deg,#f7f3e8,#d9cfb8)' },
+    { key:'aqua', game:'puzzle15', name:"Аква", price:300, css:'linear-gradient(160deg,#0b3c5d,#1d7aa6)' },
+    { key:'paper', game:'wordle', name:"Бумажный", price:200, css:'linear-gradient(160deg,#f5f0e1,#e0d6bb)' },
+    { key:'midnight', game:'wordle', name:"Полночь", price:250, css:'linear-gradient(160deg,#0d1b2a,#1b3a5c)' },
+    { key:'forest', game:'wordle', name:"Лес", price:300, css:'linear-gradient(160deg,#14331f,#2f6b3f)' },
+    { key:'wood', game:'checkers', name:"Дерево", price:200, css:'linear-gradient(160deg,#3b2314,#7b4a27)' },
+    { key:'marble', game:'checkers', name:"Мрамор", price:250, css:'linear-gradient(160deg,#e6e2d8,#a9a391)' },
+    { key:'neon', game:'checkers', name:"Неон", price:300, css:'linear-gradient(160deg,#080814,#2a1050)' },
+    { key:'court', game:'pong', name:"Корт", price:200, css:'linear-gradient(160deg,#0c4a2f,#1f7a4a)' },
+    { key:'night', game:'pong', name:"Ночь", price:250, css:'linear-gradient(160deg,#06061a,#1c1c4d)' },
+    { key:'fire', game:'pong', name:"Огонь", price:300, css:'linear-gradient(160deg,#4d0f0f,#c2401b)' },
+    { key:'felt', game:'poker', name:"Зелёное сукно", price:200, css:'linear-gradient(160deg,#0b3d1f,#156b36)' },
+    { key:'bordeaux', game:'poker', name:"Бордо", price:250, css:'linear-gradient(160deg,#3d0b17,#7a1a2e)' },
+    { key:'gold', game:'poker', name:"Чёрное золото", price:300, css:'linear-gradient(160deg,#111111,#4a3a10)' },
+    { key:'village', game:'durak', name:"Деревенский", price:200, css:'linear-gradient(160deg,#2c2418,#5c4a30)' },
+    { key:'bluetable', game:'durak', name:"Синий стол", price:250, css:'linear-gradient(160deg,#0b1f3d,#1d4a7a)' },
+    { key:'red', game:'durak', name:"Красный", price:300, css:'linear-gradient(160deg,#3d0a0a,#8a1f1f)' },
+    { key:'emerald', game:'koz', name:"Изумруд", price:200, css:'linear-gradient(160deg,#062a1a,#0f5a3a)' },
+    { key:'antique', game:'koz', name:"Старинный", price:250, css:'linear-gradient(160deg,#2a1f0a,#6b5020)' },
+    { key:'nightk', game:'koz', name:"Ночной", price:300, css:'linear-gradient(160deg,#080a1a,#1a2050)' },
+    { key:'casino', game:'blackjack', name:"Казино", price:200, css:'linear-gradient(160deg,#0a2a18,#17583a)' },
+    { key:'royal', game:'blackjack', name:"Королевский", price:250, css:'linear-gradient(160deg,#2a0a2a,#6a1a6a)' },
+    { key:'goldbj', game:'blackjack', name:"Золото", price:300, css:'linear-gradient(160deg,#1a1405,#5c4a12)' },
+];
+function skinById(id) { return GAME_SKINS.find(s => 'skin-' + s.game + '-' + s.key === id); }
+function activeSkinFor(gid) {
+    const key = (profile.skins || {})[gid];
+    return key ? GAME_SKINS.find(s => s.game === gid && s.key === key) : null;
+}
+GAME_SKINS.forEach(s => SHOP_ITEMS.push({ id:'skin-'+s.game+'-'+s.key, type:'skin', value:s.game+':'+s.key, price:s.price, emoji:'🎨', name:s.name, desc:'Фон для игры: '+s.game }));
+
 function openShop() {
     const m = $('shopModal'); if (m) m.style.display = 'flex';
     renderShop();
@@ -1375,6 +1449,7 @@ function renderShop() {
         if (item.type === 'theme') owned = profile.unlockedThemes.includes(item.value);
         if (item.type === 'title') owned = profile.unlockedTitles.includes(item.value);
         if (item.type === 'banner') owned = profile.bannerUnlocked;
+        if (item.type === 'skin') owned = profile.unlockedSkins.includes(item.id);
         const div = document.createElement('div');
         div.className = 'shop-item' + (owned ? ' owned' : '');
         div.innerHTML = `
@@ -1397,6 +1472,23 @@ function buyShopItem(id) {
         window.buyPremium(item.value).then(() => renderShop());
         return;
    }
+
+    if (item.type === 'skin') {
+        const [gid, key] = item.value.split(':');
+        if (profile.unlockedSkins.includes(item.id)) {
+            profile.skins[gid] = key; saveProfile(); applySkin(gid);
+            showToast('Фон выбран', item.name, '🎨'); renderShop(); return;
+        }
+        if (getCoins() < item.price) { showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
+        addCoins(-item.price);
+        profile.unlockedSkins.push(item.id);
+        profile.skins[gid] = key;
+        saveProfile(); applySkin(gid);
+        Sound.win(); Haptic.heavy();
+        showToast('Фон куплен!', item.name, '✅');
+        renderShop();
+        return;
+    }
 
     if (item.type === 'theme') {
         if (profile.unlockedThemes.includes(item.value)) { showToast('Уже куплено', '', '✔'); return; }
@@ -2840,7 +2932,7 @@ function endFlappy() { if (flappyOver) return; flappyOver=true; $('flappyHint').
 function drawFlappy() {
     const ctx = flappyCtx; ctx.clearRect(0,0,480,300);
     const sky = ctx.createLinearGradient(0,0,0,300); sky.addColorStop(0,'#83d8f5'); sky.addColorStop(1,'#d7f4ff');
-    ctx.fillStyle = sky; ctx.fillRect(0,0,480,300);
+    if (!window.skinOn) { ctx.fillStyle = sky; ctx.fillRect(0,0,480,300); }
     ctx.fillStyle='rgba(255,255,255,.75)';
     [[65,55],[220,90],[390,45]].forEach(([x,y]) => { ctx.beginPath(); ctx.arc(x,y,17,0,Math.PI*2); ctx.arc(x+18,y+4,13,0,Math.PI*2); ctx.arc(x-16,y+7,12,0,Math.PI*2); ctx.fill(); });
     flappyPipes.forEach(p => { ctx.fillStyle='#36a85b'; ctx.fillRect(p.x,0,55,p.top-8); ctx.fillRect(p.x-5,p.top-8,65,8); ctx.fillRect(p.x,p.top+p.gap+8,55,300-(p.top+p.gap+8)); ctx.fillRect(p.x-5,p.top+p.gap,65,8); });
@@ -3072,7 +3164,7 @@ function updateDoodle(delta) {
 function drawDoodle() {
     const ctx = doodleCtx; ctx.clearRect(0,0,DOODLE_W,DOODLE_H);
     const g = ctx.createLinearGradient(0,0,0,DOODLE_H); g.addColorStop(0,'#0e2a42'); g.addColorStop(1,'#17486a');
-    ctx.fillStyle = g; ctx.fillRect(0,0,DOODLE_W,DOODLE_H);
+    if (!window.skinOn) { ctx.fillStyle = g; ctx.fillRect(0,0,DOODLE_W,DOODLE_H); }
     for (let i=0;i<30;i++){ ctx.fillStyle='rgba(255,255,255,.18)'; ctx.fillRect((i*73)%DOODLE_W,(i*47)%DOODLE_H,2,2); }
     doodlePlatforms.forEach(p => {
         if (p.broken) { const a = Math.max(0,p.breakTimer/18); ctx.globalAlpha=a; ctx.fillStyle='#ff647c'; ctx.shadowColor='#ff647c'; ctx.shadowBlur=10; ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,6); ctx.fill(); ctx.shadowBlur=0; ctx.globalAlpha=1; }
