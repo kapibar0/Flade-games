@@ -183,7 +183,7 @@ const PROFILE_KEY = 'flade-profile-v350';
 const defaultProfile = {
     nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI:false, snow:true }, streak:{ count:0, lastDate:null },
     avatar:'', frame:0, title:'', avatarBg:'auto', gotNY2027:false, onboarded:false, achievements:{},
-    coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: [], unlockedSkins: [], skins: {},
+    coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: [], unlockedSkins: [], skins: {}, coinLog: [],
     unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false,
     xp: 0, usedPromos: [], glass: false
 };
@@ -211,6 +211,7 @@ function loadProfile() {
             unlockedThemes: Array.isArray(s.unlockedThemes) ? s.unlockedThemes : [],
             unlockedSkins: Array.isArray(s.unlockedSkins) ? s.unlockedSkins : [],
             skins: (s.skins && typeof s.skins === 'object') ? s.skins : {},
+            coinLog: Array.isArray(s.coinLog) ? s.coinLog : [],
             unlockedTitles: Array.isArray(s.unlockedTitles) ? s.unlockedTitles : [],
             banner: Number.isFinite(s.banner) ? s.banner : 1,
             bannerImage: typeof s.bannerImage === 'string' ? s.bannerImage : '',
@@ -246,6 +247,7 @@ function normalizeProfile() {
     if (!Array.isArray(profile.unlockedThemes)) profile.unlockedThemes = [];
     if (!Array.isArray(profile.unlockedSkins)) profile.unlockedSkins = [];
     if (!profile.skins || typeof profile.skins !== 'object') profile.skins = {};
+    if (!Array.isArray(profile.coinLog)) profile.coinLog = [];
     if (!Array.isArray(profile.unlockedTitles)) profile.unlockedTitles = [];
     if (!Number.isFinite(profile.banner) || profile.banner < 1 || profile.banner > 5) profile.banner = 1;
     if (typeof profile.bannerImage !== 'string') profile.bannerImage = '';
@@ -302,6 +304,7 @@ async function claimDaily() {
     const { data, error } = await sb.rpc('claim_daily');
     if (error) { showToast('Не получилось', /no_auth/.test(error.message) ? 'Войди в аккаунт' : 'Попробуй позже', '⚠️'); return; }
     if (!data || !data.ok) { showToast('Уже получено', 'Приходи завтра', '🎁'); openDaily(); return; }
+    logCoins(data.coins, 'Ежедневная награда');
     showToast('Награда получена', '+' + data.coins + ' монет' + (data.premium_days ? ' и премиум на ' + data.premium_days + ' дн.' : ''), '🎁');
     if (typeof Sound !== 'undefined' && Sound.win) Sound.win();
     if (typeof spawnConfetti === 'function') spawnConfetti();
@@ -362,10 +365,21 @@ function saveProfile() {
    COINS
    ============================================================ */
 function getCoins() { normalizeProfile(); return profile.coins || 0; }
-function addCoins(amount) {
+function addCoins(amount, reason = 'Игра') {
     normalizeProfile();
-    profile.coins = Math.max(0, (profile.coins || 0) + Math.floor(Number(amount) || 0));
+    const delta = Math.floor(Number(amount) || 0);
+    profile.coins = Math.max(0, (profile.coins || 0) + delta);
+    logCoins(delta, reason);
     saveProfile();
+}
+// Запись в журнал монет (баланс не меняет: им управляет сервер там, где он начисляет)
+function logCoins(amount, reason) {
+    normalizeProfile();
+    const a = Math.floor(Number(amount) || 0);
+    if (!a) return;
+    profile.coinLog = profile.coinLog || [];
+    profile.coinLog.push({ t: Date.now(), a, r: String(reason || 'Игра') });
+    if (profile.coinLog.length > 500) profile.coinLog = profile.coinLog.slice(-500);
 }
 function updateCoinBadge() {
     const el = $('coinValue'); if (el) el.textContent = getCoins();
@@ -697,7 +711,7 @@ function updateRecord(game, value) {
         profile.records[game] = score;
         const m = eventMult(game);
         const bonus = Math.floor(Math.max(5, Math.floor(score / 5)) * m.coins);
-        addCoins(bonus);
+        addCoins(bonus, 'Рекорд: ' + game);
         addXp(Math.round(25 * m.xp));
         saveProfile();
         const names = t('gameNames');
@@ -713,7 +727,7 @@ function updateMemoryRecord(moves) {
     if (!previous || result < previous) {
         profile.records.memory = result;
         const m = eventMult('memory');
-        addCoins(Math.floor(15 * m.coins));
+        addCoins(Math.floor(15 * m.coins), 'Рекорд: Memory Match');
         addXp(Math.round(25 * m.xp));
         saveProfile();
         showToast(t('newRecord'), `${t('gameNames').memory} — ${result} ${t('moves')} (+15 🪙)`);
@@ -793,7 +807,7 @@ function redeemPromo() {
     if (profile.usedPromos.includes(code)) { showToast('Уже использован', code, '✔'); return; }
     const promo = PROMO_CODES[code];
     if (!promo) { showToast('Неверный промокод', code, '⚠️'); return; }
-    if (promo.type === 'coins') addCoins(promo.value);
+    if (promo.type === 'coins') addCoins(promo.value, 'Промокод ' + (promo.code || ''));
     if (promo.type === 'title' && !profile.unlockedTitles.includes(promo.value)) profile.unlockedTitles.push(promo.value);
     if (promo.type === 'theme' && !profile.unlockedThemes.includes(promo.value)) profile.unlockedThemes.push(promo.value);
     if (promo.type === 'banner') profile.bannerUnlocked = true;
@@ -1437,35 +1451,79 @@ function openShop() {
     Haptic.light();
 }
 function hideShop() { const m = $('shopModal'); if (m) m.style.display = 'none'; }
+function isOwnedItem(item) {
+    if (item.type === 'game') return profile.premium || profile.unlockedGames.includes(item.value);
+    if (item.type === 'frame' || item.type === 'premium') return profile.premium;
+    if (item.type === 'theme') return profile.unlockedThemes.includes(item.value);
+    if (item.type === 'title') return profile.unlockedTitles.includes(item.value);
+    if (item.type === 'banner') return profile.bannerUnlocked;
+    if (item.type === 'skin') return profile.unlockedSkins.includes(item.id);
+    return false;
+}
+function shopCard(item) {
+    const owned = isOwnedItem(item);
+    const div = document.createElement('div');
+    div.className = 'shop-item' + (owned ? ' owned' : '');
+    let action;
+    if (item.type === 'skin') {
+        const [gid, key] = item.value.split(':');
+        const chosen = (profile.skins || {})[gid] === key;
+        action = owned
+            ? `<button class="btn" style="width:100%;padding:8px;font-size:12px" onclick="buyShopItem('${item.id}')">${chosen ? '✔ Выбрано' : 'Выбрать'}</button>`
+            : `<button class="btn" style="width:100%;padding:8px;font-size:12px" onclick="buyShopItem('${item.id}')">${item.price} 🪙</button>`;
+    } else {
+        action = owned
+            ? `<div class="shop-price" style="color:var(--accent)">✔ Получено</div>`
+            : `<button class="btn" style="width:100%;padding:8px;font-size:12px" onclick="buyShopItem('${item.id}')">${item.price} 🪙</button>`;
+    }
+    div.innerHTML = `
+        <div class="shop-emoji">${item.emoji}</div>
+        <div class="shop-name">${item.name}</div>
+        <div class="shop-desc">${item.desc}</div>
+        ${action}`;
+    return div;
+}
+// Блоки категорий магазина; по нажатию открывается отдельное окно
+const SHOP_CATS = [
+    { title: '👑 Премиум', items: i => i.type === 'premium_time' },
+    { title: '✨ Рамки', items: i => i.type === 'frame' },
+    { title: '🎨 Темы', items: i => i.type === 'theme' },
+    { title: '🏷️ Титулы', items: i => i.type === 'title' },
+    { title: '🖼️ Баннер', items: i => i.type === 'banner' }
+];
 function renderShop() {
     const grid = $('shopGrid'); if (!grid) return;
-        grid.innerHTML = '';
+    grid.innerHTML = '';
     updateCoinBadge();
-    const cardFor = item => {
-        let owned = false;
-        if (item.type === 'game') owned = profile.premium || profile.unlockedGames.includes(item.value);
-        if (item.type === 'frame') owned = profile.premium;
-        if (item.type === 'premium') owned = profile.premium;
-        if (item.type === 'theme') owned = profile.unlockedThemes.includes(item.value);
-        if (item.type === 'title') owned = profile.unlockedTitles.includes(item.value);
-        if (item.type === 'banner') owned = profile.bannerUnlocked;
-        if (item.type === 'skin') owned = profile.unlockedSkins.includes(item.id);
-        const div = document.createElement('div');
-        div.className = 'shop-item' + (owned ? ' owned' : '');
-        div.innerHTML = `
-            <div class="shop-emoji">${item.emoji}</div>
-            <div class="shop-name">${item.name}</div>
-            <div class="shop-desc">${item.desc}</div>
-            ${owned
-                ? `<div class="shop-price" style="color:var(--accent)">✔ Получено</div>`
-                : `<button class="btn" style="width:100%;padding:8px;font-size:12px" onclick="buyShopItem('${item.id}')">${item.price} 🪙</button>`
-            }
-        `;
-        return div;
+    const block = (title, sub, onclick) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'shop-block';
+        b.innerHTML = `<div class="shop-block-title">${title}</div><div class="shop-block-sub">${sub}</div>`;
+        b.onclick = onclick;
+        grid.appendChild(b);
     };
-    SHOP_ITEMS.forEach(item => { if (item.type !== 'skin') grid.appendChild(cardFor(item)); });
-    renderSkinGroups(grid, cardFor);
+    for (const cat of SHOP_CATS) {
+        const items = SHOP_ITEMS.filter(i => cat.items(i) && i.type !== 'skin');
+        const owned = items.filter(isOwnedItem).length;
+        block(cat.title, owned + '/' + items.length + ' куплено', () => openShopSub(cat.title, items));
+    }
+    for (const gid of [...new Set(GAME_SKINS.map(s => s.game))]) {
+        const items = SHOP_ITEMS.filter(i => i.type === 'skin' && i.value.split(':')[0] === gid);
+        const owned = items.filter(isOwnedItem).length;
+        block('🎨 ' + (GAME_TITLE[gid] || gid), 'Фоны: ' + owned + '/' + items.length, () => openShopSub('Фоны: ' + (GAME_TITLE[gid] || gid), items));
+    }
+    if (window.shopSubOpen) openShopSub(window.shopSubTitle, window.shopSubItems, true);
 }
+function openShopSub(title, items, silent) {
+    window.shopSubTitle = title; window.shopSubItems = items;
+    const m = $('shopSubModal'); if (!m) return;
+    $('shopSubTitle').textContent = title;
+    const grid = $('shopSubGrid'); grid.innerHTML = '';
+    items.forEach(i => grid.appendChild(shopCard(i)));
+    if (!silent) { m.style.display = 'flex'; window.shopSubOpen = true; Haptic.light(); }
+}
+function hideShopSub() { const m = $('shopSubModal'); if (m) m.style.display = 'none'; window.shopSubOpen = false; }
 function buyShopItem(id) {
     const item = SHOP_ITEMS.find(i => i.id === id);
     if (!item) return;
@@ -1482,7 +1540,7 @@ function buyShopItem(id) {
             showToast('Фон выбран', item.name, '🎨'); renderShop(); return;
         }
         if (getCoins() < item.price) { showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
-        addCoins(-item.price);
+        addCoins(-item.price, 'Покупка: ' + item.name);
         profile.unlockedSkins.push(item.id);
         profile.skins[gid] = key;
         saveProfile(); applySkin(gid);
@@ -1495,7 +1553,7 @@ function buyShopItem(id) {
     if (item.type === 'theme') {
         if (profile.unlockedThemes.includes(item.value)) { showToast('Уже куплено', '', '✔'); return; }
         if (getCoins() < item.price) { showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
-        addCoins(-item.price);
+        addCoins(-item.price, 'Покупка: ' + item.name);
         profile.unlockedThemes.push(item.value);
         saveProfile();
         Sound.win(); Haptic.heavy();
@@ -1509,7 +1567,7 @@ function buyShopItem(id) {
     if (item.type === 'title') {
         if (profile.unlockedTitles.includes(item.value)) { showToast('Уже куплено', '', '✔'); return; }
         if (getCoins() < item.price) { showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
-        addCoins(-item.price);
+        addCoins(-item.price, 'Покупка: ' + item.name);
         profile.unlockedTitles.push(item.value);
         saveProfile();
         Sound.win(); Haptic.heavy();
@@ -1521,7 +1579,7 @@ function buyShopItem(id) {
     if (item.type === 'banner') {
         if (profile.bannerUnlocked) { showToast('Уже куплено', '', '✔'); return; }
         if (getCoins() < item.price) { showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
-        addCoins(-item.price);
+        addCoins(-item.price, 'Покупка: ' + item.name);
         profile.bannerUnlocked = true;
         saveProfile();
         Sound.win(); Haptic.heavy();
@@ -1534,7 +1592,7 @@ function buyShopItem(id) {
     if (item.type === 'premium' && profile.premium) { showToast('Премиум уже куплен', '', '👑'); return; }
     if (getCoins() < item.price) { showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
 
-    addCoins(-item.price);
+    addCoins(-item.price, 'Покупка: ' + item.name);
     if (item.type === 'game') { if (!profile.unlockedGames.includes(item.value)) profile.unlockedGames.push(item.value); }
     if (item.type === 'premium') { profile.premium = true; }
 
@@ -2353,7 +2411,7 @@ function wordleEnter() {
         st.won = true; st.over = true;
         showToast('Победа!', st.word, '🎉');
         Sound.win(); Haptic.heavy(); spawnConfetti();
-        addCoins(Math.floor(100 * eventMult('wordle').coins));
+        addCoins(Math.floor(100 * eventMult('wordle').coins), 'Победа: Вордли');
         updateRecord('wordle', 100);
         renderWordle();
         return;
@@ -4220,37 +4278,6 @@ const GAME_TITLE = {
     '2048':'2048', memory:'Memory Match', tetris:'Tetris', ttt:'Tic-tac-toe', puzzle15:'Пятнашки',
     wordle:'Вордли', checkers:'Шашки', pong:'Pong', poker:'Покер', durak:'Дурак', koz:'Козёл', blackjack:'Блэкджек'
 };
-// В магазине: по одному тоггл-блоку на игру, внутри — её фоны
-function renderSkinGroups(grid, cardFor) {
-    const cs = getComputedStyle(grid);
-    for (const gid of [...new Set(GAME_SKINS.map(s => s.game))]) {
-        const skins = GAME_SKINS.filter(s => s.game === gid);
-        const owned = skins.filter(s => profile.unlockedSkins.includes('skin-' + gid + '-' + s.key)).length;
-        const head = document.createElement('button');
-        head.type = 'button';
-        head.className = 'btn secondary';
-        head.style.gridColumn = '1 / -1';
-        head.textContent = '🎨 Фоны: ' + (GAME_TITLE[gid] || gid) + ' · ' + owned + '/' + skins.length + ' ▸';
-        const body = document.createElement('div');
-        body.style.display = 'none';
-        body.style.gridColumn = '1 / -1';
-        body.style.display = 'none';
-        body.style.gridTemplateColumns = cs.gridTemplateColumns;
-        body.style.gap = cs.gap;
-        for (const s of skins) {
-            const item = SHOP_ITEMS.find(i => i.id === 'skin-' + gid + '-' + s.key);
-            if (item) body.appendChild(cardFor(item));
-        }
-        head.onclick = () => {
-            const open = body.style.display === 'none';
-            body.style.display = open ? 'grid' : 'none';
-            head.textContent = head.textContent.replace(open ? '▸' : '▾', open ? '▾' : '▸');
-        };
-        grid.appendChild(head);
-        grid.appendChild(body);
-    }
-}
-
 // Под игрой: выбор фона из купленных (или без фона)
 function updateSkinPicker() {
     const pick = $('skinPicker'); if (!pick) return;
@@ -4287,3 +4314,31 @@ function updateSkinPicker() {
 // Обновляем выбор фона при каждом переключении экранов
 const __switchScreenBase = switchScreen;
 switchScreen = function (from, to) { __switchScreenBase(from, to); updateSkinPicker(); };
+
+// Монеты: журнал пополнений и списаний по периодам
+let coinsPeriod = 'week';
+function openCoins() { const m = $('coinsModal'); if (m) m.style.display = 'flex'; renderCoins(); Haptic.light(); }
+function hideCoins() { const m = $('coinsModal'); if (m) m.style.display = 'none'; }
+function setCoinsPeriod(p) { coinsPeriod = p; renderCoins(); }
+function renderCoins() {
+    normalizeProfile();
+    $('coinsBalance').textContent = getCoins();
+    const now = Date.now();
+    const dayStart = new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Moscow' }) + 'T00:00:00+03:00').getTime();
+    const from = { day: dayStart, week: now - 7 * 864e5, month: now - 30 * 864e5, all: 0 }[coinsPeriod];
+    document.querySelectorAll('#coinsFilters button').forEach(b => b.classList.toggle('active', b.dataset.p === coinsPeriod));
+    const rows = (profile.coinLog || []).filter(e => e.t >= from).slice().reverse();
+    const list = $('coinsList'); list.innerHTML = '';
+    if (!rows.length) { list.textContent = 'Пока пусто'; return; }
+    for (const e of rows) {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line,#22305c);font-size:14px;';
+        const left = document.createElement('div');
+        left.textContent = new Date(e.t).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + e.r;
+        const right = document.createElement('b');
+        right.textContent = (e.a > 0 ? '+' : '') + e.a + ' 🪙';
+        right.style.color = e.a > 0 ? '#34d399' : '#f87171';
+        row.appendChild(left); row.appendChild(right);
+        list.appendChild(row);
+    }
+}

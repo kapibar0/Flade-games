@@ -358,6 +358,7 @@
       }[r] || ['Что-то пошло не так', ''];
       showToast(msg[0], msg[1], r === 'ok' ? '🎁' : '⚠️');
       if (r === 'ok') {
+        if (window.logCoins) logCoins(300, 'Приглашение друга');
         $('promoInput').value = ''; await pullCloud();
         if (fc) {
           const { data: fr } = await sb.rpc('friend_add_by_code', { p_code: fc });
