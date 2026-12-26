@@ -156,7 +156,7 @@
   const arLabel = document.createElement('label');
   arLabel.style.cssText = 'display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;cursor:pointer';
   arLabel.className = 'ar-check';
-  arLabel.innerHTML = '<input type="checkbox" id="accAutorenew"> Автопродление премиума за монеты (7 дней = 2500)';
+  arLabel.innerHTML = '<input type="checkbox" id="accAutorenew"> Автопродление премиума за FCoins (7 дней = 2500)';
   $('accDetails').appendChild(arLabel);
   $('accAutorenew').onchange = e => {
     if (!user) { e.target.checked = false; return; }
@@ -340,7 +340,7 @@
     if (!user) { showToast('Войди в аккаунт', 'Промокоды работают для вошедших', '🔑'); return; }
     if (!code) {
       const { data: mine } = await sb.rpc('get_invite_code');
-      if (mine && mine !== 'no_auth') showToast('Твой код для друзей', mine + ' — друг вводит его здесь, вы оба получаете 300 монет', '👥');
+      if (mine && mine !== 'no_auth') showToast('Твой код для друзей', mine + ' — друг вводит его здесь, вы оба получаете 300 FCoins', '👥');
       else showToast('Введи промокод', '', '🎟️');
       return;
     }
@@ -349,7 +349,7 @@
       const { data: r, error: e } = await sb.rpc('redeem_invite', { p_code: code.toUpperCase() });
       if (e) { showToast('Ошибка', 'Попробуй позже', '⚠️'); return; }
       const msg = {
-        ok: ['Готово', '+300 монет тебе и другу'],
+        ok: ['Готово', '+300 FCoins тебе и другу'],
         already: ['Не получилось', 'Ты уже вводил код приглашения'],
         self: ['Не получилось', 'Нельзя вводить свой код'],
         not_found: ['Не получилось', 'Такого кода нет'],
@@ -412,7 +412,7 @@
     if (error) { showToast('Ошибка', error.message, '⚠️'); return; }
     const msgs = {
       ok: ['Премиум куплен', 'Срок продлён', '⭐'],
-      no_coins: ['Недостаточно монет', '', '🪙'],
+      no_coins: ['Недостаточно FCoins', '', '🪙'],
       bad_plan: ['Неизвестный тариф', '', '⚠️'],
       no_profile: ['Нет профиля в облаке', 'Попробуйте позже', '⚠️']
     };
@@ -736,8 +736,8 @@
     codeEl.textContent = code;
     box.hidden = false;
     btn.onclick = async () => {
-      const text = 'Еще не играешь в Flade Games? Я играю и уже получил промокод на монеты: https://fladegames.us.ci\n'
-        + 'Мой промокод: ' + code + ' (введи его в разделе промокодов, получим оба по 300 монет)';
+      const text = 'Еще не играешь в Flade Games? Я играю и уже получил промокод на FCoins: https://fladegames.us.ci\n'
+        + 'Мой промокод: ' + code + ' (введи его в разделе промокодов, получим оба по 300 FCoins)';
       try {
         await navigator.clipboard.writeText(text);
         showToast('Скопировано', 'Отправь другу', '📋');

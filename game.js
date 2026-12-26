@@ -135,7 +135,7 @@ function spawnConfetti() {
    ============================================================ */
 const I18N = {
     ru: {
-        heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Играй.', heroTitle2:'Побеждай.', heroSub:'Выбери категорию и начни играть.',
+        heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Играй.', heroTitle2:'Побеждай.', heroSub:'',
         catArcade:'Аркады', catPuzzle:'Головоломки', catClassic:'Классика', catCards:'Карточные',
         gamesCount:n=>`${n} ${n===1?'игра':(n<5?'игры':'игр')}`,
         play:'Играть', buy:'Купить', locked:'Закрыто', back:'← Назад', backToCategories:'← Категории', newGame:'Новая игра', restart:'Начать заново', score:'Счёт', record:'Рекорд',
@@ -173,7 +173,7 @@ const t = k => I18N[currentLang][k] || k;
    PROMO CODES
    ============================================================ */
 const PROMO_CODES = {
-    'NEWVER': { type: 'coins', value: 200, desc: '200 монет' }
+    'NEWVER': { type: 'coins', value: 200, desc: '200 FCoins' }
 };
 
 /* ============================================================
@@ -270,7 +270,7 @@ function addXp(amount) {
     if (afterLevel > beforeLevel) {
         showToast('Новый уровень!', `Ур. ${afterLevel}`, '⭐');
         Sound.win(); spawnConfetti(); Haptic.heavy();
-        addCoins(50 * (afterLevel - beforeLevel));
+        addCoins(100 * (afterLevel - beforeLevel));
     }
     saveProfile();
 }
@@ -305,7 +305,7 @@ async function claimDaily() {
     if (error) { showToast('Не получилось', /no_auth/.test(error.message) ? 'Войди в аккаунт' : 'Попробуй позже', '⚠️'); return; }
     if (!data || !data.ok) { showToast('Уже получено', 'Приходи завтра', '🎁'); openDaily(); return; }
     logCoins(data.coins, 'Ежедневная награда');
-    showToast('Награда получена', '+' + data.coins + ' монет' + (data.premium_days ? ' и премиум на ' + data.premium_days + ' дн.' : ''), '🎁');
+    showToast('Награда получена', '+' + data.coins + ' FCoins' + (data.premium_days ? ' и премиум на ' + data.premium_days + ' дн.' : ''), '🎁');
     if (typeof Sound !== 'undefined' && Sound.win) Sound.win();
     if (typeof spawnConfetti === 'function') spawnConfetti();
     if (window.pullCloud) await window.pullCloud();
@@ -316,7 +316,7 @@ function dailyTileTap(ds, state) {
     if (state === 'got') showToast('Уже получено', day + ' число', '✅');
     else if (state === 'today') claimDaily();
     else if (state === 'missed') showToast('Пропущено', 'Награду за ' + day + ' число уже не забрать', '✖');
-    else showToast('Ещё закрыто', 'Откроется ' + day + ' числа: ' + r.coins + ' монет' + (r.prem ? ' и премиум' : ''), '🔒');
+    else showToast('Ещё закрыто', 'Откроется ' + day + ' числа: ' + r.coins + ' FCoins' + (r.prem ? ' и премиум' : ''), '🔒');
 }
 async function openDaily() {
     normalizeProfile();
@@ -347,7 +347,7 @@ async function openDaily() {
     $('dailyGrid').innerHTML = cells;
     $('dailyGrid').querySelectorAll('.dtile').forEach(b => b.onclick = () => dailyTileTap(b.dataset.date, b.dataset.state));
     const tr = dailyReward(today);
-    $('dailyToday').textContent = 'Сегодня: +' + tr.coins + ' монет' + (tr.prem ? ' и премиум на 3 дня' : '') + ' · ' + tr.label;
+    $('dailyToday').textContent = 'Сегодня: +' + tr.coins + ' FCoins' + (tr.prem ? ' и премиум на 3 дня' : '') + ' · ' + tr.label;
     $('dailyClaim').disabled = claimed.has(today);
     $('dailyClaim').textContent = claimed.has(today) ? 'Получено сегодня' : 'Забрать награду';
     $('dailyModal').hidden = false;
@@ -372,7 +372,7 @@ function addCoins(amount, reason = 'Игра') {
     logCoins(delta, reason);
     saveProfile();
 }
-// Запись в журнал монет (баланс не меняет: им управляет сервер там, где он начисляет)
+// Запись в журнал FCoins (баланс не меняет: им управляет сервер там, где он начисляет)
 function logCoins(amount, reason) {
     normalizeProfile();
     const a = Math.floor(Number(amount) || 0);
@@ -666,7 +666,7 @@ function applySkin(gid) {
 }
 function registerGameLaunch(id){ profile.gamesPlayed++; addXp(Math.round(10 * eventMult(id).xp)); checkStreak(); saveProfile(); }
 
-// События из базы (таблица site_events): множители монет и опыта, бонусная игра дня
+// События из базы (таблица site_events): множители FCoins и опыта, бонусная игра дня
 window.FLADE_EVENTS = [];
 function eventMult(game) {
     let coins = 1, xp = 1;
@@ -686,7 +686,7 @@ function renderEventBanner() {
     for (const e of ev) {
         const line = document.createElement('div');
         let text = '🎉 ' + e.title;
-        if (Number(e.coin_mult) > 1) text += ' · монеты ×' + e.coin_mult;
+        if (Number(e.coin_mult) > 1) text += ' · FCoins ×' + e.coin_mult;
         if (Number(e.xp_mult) > 1) text += ' · опыт ×' + e.xp_mult;
         if (e.bonus_game) text += ' · бонусная игра: ' + (names[e.bonus_game] || e.bonus_game) + ' ×2';
         line.textContent = text;
@@ -710,7 +710,7 @@ function updateRecord(game, value) {
     if (score > previous) {
         profile.records[game] = score;
         const m = eventMult(game);
-        const bonus = Math.floor(Math.max(5, Math.floor(score / 5)) * m.coins);
+        const bonus = Math.floor(Math.min(500, Math.max(50, Math.floor(score / 2))) * m.coins);
         addCoins(bonus, 'Рекорд: ' + game);
         addXp(Math.round(25 * m.xp));
         saveProfile();
@@ -727,10 +727,10 @@ function updateMemoryRecord(moves) {
     if (!previous || result < previous) {
         profile.records.memory = result;
         const m = eventMult('memory');
-        addCoins(Math.floor(15 * m.coins), 'Рекорд: Memory Match');
+        addCoins(Math.floor(Math.min(500, Math.max(50, Math.floor(1000 / result))) * m.coins), 'Рекорд: Memory Match');
         addXp(Math.round(25 * m.xp));
         saveProfile();
-        showToast(t('newRecord'), `${t('gameNames').memory} — ${result} ${t('moves')} (+15 🪙)`);
+        showToast(t('newRecord'), `${t('gameNames').memory} — ${result} ${t('moves')} (+${Math.floor(Math.min(500, Math.max(50, Math.floor(1000 / result))) * m.coins)} 🪙)`);
         Sound.rec(); spawnConfetti();
         setTimeout(() => showShareButton('memory', result), 400);
         checkAchievements('memory', result);
@@ -1317,7 +1317,7 @@ function openGame(id, categoryKey) {
     registerGameLaunch(id);
     applySkin(id);
     const bonusNow = (window.FLADE_EVENTS || []).some(e => e.bonus_game === id);
-    if (bonusNow) showToast('Бонусная игра', 'Сегодня двойные монеты и опыт', '🎁');
+    if (bonusNow) showToast('Бонусная игра', 'Сегодня двойные FCoins и опыт', '🎁');
     const cur = ['categoriesScreen','categoryScreen'].find(id=>$(id).style.display!=='none');
     switchScreen(cur||'categoryScreen', 'gamePanel');
     const launchers = {
@@ -1539,7 +1539,7 @@ function buyShopItem(id) {
             profile.skins[gid] = key; saveProfile(); applySkin(gid);
             showToast('Фон выбран', item.name, '🎨'); renderShop(); return;
         }
-        if (getCoins() < item.price) { showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
+        if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
         addCoins(-item.price, 'Покупка: ' + item.name);
         profile.unlockedSkins.push(item.id);
         profile.skins[gid] = key;
@@ -1552,7 +1552,7 @@ function buyShopItem(id) {
 
     if (item.type === 'theme') {
         if (profile.unlockedThemes.includes(item.value)) { showToast('Уже куплено', '', '✔'); return; }
-        if (getCoins() < item.price) { showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
+        if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
         addCoins(-item.price, 'Покупка: ' + item.name);
         profile.unlockedThemes.push(item.value);
         saveProfile();
@@ -1566,7 +1566,7 @@ function buyShopItem(id) {
 
     if (item.type === 'title') {
         if (profile.unlockedTitles.includes(item.value)) { showToast('Уже куплено', '', '✔'); return; }
-        if (getCoins() < item.price) { showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
+        if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
         addCoins(-item.price, 'Покупка: ' + item.name);
         profile.unlockedTitles.push(item.value);
         saveProfile();
@@ -1578,7 +1578,7 @@ function buyShopItem(id) {
 
     if (item.type === 'banner') {
         if (profile.bannerUnlocked) { showToast('Уже куплено', '', '✔'); return; }
-        if (getCoins() < item.price) { showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
+        if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
         addCoins(-item.price, 'Покупка: ' + item.name);
         profile.bannerUnlocked = true;
         saveProfile();
@@ -1590,7 +1590,7 @@ function buyShopItem(id) {
 
     if (item.type === 'game' && (profile.premium || profile.unlockedGames.includes(item.value))) { showToast('Уже открыто', '', '✔'); return; }
     if (item.type === 'premium' && profile.premium) { showToast('Премиум уже куплен', '', '👑'); return; }
-    if (getCoins() < item.price) { showToast('Недостаточно монет', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
+    if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} 🪙`, '⚠️'); return; }
 
     addCoins(-item.price, 'Покупка: ' + item.name);
     if (item.type === 'game') { if (!profile.unlockedGames.includes(item.value)) profile.unlockedGames.push(item.value); }
@@ -1620,8 +1620,8 @@ const ACHIEVEMENTS = [
     { id:'breakout_win', title:'Разрушитель', desc:'Набери 300 очков в Arkanoid', icon:'🧱' },
     { id:'puzzle15_solve', title:'Пятнашки', desc:'Собери Пятнашки', icon:'🔢' },
     { id:'memory_win', title:'Память', desc:'Собери все пары в Memory', icon:'🧠' },
-    { id:'coins_100', title:'Копилка', desc:'Накопи 100 монет', icon:'🪙' },
-    { id:'coins_500', title:'Богач', desc:'Накопи 500 монет', icon:'💰' },
+    { id:'coins_100', title:'Копилка', desc:'Накопи 100 FCoins', icon:'🪙' },
+    { id:'coins_500', title:'Богач', desc:'Накопи 500 FCoins', icon:'💰' },
     { id:'premium', title:'Премиум', desc:'Купи премиум', icon:'👑' }
 ];
 
@@ -2037,7 +2037,7 @@ function bjDeal() {
     st.bet = bet;
 
     if (getCoins() < st.bet) {
-        showToast('Недостаточно монет', '', '⚠️');
+        showToast('Недостаточно FCoins', '', '⚠️');
         return;
     }
 
@@ -2411,7 +2411,7 @@ function wordleEnter() {
         st.won = true; st.over = true;
         showToast('Победа!', st.word, '🎉');
         Sound.win(); Haptic.heavy(); spawnConfetti();
-        addCoins(Math.floor(100 * eventMult('wordle').coins), 'Победа: Вордли');
+        addCoins(Math.floor(200 * eventMult('wordle').coins), 'Победа: Вордли');
         updateRecord('wordle', 100);
         renderWordle();
         return;
