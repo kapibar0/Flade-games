@@ -1441,7 +1441,7 @@ function renderShop() {
     const grid = $('shopGrid'); if (!grid) return;
         grid.innerHTML = '';
     updateCoinBadge();
-    SHOP_ITEMS.forEach(item => {
+    const cardFor = item => {
         let owned = false;
         if (item.type === 'game') owned = profile.premium || profile.unlockedGames.includes(item.value);
         if (item.type === 'frame') owned = profile.premium;
@@ -1461,8 +1461,10 @@ function renderShop() {
                 : `<button class="btn" style="width:100%;padding:8px;font-size:12px" onclick="buyShopItem('${item.id}')">${item.price} 🪙</button>`
             }
         `;
-        grid.appendChild(div);
-    });
+        return div;
+    };
+    SHOP_ITEMS.forEach(item => { if (item.type !== 'skin') grid.appendChild(cardFor(item)); });
+    renderSkinGroups(grid, cardFor);
 }
 function buyShopItem(id) {
     const item = SHOP_ITEMS.find(i => i.id === id);
@@ -4211,3 +4213,77 @@ initAdminTrigger();
     setTimeout(kill, 2500);
     setInterval(kill, 1500);
 })();
+
+// Названия игр для блоков в магазине
+const GAME_TITLE = {
+    snake:'Neon Snake', flappy:'Flappy Bird', doodle:'Doodle Jump', dodge:'Orbit Dodge', breakout:'Arkanoid',
+    '2048':'2048', memory:'Memory Match', tetris:'Tetris', ttt:'Tic-tac-toe', puzzle15:'Пятнашки',
+    wordle:'Вордли', checkers:'Шашки', pong:'Pong', poker:'Покер', durak:'Дурак', koz:'Козёл', blackjack:'Блэкджек'
+};
+// В магазине: по одному тоггл-блоку на игру, внутри — её фоны
+function renderSkinGroups(grid, cardFor) {
+    const cs = getComputedStyle(grid);
+    for (const gid of [...new Set(GAME_SKINS.map(s => s.game))]) {
+        const skins = GAME_SKINS.filter(s => s.game === gid);
+        const owned = skins.filter(s => profile.unlockedSkins.includes('skin-' + gid + '-' + s.key)).length;
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'btn secondary';
+        head.style.gridColumn = '1 / -1';
+        head.textContent = '🎨 Фоны: ' + (GAME_TITLE[gid] || gid) + ' · ' + owned + '/' + skins.length + ' ▸';
+        const body = document.createElement('div');
+        body.style.display = 'none';
+        body.style.gridColumn = '1 / -1';
+        body.style.display = 'none';
+        body.style.gridTemplateColumns = cs.gridTemplateColumns;
+        body.style.gap = cs.gap;
+        for (const s of skins) {
+            const item = SHOP_ITEMS.find(i => i.id === 'skin-' + gid + '-' + s.key);
+            if (item) body.appendChild(cardFor(item));
+        }
+        head.onclick = () => {
+            const open = body.style.display === 'none';
+            body.style.display = open ? 'grid' : 'none';
+            head.textContent = head.textContent.replace(open ? '▸' : '▾', open ? '▾' : '▸');
+        };
+        grid.appendChild(head);
+        grid.appendChild(body);
+    }
+}
+
+// Под игрой: выбор фона из купленных (или без фона)
+function updateSkinPicker() {
+    const pick = $('skinPicker'); if (!pick) return;
+    const panel = $('gamePanel');
+    const visible = activeGame && panel && panel.style.display !== 'none';
+    const owned = visible ? GAME_SKINS.filter(s => s.game === activeGame && profile.unlockedSkins.includes('skin-' + s.game + '-' + s.key)) : [];
+    pick.textContent = '';
+    if (!owned.length) { pick.hidden = true; return; }
+    const cur = (profile.skins || {})[activeGame] || null;
+    const title = document.createElement('div');
+    title.textContent = '🎨 Фон игры';
+    title.style.cssText = 'font-size:13px;color:var(--muted,#8aa7b8);margin-bottom:8px;';
+    pick.appendChild(title);
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;';
+    const choices = [{ key: null, name: 'Без фона', css: 'transparent' }].concat(owned);
+    for (const c of choices) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn secondary';
+        b.textContent = c.name;
+        const active = (c.key || null) === cur;
+        b.style.cssText = 'padding:6px 10px;font-size:12px;' + (active ? 'outline:2px solid var(--accent,#8fd3ff);' : '');
+        b.onclick = () => {
+            profile.skins = profile.skins || {};
+            profile.skins[activeGame] = c.key;
+            saveProfile(); applySkin(activeGame); updateSkinPicker();
+        };
+        row.appendChild(b);
+    }
+    pick.appendChild(row);
+    pick.hidden = false;
+}
+// Обновляем выбор фона при каждом переключении экранов
+const __switchScreenBase = switchScreen;
+switchScreen = function (from, to) { __switchScreenBase(from, to); updateSkinPicker(); };
