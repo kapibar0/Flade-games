@@ -975,7 +975,11 @@ body[data-theme="newyear"] #nyStreak::before {
 }
 
 /* Фоны игр: холст прозрачный, фон задаёт панель игры */
-#gamePanel[data-skin] canvas { background: transparent !important; }
+#gamePanel[data-skin] canvas {
+    background-color: transparent !important;
+    background-image: var(--skin-field) !important;
+    background-size: var(--skin-size) !important;
+}
 
 /* Производительность: на телефонах и слабых устройствах без размытия фона и тяжёлых теней */
 @media (max-width: 600px), (prefers-reduced-motion: reduce) {

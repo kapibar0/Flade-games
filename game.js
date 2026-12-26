@@ -657,12 +657,62 @@ function applySnowSetting() {
     const st = $('snowToggle'); if (st) st.checked = profile.settings.snow !== false;
 }
 // Фон игры: ставим на панель игры, холст делаем прозрачным (см. style.css)
+// Узоры для фонов: слои, размеры слоёв и ключ соответствия «игра:ключ фона»
+const SKIN_PAT = {
+    stars:   { l: ['radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent)', 'radial-gradient(1px 1px at 70px 80px,#fff,transparent)', 'radial-gradient(1px 1px at 100px 20px,#fff,transparent)'], s: ['120px 120px','120px 120px','120px 120px'] },
+    grid:    { l: ['linear-gradient(rgba(80,220,255,.28) 1px,transparent 1px)', 'linear-gradient(90deg,rgba(80,220,255,.28) 1px,transparent 1px)'], s: ['30px 30px','30px 30px'] },
+    bricks:  { l: ['linear-gradient(rgba(0,0,0,.4) 2px,transparent 2px)', 'linear-gradient(90deg,rgba(0,0,0,.4) 2px,transparent 2px)'], s: ['30px 30px','60px 30px'] },
+    stripes: { l: ['repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 14px)'], s: ['cover'] },
+    dots:    { l: ['radial-gradient(rgba(255,255,255,.22) 1.5px,transparent 1.5px)'], s: ['14px 14px'] },
+    diag:    { l: ['repeating-linear-gradient(45deg,rgba(255,255,255,.1) 0 6px,transparent 6px 14px)'], s: ['cover'] },
+    waves:   { l: ['radial-gradient(circle at 50% 120%,rgba(255,255,255,.22) 30%,transparent 32%)'], s: ['40px 20px'] },
+    clouds:  { l: ['radial-gradient(circle at 30% 40%,rgba(255,255,255,.85) 18px,transparent 19px)', 'radial-gradient(circle at 70% 70%,rgba(255,255,255,.7) 14px,transparent 15px)'], s: ['120px 120px','120px 120px'] },
+    lattice: { l: ['linear-gradient(45deg,rgba(255,215,0,.16) 25%,transparent 25%)', 'linear-gradient(-45deg,rgba(255,215,0,.16) 25%,transparent 25%)'], s: ['24px 24px','24px 24px'] },
+    windows: { l: ['linear-gradient(90deg,rgba(255,220,120,.35) 6px,transparent 6px)', 'linear-gradient(rgba(255,220,120,.25) 6px,transparent 6px)'], s: ['22px 22px','22px 22px'] },
+    forest:  { l: ['radial-gradient(circle at 50% 100%,rgba(0,0,0,.35) 40%,transparent 42%)'], s: ['30px 30px'] },
+    marble:  { l: ['radial-gradient(ellipse 40px 8px at 30px 40px,rgba(255,255,255,.4),transparent)'], s: ['120px 120px'] },
+    lava:    { l: ['radial-gradient(circle at 50% 50%,rgba(255,140,0,.4) 10px,transparent 11px)'], s: ['60px 60px'] },
+    none:    { l: [], s: [] }
+};
+const SKIN_KEY = {
+    'snake:city':'windows','snake:grid':'grid','snake:lava':'lava',
+    'flappy:sunset':'clouds','flappy:night':'stars','flappy:mint':'waves',
+    'doodle:clouds':'clouds','doodle:space':'stars','doodle:forest':'forest',
+    'dodge:stars':'stars','dodge:nebula':'diag','dodge:ice':'waves',
+    'breakout:brick':'bricks','breakout:neon':'diag','breakout:glass':'waves',
+    '2048:sand':'dots','2048:marble':'marble','2048:choco':'stripes',
+    'memory:velvet':'diag','memory:ice':'waves','memory:emerald':'dots',
+    'tetris:night':'stars','tetris:synth':'diag','tetris:bamboo':'stripes',
+    'ttt:chalk':'dots','ttt:paper':'none','ttt:podium':'lattice',
+    'puzzle15:wood':'stripes','puzzle15:ivory':'none','puzzle15:aqua':'dots',
+    'wordle:paper':'none','wordle:midnight':'stars','wordle:forest':'forest',
+    'checkers:wood':'stripes','checkers:marble':'marble','checkers:neon':'diag',
+    'pong:court':'dots','pong:night':'stars','pong:fire':'lava',
+    'poker:felt':'dots','poker:bordeaux':'diag','poker:gold':'lattice',
+    'durak:village':'stripes','durak:bluetable':'dots','durak:red':'diag',
+    'koz:emerald':'dots','koz:antique':'lattice','koz:nightk':'stars',
+    'blackjack:casino':'lattice','blackjack:royal':'lattice','blackjack:goldbj':'lattice'
+};
 function applySkin(gid) {
     const panel = $('gamePanel'); if (!panel) return;
     const s = activeSkinFor(gid);
     window.skinOn = !!s;
-    if (s) { panel.style.background = s.css; panel.dataset.skin = '1'; }
-    else { panel.style.background = ''; delete panel.dataset.skin; }
+    if (s) {
+        // Всё окно игры: затемнённый цвет скина
+        panel.style.background = 'linear-gradient(rgba(5,8,15,.62),rgba(5,8,15,.62)), ' + s.css;
+        panel.style.backgroundSize = 'cover';
+        // Игровое поле: узор скина поверх цвета
+        const p = SKIN_PAT[SKIN_KEY[s.game + ':' + s.key] || 'none'] || SKIN_PAT.none;
+        const layers = p.l.concat([s.css]);
+        const sizes = p.s.concat(['cover']);
+        panel.style.setProperty('--skin-field', layers.join(','));
+        panel.style.setProperty('--skin-size', sizes.join(','));
+        panel.dataset.skin = '1';
+    } else {
+        panel.style.background = ''; panel.style.backgroundSize = '';
+        panel.style.removeProperty('--skin-field'); panel.style.removeProperty('--skin-size');
+        delete panel.dataset.skin;
+    }
 }
 function registerGameLaunch(id){ profile.gamesPlayed++; addXp(Math.round(10 * eventMult(id).xp)); checkStreak(); saveProfile(); }
 
@@ -4285,7 +4335,8 @@ function updateSkinPicker() {
     const visible = activeGame && panel && panel.style.display !== 'none';
     const owned = visible ? GAME_SKINS.filter(s => s.game === activeGame && profile.unlockedSkins.includes('skin-' + s.game + '-' + s.key)) : [];
     pick.textContent = '';
-    if (!owned.length) { pick.hidden = true; return; }
+    const allSkins = visible ? GAME_SKINS.filter(s => s.game === activeGame) : [];
+    if (!allSkins.length) { pick.hidden = true; return; }
     const cur = (profile.skins || {})[activeGame] || null;
     const title = document.createElement('div');
     title.textContent = '🎨 Фон игры';
@@ -4309,6 +4360,19 @@ function updateSkinPicker() {
         row.appendChild(b);
     }
     pick.appendChild(row);
+    const locked = allSkins.filter(s => !owned.includes(s));
+    const shopItems = SHOP_ITEMS.filter(i => i.type === 'skin' && i.value.split(':')[0] === activeGame);
+    const more = document.createElement('div');
+    more.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;';
+    const gName = GAME_TITLE[activeGame] || activeGame;
+    const buy = document.createElement('button');
+    buy.type = 'button';
+    buy.className = 'btn';
+    buy.style.cssText = 'padding:6px 10px;font-size:12px;';
+    buy.textContent = locked.length ? '🛒 Купить фоны (' + locked.length + ')' : '🛒 Все фоны куплены';
+    buy.onclick = () => openShopSub('Фоны: ' + gName, shopItems);
+    more.appendChild(buy);
+    pick.appendChild(more);
     pick.hidden = false;
 }
 // Обновляем выбор фона при каждом переключении экранов
