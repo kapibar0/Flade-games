@@ -123,12 +123,44 @@ function movesFor(r, c, b = board) {
 }
 function inside(r,c) { return r>=0 && r<8 && c>=0 && c<8; }
 
-// Обязательное взятие: если есть взятие, обычные ходы запрещены
+// Максимальное взятие: нужно брать наибольшее число фигур за ход.
+function cloneState() { return { board: board.map(r => r.slice()), captured: captured.map(q => q.slice()) }; }
+function restoreState(st) { board = st.board; captured = st.captured; }
+// Сколько ещё фигур можно взять из позиции (r,c), если фигура стоит там
+function maxFrom(r, c) {
+  let best = 0;
+  for (const m of movesFor(r, c).filter(x => x.cap)) {
+    const st = cloneState();
+    applyMove(m);
+    best = Math.max(best, 1 + maxFrom(m.to[0], m.to[1]));
+    restoreState(st);
+  }
+  return best;
+}
+// Сколько фигур возьмёт ход m (с продолжением)
+function valueOf(m) {
+  const st = cloneState();
+  applyMove(m);
+  const v = 1 + maxFrom(m.to[0], m.to[1]);
+  restoreState(st);
+  return v;
+}
+// Обязательное взятие с максимальным числом фигур; без взятий — обычные ходы
 function allMovesFor(color) {
   let all = [];
   for (let r=0;r<8;r++) for (let c=0;c<8;c++) if (board[r][c] && owner(board[r][c])===color) all.push(...movesFor(r,c));
   const caps = all.filter(m => m.cap);
-  return caps.length ? caps : all;
+  if (!caps.length) return all;
+  const vals = caps.map(valueOf);
+  const best = Math.max(...vals);
+  return caps.filter((m, i) => vals[i] === best);
+}
+// Ходы фигуры, которая продолжает серию взятий в этом ходу
+function chainMovesFor(r, c) {
+  const caps = movesFor(r, c).filter(x => x.cap);
+  if (!caps.length) return [];
+  const best = maxFrom(r, c);
+  return caps.filter(m => valueOf(m) === best);
 }
 
 function applyMove(m) {
@@ -142,12 +174,15 @@ function render() {
   const el = $('board'); el.innerHTML = '';
   // свои фигуры всегда внизу: красный (гость) видит доску перевёрнутой
   const flip = myColor === 1;
+  const hintMoves = selected && myColor
+    ? (chain ? chainMovesFor(selected[0], selected[1]) : allMovesFor(myColor).filter(m => m.from[0]===selected[0] && m.from[1]===selected[1]))
+    : [];
   for (let vr=0; vr<8; vr++) for (let vc=0; vc<8; vc++) {
     const r = flip ? 7-vr : vr, c = flip ? 7-vc : vc;
     const d = document.createElement('div');
     d.className = 'sq ' + ((r+c)%2 ? 'dark' : 'light');
     if (selected && selected[0]===r && selected[1]===c) d.classList.add('sel');
-    if (selected && myColor && allMovesFor(myColor).some(m => m.from[0]===selected[0] && m.from[1]===selected[1] && m.to[0]===r && m.to[1]===c)) {
+    if (hintMoves.some(m => m.to[0]===r && m.to[1]===c)) {
       d.classList.add('hint');
     }
     const p = board[r][c];
@@ -175,7 +210,8 @@ function click(r, c) {
     selected = has ? [r,c] : null; render(); return;
   }
   if (!selected) return;
-  const m = allMovesFor(myColor).find(x => x.from[0]===selected[0] && x.from[1]===selected[1] && x.to[0]===r && x.to[1]===c);
+  const legal = chain ? chainMovesFor(selected[0], selected[1]) : allMovesFor(myColor);
+  const m = legal.find(x => x.from[0]===selected[0] && x.from[1]===selected[1] && x.to[0]===r && x.to[1]===c);
   if (!m) return;
   applyMove(m);
   // если та же фигура может бить дальше, ход не переходит
