@@ -982,7 +982,7 @@ function showAdminPanel() {
             if (!Number.isFinite(n)) n = 0;
             profile.coins = Math.max(0, n);
             saveProfile(); renderProfile(); updateCoinBadge();
-            showToast('Монеты установлены: ' + profile.coins, '', '🪙');
+            showToast('FCoins установлены: ' + profile.coins, '', '🪙');
         };
     }
 

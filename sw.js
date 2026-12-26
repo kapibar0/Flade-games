@@ -1,5 +1,5 @@
-const CACHE = 'flade-v7';
-const FILES = ['/supabase.js', '/', '/index.html', '/style.css', '/game.js', '/manifest.json'];
+const CACHE = 'flade-v8';
+const FILES = ['/', '/index.html', '/style.css', '/game.js', '/account.js', '/supabase.js', '/manifest.json'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
@@ -11,13 +11,16 @@ self.addEventListener('activate', e => {
       .then(() => self.clients.claim())
   );
 });
+// Статика: сначала из кэша (быстрый запуск), в фоне обновляем.
+// Запросы к Supabase и другим сайтам не трогаем и не кэшируем.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => {
-    if (r.ok) {
-      const copy = r.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
-    }
-    return r;
-  }).catch(() => caches.match(e.request)));
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  e.respondWith(caches.match(req).then(cached => {
+    const fresh = fetch(req).then(r => {
+      if (r.ok) caches.open(CACHE).then(c => c.put(req, r.clone()));
+      return r;
+    }).catch(() => cached);
+    return cached || fresh;
+  }));
 });
