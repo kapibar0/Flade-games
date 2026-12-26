@@ -1,0 +1,45 @@
+name: Commit notify
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Send commit info to Telegram
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          set +e
+          SHA=$(git rev-parse --short HEAD)
+          SUBJECT=$(git log -1 --pretty=%s)
+          AUTHOR=$(git log -1 --pretty=%an)
+          FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | head -20)
+          COUNT=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | wc -l)
+          TEXT=$(SUBJECT="$SUBJECT" SHA="$SHA" AUTHOR="$AUTHOR" COUNT="$COUNT" FILES="$FILES" python3 - <<'PY'
+          import html, os
+          files = [f for f in os.environ["FILES"].splitlines() if f]
+          lines = [
+              "📝 <b>Коммит " + html.escape(os.environ["SHA"]) + "</b>",
+              html.escape(os.environ["SUBJECT"]),
+              "Автор: " + html.escape(os.environ["AUTHOR"]),
+              "Файлов изменено: " + os.environ["COUNT"],
+          ]
+          lines += ["• " + html.escape(f) for f in files]
+          if os.environ["COUNT"].strip() not in ("", "0") and int(os.environ["COUNT"]) > len(files):
+              lines.append("… и ещё " + str(int(os.environ["COUNT"]) - len(files)))
+          print("\n".join(lines))
+          PY
+          )
+          bash .github/tg.sh "$TEXT"
+          exit 0
