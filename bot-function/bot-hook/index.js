@@ -60,6 +60,21 @@ async function handlePromo() {
   return '🎟 Промокоды:\n' + rows.join('\n');
 }
 
+async function handleEvents() {
+  const ev = await rpc('bot_events', { p_pass: ADMIN_PASS });
+  if (!Array.isArray(ev)) return 'Нет доступа к событиям: проверь ADMIN_PASS';
+  if (!ev.length) return 'Событий пока нет';
+  const rows = ev.map(x => {
+    const mult = [];
+    if (Number(x.coin) !== 1) mult.push('монеты ×' + x.coin);
+    if (Number(x.xp) !== 1) mult.push('опыт ×' + x.xp);
+    if (x.game) mult.push('бонусная игра: ' + esc(x.game));
+    const what = mult.length ? mult.join(', ') : 'без бонусов';
+    return `• <b>${esc(x.title)}</b> [${esc(x.status)}]\n   с ${x.start} до ${x.end} МСК\n   ${what}`;
+  });
+  return '🎉 <b>События</b>\n' + rows.join('\n');
+}
+
 async function handleRemind(text) {
   const n = parseInt(text.split(/\s+/)[1], 10);
   if (!(n >= 1 && n <= 168)) return 'Укажи часы от 1 до 168, например: /remind 2';
@@ -73,6 +88,7 @@ const HELP = `🤖 <b>Команды Flade</b>
 📊 /stats — новые игроки, галочки и значки разработчика за сегодня
 🎟 /promo — активные промокоды
 ⏰ /remind N — напоминание о промокодах за N часов до конца (1–168)
+🎉 /events — события: бонусные игры, ×2 монеты и опыт
 🟢 /status — пинг сайта и базы
 ❓ /help — этот список`;
 
@@ -121,6 +137,7 @@ exports.handler = async function (event) {
   else if (cmd === '/promo') text = await handlePromo();
   else if (cmd === '/remind') text = await handleRemind(msg.text.trim());
   else if (cmd === '/status') text = await handleStatus();
+  else if (cmd === '/events') text = await handleEvents();
   else text = HELP;
 
   await reply(msg.chat.id, text);
