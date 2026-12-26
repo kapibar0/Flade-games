@@ -994,7 +994,6 @@ body[data-theme="newyear"] #nyStreak::before {
 /* Фон игры: текст окна светлый, чтобы читался на тёмном фоне */
 #gamePanel[data-skin] { color: #e8f1ff; }
 #gamePanel[data-skin] h2, #gamePanel[data-skin] p, #gamePanel[data-skin] div { color: inherit; }
-#gamePanel[data-skin] .btn:not(.primary) { color: #0b1420; }
 
 /* Светлая тема: шапка, таймер и всплывающие сообщения без тёмных плашек */
 html[data-theme="light"] header, body[data-theme="light"] header,
@@ -1064,3 +1063,13 @@ body[data-theme="light"] .modal-content h2 { color: #0b1420 !important; }
 
 .skin-picker .skin-row .btn.active { outline: 2px solid #8fd3ff; outline-offset: 2px; }
 .skin-picker .skin-more { margin-top: 10px; }
+
+/* Светлая тема: календарь наград читается (цифры и подписи тёмные, пропущенные дни не блёкнут до нуля) */
+body[data-theme="light"] #dailyModal .dtile,
+body[data-theme="light"] #dailyModal .dtile * { color: #0b1420 !important; }
+body[data-theme="light"] #dailyModal .dtile.dtile-missed { opacity: .7; }
+body[data-theme="light"] #dailyModal .dtile.dtile-locked { opacity: .85; }
+body[data-theme="light"] #dailyModal .dtile.dtile-holiday { border-color: #d99a00 !important; }
+
+/* Кнопки в шапке игры не переносят текст на две строки */
+.gamehead .btn { white-space: nowrap; }
