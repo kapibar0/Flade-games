@@ -1073,3 +1073,9 @@ body[data-theme="light"] #dailyModal .dtile.dtile-holiday { border-color: #d99a0
 
 /* Кнопки в шапке игры не переносят текст на две строки */
 .gamehead .btn { white-space: nowrap; }
+
+/* ===== Light theme: game screens readable ===== */
+body[data-theme="light"] .btn:not(.secondary):not(.danger):not(.skip) { background: linear-gradient(120deg,#0e7c8c,#2f6fd0); color: #fff; border: 0; text-shadow: 0 1px 1px rgba(0,0,0,.25); box-shadow: 0 6px 16px rgba(20,90,140,.22); }
+body[data-theme="light"] .btn.secondary { background: #fff; color: #0b1420; border: 1px solid rgba(11,20,32,.18); box-shadow: 0 2px 6px rgba(11,20,32,.08); }
+body[data-theme="light"] canvas { background: linear-gradient(160deg,#e3f0ff,#c9def5); border-color: rgba(11,20,32,.15); }
+#gamePanel[data-skin][data-tone="light"] .btn.grad, #gamePanel[data-skin][data-tone="light"] .btn.primary { color: #fff; background: linear-gradient(120deg,#0e7c8c,#2f6fd0); border: 0; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
