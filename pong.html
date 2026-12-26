@@ -83,8 +83,7 @@ const ctx = canvas.getContext('2d');
 const W = 800, H = 600, PAD_H = 110, PAD_W = 14, BALL = 12, WIN = 5;
 
 let role = null;          // 'host' или 'guest'
-let pollTimer = null, busy = false, hostStarted = false, lastSeq = -1, seq = 0;
-let hostSnap = null, renderBall = null, oppTarget = H / 2;
+let channel = null;
 let code = '';
 let state = null;         // { ball:{x,y,vx,vy}, left:y, right:y, score:[a,b], running:bool }
 let myY = H / 2;          // моя ракетка
@@ -103,83 +102,39 @@ function randomCode() {
   return Array.from({length:4}, () => letters[Math.floor(Math.random()*letters.length)]).join('');
 }
 
-// Связь через обычные запросы к базе (WebSocket через прокси не работает).
-// Хост пишет строку 'pong-h' (мяч, счёт, своя ракетка), гость пишет 'pong-g' (своя ракетка).
-async function put(game, st) {
-  const body = { state: st, updated_at: new Date().toISOString() };
-  const { data, error } = await sb.from('game_rooms').update(body).eq('code', code).eq('game', game).select('code');
-  if (error) return false;
-  if (data && data.length) return true;
-  const r = await sb.from('game_rooms').insert({ code, game, ...body });
-  return !r.error;
-}
-async function get(game) {
-  const { data, error } = await sb.from('game_rooms').select('state').eq('code', code).eq('game', game).maybeSingle();
-  if (error) return null;
-  return data ? data.state : null;
-}
-function hostSnapshot() {
-  seq++;
-  if (!state) return { seq, t: Date.now(), waiting: true };
-  return { seq, t: Date.now(), ball: { x: state.ball.x, y: state.ball.y, vx: state.ball.vx, vy: state.ball.vy },
-           left: myY, score: state.score, running: state.running };
-}
-async function poll() {
-  if (busy || !role) return;
-  busy = true;
-  try {
-    if (role === 'host') {
-      const [g] = await Promise.all([get('pong-g'), put('pong-h', hostSnapshot())]);
-      if (g && g.joined) {
-        oppTarget = g.y;
-        if (!hostStarted) { hostStarted = true; state = newState(); ready(); }
-      }
-    } else {
-      const [h] = await Promise.all([get('pong-h'), put('pong-g', { joined: true, y: myY, t: Date.now() })]);
-      if (h && h.seq !== lastSeq) {
-        lastSeq = h.seq;
-        if (!h.waiting) {
-          hostSnap = { ball: h.ball, recv: performance.now() };
-          oppTarget = h.left;
-          state = { score: h.score, running: h.running };
-          if (!renderBall) renderBall = { x: h.ball.x, y: h.ball.y };
-          ready();
-        }
-      }
-    }
-  } catch (e) {}
-  busy = false;
-}
-// Гость: мяч по последнему снимку хоста с экстраполяцией и плавной догонкой
-function guestBallStep(dt) {
-  if (!hostSnap || !renderBall) return;
-  const ahead = Math.min(0.25, (performance.now() - hostSnap.recv) / 1000);
-  const b = hostSnap.ball;
-  const tx = b.x + b.vx * ahead;
-  const ty = Math.max(BALL, Math.min(H - BALL, b.y + b.vy * ahead));
-  const k = 1 - Math.exp(-dt * 12);
-  renderBall.x += (tx - renderBall.x) * k;
-  renderBall.y += (ty - renderBall.y) * k;
-}
-
 async function connect(c, asHost) {
-  if (!sb) { setStatus('Не загрузилась библиотека Supabase. Проверьте интернет.'); return; }
+  if (!sb) { setStatus('Не загрузилась библиотека Supabase. Проверьте интернет или VPN.'); return; }
   code = c;
   role = asHost ? 'host' : 'guest';
-  if (role === 'guest') {
-    setStatus('Подключаемся...');
-    const h = await get('pong-h');
-    if (!h) { role = null; setStatus('Комната с таким кодом не найдена.'); return; }
-  }
-  $('roomPanel').hidden = false;
-  $('lobby').hidden = true;
-  $('roomCode').textContent = code;
-  if (role === 'host') {
-    await put('pong-h', { seq: 0, t: Date.now(), waiting: true });
-    setStatus('Ждём соперника. Отправьте ему код: ' + code);
-  }
-  clearInterval(pollTimer);
-  pollTimer = setInterval(poll, 60);
+  channel = sb.channel('pong-' + code, { config: { broadcast: { self: false } } });
+  channel
+    .on('broadcast', { event: 'paddle' }, ({ payload }) => {
+      oppY = payload.y;
+      if (role === 'host' && state) state.right = payload.y;
+    })
+    .on('broadcast', { event: 'state' }, ({ payload }) => {
+      if (role === 'guest') state = payload;
+    })
+    .on('broadcast', { event: 'hello' }, () => {
+      // хост отвечает гостю стартом
+      if (role === 'host') {
+        state = newState();
+        channel.send({ type: 'broadcast', event: 'state', payload: state });
+        ready();
+      }
+    })
+    .subscribe(status => {
+      if (status !== 'SUBSCRIBED') { setStatus('Связь с сервером: ' + status + '. Проверьте интернет.'); return; }
+      $('roomPanel').hidden = false;
+      $('lobby').hidden = true;
+      $('roomCode').textContent = code;
+      if (role === 'guest') {
+        setStatus('Подключаемся...');
+        channel.send({ type: 'broadcast', event: 'hello', payload: {} });
+      } else {
+        setStatus('Ждём соперника. Отправьте ему код: ' + code);
+      }
+    });
 }
 
 function ready() {
@@ -193,8 +148,8 @@ $('join').onclick = () => {
   connect(c, false);
 };
 $('leave').onclick = () => {
-  clearInterval(pollTimer); pollTimer = null;
-  role = null; state = null; hostSnap = null; renderBall = null; hostStarted = false; lastSeq = -1;
+  if (channel) sb.removeChannel(channel);
+  channel = null; role = null; state = null;
   $('roomPanel').hidden = true; $('lobby').hidden = false;
   setStatus('Вы вышли из комнаты.');
 };
@@ -217,6 +172,7 @@ canvas.addEventListener('pointerdown', e => {
   // после конца матча хост нажатием запускает новый
   if (role === 'host' && state && !state.running) {
     state = newState();
+    channel.send({ type: 'broadcast', event: 'state', payload: state });
   }
 });
 canvas.addEventListener('pointermove', e => {
@@ -241,6 +197,9 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
+setInterval(() => {
+  if (channel && role) channel.send({ type: 'broadcast', event: 'paddle', payload: { y: myY } });
+}, 50);
 
 // Физика у хоста: мяч считает хост, гость только рисует
 let last = performance.now();
@@ -251,10 +210,6 @@ function loop(now) {
   if (up || down) {
     myY = Math.max(PAD_H/2, Math.min(H - PAD_H/2, myY + (down ? 1 : -1) * 480 * dt));
   }
-  // Сглаживание ракетки соперника: плавно догоняет последнее известное положение
-  oppY += (oppTarget - oppY) * (1 - Math.exp(-dt * 14));
-  if (role === 'host' && state) state.right = oppY;
-  if (role === 'guest') guestBallStep(dt);
   if (role === 'host' && state && state.running) {
     const s = state, b = s.ball;
     s.left = myY;
@@ -271,6 +226,10 @@ function loop(now) {
     if (b.x < 0) { s.score[1]++; Object.assign(s, newState(), { score: s.score }); }
     if (b.x > W) { s.score[0]++; Object.assign(s, newState(), { score: s.score }); }
     if (s.score[0] >= WIN || s.score[1] >= WIN) s.running = false;
+    channel.send({ type: 'broadcast', event: 'state', payload: s });
+  }
+  if (role === 'guest' && state) {
+    // гость двигает свою ракетку (правую) и шлёт её хосту
   }
   draw();
   requestAnimationFrame(loop);
@@ -291,8 +250,7 @@ function draw() {
   ctx.fillStyle = '#5da9ff';
   ctx.fillRect(W - 20 - PAD_W, rightY - PAD_H/2, PAD_W, PAD_H);
   ctx.fillStyle = '#eaf9ff';
-  const ball = role === 'guest' ? renderBall : state.ball;
-  if (ball) { ctx.beginPath(); ctx.arc(ball.x, ball.y, BALL, 0, Math.PI*2); ctx.fill(); }
+  ctx.beginPath(); ctx.arc(state.ball.x, state.ball.y, BALL, 0, Math.PI*2); ctx.fill();
   $('score').textContent = (role === 'guest' ? state.score[1] + ' : ' + state.score[0] : state.score[0] + ' : ' + state.score[1]);
   if (!state.running) {
     const win = (state.score[0] >= WIN) === (role === 'host');
