@@ -1045,3 +1045,22 @@ body[data-theme="light"] .modal-content h2 { color: #0b1420 !important; }
 /* Фильтры монет: четыре кнопки в один ряд */
 #coinsFilters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 #coinsFilters .btn { min-width: 0; padding: 10px 4px; font-size: 14px; }
+
+
+/* Фон игры: единый стиль выбора под окном игры */
+.skin-picker { margin-top: 12px; padding: 12px; }
+.skin-picker .skin-title { font-size: 14px; color: var(--muted, #9db2c5); margin-bottom: 8px; }
+.skin-picker .skin-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.skin-picker .skin-row .btn { padding: 8px 12px; font-size: 13px; min-width: 0; }
+
+/* Тёмный фон игры: тёмный текст у светлых фонов, светлые кнопки у светлых фонов */
+#gamePanel[data-skin] { color: #e8f1ff; }
+#gamePanel[data-skin] .btn { background: rgba(10, 18, 32, .82); color: #f4f9ff; border: 1px solid rgba(255,255,255,.22); box-shadow: none; }
+#gamePanel[data-skin] .btn.grad, #gamePanel[data-skin] .btn.primary { color: #07131f; background: linear-gradient(120deg,#55d6c2,#5da9ff); border: none; }
+#gamePanel[data-skin][data-tone="light"] { color: #0b1420; }
+#gamePanel[data-skin][data-tone="light"] .btn { background: rgba(255,255,255,.92); color: #0b1420; border: 1px solid rgba(11,20,32,.18); }
+#gamePanel[data-skin][data-tone="light"] .btn.grad, #gamePanel[data-skin][data-tone="light"] .btn.primary { color: #07131f; background: linear-gradient(120deg,#55d6c2,#5da9ff); border: none; }
+#gamePanel[data-skin][data-tone="light"] h2, #gamePanel[data-skin][data-tone="light"] p, #gamePanel[data-skin][data-tone="light"] div { color: inherit; }
+
+.skin-picker .skin-row .btn.active { outline: 2px solid #8fd3ff; outline-offset: 2px; }
+.skin-picker .skin-more { margin-top: 10px; }

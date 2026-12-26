@@ -693,6 +693,15 @@ const SKIN_KEY = {
     'koz:emerald':'dots','koz:antique':'lattice','koz:nightk':'stars',
     'blackjack:casino':'lattice','blackjack:royal':'lattice','blackjack:goldbj':'lattice'
 };
+// Светлый или тёмный фон: по средней яркости первого цвета градиента
+function skinTone(css) {
+    const m = css.match(/#([0-9a-fA-F]{6})/) || css.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (!m) return 'dark';
+    let r, gg, b;
+    if (m[0][0] === '#') { r = parseInt(m[1].slice(0,2),16); gg = parseInt(m[1].slice(2,4),16); b = parseInt(m[1].slice(4,6),16); }
+    else { r = +m[1]; gg = +m[2]; b = +m[3]; }
+    return (0.299*r + 0.587*gg + 0.114*b) > 150 ? 'light' : 'dark';
+}
 function applySkin(gid) {
     const panel = $('gamePanel'); if (!panel) return;
     const s = activeSkinFor(gid);
@@ -708,6 +717,7 @@ function applySkin(gid) {
         panel.style.setProperty('--skin-field', layers.join(','));
         panel.style.setProperty('--skin-size', sizes.join(','));
         panel.dataset.skin = '1';
+        panel.dataset.tone = skinTone(s.css);
     } else {
         panel.style.background = ''; panel.style.backgroundSize = '';
         panel.style.removeProperty('--skin-field'); panel.style.removeProperty('--skin-size');
@@ -4340,10 +4350,10 @@ function updateSkinPicker() {
     const cur = (profile.skins || {})[activeGame] || null;
     const title = document.createElement('div');
     title.textContent = '🎨 Фон игры';
-    title.style.cssText = 'font-size:13px;color:var(--muted,#8aa7b8);margin-bottom:8px;';
+    title.className = 'skin-title';
     pick.appendChild(title);
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;';
+    row.className = 'skin-row';
     const choices = [{ key: null, name: 'Без фона', css: 'transparent' }].concat(owned);
     for (const c of choices) {
         const b = document.createElement('button');
@@ -4351,7 +4361,7 @@ function updateSkinPicker() {
         b.className = 'btn secondary';
         b.textContent = c.name;
         const active = (c.key || null) === cur;
-        b.style.cssText = 'padding:6px 10px;font-size:12px;' + (active ? 'outline:2px solid var(--accent,#8fd3ff);' : '');
+        if (active) b.classList.add('active');
         b.onclick = () => {
             profile.skins = profile.skins || {};
             profile.skins[activeGame] = c.key;
@@ -4363,7 +4373,7 @@ function updateSkinPicker() {
     const locked = allSkins.filter(s => !owned.includes(s));
     const shopItems = SHOP_ITEMS.filter(i => i.type === 'skin' && i.value.split(':')[0] === activeGame);
     const more = document.createElement('div');
-    more.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;';
+    more.className = 'skin-row skin-more';
     const gName = GAME_TITLE[activeGame] || activeGame;
     const buy = document.createElement('button');
     buy.type = 'button';
