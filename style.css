@@ -990,3 +990,8 @@ body[data-theme="newyear"] #nyStreak::before {
     }
     .card { box-shadow: 0 2px 8px rgba(0,0,0,.2) !important; }
 }
+
+/* Фон игры: текст окна светлый, чтобы читался на тёмном фоне */
+#gamePanel[data-skin] { color: #e8f1ff; }
+#gamePanel[data-skin] h2, #gamePanel[data-skin] p, #gamePanel[data-skin] div { color: inherit; }
+#gamePanel[data-skin] .btn:not(.primary) { color: #0b1420; }
