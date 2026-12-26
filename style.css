@@ -995,3 +995,14 @@ body[data-theme="newyear"] #nyStreak::before {
 #gamePanel[data-skin] { color: #e8f1ff; }
 #gamePanel[data-skin] h2, #gamePanel[data-skin] p, #gamePanel[data-skin] div { color: inherit; }
 #gamePanel[data-skin] .btn:not(.primary) { color: #0b1420; }
+
+/* Светлая тема: шапка, таймер и всплывающие сообщения без тёмных плашек */
+html[data-theme="light"] header, body[data-theme="light"] header,
+html[data-theme="light"] #nyCountdown, body[data-theme="light"] #nyCountdown {
+    background: rgba(255,255,255,.72) !important;
+}
+html[data-theme="light"] .toast, body[data-theme="light"] .toast {
+    background: #ffffff !important;
+    color: #0b1420 !important;
+    border: 1px solid rgba(11,20,32,.12) !important;
+}
