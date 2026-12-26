@@ -6,7 +6,34 @@ on:
     branches: [ main ]
 
 jobs:
+  notify:
+    runs-on: ubuntu-latest
+    outputs:
+      msg_id: ${{ steps.start.outputs.msg_id }}
+      ver: ${{ steps.v.outputs.ver }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        run: |
+          echo "ver=$(grep -oP "APP_VERSION = '\K[^']+" game.js)" >> "$GITHUB_OUTPUT"
+
+      - name: Start message
+        id: start
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          VER: ${{ steps.v.outputs.ver }}
+        run: |
+          nl=$'\n'
+          repo="${GITHUB_REPOSITORY#*/}"
+          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          bash .github/tg.sh "🛠 Сборка APK и EXE началась:${nl}⏳ Андроид (.APK)${nl}⏳ Виндоус (.exe)${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${VER}"
+
   apk:
+    needs: notify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,37 +50,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Notify start
-        id: tgstart
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-        run: |
-          echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
-          nl=$'\n'
-          ver=$(grep -oP "APP_VERSION = '\K[^']+" game.js || echo '?')
-          repo="${GITHUB_REPOSITORY#*/}"
-          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
-          bash .github/tg.sh "🛠 Сборка на андроид (.APK) началась:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
-
       - name: Collect web files
         id: sa5
         run: |
           mkdir -p www
           rsync -a --exclude='.git' --exclude='.github' --exclude='www' --exclude='node_modules' --exclude='android' --exclude='README.md' ./ www/
-
-      - name: Progress
-        if: always()
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STEPS: ${{ toJSON(steps) }}
-          TITLE: "🛠 Сборка на андроид (.APK) началась:"
-          STAGES: "sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен"
-        run: bash .github/progress.sh
 
       - name: Create Capacitor project
         id: sa6
@@ -70,18 +71,6 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Progress
-        if: always()
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STEPS: ${{ toJSON(steps) }}
-          TITLE: "🛠 Сборка на андроид (.APK) началась:"
-          STAGES: "sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен"
-        run: bash .github/progress.sh
-
       - name: App icon from game icon
         id: sa7
         run: |
@@ -95,18 +84,6 @@ jobs:
             magick icon-512.png -resize "${SIZES[$d]}x${SIZES[$d]}" "$dir/ic_launcher.png"
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
           done
-
-      - name: Progress
-        if: always()
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STEPS: ${{ toJSON(steps) }}
-          TITLE: "🛠 Сборка на андроид (.APK) началась:"
-          STAGES: "sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен"
-        run: bash .github/progress.sh
 
       - name: Use fixed signing key
         id: sa8
@@ -127,18 +104,6 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Progress
-        if: always()
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STEPS: ${{ toJSON(steps) }}
-          TITLE: "🛠 Сборка на андроид (.APK) началась:"
-          STAGES: "sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен"
-        run: bash .github/progress.sh
-
       - name: Name APK by game version
         id: name
         run: |
@@ -147,67 +112,14 @@ jobs:
           mkdir -p out
           cp android/app/build/outputs/apk/debug/app-debug.apk "out/flade-$version.apk"
 
-      - name: Progress
-        if: always()
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STEPS: ${{ toJSON(steps) }}
-          TITLE: "🛠 Сборка на андроид (.APK) началась:"
-          STAGES: "sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен"
-        run: bash .github/progress.sh
-
       - uses: actions/upload-artifact@v4
         id: sa11
         with:
           name: flade-${{ steps.name.outputs.version }}
           path: out/flade-${{ steps.name.outputs.version }}.apk
 
-      - name: Progress
-        if: always()
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STEPS: ${{ toJSON(steps) }}
-          TITLE: "🛠 Сборка на андроид (.APK) началась:"
-          STAGES: "sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен"
-        run: bash .github/progress.sh
-
-      - name: Notify Telegram
-        if: always()
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          JOB_STATUS: ${{ job.status }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STARTED: ${{ steps.tgstart.outputs.started }}
-          STEPS: ${{ toJSON(steps) }}
-        run: |
-          nl=$'\n'
-          repo="${GITHUB_REPOSITORY#*/}"
-          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
-          logs="${url}/actions/runs/${GITHUB_RUN_ID}"
-          ver=$(grep -oP "APP_VERSION = '\K[^']+" game.js || echo '?')
-          now=$(date +%s)
-          dur=$(( now - ${STARTED:-$now} ))
-          durtxt="$((dur / 60)) мин $((dur % 60)) с"
-          file=$(ls out/flade-*.apk 2>/dev/null | head -1)
-          sizetxt=""
-          if [ -n "$file" ]; then
-            sizetxt="${nl}Размер: $(awk "BEGIN{printf \"%.1f\", $(stat -c %s "$file")/1048576}") МБ"
-          fi
-          failed=$(node -e 'const s=JSON.parse(process.env.STEPS||"{}");const n={"sa1": "actions/checkout@v4", "sa2": "actions/setup-node@v4", "sa3": "actions/setup-java@v4", "tgstart": "Notify start", "sa5": "Collect web files", "sa6": "Create Capacitor project", "sa7": "App icon from game icon", "sa8": "Use fixed signing key", "sa9": "Build debug APK", "name": "Name APK by game version", "sa11": "actions/upload-artifact@v4", "sa12": "Notify Telegram"};const k=Object.keys(s).find(x=>s[x].outcome==="failure");process.stdout.write(k?(n[k]||k):"")')
-          if [ "$JOB_STATUS" = "success" ]; then
-            TITLE="✅ Сборка на андроид (.APK) закончилась:" EXTRA="Время: ${durtxt}${sizetxt}" STAGES="sa5|Файлы подготовлены;sa6|Capacitor настроен;sa7|Иконка готова;sa9|APK собран;name|Файл назван;sa11|Файл загружен" bash .github/progress.sh
-          else
-            bash .github/tg.sh edit "$MSG_ID" "❌ Сборка на андроид (.APK) закончилась с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>${nl}Версия ${ver}${nl}Время: ${durtxt}${nl}Упал шаг: ${failed:-неизвестно}"
-          fi
   exe:
+    needs: notify
     runs-on: windows-latest
     defaults:
       run:
@@ -222,20 +134,6 @@ jobs:
           ver=$(grep -oP "APP_VERSION = '\K[^']+" game.js)
           echo "ver=$ver" >> "$GITHUB_OUTPUT"
 
-      - name: Notify start
-        id: tgstart
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-        run: |
-          echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
-          nl=$'\n'
-          repo="${GITHUB_REPOSITORY#*/}"
-          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
-          ver="${{ steps.v.outputs.ver }}"
-          bash .github/tg.sh "🛠 Сборка на Виндоус (.exe) началась:${nl}<a href=\"${url}\">${repo}</a>${nl}Версия ${ver}"
-
       - name: Prepare Electron app
         id: se4
         run: |
@@ -244,18 +142,6 @@ jobs:
             case "$f" in android|www|node_modules|README.md|electron) continue ;; esac
             cp -r "$f" electron/app/
           done
-
-      - name: Progress
-        if: always()
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STEPS: ${{ toJSON(steps) }}
-          TITLE: "🛠 Сборка на Виндоус (.exe) началась:"
-          STAGES: "se4|Файлы подготовлены;se5|Electron настроен;se6|Зависимости установлены;se7|EXE собран;se8|Файл загружен"
-        run: bash .github/progress.sh
 
       - name: Write Electron project
         id: se5
@@ -310,35 +196,11 @@ jobs:
           }
           EOF
 
-      - name: Progress
-        if: always()
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STEPS: ${{ toJSON(steps) }}
-          TITLE: "🛠 Сборка на Виндоус (.exe) началась:"
-          STAGES: "se4|Файлы подготовлены;se5|Electron настроен;se6|Зависимости установлены;se7|EXE собран;se8|Файл загружен"
-        run: bash .github/progress.sh
-
       - name: Install Electron
         id: se6
         run: |
           cd electron
           npm install --no-audit --no-fund
-
-      - name: Progress
-        if: always()
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STEPS: ${{ toJSON(steps) }}
-          TITLE: "🛠 Сборка на Виндоус (.exe) началась:"
-          STAGES: "se4|Файлы подготовлены;se5|Electron настроен;se6|Зависимости установлены;se7|EXE собран;se8|Файл загружен"
-        run: bash .github/progress.sh
 
       - name: Build exe
         id: se7
@@ -348,18 +210,6 @@ jobs:
           cd electron
           npx electron-builder --win portable --publish never
 
-      - name: Progress
-        if: always()
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STEPS: ${{ toJSON(steps) }}
-          TITLE: "🛠 Сборка на Виндоус (.exe) началась:"
-          STAGES: "se4|Файлы подготовлены;se5|Electron настроен;se6|Зависимости установлены;se7|EXE собран;se8|Файл загружен"
-        run: bash .github/progress.sh
-
       - name: Upload exe
         id: se8
         uses: actions/upload-artifact@v4
@@ -368,45 +218,32 @@ jobs:
           path: electron/dist/flade-${{ steps.v.outputs.ver }}.exe
           if-no-files-found: error
 
-      - name: Progress
-        if: always()
+  summary:
+    needs: [notify, apk, exe]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Final message
         continue-on-error: true
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STEPS: ${{ toJSON(steps) }}
-          TITLE: "🛠 Сборка на Виндоус (.exe) началась:"
-          STAGES: "se4|Файлы подготовлены;se5|Electron настроен;se6|Зависимости установлены;se7|EXE собран;se8|Файл загружен"
-        run: bash .github/progress.sh
-
-      - name: Notify Telegram
-        if: always()
-        continue-on-error: true
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          JOB_STATUS: ${{ job.status }}
-          MSG_ID: ${{ steps.tgstart.outputs.msg_id }}
-          STARTED: ${{ steps.tgstart.outputs.started }}
-          STEPS: ${{ toJSON(steps) }}
+          MSG_ID: ${{ needs.notify.outputs.msg_id }}
+          VER: ${{ needs.notify.outputs.ver }}
+          APK: ${{ needs.apk.result }}
+          EXE: ${{ needs.exe.result }}
         run: |
           nl=$'\n'
           repo="${GITHUB_REPOSITORY#*/}"
           url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
           logs="${url}/actions/runs/${GITHUB_RUN_ID}"
-          ver=$(grep -oP "APP_VERSION = '\K[^']+" game.js || echo '?')
-          now=$(date +%s)
-          dur=$(( now - ${STARTED:-$now} ))
-          durtxt="$((dur / 60)) мин $((dur % 60)) с"
-          file=$(ls electron/dist/flade-*.exe 2>/dev/null | head -1)
-          sizetxt=""
-          if [ -n "$file" ]; then
-            sizetxt="${nl}Размер: $(awk "BEGIN{printf \"%.1f\", $(stat -c %s "$file")/1048576}") МБ"
-          fi
-          failed=$(node -e 'const s=JSON.parse(process.env.STEPS||"{}");const n={"se1": "actions/checkout@v4", "v": "Read version", "tgstart": "Notify start", "se4": "Prepare Electron app", "se5": "Write Electron project", "se6": "Install Electron", "se7": "Build exe", "se8": "Upload exe", "se9": "Notify Telegram"};const k=Object.keys(s).find(x=>s[x].outcome==="failure");process.stdout.write(k?(n[k]||k):"")')
-          if [ "$JOB_STATUS" = "success" ]; then
-            TITLE="✅ Сборка на Виндоус (.exe) закончилась:" EXTRA="Время: ${durtxt}${sizetxt}" STAGES="se4|Файлы подготовлены;se5|Electron настроен;se6|Зависимости установлены;se7|EXE собран;se8|Файл загружен" bash .github/progress.sh
-          else
-            bash .github/tg.sh edit "$MSG_ID" "❌ Сборка на Виндоус (.exe) закончилась с ошибкой:${nl}<a href=\"${logs}\">Логи</a> <a href=\"${url}\">${repo}</a>${nl}Версия ${ver}${nl}Время: ${durtxt}${nl}Упал шаг: ${failed:-неизвестно}"
-          fi
+          mark() {
+            case "$1" in
+              success) echo "✅ готов" ;;
+              failure) echo "❌ ошибка" ;;
+              cancelled) echo "⏹ отменено" ;;
+              *) echo "❓ $1" ;;
+            esac
+          }
+          text="🛠 Сборка APK и EXE закончилась:${nl}Андроид (.APK): $(mark "$APK")${nl}Виндоус (.exe): $(mark "$EXE")${nl}<a href=\"${logs}\">Логи</a> · <a href=\"${url}\">${repo}</a>${nl}Версия ${VER}"
+          bash .github/tg.sh edit "$MSG_ID" "$text"
