@@ -10,14 +10,46 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       msg_id: ${{ steps.start.outputs.msg_id }}
+      commit_msg_id: ${{ steps.commit.outputs.msg_id }}
       ver: ${{ steps.v.outputs.ver }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Read version
         id: v
         run: |
           echo "ver=$(grep -oP "APP_VERSION = '\K[^']+" game.js)" >> "$GITHUB_OUTPUT"
+
+      - name: Commit message
+        id: commit
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          SUBJECT=$(git log -1 --pretty=%s)
+          AUTHOR=$(git log -1 --pretty=%an)
+          FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | head -20)
+          COUNT=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | wc -l)
+          TEXT=$(SUBJECT="$SUBJECT" SHA="$SHA" AUTHOR="$AUTHOR" COUNT="$COUNT" FILES="$FILES" python3 - <<'PY'
+          import html, os
+          files = [f for f in os.environ["FILES"].splitlines() if f]
+          lines = [
+              "📝 <b>Коммит " + html.escape(os.environ["SHA"]) + "</b>",
+              html.escape(os.environ["SUBJECT"]),
+              "Автор: " + html.escape(os.environ["AUTHOR"]),
+              "Файлов изменено: " + os.environ["COUNT"],
+          ]
+          lines += ["• " + html.escape(f) for f in files]
+          if os.environ["COUNT"].strip() not in ("", "0") and int(os.environ["COUNT"]) > len(files):
+              lines.append("… и ещё " + str(int(os.environ["COUNT"]) - len(files)))
+          print("\n".join(lines))
+          PY
+          )
+          bash .github/tg.sh "$TEXT"
 
       - name: Start message
         id: start
@@ -229,6 +261,7 @@ jobs:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           MSG_ID: ${{ needs.notify.outputs.msg_id }}
+          CMSG: ${{ needs.notify.outputs.commit_msg_id }}
           VER: ${{ needs.notify.outputs.ver }}
           APK: ${{ needs.apk.result }}
           EXE: ${{ needs.exe.result }}
@@ -247,3 +280,45 @@ jobs:
           }
           text="🛠 Сборка APK и EXE закончилась:${nl}Андроид (.APK): $(mark "$APK")${nl}Виндоус (.exe): $(mark "$EXE")${nl}<a href=\"${logs}\">Логи</a> · <a href=\"${url}\">${repo}</a>${nl}Версия ${VER}"
           bash .github/tg.sh edit "$MSG_ID" "$text"
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Mark commit message
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          CMSG: ${{ needs.notify.outputs.commit_msg_id }}
+          APK: ${{ needs.apk.result }}
+          EXE: ${{ needs.exe.result }}
+        run: |
+          if [ -z "$CMSG" ]; then exit 0; fi
+          if [ "$APK" = "success" ] && [ "$EXE" = "success" ]; then
+            status="✅ Готов"
+          else
+            status="❌ Сборка не прошла"
+          fi
+          SHA=$(git rev-parse --short HEAD)
+          SUBJECT=$(git log -1 --pretty=%s)
+          AUTHOR=$(git log -1 --pretty=%an)
+          FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | head -20)
+          COUNT=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | wc -l)
+          TEXT=$(SUBJECT="$SUBJECT" SHA="$SHA" AUTHOR="$AUTHOR" COUNT="$COUNT" FILES="$FILES" STATUS="$status" python3 - <<'PY'
+          import html, os
+          files = [f for f in os.environ["FILES"].splitlines() if f]
+          lines = [
+              "📝 <b>Коммит " + html.escape(os.environ["SHA"]) + "</b>",
+              html.escape(os.environ["SUBJECT"]),
+              "Автор: " + html.escape(os.environ["AUTHOR"]),
+              "Файлов изменено: " + os.environ["COUNT"],
+          ]
+          lines += ["• " + html.escape(f) for f in files]
+          if os.environ["COUNT"].strip() not in ("", "0") and int(os.environ["COUNT"]) > len(files):
+              lines.append("… и ещё " + str(int(os.environ["COUNT"]) - len(files)))
+          lines.append("<b>" + os.environ["STATUS"] + "</b>")
+          print("\n".join(lines))
+          PY
+          )
+          bash .github/tg.sh edit "$CMSG" "$TEXT"
