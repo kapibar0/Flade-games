@@ -35,6 +35,12 @@
   .err:empty { display: none; }
   .back { display: block; margin: 8px auto 0; background: none; border: 0; color: #9fb4c4; font-size: 14px; cursor: pointer; font-family: inherit; padding: 6px; }
   .hide { display: none !important; }
+  .policy { display: flex; gap: 12px; align-items: flex-start; text-align: left; margin: 10px 0; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.15); background: rgba(0,0,0,.25); color: #fff; font-size: 14px; line-height: 1.4; cursor: pointer; }
+  .policy input[type="checkbox"] { appearance: none; -webkit-appearance: none; flex: 0 0 22px; width: 22px; height: 22px; margin: 1px 0 0; border-radius: 7px; border: 2px solid rgba(255,255,255,.6); background: rgba(0,0,0,.3); display: grid; place-items: center; cursor: pointer; }
+  .policy input[type="checkbox"]:checked { background: linear-gradient(135deg,#55d6c2,#5da9ff); border-color: transparent; }
+  .policy input[type="checkbox"]:checked::after { content: "✓"; color: #07081a; font-weight: 700; font-size: 15px; line-height: 1; }
+  .policy input[type="checkbox"]:focus-visible { outline: 2px solid #9fe8ff; outline-offset: 2px; }
+  .policy a { color: #9fe8ff; text-decoration: underline; }
   .hint { color: #cfe0ea; font-size: 14px; margin: 0 0 12px; }
   .hint button { background: none; border: 0; color: #4fe0c8; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; text-decoration: underline; padding: 0 0 0 4px; }
   .support { margin: 22px auto 0; max-width: 420px; width: 100%; text-align: center; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: #cfe0ea; font-size: 14px; }
@@ -69,6 +75,10 @@
     <input class="inp" id="nick" placeholder="Ник (латиница, цифры, _)" maxlength="20" autocomplete="username">
     <input class="inp hide" id="email" type="email" placeholder="Почта" autocomplete="email">
     <input class="inp" id="pass" type="password" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password">
+    <label class="policy hide" id="policyRow">
+      <input type="checkbox" id="policyOk">
+      <span>Я принимаю <a href="privacy.html" target="_blank" rel="noopener" id="policyLink">политику конфиденциальности</a></span>
+    </label>
     <div class="err" id="err"></div>
     <div class="hint hide" id="hint">Такой аккаунт уже есть. <button id="toLogin">Войти?</button></div>
     <button class="btn grad" id="go">Войти</button>
@@ -116,6 +126,7 @@
     $('fTitle').textContent = TITLES[m];
     $('go').textContent = BTNS[m];
     $('go').disabled = false;
+    $('policyRow').classList.toggle('hide', m !== 'reg');
     $('nick').classList.toggle('hide', m === 'forgot' || m === 'newpass');
     $('email').classList.add('hide');
     $('pass').classList.toggle('hide', m === 'forgot');
@@ -257,6 +268,10 @@
     }
     if (false) {
       $('err').textContent = 'Укажите корректную почту';
+      return;
+    }
+    if (mode === 'reg' && !$('policyOk').checked) {
+      $('err').textContent = 'Примите политику конфиденциальности, чтобы зарегистрироваться';
       return;
     }
     if (mode !== 'forgot' && p.length < 6) {
