@@ -1029,3 +1029,19 @@ body[data-theme="light"] .dtile.dtile-today { background: #d6ecff !important; }
 body[data-theme="light"] .dtile.dtile-missed { background: #f1f1f4 !important; }
 
 body[data-theme="light"] #dailyModal { background: rgba(15,23,42,.35) !important; }
+
+/* Светлая тема + «стекло»: окна монет, магазина и наград — сплошные, текст читается */
+body[data-theme="light"].glass .modal-content,
+body[data-theme="light"] .modal .modal-content,
+body.glass .modal .modal-content {
+    background: #ffffff !important;
+    color: #0b1420 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+body[data-theme="light"].glass .modal-content .gamehead h2,
+body[data-theme="light"] .modal-content h2 { color: #0b1420 !important; }
+
+/* Фильтры монет: четыре кнопки в один ряд */
+#coinsFilters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#coinsFilters .btn { min-width: 0; padding: 10px 4px; font-size: 14px; }
