@@ -1551,7 +1551,7 @@ function renderShop() {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'shop-block';
-        b.innerHTML = `<div class="shop-block-title">${title}</div><div class="shop-block-sub">${sub}</div>`;
+        b.innerHTML = `<div class="shop-block-title"><span>${title}</span><span class="shop-block-arrow" aria-hidden="true">›</span></div><div class="shop-block-sub">${sub}</div>`;
         b.onclick = onclick;
         grid.appendChild(b);
     };
