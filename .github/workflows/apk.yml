@@ -134,7 +134,13 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          # Зависимости Gradle иногда не скачиваются с первого раза, пробуем до 3 раз
+          for i in 1 2 3; do
+            ./gradlew assembleDebug --refresh-dependencies && break
+            echo "Попытка $i не удалась, повтор через 30 с"
+            sleep 30
+            [ "$i" = 3 ] && exit 1
+          done
 
       - name: Name APK by game version
         id: name
