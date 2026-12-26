@@ -4315,7 +4315,7 @@ function updateSkinPicker() {
 const __switchScreenBase = switchScreen;
 switchScreen = function (from, to) { __switchScreenBase(from, to); updateSkinPicker(); };
 
-// Монеты: журнал пополнений и списаний по периодам
+// FCoins: журнал пополнений и списаний по периодам
 let coinsPeriod = 'week';
 function openCoins() { const m = $('coinsModal'); if (m) m.style.display = 'flex'; renderCoins(); Haptic.light(); }
 function hideCoins() { const m = $('coinsModal'); if (m) m.style.display = 'none'; }
