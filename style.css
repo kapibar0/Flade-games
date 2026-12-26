@@ -1006,3 +1006,26 @@ html[data-theme="light"] .toast, body[data-theme="light"] .toast {
     color: #0b1420 !important;
     border: 1px solid rgba(11,20,32,.12) !important;
 }
+
+/* Светлая тема: окна магазина, монет, награды и плашки без тёмных фонов */
+body[data-theme="light"] .modal { background: rgba(15,23,42,.35) !important; }
+body[data-theme="light"] .modal-content,
+body[data-theme="light"] #dailyModal > div,
+body[data-theme="light"] #coinsModal > div,
+body[data-theme="light"] #shopSubModal > div,
+body[data-theme="light"] #shopModal > div {
+    background: #ffffff !important; color: #0b1420 !important;
+    border: 1px solid rgba(11,20,32,.1) !important;
+}
+body[data-theme="light"] .shop-block {
+    background: #ffffff !important; color: #0b1420 !important;
+    border: 1px solid rgba(11,20,32,.12) !important;
+}
+body[data-theme="light"] #nyStreak { background: rgba(255,255,255,.7) !important; color: #0b1420 !important; }
+body[data-theme="light"] .dtile {
+    background: #eef3f9 !important; color: #0b1420 !important; border: 1px solid rgba(11,20,32,.12) !important;
+}
+body[data-theme="light"] .dtile.dtile-today { background: #d6ecff !important; }
+body[data-theme="light"] .dtile.dtile-missed { background: #f1f1f4 !important; }
+
+body[data-theme="light"] #dailyModal { background: rgba(15,23,42,.35) !important; }
