@@ -4332,7 +4332,7 @@ const GAME_TITLE = {
 function updateSkinPicker() {
     const pick = $('skinPicker'); if (!pick) return;
     const panel = $('gamePanel');
-    const visible = activeGame && panel && panel.style.display !== 'none';
+    const visible = !!activeGame && !!panel;
     const owned = visible ? GAME_SKINS.filter(s => s.game === activeGame && profile.unlockedSkins.includes('skin-' + s.game + '-' + s.key)) : [];
     pick.textContent = '';
     const allSkins = visible ? GAME_SKINS.filter(s => s.game === activeGame) : [];
@@ -4377,7 +4377,7 @@ function updateSkinPicker() {
 }
 // Обновляем выбор фона при каждом переключении экранов
 const __switchScreenBase = switchScreen;
-switchScreen = function (from, to) { __switchScreenBase(from, to); updateSkinPicker(); };
+switchScreen = function (from, to) { __switchScreenBase(from, to); updateSkinPicker(); setTimeout(updateSkinPicker, 350); };
 
 // FCoins: журнал пополнений и списаний по периодам
 let coinsPeriod = 'week';
