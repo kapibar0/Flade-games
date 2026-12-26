@@ -28,6 +28,10 @@ window.addEventListener('error', function(e) {
 </script>
 
     <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Flade Games">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#071321">
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 </script>
@@ -646,5 +650,25 @@ window.addEventListener('error', function(e) {
     <div class="dlegend">⭐ премиум · ✅ получено<br>✖ пропущено · 🔒 откроется<br>Забрать можно только награду за сегодня</div>
   </div>
 </div>
+<div id="iosTip" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9500;background:#0b1a2e;border:1px solid #22305c;border-radius:14px;padding:12px 14px;color:#eaf9ff;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35);">
+  <div>Чтобы играть без панели браузера, нажми <b>«Поделиться»</b> (квадрат со стрелкой) и выбери <b>«На экран «Домой»»</b>.</div>
+  <button type="button" id="iosTipClose" style="margin-top:8px;background:none;border:none;color:#8fd3ff;font:inherit;cursor:pointer;padding:0;">Понятно</button>
+</div>
+<script>
+(function () {
+  try {
+    var ua = navigator.userAgent;
+    var isIOS = /iPhone|iPad|iPod/.test(ua) && !window.MSStream;
+    var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    if (!isIOS || standalone || localStorage.getItem('flade-ios-tip') === '1') return;
+    var tip = document.getElementById('iosTip');
+    tip.hidden = false;
+    document.getElementById('iosTipClose').onclick = function () {
+      tip.hidden = true;
+      try { localStorage.setItem('flade-ios-tip', '1'); } catch (e) {}
+    };
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
