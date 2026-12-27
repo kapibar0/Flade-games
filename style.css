@@ -1311,21 +1311,29 @@ body .select-compact, body.glass .select-compact {
   backdrop-filter: none !important;
 }
 
-/* ===== Выбранное всегда подсвечено: заливка + кольцо; невыбранное — контур ===== */
+/* ===== Выбор: все кнопки в цвет темы; невыбранные приглушены, выбранная — со стеклянным бликом ===== */
 body .btn.secondary:not(.danger):not(.skip), body.glass .btn.secondary:not(.danger):not(.skip) {
-  background: transparent !important;
-  color: var(--text) !important;
-  border: 2px solid var(--btn-b) !important;
+  background: linear-gradient(135deg, var(--btn-a), var(--btn-b)) !important;
+  color: var(--btn-fg) !important;
+  border: 1px solid rgba(0,0,0,.12) !important;
+  opacity: .55;
+  filter: saturate(.7);
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-body .btn.secondary:not(.danger):not(.skip):hover, body.glass .btn.secondary:not(.danger):not(.skip):hover { background: rgba(128,128,128,.15) !important; }
-body .btn:not(.secondary):not(.danger):not(.skip):not(.icon-btn) {
-  box-shadow: 0 0 0 3px rgba(255,255,255,.35), 0 8px 20px rgba(0,0,0,.25) !important;
+body .btn.secondary:not(.danger):not(.skip):hover, body.glass .btn.secondary:not(.danger):not(.skip):hover { opacity: .8; }
+body .btn.selected:not(.danger):not(.skip), body .btn.active:not(.danger):not(.skip),
+body.glass .btn.selected:not(.danger):not(.skip), body.glass .btn.active:not(.danger):not(.skip),
+body .btn[aria-pressed="true"], body .btn[aria-selected="true"] {
+  opacity: 1 !important;
+  filter: none !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(0,0,0,.18), 0 0 16px color-mix(in srgb, var(--btn-b) 70%, transparent) !important;
+  border: 1px solid rgba(255,255,255,.55) !important;
+  position: relative;
+  overflow: hidden;
 }
-.selected, .active:not(.icon-btn), [aria-pressed="true"], [aria-selected="true"] {
-  outline: 3px solid var(--btn-b);
-  outline-offset: 2px;
+body .btn.selected::after, body .btn.active:not(.icon-btn)::after, body .btn[aria-pressed="true"]::after, body .btn[aria-selected="true"]::after {
+  content: ""; position: absolute; inset: 0 0 50% 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0));
 }
-body .btn.secondary.selected:not(.danger):not(.skip), body.glass .btn.secondary.selected:not(.danger):not(.skip), body .btn.secondary.active:not(.danger):not(.skip), body.glass .btn.secondary.active:not(.danger):not(.skip) { background: linear-gradient(135deg, var(--btn-a), var(--btn-b)) !important; color: var(--btn-fg) !important; border-color: transparent !important; }
