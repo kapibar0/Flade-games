@@ -4408,3 +4408,30 @@ function renderCoins() {
         list.appendChild(row);
     }
 }
+
+// Пасхалка: 5 быстрых нажатий на логотип → «Valió la pena»
+(function () {
+    let taps = 0, timer = null;
+    function showEgg() {
+        const el = document.createElement('div');
+        el.textContent = 'Valió la pena ✨';
+        el.setAttribute('role', 'status');
+        el.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);z-index:99999;padding:18px 28px;border-radius:18px;background:rgba(10,18,32,.92);color:#7fe9d8;font:800 22px system-ui,sans-serif;border:1px solid #55d6c2;box-shadow:0 12px 40px rgba(0,0,0,.4);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap';
+        document.body.appendChild(el);
+        requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'translate(-50%,-50%) scale(1)'; });
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 400); }, 2200);
+    }
+    document.addEventListener('click', e => {
+        if (!e.target.closest || !e.target.closest('.logo')) return;
+        taps++;
+        clearTimeout(timer);
+        timer = setTimeout(() => { taps = 0; }, 1500);
+        if (taps >= 5) { taps = 0; showEgg(); }
+    });
+})();
+
+// Футер: версия берётся из APP_VERSION, а не из старой строки
+(function () {
+    const f = document.getElementById('footerText');
+    if (f && typeof APP_VERSION !== 'undefined') f.textContent = `FLADE GAMES © 2026 · v${APP_VERSION} · Разработано: Kap Team`;
+})();
