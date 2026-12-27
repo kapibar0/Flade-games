@@ -1262,7 +1262,7 @@ body.glass .profile-stats > * {
 /* ===== Кнопки: цвет темы + контрастный цвет надписи ===== */
 body[data-theme="dark"]      { --btn-a:#a78bfa; --btn-b:#60a5fa; --btn-fg:#0b1420; }
 body[data-theme="light"]     { --btn-a:#168b9a; --btn-b:#3978d6; --btn-fg:#ffffff; }
-body[data-theme="newyear"]   { --btn-a:#e11d48; --btn-b:#f59e0b; --btn-fg:#ffffff; }
+body[data-theme="newyear"]   { --btn-a:#22d3ee; --btn-b:#3b82f6; --btn-fg:#0b1420; }
 body[data-theme="cyberpunk"] { --btn-a:#ff00ff; --btn-b:#00ffff; --btn-fg:#0b0014; }
 body[data-theme="retro"]     { --btn-a:#f4d35e; --btn-b:#ee964b; --btn-fg:#1a1404; }
 body[data-theme="dracula"]   { --btn-a:#c86bff; --btn-b:#ff5d8f; --btn-fg:#0b1420; }
@@ -1295,8 +1295,8 @@ body .btn.danger, body.glass .btn.danger { color: #fff !important; }
 /* ===== Кнопки шапки (иконки, в т.ч. 🏆) — в цвет темы ===== */
 body .icon-btn,
 body.glass .icon-btn {
-  background: linear-gradient(135deg, var(--btn-a), var(--btn-b)) !important;
-  color: var(--btn-fg) !important;
+  background: linear-gradient(135deg, #55d6c2, #5da9ff) !important;
+  color: #0b1420 !important;
   border: 1px solid rgba(0,0,0,.12) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
