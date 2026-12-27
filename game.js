@@ -676,16 +676,16 @@ const SKIN_PAT = {
 };
 const SKIN_KEY = {
     'snake:city':'windows','snake:grid':'grid','snake:lava':'lava',
-    'flappy:sunset':'clouds','flappy:night':'stars','flappy:mint':'waves',
-    'doodle:clouds':'clouds','doodle:space':'stars','doodle:forest':'forest',
-    'dodge:stars':'stars','dodge:nebula':'diag','dodge:ice':'waves',
-    'breakout:brick':'bricks','breakout:neon':'diag','breakout:glass':'waves',
+    'flappy:sunset':'clouds','flappy:night':'stars','flappy:mint':'none',
+    'doodle:clouds':'clouds','doodle:space':'stars','doodle:forest':'none',
+    'dodge:stars':'stars','dodge:nebula':'diag','dodge:ice':'none',
+    'breakout:brick':'bricks','breakout:neon':'diag','breakout:glass':'none',
     '2048:sand':'dots','2048:marble':'marble','2048:choco':'stripes',
-    'memory:velvet':'diag','memory:ice':'waves','memory:emerald':'dots',
+    'memory:velvet':'diag','memory:ice':'none','memory:emerald':'dots',
     'tetris:night':'stars','tetris:synth':'diag','tetris:bamboo':'stripes',
     'ttt:chalk':'dots','ttt:paper':'none','ttt:podium':'lattice',
     'puzzle15:wood':'stripes','puzzle15:ivory':'none','puzzle15:aqua':'dots',
-    'wordle:paper':'none','wordle:midnight':'stars','wordle:forest':'forest',
+    'wordle:paper':'none','wordle:midnight':'stars','wordle:forest':'none',
     'checkers:wood':'stripes','checkers:marble':'marble','checkers:neon':'diag',
     'pong:court':'dots','pong:night':'stars','pong:fire':'lava',
     'poker:felt':'dots','poker:bordeaux':'diag','poker:gold':'lattice',
@@ -708,7 +708,8 @@ function applySkin(gid) {
     window.skinOn = !!s;
     if (s) {
         // Всё окно игры: затемнённый цвет скина
-        panel.style.background = 'linear-gradient(rgba(5,8,15,.62),rgba(5,8,15,.62)), ' + s.css;
+        // Плавный переход: фон скина уходит к цвету окна у верхнего и нижнего краёв
+        panel.style.background = 'linear-gradient(to bottom, var(--panel) 0%, transparent 18%, transparent 82%, var(--panel) 100%), linear-gradient(rgba(5,8,15,.5),rgba(5,8,15,.5)), ' + s.css;
         panel.style.backgroundSize = 'cover';
         // Игровое поле: узор скина поверх цвета
         const p = SKIN_PAT[SKIN_KEY[s.game + ':' + s.key] || 'none'] || SKIN_PAT.none;
