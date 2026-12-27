@@ -1987,7 +1987,7 @@ function runLoadingScreen() {
         setTimeout(() => { screen.classList.add('done'); setTimeout(() => { screen.style.display = 'none'; afterLoading(); }, 550); }, 220);
     };
     // Непрерывное движение от 0 до 100 без остановок: скорость плавно меняется, но не падает до нуля
-    const dur = 3800, t0 = performance.now();
+    const dur = 700, t0 = performance.now();
     let raf = 0;
     const frame = (now) => {
         if (finished) return;
@@ -1998,7 +1998,7 @@ function runLoadingScreen() {
         if (t < 1) raf = requestAnimationFrame(frame); else finish();
     };
     raf = requestAnimationFrame(frame);
-    setTimeout(finish, dur + 500);
+    setTimeout(finish, dur + 300);
 }
 
 function afterLoading() {
