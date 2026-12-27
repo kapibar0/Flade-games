@@ -1082,3 +1082,20 @@ body[data-theme="light"] canvas { background: linear-gradient(160deg,#e3f0ff,#c9
 
 /* Плавный край игрового поля со скином: поле растворяется в цвет окна */
 #gamePanel[data-skin] canvas { box-shadow: inset 0 0 34px 12px var(--panel); }
+
+/* ===== Отклик интерфейса: только transform/opacity, без тяжёлых эффектов ===== */
+.shop-block { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.shop-block:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.22); border-color: rgba(85,214,194,.55); }
+.shop-block:active { transform: translateY(0) scale(.98); }
+.shop-block-arrow { transition: transform .18s ease; }
+.shop-block:hover .shop-block-arrow { transform: translateX(3px); }
+
+.btn { transition: transform .12s ease, filter .2s ease, box-shadow .2s ease; }
+.btn:not(:disabled):hover { filter: brightness(1.06); }
+.btn:not(:disabled):active { transform: scale(.97); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-block, .shop-block-arrow, .btn { transition: none !important; }
+  .shop-block:hover, .shop-block:active, .btn:active { transform: none !important; }
+}
