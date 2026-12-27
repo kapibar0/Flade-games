@@ -301,7 +301,7 @@ async function connect(c, asHost) {
     await send(); // сообщаем хосту, что гость подключился
     updateTurn();
   }
-  poll = setInterval(pollOnce, 1000);
+  poll = setInterval(() => { if (!document.hidden) pollOnce(); }, 1000); // не опрашиваем сервер в скрытой вкладке
 }
 
 function randomCode() {

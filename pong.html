@@ -198,6 +198,8 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
 setInterval(() => {
+  // Не шлём позицию, пока вкладка скрыта: экономим трафик и батарею
+  if (document.hidden) return;
   if (channel && role) channel.send({ type: 'broadcast', event: 'paddle', payload: { y: myY } });
 }, 50);
 
