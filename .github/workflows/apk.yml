@@ -130,13 +130,15 @@ jobs:
             echo "::error::Секрет DEBUG_KEYSTORE_B64 пустой. Без него каждая сборка подписывается новым ключом."
             exit 1
           fi
-          mkdir -p "$HOME/.android"
-          printf '%s' "$DEBUG_KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
-          echo "keystore bytes: $(wc -c < "$HOME/.android/debug.keystore")"
+          mkdir -p "$RUNNER_TEMP/.android"
+          printf '%s' "$DEBUG_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/.android/debug.keystore"
+          echo "keystore bytes: $(wc -c < "$RUNNER_TEMP/.android/debug.keystore")"
 
       - name: Build debug APK
         id: sa9
         working-directory: android
+        env:
+          ANDROID_USER_HOME: ${{ runner.temp }}/.android
         run: |
           chmod +x gradlew
           # Зависимости Gradle иногда не скачиваются с первого раза, пробуем до 3 раз
