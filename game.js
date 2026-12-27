@@ -1199,6 +1199,11 @@ function updateFullscreenBtn() {
 
 document.addEventListener('fullscreenchange', updateFullscreenBtn);
 document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+// Кнопка полного экрана: срабатывает сразу на касание (даже во время прокрутки)
+(() => { const fb = $('fullscreenBtn'); if (!fb) return;
+  let last = 0;
+  fb.addEventListener('pointerdown', e => { e.preventDefault(); const now = Date.now(); if (now - last < 400) return; last = now; toggleFullscreen(); });
+})();
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { const b = $('fullscreenBtn'); if (b) b.classList.toggle('active', !!document.fullscreenElement); }));
 document.addEventListener('msfullscreenchange', updateFullscreenBtn);
 
