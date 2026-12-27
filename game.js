@@ -1991,7 +1991,7 @@ function runLoadingScreen() {
         progress += Math.random() * 12 + 4;
         if (progress >= 100) progress = 100;
         bar.style.width = progress + '%'; if (pct) pct.textContent = Math.floor(progress) + '%';
-        if (progress < 100) setTimeout(step, 90 + Math.random() * 80); else finish();
+        if (progress < 100) setTimeout(step, 150 + Math.random() * 90); else finish();
     };
     setTimeout(step, 200);
     setTimeout(finish, 2600);
