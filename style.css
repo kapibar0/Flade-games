@@ -587,7 +587,7 @@ input:checked + .slider:before { transform: translateX(20px); }
 @keyframes logoPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.04); opacity: .9; } }
 .loading-tagline { color: var(--muted); font-size: 12px; letter-spacing: 4px; font-weight: 800; text-transform: uppercase; margin-top: -12px; }
 .loading-bar-wrap { width: min(320px, 80vw); height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
-#loadingBar { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 50%, transparent); transition: width .4s ease-out; will-change: width; }
+#loadingBar { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 50%, transparent); transition: width .12s linear; will-change: width; }
 .loading-percent { color: var(--accent); font-weight: 900; font-size: 14px; letter-spacing: 2px; min-height: 18px; }
 
 #onboarding { position: fixed; inset: 0; z-index: 9000; display: none; pointer-events: none; }

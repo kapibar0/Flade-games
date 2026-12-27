@@ -1986,17 +1986,19 @@ function runLoadingScreen() {
         bar.style.width = '100%'; if (pct) pct.textContent = '100%';
         setTimeout(() => { screen.classList.add('done'); setTimeout(() => { screen.style.display = 'none'; afterLoading(); }, 550); }, 220);
     };
-    // Плавно: мелкие шаги, иногда короткая остановка (как у загрузчиков в iOS)
-    const step = () => {
+    // Непрерывное движение от 0 до 100 без остановок: скорость плавно меняется, но не падает до нуля
+    const dur = 3800, t0 = performance.now();
+    let raf = 0;
+    const frame = (now) => {
         if (finished) return;
-        const pause = Math.random() < 0.22;
-        if (!pause) progress += Math.random() * 3 + 1;
-        if (progress >= 100) progress = 100;
-        bar.style.width = progress + '%'; if (pct) pct.textContent = Math.floor(progress) + '%';
-        if (progress < 100) setTimeout(step, pause ? 260 + Math.random() * 240 : 70 + Math.random() * 60); else finish();
+        const t = Math.min(1, (now - t0) / dur);
+        const eased = Math.min(1, Math.max(0, t + 0.03 * Math.sin(t * Math.PI * 4)));
+        progress = Math.max(progress, eased * 100);
+        bar.style.width = progress.toFixed(2) + '%'; if (pct) pct.textContent = Math.floor(progress) + '%';
+        if (t < 1) raf = requestAnimationFrame(frame); else finish();
     };
-    setTimeout(step, 200);
-    setTimeout(finish, 4000);
+    raf = requestAnimationFrame(frame);
+    setTimeout(finish, dur + 500);
 }
 
 function afterLoading() {
