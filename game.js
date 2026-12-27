@@ -1986,15 +1986,17 @@ function runLoadingScreen() {
         bar.style.width = '100%'; if (pct) pct.textContent = '100%';
         setTimeout(() => { screen.classList.add('done'); setTimeout(() => { screen.style.display = 'none'; afterLoading(); }, 550); }, 220);
     };
+    // Плавно: мелкие шаги, иногда короткая остановка (как у загрузчиков в iOS)
     const step = () => {
         if (finished) return;
-        progress += Math.random() * 12 + 4;
+        const pause = Math.random() < 0.22;
+        if (!pause) progress += Math.random() * 3 + 1;
         if (progress >= 100) progress = 100;
         bar.style.width = progress + '%'; if (pct) pct.textContent = Math.floor(progress) + '%';
-        if (progress < 100) setTimeout(step, 150 + Math.random() * 90); else finish();
+        if (progress < 100) setTimeout(step, pause ? 260 + Math.random() * 240 : 70 + Math.random() * 60); else finish();
     };
     setTimeout(step, 200);
-    setTimeout(finish, 2600);
+    setTimeout(finish, 4000);
 }
 
 function afterLoading() {
