@@ -102,6 +102,10 @@ jobs:
           JSON
           npx cap add android
           npx cap sync android
+          VER=$(grep -oP "APP_VERSION = '\K[^']+" game.js)
+          test -n "$VER"
+          sed -i "s/versionName \"[^\"]*\"/versionName \"$VER\"/" android/app/build.gradle
+          grep -n 'versionName' android/app/build.gradle
 
       - name: App icon from game icon
         id: sa7
