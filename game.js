@@ -956,6 +956,7 @@ let adminUnlocked = false;
 let adminTapCount = 0;
 let adminTapTimer = null;
 
+let adminPassCache = '';
 async function openAdmin() {
     const p = prompt('Введите пароль администратора:');
     if (p === null) return;
@@ -965,6 +966,7 @@ async function openAdmin() {
         return;
     }
     adminUnlocked = true;
+    adminPassCache = p.trim();
     showAdminPanel();
 }
 
@@ -1026,6 +1028,17 @@ function showAdminPanel() {
                 </div>
             </div>
 
+            <div class="setting-row" style="margin:12px 0;flex-direction:column;align-items:stretch;gap:8px">
+                <div class="setting-info">
+                    <label>ФОНЫ ИГРОКА</label>
+                    <span>Убрать купленные фоны игры у игрока по нику</span>
+                </div>
+                <input id="adminSkinNick" type="text" placeholder="Ник игрока" style="padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);">
+                <select id="adminSkinGame" style="padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);">${Object.values(CATEGORIES).flatMap(c => c.games).map(g => `<option value="${g.id}">${g.name || g.id}</option>`).join('')}</select>
+                <input id="adminSkinKey" type="text" placeholder="Один фон (необязательно), например city" style="padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);">
+                <button class="btn secondary" id="adminRemoveSkinsBtn" style="padding:8px 12px;font-size:13px;">Убрать фоны</button>
+            </div>
+
             <button class="btn secondary" id="adminCloseBtn2" style="width:100%;margin-top:15px;">Закрыть</button>
         </div>
     `;
@@ -1082,6 +1095,21 @@ function showAdminPanel() {
             }
             saveProfile(); renderProfile();
             showToast('Все достижения выданы', '', '🏆');
+        };
+    }
+
+    const skinsBtn = modal.querySelector('#adminRemoveSkinsBtn');
+    if (skinsBtn) {
+        skinsBtn.onclick = async () => {
+            const nick = (modal.querySelector('#adminSkinNick').value || '').trim();
+            const game = modal.querySelector('#adminSkinGame').value;
+            const key = (modal.querySelector('#adminSkinKey').value || '').trim() || null;
+            if (!nick) { showToast('Укажи ник игрока', '', '⚠️'); return; }
+            if (!window.sb) { showToast('Нет связи с сервером', '', '⚠️'); return; }
+            const { data, error } = await window.sb.rpc('admin_remove_skins', { p_pass: adminPassCache, p_nick: nick, p_game: game, p_key: key });
+            if (error) { showToast('Ошибка: ' + error.message, '', '⚠️'); return; }
+            if (data && data.error) { showToast(data.error === 'not_found' ? 'Игрок не найден' : 'Нет доступа', '', '⚠️'); return; }
+            showToast(`Убрано фонов: ${data.removed}`, nick, '🎨');
         };
     }
 }
