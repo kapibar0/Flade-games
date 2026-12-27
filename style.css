@@ -1245,9 +1245,7 @@ body.glass .records-list,
 body.glass .profile-stats,
 body.glass .game-stats,
 body.glass .records-wrap,
-body.glass .gamehead + div,
-body.glass .stats-grid,
-body.glass .profile-body {
+body.glass .stats-grid {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
