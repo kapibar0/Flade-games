@@ -595,7 +595,7 @@ function renderProfile() {
         updateProfileAvatar(); applyAvatarBg();
         const levelLabel = $('levelLabel'); if (levelLabel) levelLabel.textContent = 'Уровень ' + getLevel();
         const xpLabel = $('xpLabel'); if (xpLabel) xpLabel.textContent = getXpInLevel() + ' / 350 XP';
-        const xpFill = $('xpBarFill'); if (xpFill) xpFill.style.width = getXpInLevel() + '%';
+        const xpFill = $('xpBarFill'); if (xpFill) xpFill.style.width = (getXpInLevel() / 350 * 100).toFixed(1) + '%';
         if ($('nicknameInput')) $('nicknameInput').value = profile.nickname;
         if ($('gamesPlayed')) $('gamesPlayed').textContent = profile.gamesPlayed;
         if ($('streakValue')) $('streakValue').textContent = profile.streak.count;
