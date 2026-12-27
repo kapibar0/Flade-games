@@ -1261,7 +1261,7 @@ body.glass .profile-stats > * {
 
 /* ===== Кнопки: цвет темы + контрастный цвет надписи ===== */
 body[data-theme="dark"]      { --btn-a:#4ecdc4; --btn-b:#38bdf8; --btn-fg:#0b1420; }
-body[data-theme="light"]     { --btn-a:#1e293b; --btn-b:#334155; --btn-fg:#ffffff; }
+body[data-theme="light"]     { --btn-a:#e2e8f0; --btn-b:#cbd5e1; --btn-fg:#0b1420; }
 body[data-theme="newyear"]   { --btn-a:#e11d48; --btn-b:#f59e0b; --btn-fg:#ffffff; }
 body[data-theme="cyberpunk"] { --btn-a:#a855f7; --btn-b:#3b82f6; --btn-fg:#ffffff; }
 body[data-theme="retro"]     { --btn-a:#facc15; --btn-b:#eab308; --btn-fg:#1a1404; }
