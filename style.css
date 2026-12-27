@@ -1031,8 +1031,7 @@ body[data-theme="light"] #dailyModal { background: rgba(15,23,42,.35) !important
 
 /* Светлая тема + «стекло»: окна монет, магазина и наград — сплошные, текст читается */
 body[data-theme="light"].glass .modal-content,
-body[data-theme="light"] .modal .modal-content,
-body.glass .modal .modal-content {
+body[data-theme="light"] .modal .modal-content {
     background: #ffffff !important;
     color: #0b1420 !important;
     backdrop-filter: none !important;
