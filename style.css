@@ -1167,11 +1167,11 @@ body.glass .icon-btn {
 }
 /* Основные кнопки: стеклянная заливка в цвет акцента, текст белый */
 body.glass .btn:not(.secondary):not(.danger):not(.skip) {
-  background: linear-gradient(135deg, rgba(78,205,196,calc(var(--gl-alpha) + .42)), rgba(79,140,255,calc(var(--gl-alpha) + .42))) !important;
+  background: linear-gradient(135deg, var(--btn-a), var(--btn-b)) !important;
   border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .8)) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 10px 26px rgba(0,0,0,var(--gl-shadow)) !important;
-  color: #fff !important;
-  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+  color: var(--btn-fg) !important;
+  text-shadow: none;
   -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(170%);
           backdrop-filter: blur(var(--gl-blur)) saturate(170%);
 }
@@ -1260,17 +1260,17 @@ body.glass .profile-stats > * {
 }
 
 /* ===== Кнопки: цвет темы + контрастный цвет надписи ===== */
-body[data-theme="dark"]      { --btn-a:#4ecdc4; --btn-b:#38bdf8; --btn-fg:#0b1420; }
-body[data-theme="light"]     { --btn-a:#e2e8f0; --btn-b:#cbd5e1; --btn-fg:#0b1420; }
+body[data-theme="dark"]      { --btn-a:#a78bfa; --btn-b:#60a5fa; --btn-fg:#0b1420; }
+body[data-theme="light"]     { --btn-a:#168b9a; --btn-b:#3978d6; --btn-fg:#ffffff; }
 body[data-theme="newyear"]   { --btn-a:#e11d48; --btn-b:#f59e0b; --btn-fg:#ffffff; }
-body[data-theme="cyberpunk"] { --btn-a:#a855f7; --btn-b:#3b82f6; --btn-fg:#ffffff; }
-body[data-theme="retro"]     { --btn-a:#facc15; --btn-b:#eab308; --btn-fg:#1a1404; }
-body[data-theme="dracula"]   { --btn-a:#bd93f9; --btn-b:#ff79c6; --btn-fg:#0b1420; }
-body[data-theme="forest"]    { --btn-a:#4ade80; --btn-b:#22c55e; --btn-fg:#052e16; }
-body[data-theme="ocean"]     { --btn-a:#0ea5e9; --btn-b:#0284c7; --btn-fg:#001b2e; }
-body[data-theme="purple"]    { --btn-a:#8b5cf6; --btn-b:#6d28d9; --btn-fg:#ffffff; }
-body[data-theme="toxic"]     { --btn-a:#a3e635; --btn-b:#84cc16; --btn-fg:#1a2e05; }
-body:not([data-theme]) { --btn-a:#4ecdc4; --btn-b:#38bdf8; --btn-fg:#0b1420; }
+body[data-theme="cyberpunk"] { --btn-a:#ff00ff; --btn-b:#00ffff; --btn-fg:#0b0014; }
+body[data-theme="retro"]     { --btn-a:#f4d35e; --btn-b:#ee964b; --btn-fg:#1a1404; }
+body[data-theme="dracula"]   { --btn-a:#c86bff; --btn-b:#ff5d8f; --btn-fg:#0b1420; }
+body[data-theme="forest"]    { --btn-a:#70d68a; --btn-b:#5da9ff; --btn-fg:#052e16; }
+body[data-theme="ocean"]     { --btn-a:#43d9d0; --btn-b:#389cff; --btn-fg:#001b2e; }
+body[data-theme="purple"]    { --btn-a:#d49aff; --btn-b:#9b8cff; --btn-fg:#0b1420; }
+body[data-theme="toxic"]     { --btn-a:#7dff3a; --btn-b:#3affb0; --btn-fg:#052e16; }
+body:not([data-theme]) { --btn-a:#55d6c2; --btn-b:#5da9ff; --btn-fg:#0b1420; }
 body .btn:not(.secondary):not(.danger):not(.skip) {
   background: linear-gradient(135deg, var(--btn-a), var(--btn-b)) !important;
   color: var(--btn-fg) !important;
