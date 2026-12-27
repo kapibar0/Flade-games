@@ -1310,3 +1310,22 @@ body .select-compact, body.glass .select-compact {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* ===== Выбранное всегда подсвечено: заливка + кольцо; невыбранное — контур ===== */
+body .btn.secondary:not(.danger):not(.skip), body.glass .btn.secondary:not(.danger):not(.skip) {
+  background: transparent !important;
+  color: var(--text) !important;
+  border: 2px solid var(--btn-b) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body .btn.secondary:not(.danger):not(.skip):hover, body.glass .btn.secondary:not(.danger):not(.skip):hover { background: rgba(128,128,128,.15) !important; }
+body .btn:not(.secondary):not(.danger):not(.skip):not(.icon-btn) {
+  box-shadow: 0 0 0 3px rgba(255,255,255,.35), 0 8px 20px rgba(0,0,0,.25) !important;
+}
+.selected, .active:not(.icon-btn), [aria-pressed="true"], [aria-selected="true"] {
+  outline: 3px solid var(--btn-b);
+  outline-offset: 2px;
+}
+body .btn.secondary.selected:not(.danger):not(.skip), body.glass .btn.secondary.selected:not(.danger):not(.skip), body .btn.secondary.active:not(.danger):not(.skip), body.glass .btn.secondary.active:not(.danger):not(.skip) { background: linear-gradient(135deg, var(--btn-a), var(--btn-b)) !important; color: var(--btn-fg) !important; border-color: transparent !important; }
