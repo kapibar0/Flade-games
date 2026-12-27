@@ -1277,3 +1277,17 @@ body .btn:not(.secondary):not(.danger):not(.skip) {
   text-shadow: none !important;
 }
 body .btn.secondary { color: var(--btn-fg); }
+
+/* ===== Все кнопки (включая вторичные) в цвет темы с контрастным текстом ===== */
+body .btn.secondary,
+body.glass .btn.secondary,
+body .btn:not(.danger):not(.skip),
+body.glass .btn:not(.danger):not(.skip) {
+  background: linear-gradient(135deg, var(--btn-a), var(--btn-b)) !important;
+  color: var(--btn-fg) !important;
+  border: 1px solid rgba(0,0,0,.12) !important;
+  text-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body .btn.danger, body.glass .btn.danger { color: #fff !important; }
