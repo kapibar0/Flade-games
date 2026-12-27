@@ -1201,8 +1201,7 @@ document.addEventListener('fullscreenchange', updateFullscreenBtn);
 document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
 // Кнопка полного экрана: срабатывает сразу на касание (даже во время прокрутки)
 (() => { const fb = $('fullscreenBtn'); if (!fb) return;
-  let last = 0;
-  fb.addEventListener('pointerdown', e => { e.preventDefault(); const now = Date.now(); if (now - last < 400) return; last = now; toggleFullscreen(); });
+  fb.addEventListener('click', e => { e.stopPropagation(); toggleFullscreen(); });
 })();
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { const b = $('fullscreenBtn'); if (b) b.classList.toggle('active', !!document.fullscreenElement); }));
 document.addEventListener('msfullscreenchange', updateFullscreenBtn);
@@ -1210,7 +1209,8 @@ document.addEventListener('msfullscreenchange', updateFullscreenBtn);
 // Полный экран при первом касании на любой странице
 (function() {
     if (window.FLADE_IN_APP) return;
-    const goFs = () => {
+    const goFs = (ev) => {
+        if (ev && ev.target && ev.target.closest && ev.target.closest('#fullscreenBtn')) return; // кнопку обрабатывает сама
         const el = document.documentElement;
         const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
         if (!isFs) {
