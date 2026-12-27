@@ -89,8 +89,14 @@
     if (error) { console.warn('Load error:', error.message); return; }
 
     if (row && row.data) {
+      // Стрик не должен откатываться: берём более свежий из локального и облачного
+      const localStreak = profile && profile.streak ? profile.streak : null;
       profile = row.data;
       normalizeProfile();
+      const cs = profile.streak || { count: 0, lastDate: null };
+      const ls = localStreak || { count: 0, lastDate: null };
+      if (ls.lastDate && (!cs.lastDate || ls.lastDate > cs.lastDate || (ls.lastDate === cs.lastDate && ls.count > cs.count))) profile.streak = ls;
+      if (typeof checkStreak === 'function') checkStreak();
       premiumUntil = row.data.premium_until || null;
       autorenew = row.data.autorenew === true;
       checkPremiumExpiry();
