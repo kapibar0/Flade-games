@@ -110,8 +110,8 @@ window.addEventListener('error', function(e) {
                 <option value="cyberpunk">🌆 Cyberpunk</option>
                 <option value="retro">📼 Retro</option>
                 <option value="forest">🌲 Forest</option>
-                <option value="toxic" disabled>☢ Toxic (650 🪙)</option>
-                <option value="dracula" disabled>🧛 Dracula (700 🪙)</option>
+                <option value="toxic" disabled>☢ Toxic (650 FCoins)</option>
+                <option value="dracula" disabled>🧛 Dracula (700 FCoins)</option>
             </select>
         </div>
     </header>
@@ -323,7 +323,7 @@ window.addEventListener('error', function(e) {
         </div>
 
         <div class="profile-stats" style="margin-top:0">
-            <div class="stat-box"><span class="stat-number" id="coinsInProfile">0</span><span class="stat-label">FCoins 🪙</span></div>
+            <div class="stat-box"><span class="stat-number" id="coinsInProfile">0</span><span class="stat-label">FCoins</span></div>
             <div class="stat-box"><span class="stat-number" id="premiumStatus">—</span><span class="stat-label">Премиум 👑</span></div>
             <div class="stat-box"><span class="stat-number" id="achCount">0</span><span class="stat-label">Достижений</span></div>
         </div>
@@ -502,7 +502,7 @@ window.addEventListener('error', function(e) {
             <h2>🛒 Магазин</h2>
             <button class="btn secondary" onclick="hideShop()">✕</button>
         </div>
-        <p style="text-align:center;font-size:16px;margin-bottom:15px">У тебя: <b id="shopCoins" style="color:#f4d35e;font-size:20px">0</b> 🪙</p>
+        <p style="text-align:center;font-size:16px;margin-bottom:15px">У тебя: <b id="shopCoins" style="color:#f4d35e;font-size:20px">0</b> FCoins</p>
         <div id="shopGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px"></div>
     </div>
 </div>
@@ -523,7 +523,7 @@ window.addEventListener('error', function(e) {
             <h2>🪙 FCoins</h2>
             <button class="btn secondary" onclick="hideCoins()">✕</button>
         </div>
-        <p style="text-align:center;font-size:16px;margin-bottom:12px">Баланс: <b id="coinsBalance" style="color:#f4d35e;font-size:20px">0</b> 🪙</p>
+        <p style="text-align:center;font-size:16px;margin-bottom:12px">Баланс: <b id="coinsBalance" style="color:#f4d35e;font-size:20px">0</b> FCoins</p>
         <div id="coinsFilters" style="display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap">
             <button class="btn secondary" data-p="day" onclick="setCoinsPeriod('day')">День</button>
             <button class="btn secondary" data-p="week" onclick="setCoinsPeriod('week')">Неделя</button>
