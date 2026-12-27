@@ -1221,3 +1221,21 @@ select, textarea, button,
 .slider, .switch, .avatar-choice, [class*="avatar"], [class*="-dot"] {
   border-radius: 999px;
 }
+
+/* ===== Профиль: без двойных рамок, строки со скруглением ===== */
+body.glass #accDetails,
+body.glass #friendsBox,
+body.glass #accDetails > div,
+body.glass #friendsBox > div {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.glass #accDetails .acc-row,
+body.glass #friendsBox .acc-row {
+  border-radius: 14px !important;
+  margin-bottom: 8px;
+  padding: 10px 14px !important;
+}
