@@ -1199,6 +1199,7 @@ function updateFullscreenBtn() {
 
 document.addEventListener('fullscreenchange', updateFullscreenBtn);
 document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+['fullscreenchange','webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { const b = $('fullscreenBtn'); if (b) b.classList.toggle('active', !!document.fullscreenElement); }));
 document.addEventListener('msfullscreenchange', updateFullscreenBtn);
 
 // Полный экран при первом касании на любой странице

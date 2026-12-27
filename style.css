@@ -1292,14 +1292,23 @@ body.glass .btn:not(.danger):not(.skip) {
 }
 body .btn.danger, body.glass .btn.danger { color: #fff !important; }
 
-/* ===== Кнопки шапки: серый фон, эмодзи, видно в любой теме ===== */
-body .icon-btn,
-body.glass .icon-btn {
-  background: rgba(128,128,128,.22) !important;
+/* ===== Кнопки шапки: без фона; включённые (звук, полный экран) — в цвет темы ===== */
+body .icon-btn:not(.active), body.glass .icon-btn:not(.active) {
+  background: transparent !important;
   color: inherit !important;
-  border: 1px solid rgba(128,128,128,.35) !important;
+  border: 1px solid transparent !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-body .icon-btn:hover, body.glass .icon-btn:hover { background: rgba(128,128,128,.32) !important; }
+body .icon-btn:not(.active):hover, body.glass .icon-btn:not(.active):hover { background: rgba(128,128,128,.15) !important; }
+body .icon-btn.active, body.glass .icon-btn.active {
+  background: linear-gradient(135deg, var(--btn-a), var(--btn-b)) !important;
+  color: var(--btn-fg) !important;
+  border: 1px solid rgba(0,0,0,.12) !important;
+}
+body .select-compact, body.glass .select-compact {
+  background-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
