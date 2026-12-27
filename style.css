@@ -1181,3 +1181,28 @@ body.glass .btn.danger {
   -webkit-backdrop-filter: blur(var(--gl-blur)); backdrop-filter: blur(var(--gl-blur));
 }
 @media (prefers-reduced-motion: reduce) { body.glass * { transition: none !important; } }
+
+/* ===== Преломление (имитация линзы iOS на блоках Liquid Glass) ===== */
+body.glass.refract .btn.secondary,
+body.glass.refract .category-card,
+body.glass.refract .stat-box,
+body.glass.refract .toggle-row,
+body.glass.refract .gamehead,
+body.glass.refract .controls,
+body.glass.refract #nyCountdown,
+body.glass.refract .btn:not(.secondary):not(.danger):not(.skip) {
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), inset 0 2px 8px rgba(255,255,255,.35), inset 0 -8px 16px rgba(0,0,0,.18), 0 10px 26px rgba(0,0,0,var(--gl-shadow)) !important;
+}
+/* ===== Режим производительности: без блюра, анимаций и снега ===== */
+body.perf *, body.perf *::before, body.perf *::after {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  transition: none !important; animation: none !important;
+}
+body.perf.glass .btn.secondary, body.perf.glass .category-card, body.perf.glass .stat-box,
+body.perf.glass .toggle-row, body.perf.glass .gamehead, body.perf.glass .controls,
+body.perf.glass #nyCountdown, body.perf.glass .modal-content, body.perf.glass .toast,
+body.perf.glass .header-actions, body.perf.glass .card {
+  background: var(--panel, #1a1f2e) !important;
+}
+body.perf .snow { display: none !important; }
+.glass-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; font-size: 14px; }

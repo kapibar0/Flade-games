@@ -219,6 +219,8 @@ function loadProfile() {
             xp: Number.isFinite(s.xp) ? s.xp : 0,
             usedPromos: Array.isArray(s.usedPromos) ? s.usedPromos : [],
             glass: !!s.glass,
+            glassRefract: !!s.glassRefract,
+            perfMode: !!s.perfMode,
             adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
         };
     } catch(e){}
@@ -681,8 +683,14 @@ function initGlassSettings() {
     if (rb) rb.onclick = () => { profile.glassCfg = Object.assign({}, GLASS_DEFAULT); syncGlassInputs(); applyGlassVars(); saveProfile(); };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGlassSettings); else initGlassSettings();
+function toggleRefract(v) { profile.glassRefract = !!v; saveProfile(); applyGlassSetting(); Haptic.light(); }
+function togglePerf(v) { profile.perfMode = !!v; saveProfile(); applyGlassSetting(); Haptic.light(); }
 function applyGlassSetting() {
     document.body.classList.toggle('glass', !!profile.glass);
+    document.body.classList.toggle('refract', !!profile.glassRefract && !!profile.glass);
+    document.body.classList.toggle('perf', !!profile.perfMode);
+    const rt = $('glassRefract'); if (rt) rt.checked = !!profile.glassRefract;
+    const pt = $('perfToggle'); if (pt) pt.checked = !!profile.perfMode;
     const gt = $('glassToggle');
     if (gt) gt.checked = !!profile.glass;
 }

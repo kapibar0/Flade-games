@@ -322,6 +322,20 @@ window.addEventListener('error', function(e) {
             <label class="glass-slider"><span>Тень</span><input type="range" id="glassShadow" min="0" max="60" step="1"></label>
             <div class="glass-actions"><button class="btn secondary" id="glassReset" type="button">Сбросить</button></div>
             <p class="glass-hint">Сильное размытие может тормозить на слабых телефонах.</p>
+            <div class="glass-switch">
+                <span>Преломление</span>
+                <label class="switch"><input type="checkbox" id="glassRefract" onchange="toggleRefract(this.checked)"><span class="slider"></span></label>
+            </div>
+        </div>
+        <div class="toggle-row" id="perfRow">
+    <div>
+        <div class="toggle-label">Режим производительности</div>
+        <div class="toggle-desc">Меньше эффектов, выше FPS</div>
+    </div>
+    <label class="switch">
+        <input type="checkbox" id="perfToggle" onchange="togglePerf(this.checked)">
+        <span class="slider"></span>
+    </label>
         </div>
 
         <div class="profile-stats">
