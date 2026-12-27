@@ -1239,3 +1239,22 @@ body.glass #friendsBox .acc-row {
   margin-bottom: 8px;
   padding: 10px 14px !important;
 }
+
+/* ===== Без прямоугольных контейнеров между блоками (Liquid Glass) ===== */
+body.glass .records-list,
+body.glass .profile-stats,
+body.glass .game-stats,
+body.glass .records-wrap,
+body.glass .gamehead + div,
+body.glass .stats-grid,
+body.glass .profile-body {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.glass .records-list > *,
+body.glass .profile-stats > * {
+  margin-bottom: 8px;
+}
