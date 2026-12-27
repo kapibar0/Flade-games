@@ -1099,3 +1099,50 @@ body[data-theme="light"] canvas { background: linear-gradient(160deg,#e3f0ff,#c9
   .shop-block, .shop-block-arrow, .btn { transition: none !important; }
   .shop-block:hover, .shop-block:active, .btn:active { transform: none !important; }
 }
+
+/* ===== Liquid Glass: настраиваемые переменные (ползунки в настройках) ===== */
+body.glass {
+  --gl-alpha: .08; --gl-blur: 8px; --gl-hi: .28; --gl-shadow: .35;
+}
+body.glass .card,
+body.glass .shop-item,
+body.glass .category-card,
+body.glass .toggle-row,
+body.glass .glass-panel,
+body.glass .controls {
+  background: rgba(255,255,255,var(--gl-alpha)) !important;
+  border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .7)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 10px 28px rgba(0,0,0,var(--gl-shadow)) !important;
+  -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(160%);
+          backdrop-filter: blur(var(--gl-blur)) saturate(160%);
+}
+body.glass .modal-content,
+body.glass .toast,
+body.glass .header-actions {
+  background: rgba(20,24,36,calc(var(--gl-alpha) + .35)) !important;
+  border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .7)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 16px 40px rgba(0,0,0,var(--gl-shadow)) !important;
+  -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(180%);
+          backdrop-filter: blur(var(--gl-blur)) saturate(180%);
+}
+body.glass .btn:not(.primary) {
+  background: rgba(255,255,255,calc(var(--gl-alpha) + .04)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)) !important;
+}
+
+/* ===== Строка Liquid Glass: тоггл-блок с раскрывающейся панелью ===== */
+.glass-row { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.glass-row:focus-visible { outline: 2px solid var(--accent, #4f8cff); outline-offset: 2px; }
+.glass-chev { display: inline-block; margin-left: 6px; opacity: .6; font-size: .9em; }
+.glass-panel {
+  margin-top: 8px; padding: 14px 16px; border-radius: 14px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.glass-panel[hidden] { display: none !important; }
+.glass-slider { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 10px; font-size: 14px; }
+.glass-slider input[type=range] { width: 100%; accent-color: var(--accent, #4f8cff); }
+.glass-actions { display: flex; justify-content: flex-end; }
+.glass-hint { margin: 0; font-size: 12px; opacity: .65; }
+@media (prefers-reduced-motion: reduce) {
+  body.glass * { transition: none !important; }
+}

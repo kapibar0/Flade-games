@@ -305,15 +305,23 @@ window.addEventListener('error', function(e) {
                 <span class="slider"></span>
             </label>
         </div>
-        <div class="toggle-row">
+        <div class="toggle-row glass-row" id="glassRow" role="button" tabindex="0" aria-expanded="false">
     <div>
-        <div class="toggle-label">Liquid Glass</div>
-        <div class="toggle-desc">Стеклянный стиль интерфейса</div>
+        <div class="toggle-label">Liquid Glass <span class="glass-chev" aria-hidden="true">▸</span></div>
+        <div class="toggle-desc">Стеклянный стиль. Нажми на строку, чтобы настроить</div>
     </div>
     <label class="switch">
         <input type="checkbox" id="glassToggle" onchange="toggleGlass(this.checked)">
         <span class="slider"></span>
     </label>
+        </div>
+        <div class="glass-panel" id="glassPanel" hidden>
+            <label class="glass-slider"><span>Прозрачность</span><input type="range" id="glassAlpha" min="0" max="40" step="1"></label>
+            <label class="glass-slider"><span>Размытие</span><input type="range" id="glassBlur" min="0" max="16" step="1"></label>
+            <label class="glass-slider"><span>Блики</span><input type="range" id="glassHi" min="0" max="50" step="1"></label>
+            <label class="glass-slider"><span>Тень</span><input type="range" id="glassShadow" min="0" max="60" step="1"></label>
+            <div class="glass-actions"><button class="btn secondary" id="glassReset" type="button">Сбросить</button></div>
+            <p class="glass-hint">Сильное размытие может тормозить на слабых телефонах.</p>
         </div>
 
         <div class="profile-stats">

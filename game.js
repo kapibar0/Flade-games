@@ -255,6 +255,7 @@ function normalizeProfile() {
     if (!Number.isFinite(profile.xp) || profile.xp < 0) profile.xp = 0;
     if (!Array.isArray(profile.usedPromos)) profile.usedPromos = [];
     if (typeof profile.glass !== 'boolean') profile.glass = false;
+    if (!profile.glassCfg || typeof profile.glassCfg !== 'object') profile.glassCfg = Object.assign({}, GLASS_DEFAULT);
 }
 
 /* ============================================================
@@ -646,6 +647,40 @@ function toggleGlass(checked) {
     applyGlassSetting();
     Haptic.light();
 }
+const GLASS_DEFAULT = { alpha: 8, blur: 8, hi: 28, shadow: 35 };
+function applyGlassVars() {
+    const c = Object.assign({}, GLASS_DEFAULT, profile.glassCfg || {});
+    const st = document.body.style;
+    st.setProperty('--gl-alpha', (c.alpha / 100).toFixed(2));
+    st.setProperty('--gl-blur', c.blur + 'px');
+    st.setProperty('--gl-hi', (c.hi / 100).toFixed(2));
+    st.setProperty('--gl-shadow', (c.shadow / 100).toFixed(2));
+}
+function syncGlassInputs() {
+    const c = Object.assign({}, GLASS_DEFAULT, profile.glassCfg || {});
+    [['glassAlpha','alpha'],['glassBlur','blur'],['glassHi','hi'],['glassShadow','shadow']].forEach(([id,k]) => { const el = $(id); if (el) el.value = c[k]; });
+}
+function initGlassSettings() {
+    const row = $('glassRow'), panel = $('glassPanel');
+    if (!row || !panel) return;
+    syncGlassInputs(); applyGlassVars();
+    const toggle = () => {
+        const open = panel.hidden;
+        panel.hidden = !open;
+        row.setAttribute('aria-expanded', String(open));
+        const chev = row.querySelector('.glass-chev'); if (chev) chev.textContent = open ? '▾' : '▸';
+    };
+    row.addEventListener('click', e => { if (e.target.closest('.switch')) return; toggle(); });
+    row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    [['glassAlpha','alpha'],['glassBlur','blur'],['glassHi','hi'],['glassShadow','shadow']].forEach(([id,k]) => {
+        const el = $(id); if (!el) return;
+        el.addEventListener('input', () => { profile.glassCfg = Object.assign({}, GLASS_DEFAULT, profile.glassCfg || {}, { [k]: +el.value }); applyGlassVars(); });
+        el.addEventListener('change', () => { saveProfile(); Haptic.light(); });
+    });
+    const rb = $('glassReset');
+    if (rb) rb.onclick = () => { profile.glassCfg = Object.assign({}, GLASS_DEFAULT); syncGlassInputs(); applyGlassVars(); saveProfile(); };
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGlassSettings); else initGlassSettings();
 function applyGlassSetting() {
     document.body.classList.toggle('glass', !!profile.glass);
     const gt = $('glassToggle');
