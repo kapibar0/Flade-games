@@ -1125,10 +1125,6 @@ body.glass .header-actions {
   -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(180%);
           backdrop-filter: blur(var(--gl-blur)) saturate(180%);
 }
-body.glass .btn:not(.primary) {
-  background: rgba(255,255,255,calc(var(--gl-alpha) + .04)) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)) !important;
-}
 
 /* ===== Строка Liquid Glass: тоггл-блок с раскрывающейся панелью ===== */
 .glass-row { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
