@@ -1,4 +1,4 @@
-const CACHE = 'flade-v36';
+const CACHE = 'flade-v37';
 const FILES = ['/', '/index.html', '/style.css', '/game.js', '/account.js', '/supabase.js', '/manifest.json'];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -16,6 +16,17 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  const isCode = req.mode === 'navigate' || /\.(html|css|js)$/.test(url.pathname) || url.pathname === '/';
+  if (isCode) {
+    // Код и страницы: сначала сеть (свежие стили), кэш только если сети нет
+    e.respondWith(fetch(req).then(r => {
+      if (r.ok) caches.open(CACHE).then(c => c.put(req, r.clone()));
+      return r;
+    }).catch(() => caches.match(req)));
+    return;
+  }
+  // Картинки и прочая статика: сначала из кэша, в фоне обновляем
   e.respondWith(caches.match(req).then(cached => {
     const fresh = fetch(req).then(r => {
       if (r.ok) caches.open(CACHE).then(c => c.put(req, r.clone()));
