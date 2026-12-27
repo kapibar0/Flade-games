@@ -1206,3 +1206,18 @@ body.perf.glass .header-actions, body.perf.glass .card {
 }
 body.perf .snow { display: none !important; }
 .glass-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; font-size: 14px; }
+
+/* ===== Скругления везде (кроме аватаров и круглых элементов) ===== */
+input:not([type=range]):not([type=checkbox]):not([type=radio]),
+select, textarea, button,
+.btn, .category-card, .stat-box, .acc-row, .record-row, .records-list,
+.toggle-row, .setting-row, .profile-io, .profile-stats > *, .profile-top,
+.gamehead, .controls, .game-stats, .select-compact, .toast, .modal-content,
+.card, .shop-item, .glass-panel, .glass-switch, #nyCountdown, .icon-btn,
+.modal-content div:not([class*="avatar"]):not([class*="slider"]):not([class*="switch"]):not([class*="dot"]),
+.modal-content input, .modal-content button {
+  border-radius: 16px !important;
+}
+.slider, .switch, .avatar-choice, [class*="avatar"], [class*="-dot"] {
+  border-radius: 999px;
+}
