@@ -1259,32 +1259,21 @@ body.glass .profile-stats > * {
   margin-bottom: 8px;
 }
 
-/* ===== Цвета основных кнопок по темам ===== */
-/* Ретро: жёлтая тема */
-body[data-theme="retro"] .btn:not(.secondary):not(.danger):not(.skip) {
-  background: linear-gradient(135deg, #facc15, #eab308) !important;
-  color: #1a1404 !important;
-  border: 1px solid rgba(255,236,140,.8) !important;
-  text-shadow: none !important;
-  box-shadow: 0 0 0 1px rgba(250,204,21,.25), 0 8px 22px rgba(234,179,8,.25) !important;
-}
-body[data-theme="retro"] .btn.secondary { color: #fde68a; border-color: rgba(250,204,21,.45); }
-/* Киберпанк: фиолетово-синие кнопки */
-body[data-theme="cyberpunk"] .btn:not(.secondary):not(.danger):not(.skip) {
-  background: linear-gradient(135deg, #a855f7, #3b82f6) !important;
-  color: #fff !important;
-  border: 1px solid rgba(216,180,254,.7) !important;
-  text-shadow: 0 0 8px rgba(168,85,247,.6) !important;
-  box-shadow: 0 0 18px rgba(168,85,247,.35) !important;
-}
-/* Светлая тема: тёмные кнопки и тёмные надписи */
-body[data-theme="light"] .btn:not(.secondary):not(.danger):not(.skip) {
-  background: linear-gradient(135deg, #94a3b8, #cbd5e1) !important;
-  color: #0b1420 !important;
-  border: 1px solid rgba(15,23,42,.25) !important;
+/* ===== Кнопки: цвет темы + контрастный цвет надписи ===== */
+body[data-theme="dark"]      { --btn-a:#4ecdc4; --btn-b:#38bdf8; --btn-fg:#0b1420; }
+body[data-theme="light"]     { --btn-a:#1e293b; --btn-b:#334155; --btn-fg:#ffffff; }
+body[data-theme="newyear"]   { --btn-a:#e11d48; --btn-b:#f59e0b; --btn-fg:#ffffff; }
+body[data-theme="cyberpunk"] { --btn-a:#a855f7; --btn-b:#3b82f6; --btn-fg:#ffffff; }
+body[data-theme="retro"]     { --btn-a:#facc15; --btn-b:#eab308; --btn-fg:#1a1404; }
+body[data-theme="dracula"]   { --btn-a:#bd93f9; --btn-b:#ff79c6; --btn-fg:#0b1420; }
+body[data-theme="forest"]    { --btn-a:#4ade80; --btn-b:#22c55e; --btn-fg:#052e16; }
+body[data-theme="ocean"]     { --btn-a:#0ea5e9; --btn-b:#0284c7; --btn-fg:#001b2e; }
+body[data-theme="purple"]    { --btn-a:#8b5cf6; --btn-b:#6d28d9; --btn-fg:#ffffff; }
+body[data-theme="toxic"]     { --btn-a:#a3e635; --btn-b:#84cc16; --btn-fg:#1a2e05; }
+body:not([data-theme]) { --btn-a:#4ecdc4; --btn-b:#38bdf8; --btn-fg:#0b1420; }
+body .btn:not(.secondary):not(.danger):not(.skip) {
+  background: linear-gradient(135deg, var(--btn-a), var(--btn-b)) !important;
+  color: var(--btn-fg) !important;
   text-shadow: none !important;
 }
-body[data-theme="light"].glass .btn:not(.secondary):not(.danger):not(.skip) {
-  background: linear-gradient(135deg, rgba(148,163,184,.85), rgba(203,213,225,.85)) !important;
-  color: #0b1420 !important;
-}
+body .btn.secondary { color: var(--btn-fg); }
