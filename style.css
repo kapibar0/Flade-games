@@ -1141,3 +1141,43 @@ body.glass .header-actions {
 @media (prefers-reduced-motion: reduce) {
   body.glass * { transition: none !important; }
 }
+
+/* ===== Liquid Glass на все блоки (настраивается ползунками) ===== */
+body.glass .btn.secondary,
+body.glass .category-card,
+body.glass .stat-box,
+body.glass .profile-stats > *,
+body.glass .profile-io,
+body.glass .gamehead,
+body.glass .controls,
+body.glass .control-btn,
+body.glass .setting-row,
+body.glass .game-stats,
+body.glass .record-row,
+body.glass .acc-row,
+body.glass .profile-top,
+body.glass .records-list,
+body.glass #nyCountdown,
+body.glass .icon-btn {
+  background: rgba(255,255,255,calc(var(--gl-alpha) + .06)) !important;
+  border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .7)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 10px 26px rgba(0,0,0,var(--gl-shadow)) !important;
+  -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(170%);
+          backdrop-filter: blur(var(--gl-blur)) saturate(170%);
+}
+/* Основные кнопки: стеклянная заливка в цвет акцента, текст белый */
+body.glass .btn:not(.secondary):not(.danger):not(.skip) {
+  background: linear-gradient(135deg, rgba(78,205,196,calc(var(--gl-alpha) + .42)), rgba(79,140,255,calc(var(--gl-alpha) + .42))) !important;
+  border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .8)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 10px 26px rgba(0,0,0,var(--gl-shadow)) !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(170%);
+          backdrop-filter: blur(var(--gl-blur)) saturate(170%);
+}
+body.glass .btn.danger {
+  background: rgba(255,80,90,calc(var(--gl-alpha) + .35)) !important;
+  border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .7)) !important;
+  -webkit-backdrop-filter: blur(var(--gl-blur)); backdrop-filter: blur(var(--gl-blur));
+}
+@media (prefers-reduced-motion: reduce) { body.glass * { transition: none !important; } }
