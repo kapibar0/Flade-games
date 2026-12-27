@@ -146,6 +146,11 @@ jobs:
             [ "$i" = 3 ] && exit 1
           done
 
+      - name: Print APK signing fingerprint
+        run: |
+          echo "=== Отпечаток подписи APK (сравни между сборками) ==="
+          keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk | grep -i "SHA256" || echo "не удалось прочитать подпись"
+
       - name: Name APK by game version
         id: name
         run: |
