@@ -1340,6 +1340,46 @@ body .btn.selected::after, body .btn.active:not(.icon-btn)::after, body .btn[ari
 .title-choice:hover { background: rgba(128,128,128,.26); }
 .title-choice.selected { border-color: var(--tc, var(--fg)); box-shadow: 0 0 0 1px var(--tc, var(--fg)), 0 0 12px rgba(128,128,128,.25); }
 
+/* ===== Аватарки: без фона, эмодзи по центру, подсвечивается только выбранная (контур) ===== */
+body #avatarGrid .avatar-choice, body #premiumAvatarGrid .avatar-choice,
+body.glass #avatarGrid .avatar-choice, body.glass #premiumAvatarGrid .avatar-choice {
+  background: transparent !important; background-image: none !important; box-shadow: none !important;
+  border: 2px solid transparent !important; padding: 0 !important; font-size: 24px !important; line-height: 1;
+  display: grid !important; place-items: center !important; aspect-ratio: 1 / 1; width: 100%; height: auto;
+  border-radius: 16px !important; color: var(--fg); transform: none !important; filter: none !important;
+}
+body #avatarGrid .avatar-choice:hover, body #premiumAvatarGrid .avatar-choice:hover { background: transparent !important; transform: none !important; }
+body #avatarGrid .avatar-choice.selected, body #premiumAvatarGrid .avatar-choice.selected { border-color: var(--accent) !important; }
+
+/* ===== Выбор: все кнопки в цвет темы; невыбранные приглушены, выбранная — со стеклянным бликом ===== */
+body .btn.secondary:not(.danger):not(.skip), body.glass .btn.secondary:not(.danger):not(.skip) {
+  background: linear-gradient(135deg, var(--btn-a), var(--btn-b)) !important;
+  color: var(--btn-fg) !important;
+  border: 1px solid rgba(0,0,0,.12) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body .btn.selected:not(.danger):not(.skip), body .btn.active:not(.danger):not(.skip),
+body.glass .btn.selected:not(.danger):not(.skip), body.glass .btn.active:not(.danger):not(.skip),
+body .btn[aria-pressed="true"], body .btn[aria-selected="true"] {
+  opacity: 1 !important;
+  filter: none !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(0,0,0,.18), 0 0 16px color-mix(in srgb, var(--btn-b) 70%, transparent) !important;
+  border: 1px solid rgba(255,255,255,.55) !important;
+  position: relative;
+  overflow: hidden;
+}
+body .btn.selected::after, body .btn.active:not(.icon-btn)::after, body .btn[aria-pressed="true"]::after, body .btn[aria-selected="true"]::after {
+  content: ""; position: absolute; inset: 0 0 50% 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0));
+}
+
+/* ===== Титулы: без фона темы, цветной текст на ссером, выбор — контур ===== */
+.title-choice { height: 40px; width: 100%; padding: 0 10px; border-radius: 14px; border: 2px solid transparent; background: rgba(128,128,128,.16); color: var(--tc, var(--fg)); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: border-color .15s, box-shadow .15s; }
+.title-choice:hover { background: rgba(128,128,128,.26); }
+.title-choice.selected { border-color: var(--tc, var(--fg)); box-shadow: 0 0 0 1px var(--tc, var(--fg)), 0 0 12px rgba(128,128,128,.25); }
+
 /* ===== Аватарки: без фона, эмодзи по центру квадрата, выбор — контур ===== */
 body .avatar-choice, body.glass .avatar-choice {
   background: transparent !important; background-image: none !important; box-shadow: none !important;

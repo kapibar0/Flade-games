@@ -509,6 +509,7 @@ function setBannerPreset(n) {
 function uploadBanner(ev) {
     if (!profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 FCoins', '🖼️'); return; }
     const file = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
@@ -527,6 +528,7 @@ function uploadBanner(ev) {
             saveProfile(); renderProfile();
             showToast('Баннер загружен', '', '🖼');
         };
+        img.onerror = () => showToast('Картинка не открылась', 'Попробуй JPG или PNG', '⚠️');
         img.src = reader.result;
     };
     reader.readAsDataURL(file);
