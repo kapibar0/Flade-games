@@ -4567,7 +4567,7 @@ function decorUrl(svg) {
 }
 function paintDecor(b, ids) {
     b.querySelectorAll('.bdecor').forEach(n => n.remove());
-    const SLOTS = [{l:6,t:12,s:34,r:-12},{l:70,t:8,s:30,r:10},{l:38,t:22,s:22,r:0},{l:84,t:44,s:34,r:-8},{l:10,t:50,s:28,r:14},{l:56,t:50,s:22,r:-16}];
+    const SLOTS = [{l:13,t:20,s:36,r:-30},{l:41,t:22,s:36,r:30},{l:78,t:25,s:36,r:-25},{l:14,t:67,s:34,r:20},{l:87,t:77,s:36,r:-15},{l:55,t:70,s:30,r:0}];
     (ids || []).slice(0, 6).forEach((id, i) => {
         const d = BANNER_DECOR.find(x => x.id === id); if (!d) return;
         const p = SLOTS[i]; const sp = document.createElement('span');
