@@ -48,6 +48,16 @@ async function handleStats() {
   return `📊 Сегодня с 00:00 МСК\nНовые игроки: ${u.length}${list(u)}\nГалочки: ${v.length}${list(v)}\nЗначки разработчика: ${d.length}${list(d)}`;
 }
 
+function rewardText(r) {
+  if (!r || typeof r !== 'object') return r ? String(r) : '';
+  const parts = [];
+  if (r.coins) parts.push(`${r.coins} FCoins`);
+  if (r.premium_days) parts.push(`премиум ${r.premium_days} дн.`);
+  if (r.title) parts.push(`титул ${r.title}`);
+  if (r.banner) parts.push('баннер');
+  return parts.join(', ');
+}
+
 async function handlePromo() {
   const p = await rpc('bot_promos', { p_pass: ADMIN_PASS });
   if (!Array.isArray(p)) return 'Нет доступа к промокодам: проверь ADMIN_PASS';
@@ -55,8 +65,9 @@ async function handlePromo() {
   const rows = p.map(x => {
     const uses = x.max ? `${x.uses} из ${x.max}` : `${x.uses} (без лимита)`;
     const when = x.when ? `до ${x.when} МСК` : 'бессрочно';
-    const reward = x.reward ? `\n   🎁 Награда: ${esc(String(x.reward))}` : '';
-    return `${esc(x.code)}: ${uses}, ${when}${reward}`;
+    const reward = rewardText(x.reward);
+    const rw = reward ? `\n   🎁 Награда: ${esc(reward)}` : '';
+    return `${esc(x.code)}: ${uses}, ${when}${rw}`;
   });
   return '🎟 Промокоды:\n' + rows.join('\n');
 }
