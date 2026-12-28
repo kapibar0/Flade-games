@@ -198,7 +198,7 @@ const defaultProfile = {
     nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI:false, snow:true }, streak:{ count:0, lastDate:null },
     avatar:'', frame:0, title:'', avatarBg:'auto', gotNY2027:false, onboarded:false, achievements:{},
     coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: [], unlockedSkins: [], skins: {}, coinLog: [],
-    unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false, bannerDecor: [],
+    unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false, bannerDecor: [], about: '', status: null, avatarPhoto: '',
     xp: 0, usedPromos: [], glass: false
 };
 let profile = loadProfile();
@@ -229,6 +229,9 @@ function loadProfile() {
             unlockedTitles: Array.isArray(s.unlockedTitles) ? s.unlockedTitles : [],
             banner: Number.isFinite(s.banner) ? s.banner : 1,
             bannerDecor: Array.isArray(s.bannerDecor) ? s.bannerDecor.filter(x => typeof x === 'string').slice(0, 3) : [],
+            about: typeof s.about === 'string' ? s.about : '',
+            status: s.status && typeof s.status === 'object' ? s.status : null,
+            avatarPhoto: typeof s.avatarPhoto === 'string' ? s.avatarPhoto : '',
             bannerImage: typeof s.bannerImage === 'string' ? s.bannerImage : '',
             bannerUnlocked: !!s.bannerUnlocked,
             xp: Number.isFinite(s.xp) ? s.xp : 0,
@@ -269,6 +272,9 @@ function normalizeProfile() {
     if (!Number.isFinite(profile.banner) || profile.banner < 1 || profile.banner > BANNER_COUNT) profile.banner = 1;
     if (!Array.isArray(profile.bannerDecor)) profile.bannerDecor = [];
     profile.bannerDecor = profile.bannerDecor.filter(x => BANNER_DECOR.some(d => d.id === x)).slice(0, 3);
+    if (typeof profile.about !== 'string') profile.about = ''; profile.about = profile.about.slice(0, 100);
+    if (!profile.status || typeof profile.status.text !== 'string' || !Number.isFinite(profile.status.at)) profile.status = null;
+    if (typeof profile.avatarPhoto !== 'string') profile.avatarPhoto = '';
     if (typeof profile.bannerImage !== 'string') profile.bannerImage = '';
     if (typeof profile.bannerUnlocked !== 'boolean') profile.bannerUnlocked = false;
     if (!Number.isFinite(profile.xp) || profile.xp < 0) profile.xp = 0;
@@ -4564,10 +4570,12 @@ function renderBannerLook() {
     const b = $('profileBanner'); if (!b) return;
     b.style.setProperty('--bink', BANNER_INK[profile.banner || 1] || '#ffffff');
     b.querySelectorAll('.bdecor').forEach(n => n.remove());
-    (profile.bannerDecor || []).slice(0, 3).forEach((id, i) => {
+    const SLOTS = [{l:6,t:12,s:34,r:-12},{l:70,t:8,s:30,r:10},{l:38,t:22,s:22,r:0},{l:84,t:44,s:34,r:-8},{l:10,t:50,s:28,r:14},{l:56,t:50,s:22,r:-16}];
+    (profile.bannerDecor || []).slice(0, 6).forEach((id, i) => {
         const d = BANNER_DECOR.find(x => x.id === id); if (!d) return;
-        const sp = document.createElement('span');
-        sp.className = 'bdecor bdecor-' + i;
+        const p = SLOTS[i]; const sp = document.createElement('span');
+        sp.className = 'bdecor';
+        sp.style.cssText = `left:${p.l}%;top:${p.t}%;width:${p.s}px;height:${p.s}px;transform:rotate(${p.r}deg)`;
         sp.style.setProperty('--m', decorUrl(d.svg));
         b.appendChild(sp);
     });
@@ -4590,7 +4598,104 @@ function toggleDecor(id) {
     const arr = profile.bannerDecor || (profile.bannerDecor = []);
     const i = arr.indexOf(id);
     if (i >= 0) arr.splice(i, 1);
-    else if (arr.length >= 3) { showToast('Не больше трёх', 'Сними один эмодзи, чтобы добавить другой', '✨'); return; }
+    else if (arr.length >= 6) { showToast('Не больше шести', 'Сними один эмодзи, чтобы добавить другой', '✨'); return; }
     else arr.push(id);
     saveProfile(); renderProfile(); Haptic.light();
 }
+
+
+// ===== Профиль: «О себе», мысль на 24 часа, фото аватарки с обрезкой =====
+const TITLE_LABEL = {legenda_ny:'🎄 Легенда Нового года', premium:'👑 Премиум', vip:'💎 VIP', pro:'🔥 PRO'};
+function statusActive() {
+    return !!(profile.status && profile.status.text && Date.now() - profile.status.at < 86400000);
+}
+function renderAvatarPhoto() {
+    const av = $('profileAvatar'); if (!av) return;
+    let img = av.querySelector('.avphoto');
+    if (profile.avatarPhoto) {
+        if (!img) { img = document.createElement('img'); img.className = 'avphoto'; img.alt = ''; av.appendChild(img); }
+        if (img.src !== profile.avatarPhoto) img.src = profile.avatarPhoto;
+    } else if (img) img.remove();
+}
+function renderAboutCard() {
+    const t = $('aboutTitle'); if (t) t.textContent = TITLE_LABEL[profile.title] || 'Без титула';
+    const ai = $('aboutInput');
+    if (ai) {
+        if (document.activeElement !== ai) ai.value = profile.about || '';
+        if (!ai._bound) { ai._bound = true; ai.addEventListener('input', () => { $('aboutCount').textContent = ai.value.length; }); }
+        $('aboutCount').textContent = ai.value.length;
+    }
+    const bub = $('statusBubble');
+    if (bub) { if (statusActive()) { bub.textContent = profile.status.text; bub.hidden = false; } else bub.hidden = true; }
+    const rm = $('removePhotoBtn'); if (rm) rm.hidden = !profile.avatarPhoto;
+}
+function saveAbout() {
+    profile.about = ($('aboutInput').value || '').trim().slice(0, 100);
+    const st = ($('statusInput').value || '').trim().slice(0, 60);
+    if (st) { profile.status = { text: st, at: Date.now() }; $('statusInput').value = ''; }
+    saveProfile(); renderProfile();
+    showToast('Сохранено', st ? 'Мысль видна 24 часа' : '', '✨');
+}
+function removeAvatarPhoto() {
+    profile.avatarPhoto = ''; saveProfile(); renderProfile();
+}
+function openPhotoPicker() {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => { const f = inp.files && inp.files[0]; if (f) openCropModal(f); };
+    inp.click();
+}
+function openCropModal(file) {
+    bannerSourceBlob(file).then(blob => new Promise((res, rej) => {
+        const url = URL.createObjectURL(blob); const img = new Image();
+        img.onload = () => res({ img, url }); img.onerror = () => rej(new Error('img'));
+        img.src = url;
+    })).then(({ img, url }) => buildCrop(img, url))
+      .catch(() => showToast('Картинка не открылась', 'Попробуй JPG, PNG или HEIC', '⚠️'));
+}
+function buildCrop(img, url) {
+    const W = 240;
+    const old = document.getElementById('cropOverlay'); if (old) old.remove();
+    const ov = document.createElement('div');
+    ov.id = 'cropOverlay'; ov.className = 'crop-overlay';
+    ov.innerHTML = '<div class="crop-panel"><div class="crop-title">Фото для аватарки</div>' +
+        '<div class="crop-stage" id="cropStage"><img id="cropImg" src="' + url + '" alt=""></div>' +
+        '<input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1" aria-label="Масштаб">' +
+        '<div class="crop-actions"><button class="btn secondary" id="cropCancel">Отмена</button><button class="btn" id="cropSave">Сохранить</button></div></div>';
+    document.body.appendChild(ov);
+    const stage = ov.querySelector('#cropStage'), imgEl = ov.querySelector('#cropImg'), zoomEl = ov.querySelector('#cropZoom');
+    const base = Math.max(W / img.width, W / img.height);
+    let zoom = 1, tx = 0, ty = 0, drag = null;
+    const close = () => { ov.remove(); URL.revokeObjectURL(url); };
+    const clampT = () => {
+        const k = base * zoom;
+        const mx = Math.max(0, (img.width * k - W) / 2), my = Math.max(0, (img.height * k - W) / 2);
+        tx = Math.min(mx, Math.max(-mx, tx)); ty = Math.min(my, Math.max(-my, ty));
+    };
+    const draw = () => {
+        clampT();
+        const k = base * zoom;
+        imgEl.style.width = img.width * k + 'px'; imgEl.style.height = img.height * k + 'px';
+        imgEl.style.left = (W / 2 - img.width * k / 2 + tx) + 'px';
+        imgEl.style.top = (W / 2 - img.height * k / 2 + ty) + 'px';
+    };
+    stage.addEventListener('pointerdown', e => { drag = { x: e.clientX - tx, y: e.clientY - ty }; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener('pointermove', e => { if (!drag) return; tx = e.clientX - drag.x; ty = e.clientY - drag.y; draw(); });
+    const endDrag = () => { drag = null; };
+    stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+    zoomEl.addEventListener('input', () => { zoom = +zoomEl.value; draw(); });
+    ov.querySelector('#cropCancel').onclick = close;
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    ov.querySelector('#cropSave').onclick = () => {
+        const k = base * zoom;
+        const left = W / 2 - img.width * k / 2 + tx, top = W / 2 - img.height * k / 2 + ty;
+        const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 256;
+        canvas.getContext('2d').drawImage(img, -left / k, -top / k, W / k, W / k, 0, 0, 256, 256);
+        profile.avatarPhoto = canvas.toDataURL('image/jpeg', 0.82);
+        saveProfile(); renderProfile(); close();
+        showToast('Фото сохранено', '', '📷');
+    };
+    draw();
+}
+// Порядок важен: после базовой отрисовки профиля добавляем фото и блок «О себе»
+const __renderProfileBase = renderProfile;
+renderProfile = function () { __renderProfileBase(); renderAvatarPhoto(); renderAboutCard(); };

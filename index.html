@@ -253,11 +253,26 @@ document.body.dataset.theme=t;}catch(e){}})();
         <div class="profile-banner banner-1" id="profileBanner"></div>
 
         <div class="profile-top">
+            <div class="status-bubble" id="statusBubble" hidden></div>
             <div class="profile-avatar avatar-frame-0" id="profileAvatar">И</div>
             <div>
                 <div class="profile-name" id="profileName">Игрок</div>
                 <div class="profile-subtitle" id="profileSubtitle"></div>
-                <button class="btn secondary" style="margin-top:8px;padding:6px 12px;font-size:12px" onclick="openAvatarPicker()">🎨 Кастомизация</button>
+                <div class="profile-actions">
+                    <div class="pbtn-wrap"><button class="pbtn" onclick="openPhotoPicker()" aria-label="Фото">📷</button><span>Фото</span></div>
+                    <div class="pbtn-wrap"><button class="pbtn" onclick="openAvatarPicker()" aria-label="Настройки">⚙️</button><span>Настройки</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="about-card" id="aboutCard">
+            <div class="about-title" id="aboutTitle">Без титула</div>
+            <textarea id="aboutInput" rows="3" maxlength="100" placeholder="Расскажи о себе (до 100 символов)"></textarea>
+            <div class="about-count"><span id="aboutCount">0</span>/100</div>
+            <input id="statusInput" maxlength="60" placeholder="Мысль на 24 часа (видна над аватаркой)" autocomplete="off">
+            <div class="about-row">
+                <button class="linkbtn" id="removePhotoBtn" hidden onclick="removeAvatarPhoto()">Убрать фото</button>
+                <button class="btn" onclick="saveAbout()">Сохранить</button>
             </div>
         </div>
 
@@ -418,7 +433,7 @@ document.body.dataset.theme=t;}catch(e){}})();
 
 <div class="modal" id="avatarModal" onclick="if(event.target===this)hideAvatarPicker()">
     <div class="modal-content">
-        <h2>Кастомизация</h2>
+        <h2>Настройки</h2>
 
         <h3>Никнейм</h3>
         <div class="profile-edit">
