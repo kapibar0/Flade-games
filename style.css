@@ -1537,3 +1537,12 @@ body.glass #premiumAvatarGrid .avatar-choice::before, body.glass #premiumAvatarG
 .status-bubble { top: -54px; padding: 6px 10px; }
 .status-bubble::after { left: -8px; bottom: -6px; width: 10px; height: 10px; }
 .status-bubble::before { left: -16px; bottom: -15px; width: 6px; height: 6px; }
+
+/* Профиль: компактнее, баннер с закруглённым низом вокруг аватарки */
+#profileModal .profile-banner { height: 210px; border-radius: 0 0 50% 50% / 0 0 46px 46px; -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); }
+#profileModal .profile-top { margin-top: -96px; margin-bottom: 6px; }
+#profileModal .profile-avatar { width: 92px; height: 92px; flex: 0 0 92px; }
+#profileModal .profile-actions { margin: 8px 0 2px; gap: 22px; }
+#profileModal .pbtn { width: 50px; height: 50px; }
+#profileModal .about-card { margin: 8px 0; padding: 10px; gap: 8px; }
+#profileModal .status-bubble { top: -44px; }
