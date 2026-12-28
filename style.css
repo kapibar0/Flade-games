@@ -1351,3 +1351,15 @@ body .avatar-choice:hover { background: rgba(128,128,128,.14) !important; }
 body .avatar-choice.selected, body.glass .avatar-choice.selected {
   border: 2px solid var(--accent) !important; box-shadow: none !important; transform: none !important; background: rgba(128,128,128,.12) !important;
 }
+
+/* ===== Выбор: у выбранного элемента фон убран, остаётся контур (тема не заливает) ===== */
+body .btn.selected:not(.danger):not(.skip), body .btn.active:not(.danger):not(.skip):not(.icon-btn),
+body.glass .btn.selected:not(.danger):not(.skip), body.glass .btn.active:not(.danger):not(.skip):not(.icon-btn) {
+  background: rgba(128,128,128,.14) !important; background-image: none !important; color: var(--fg) !important;
+  border: 2px solid var(--btn-a, var(--accent)) !important; box-shadow: 0 0 0 1px var(--btn-a, var(--accent)) !important;
+}
+/* Невыбранные варианты в блоках выбора — без фона */
+body .avatar-pick-grid .btn.secondary, body.glass .avatar-pick-grid .btn.secondary,
+body #coinsPeriods .btn.secondary, body .period-tabs .btn.secondary {
+  background: rgba(128,128,128,.12) !important; background-image: none !important; color: var(--fg) !important; border: 2px solid transparent !important; box-shadow: none !important;
+}
