@@ -762,7 +762,7 @@ const SKIN_PAT = {
     none:    { l: [], s: [] }
 };
 const SKIN_KEY = {
-    'snake:city':'windows','snake:grid':'grid','snake:lava':'lava',
+    'snake:grid':'grid','snake:lava':'lava',
     'flappy:sunset':'clouds','flappy:night':'stars','flappy:mint':'none',
     'doodle:clouds':'clouds','doodle:space':'stars','doodle:forest':'none',
     'dodge:stars':'stars','dodge:nebula':'diag','dodge:ice':'none',
@@ -1568,7 +1568,6 @@ const SHOP_ITEMS = [
 
 // Фоны игр: покупаются в магазине, применяются при запуске игры
 const GAME_SKINS = [
-    { key:'city', game:'snake', name:"Ночной город", price:200, css:'linear-gradient(160deg,#0b0a2a,#2b0f4f)' },
     { key:'grid', game:'snake', name:"Неон-сетка", price:250, css:'linear-gradient(160deg,#05131f,#0f3d4a)' },
     { key:'lava', game:'snake', name:"Лава", price:300, css:'linear-gradient(160deg,#2a0a05,#7a1f0a)' },
     { key:'sunset', game:'flappy', name:"Закат", price:200, css:'linear-gradient(160deg,#ff9a5a,#ff5e87)' },

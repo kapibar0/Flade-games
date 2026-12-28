@@ -1555,3 +1555,7 @@ body.glass #premiumAvatarGrid .avatar-choice::before, body.glass #premiumAvatarG
 /* Профиль: шапка в более широкой рамке с воздухом сверху и по бокам */
 #profileModal .gamehead { margin: 14px 16px 0; padding: 14px 14px 14px 18px; border-radius: 28px; }
 #profileModal .gamehead .btn { margin-right: 0; }
+
+/* Фон игры: без заливки, выбранный подсвечивается контуром */
+.skin-row .btn, .skin-row .btn.secondary { background: transparent !important; box-shadow: none !important; border: 2px solid rgba(128,128,128,.35) !important; }
+.skin-row .btn.active, .skin-row .btn.secondary.active { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent), 0 0 12px rgba(85,214,194,.45) !important; }
