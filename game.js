@@ -4566,12 +4566,18 @@ function decorUrl(svg) {
     return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000">' + svg + '</svg>') + '")';
 }
 function makeDecorPos(n = 6) {
-    const out = [];
-    for (let tries = 0; tries < 800 && out.length < n; tries++) {
-        const c = { l: 6 + Math.random() * 80, t: 6 + Math.random() * 70, s: 26 + Math.random() * 12, r: 0 };
-        if (out.every(o => Math.hypot(o.l - c.l, o.t - c.t) > 20)) out.push(c);
-    }
-    return out;
+    // Сетка как на референсе: три ряда, нечётные ряды сдвинуты; случайные n ячеек с лёгким сдвигом
+    const rows = [
+        { y: 14, xs: [10, 36, 62, 88] },
+        { y: 46, xs: [23, 49, 75] },
+        { y: 78, xs: [10, 36, 62, 88] }
+    ];
+    const cells = [];
+    rows.forEach(r => r.xs.forEach(x => cells.push({ l: x, t: r.y })));
+    for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+    return cells.slice(0, n).map(c => ({
+        l: c.l + (Math.random() * 4 - 2), t: c.t + (Math.random() * 4 - 2), s: 30, r: 0
+    }));
 }
 window.shuffleDecorPos = function () { window.__decorPos = makeDecorPos(6); };
 function paintDecor(b, ids) {
