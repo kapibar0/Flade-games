@@ -1563,3 +1563,7 @@ body.glass #premiumAvatarGrid .avatar-choice::before, body.glass #premiumAvatarG
 /* Стрелки управления: одинаковый размер, одна стрелка по центру, без растягивания */
 body .controls > .control-btn { width: 76px; min-width: 76px; max-width: 76px; flex: 0 0 76px; min-height: 45px; }
 body .controls { flex-wrap: nowrap; gap: 10px; }
+
+/* Шапка профиля: выше, шире, с зазором до баннера; крестик чуть меньше */
+#profileModal .gamehead { margin: 4px 6px 22px; padding: 10px 10px 10px 16px; border-radius: 28px; }
+#profileModal .gamehead .btn { width: 46px; height: 46px; min-width: 46px; padding: 0; font-size: 18px; }
