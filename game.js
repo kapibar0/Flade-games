@@ -4792,6 +4792,66 @@ function clearStatus() {
    (кнопки, подписи, плейсхолдеры). Включается только при языке en.
    ============================================================ */
 const EN_FALLBACK = {
+    "Аква": "Aqua",
+    "Бамбук": "Bamboo",
+    "Бархат": "Velvet",
+    "Бордо": "Bordeaux",
+    "Деревенский": "Rustic",
+    "Дерево": "Wood",
+    "Закат": "Sunset",
+    "Звёздное поле": "Starfield",
+    "Зелёное сукно": "Green felt",
+    "Золото": "Gold",
+    "Изумруд": "Emerald",
+    "Казино": "Casino",
+    "Кирпичная стена": "Brick wall",
+    "Королевский": "Royal",
+    "Корт": "Court",
+    "Космос": "Space",
+    "Красный": "Red",
+    "Лава": "Lava",
+    "Лес": "Forest",
+    "Мел": "Chalk",
+    "Мятная роса": "Mint dew",
+    "Неон": "Neon",
+    "Неон-сетка": "Neon grid",
+    "Ночное небо": "Night sky",
+    "Ночной": "Night",
+    "Ночь": "Night",
+    "Огонь": "Fire",
+    "Подиум": "Podium",
+    "Полночь": "Midnight",
+    "Синий лёд": "Blue ice",
+    "Синий стол": "Blue table",
+    "Синтвейв": "Synthwave",
+    "Старинный": "Antique",
+    "Стекло": "Glass",
+    "Туманность": "Nebula",
+    "Чёрное золото": "Black gold",
+    "Шоколад": "Chocolate",
+    "Первый шаг": "First step",
+    "Запусти любую игру": "Launch any game",
+    "Змейка-новичок": "Snake rookie",
+    "Набери 10 очков в Змейке": "Score 10 points in Snake",
+    "Змейка-мастер": "Snake master",
+    "Набери 50 очков в Змейке": "Score 50 points in Snake",
+    "Теннисист": "Table tennis pro",
+    "Победи ИИ в Понге": "Beat the AI in Pong",
+    "Летчик": "Pilot",
+    "Пролети 10 труб": "Fly through 10 pipes",
+    "Строитель": "Builder",
+    "Набери 1000 очков в Тетрисе": "Score 1000 points in Tetris",
+    "Тактик": "Tactician",
+    "Победи в Крестиках-ноликах": "Win a tic-tac-toe game",
+    "Прыгун": "Jumper",
+    "Набери 100 высоты в Doodle Jump": "Reach 100 height in Doodle Jump",
+    "Разрушитель": "Wrecker",
+    "Набери 300 очков в Arkanoid": "Score 300 points in Arkanoid",
+    "Редактировать": "Edit",
+    "Друзья": "Friends",
+    "Вы вошли как": "Signed in as",
+    "Вы вошли как @": "Signed in as @",
+    "Входящие": "Incoming",
     'Входящие':'Incoming','Вы вошли как':'Signed in as','Вы вошли как @':'Signed in as @','Автопродление премиума за FCoins (7 дней = 2500)':'Auto-renew premium for FCoins (7 days = 2500)','Ваш профиль':'Your profile','Легенда Нового года':'New Year Legend','Ваш код для друзей':'Your friend code','Твой код для друга:':'Your friend code:','Мой код друга':'My friend code','Друг':'Friend','Ник':'Nick','Дата регистрации':'Registered','Блэкджек':'Blackjack','Вордли':'Wordle','Пинг понг':'Pong','Шашки':'Checkers',
     'Добро пожаловать!':'Welcome!','Зарегистрируйтесь, войдите в аккаунт или играйте как гость. Прогресс сохраняется на этом устройстве.':'Sign up, sign in, or play as a guest. Progress is saved on this device.','📝 Регистрация':'📝 Sign up','🔑 Вход':'🔑 Sign in','👤 Продолжить как гость':'👤 Continue as guest',
     'Авто':'Auto','Бирюза':'Teal','Бирюза→Голубой':'Teal→Sky','Ваши мысли...':'Your thoughts...','Достижения':'Achievements',
@@ -4844,6 +4904,12 @@ const EN_FALLBACK = {
     'Забрать награду':'Claim reward','Мои рекорды':'My records','Новый рекорд!':'New record!','Пропустить':'Skip','Далее':'Next',
     'Сложнее соперники в играх':'Tougher opponents in games','Улучшенный ИИ':'Smarter AI'
 };
+const EN_PARTS = [['Покупка: ','Purchase: '],['Покупка:','Purchase:'],['Вы вошли как','Signed in as']];
+function enParts(s) {
+    let out = s, hit = false;
+    for (const [a, b] of EN_PARTS) if (out.includes(a)) { out = out.split(a).join(b); hit = true; }
+    return hit ? out : null;
+}
 function enLookup(s) {
     if (Object.prototype.hasOwnProperty.call(EN_FALLBACK, s)) return EN_FALLBACK[s];
     const m = s.match(/^([\p{Extended_Pictographic}\uFE0F\u200D\s]+)(.+)$/u);
@@ -4865,7 +4931,7 @@ function enTranslateTree(root) {
         let next = orig;
         if (en) {
             const trimmed = orig.trim();
-            const tr = trimmed && enLookup(trimmed);
+            const tr = trimmed && (enLookup(trimmed) || enParts(trimmed));
             if (tr) next = orig.replace(trimmed, tr);
         }
         if (node.nodeValue !== next) node.nodeValue = next;
@@ -4893,3 +4959,6 @@ try {
     enScheduleTranslate();
 } catch (e) {}
 try { document.getElementById('langSelect') && document.getElementById('langSelect').addEventListener('change', () => setTimeout(enScheduleTranslate, 0)); } catch (e) {}
+
+/* Главное меню: кнопки по одной в строке */
+(function () { const st = document.createElement('style'); st.textContent = '#hero > button.btn{display:block;margin-left:auto;margin-right:auto;}'; document.head.appendChild(st); })();
