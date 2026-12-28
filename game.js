@@ -198,7 +198,7 @@ const defaultProfile = {
     nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI:false, snow:true }, streak:{ count:0, lastDate:null },
     avatar:'', frame:0, title:'', avatarBg:'auto', gotNY2027:false, onboarded:false, achievements:{},
     coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: [], unlockedSkins: [], skins: {}, coinLog: [],
-    unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false, bannerDecor: [], about: '', status: null, avatarPhoto: '',
+    unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false, bannerDecor: [], unlockedDecor: [], unlockedBanners: [], framesOwned: [], frame12Owned: false, about: '', status: null, avatarPhoto: '',
     xp: 0, usedPromos: [], glass: false
 };
 let profile = loadProfile();
@@ -271,6 +271,9 @@ function normalizeProfile() {
     if (!Array.isArray(profile.unlockedTitles)) profile.unlockedTitles = [];
     if (!Number.isFinite(profile.banner) || profile.banner < 1 || profile.banner > BANNER_COUNT) profile.banner = 1;
     if (!Array.isArray(profile.bannerDecor)) profile.bannerDecor = [];
+    if (!Array.isArray(profile.unlockedDecor)) profile.unlockedDecor = [];
+    if (!Array.isArray(profile.unlockedBanners)) profile.unlockedBanners = [];
+    if (!Array.isArray(profile.framesOwned)) profile.framesOwned = [];
     profile.bannerDecor = profile.bannerDecor.filter(x => BANNER_DECOR.some(d => d.id === x)).slice(0, 3);
     if (typeof profile.about !== 'string') profile.about = ''; profile.about = profile.about.slice(0, 100);
     if (!profile.status || typeof profile.status.text !== 'string' || !Number.isFinite(profile.status.at)) profile.status = null;
@@ -510,7 +513,8 @@ function highlightAvatarChoice() {
 function setAvatar(emoji) { profile.avatar = emoji; highlightAvatarChoice(); const av = $('profileAvatar'); if (av) av.textContent = emoji || profile.nickname.trim().charAt(0).toUpperCase() || '?'; Haptic.medium(); }
 function setFrame(id) {
     if (id === 11 && !profile.gotNY2027) { showToast('Рамка 2027', 'Получи за Новый год', '🎄'); return; }
-    if (id === 12 && !profile.premium) { showToast('Премиум-рамка', 'Купи премиум в магазине', '👑'); return; }
+    if (id === 12 && !(profile.premium || profile.frame12Owned)) { showToast('Радужная рамка', 'Купи в магазине за 250 FCoins', '🌈'); return; }
+    if ([13, 14, 15].includes(id) && !(profile.framesOwned || []).includes(id)) { showToast('Рамка закрыта', 'Купи в магазине', '🔒'); return; }
     profile.frame = id; highlightAvatarChoice(); updateProfileAvatar();
     if ((profile.avatarBg || 'auto') === 'auto') applyAvatarBg();
     Haptic.light();
@@ -525,7 +529,8 @@ function setTitle(titleId) {
 function setAvatarBg(bg) { profile.avatarBg = bg; highlightAvatarChoice(); applyAvatarBg(); Haptic.light(); }
 
 function setBannerPreset(n) {
-    if (!profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 FCoins', '🖼️'); return; }
+    if (n === 5 && !(profile.unlockedBanners || []).includes(5)) { showToast('Баннер закрыт', 'Купи в магазине за 750 FCoins', '🖼️'); return; }
+    if (n !== 5 && !profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 FCoins', '🖼️'); return; }
     profile.banner = n;
     profile.bannerImage = '';
     saveProfile(); renderProfile(); highlightAvatarChoice(); Haptic.light();
@@ -1605,7 +1610,16 @@ const SHOP_ITEMS = [
     { id:'premium-week', type:'premium_time', value:'week', price:2500, emoji:'👑', name:'Премиум на неделю', desc:'7 дней премиума' },
     { id:'premium-3w', type:'premium_time', value:'three_weeks', price:7000, emoji:'👑', name:'Премиум на 3 недели', desc:'21 день премиума' },
     { id:'premium-month', type:'premium_time', value:'month', price:9500, emoji:'👑', name:'Премиум на месяц', desc:'30 дней премиума' },
-    { id:'frame-12', type:'frame', value:12, price:250, emoji:'✨', name:'Золотая радуга', desc:'Премиум-рамка' },
+    { id:'frame-12', type:'frame', value:12, price:250, emoji:'🌈', name:'Радужная рамка', desc:'Без премиума — за FCoins. Если первым купить премиум, рамка откроется автоматически' },
+    { id:'frame-13', type:'frame', value:13, price:300, emoji:'⬚', name:'Пунктирная рамка', desc:'Рамка аватарки с пунктиром' },
+    { id:'frame-14', type:'frame', value:14, price:350, emoji:'◎', name:'Двойная рамка', desc:'Двойная рамка аватарки' },
+    { id:'frame-15', type:'frame', value:15, price:250, emoji:'⁙', name:'Точечная рамка', desc:'Рамка аватарки из точек' },
+    { id:'banner-5', type:'banner_style', value:5, price:750, emoji:'🟫', name:'Баннер: коричнево-чёрный', desc:'Градиент от коричневого к чёрному' },
+    { id:'decor-tree', type:'decor', value:'tree', price:200, emoji:'🎄', name:'Украшение: Ёлка', desc:'Ёлка на баннер профиля' },
+    { id:'decor-gem', type:'decor', value:'gem', price:200, emoji:'💎', name:'Украшение: Кристалл', desc:'Кристалл на баннер профиля' },
+    { id:'decor-heart', type:'decor', value:'heart', price:200, emoji:'❤️', name:'Украшение: Сердце', desc:'Сердце на баннер профиля' },
+    { id:'decor-crown', type:'decor', value:'crown', price:200, emoji:'👑', name:'Украшение: Корона', desc:'Корона на баннер профиля' },
+    { id:'decor-gift', type:'decor', value:'gift', price:200, emoji:'🎁', name:'Украшение: Подарок', desc:'Подарок на баннер профиля' },
     { id:'theme-toxic', type:'theme', value:'toxic', price:650, emoji:'☢️', name:'Тема: Toxic', desc:'Кислотно-зелёная тема оформления' },
     { id:'theme-dracula', type:'theme', value:'dracula', price:700, emoji:'🧛', name:'Тема: Dracula', desc:'Тёмно-бордовая тема оформления' },
     { id:'title-vip', type:'title', value:'vip', price:350, emoji:'💎', name:'Титул: VIP', desc:'Особый статус VIP в профиле' },
@@ -1673,7 +1687,10 @@ function openShop() {
 function hideShop() { const m = $('shopModal'); if (m) m.style.display = 'none'; }
 function isOwnedItem(item) {
     if (item.type === 'game') return profile.premium || profile.unlockedGames.includes(item.value);
-    if (item.type === 'frame' || item.type === 'premium') return profile.premium;
+    if (item.type === 'frame') return item.value === 12 ? (profile.premium || !!profile.frame12Owned) : (profile.framesOwned || []).includes(item.value);
+    if (item.type === 'premium') return profile.premium;
+    if (item.type === 'banner_style') return (profile.unlockedBanners || []).includes(item.value);
+    if (item.type === 'decor') return (profile.unlockedDecor || []).includes(item.value);
     if (item.type === 'theme') return profile.unlockedThemes.includes(item.value);
     if (item.type === 'title') return profile.unlockedTitles.includes(item.value);
     if (item.type === 'banner') return profile.bannerUnlocked;
@@ -1707,6 +1724,7 @@ function shopCard(item) {
 const SHOP_CATS = [
     { title: '👑 Премиум', items: i => i.type === 'premium_time' },
     { title: '✨ Рамки', items: i => i.type === 'frame' },
+    { title: '🖼️ Баннеры и украшения', items: i => i.type === 'banner_style' || i.type === 'decor' },
     { title: '🎨 Темы', items: i => i.type === 'theme' },
     { title: '🏷️ Титулы', items: i => i.type === 'title' },
     { title: '🖼️ Баннер', items: i => i.type === 'banner' }
@@ -1744,9 +1762,26 @@ function openShopSub(title, items, silent) {
     if (!silent) { m.style.display = 'flex'; window.shopSubOpen = true; Haptic.light(); }
 }
 function hideShopSub() { const m = $('shopSubModal'); if (m) m.style.display = 'none'; window.shopSubOpen = false; }
+function buyGenericItem(item) {
+    if (isOwnedItem(item)) {
+        if (item.type === 'frame') { profile.frame = item.value; saveProfile(); updateProfileAvatar(); showToast('Рамка выбрана', item.name, '🖼️'); }
+        else if (item.type === 'banner_style') { profile.banner = item.value; profile.bannerImage = ''; saveProfile(); renderProfile(); showToast('Баннер выбран', item.name, '🖼️'); }
+        else { toggleDecor(item.value); }
+        renderShop(); return;
+    }
+    if (getCoins() < item.price) { showToast('Недостаточно FCoins', `Нужно ${item.price - getCoins()} FCoins`, '⚠️'); return; }
+    addCoins(-item.price, 'Покупка: ' + item.name);
+    if (item.type === 'frame') { if (item.value === 12) profile.frame12Owned = true; else profile.framesOwned.push(item.value); }
+    else if (item.type === 'banner_style') profile.unlockedBanners.push(item.value);
+    else if (item.type === 'decor') profile.unlockedDecor.push(item.value);
+    saveProfile(); Sound.win(); Haptic.heavy();
+    showToast('Куплено!', item.name, '✅');
+    renderShop();
+}
 function buyShopItem(id) {
     const item = SHOP_ITEMS.find(i => i.id === id);
     if (!item) return;
+    if (['frame', 'banner_style', 'decor'].includes(item.type)) { buyGenericItem(item); return; }
    if (item.type === 'premium_time') {
         if (!window.buyPremium) { showToast('Магазин недоступен', 'Войдите в аккаунт', '🔑'); return; }
         window.buyPremium(item.value).then(() => renderShop());
@@ -2028,6 +2063,7 @@ function renderTree() {
     if (del) del.style.display = '';
     if (edit) edit.textContent = '✏️ Редактировать';
 }
+function logoutAndClose() { hideAvatarPicker(); if (window.logout) window.logout(); }
 function deleteMyTree() {
    if (!confirm('Удалить твою ёлку?')) return;
     try { localStorage.removeItem(treeKey()); } catch(e){}
@@ -4677,6 +4713,7 @@ function renderDecorPicker() {
     });
 }
 function toggleDecor(id) {
+    if (['tree','gem','heart','crown','gift'].includes(id) && !(profile.unlockedDecor || []).includes(id)) { showToast('Украшение закрыто', 'Купи в магазине за 200 FCoins', '🔒'); return; }
     const arr = profile.bannerDecor || (profile.bannerDecor = []);
     shuffleDecorPos();
     const i = arr.indexOf(id);

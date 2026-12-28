@@ -1577,3 +1577,8 @@ body.glass #friendsBox {
   padding: 12px !important;
   box-shadow: 0 8px 24px rgba(0,0,0,.25) !important;
 }
+
+/* Новые рамки */
+.avatar-frame-13 { border: 3px dashed #7dd3fc; }
+.avatar-frame-14 { border: 6px double #f5c542; }
+.avatar-frame-15 { border: 3px dotted #f472b6; box-shadow: 0 0 10px rgba(244,114,182,.5); }

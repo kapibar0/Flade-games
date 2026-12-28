@@ -42,7 +42,7 @@
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap" id="policyRu">
     <h1>Политика конфиденциальности</h1>
     <p><b>Дата последнего обновления:</b> 26 декабря 2026 г.</p>
     <p>Эта политика описывает, какие данные собирает Flade Games, зачем они нужны, где хранятся и как их можно удалить.</p>
@@ -124,5 +124,71 @@
 })();
 </script>
   
+  <div class="wrap" id="policyEn" style="display:none">
+    <h1>Privacy Policy</h1>
+    <p><b>Last updated:</b> December 26, 2026</p>
+    <p>This policy describes what data Flade Games collects, why, where it is stored and how it can be deleted.</p>
+
+    <h2>1. What data we collect</h2>
+    <p><b>Without an account</b> the site works as a guest: game progress, theme and sound settings, coins and purchases are stored only in your browser (localStorage) and are not sent anywhere.</p>
+    <p><b>With an account</b> we store:</p>
+    <ul>
+      <li>your nickname and an internal email created automatically in the form «nickname@flade.local» (we do not ask for a real email);</li>
+      <li>a password hash created by Supabase (we never see or store the password itself);</li>
+      <li>game progress: scores and records, coins, purchases, daily rewards, avatar and profile settings;</li>
+      <li>your friends list, friend requests and private messages between friends;</li>
+      <li>invite codes and promo code usage;</li>
+      <li>registration date and last sign-in time (for the «online» status).</li>
+    </ul>
+
+    <h2>2. Why we need the data</h2>
+    <p>The data is used only to run the game: saving progress across devices, friends, chat, online games, daily rewards and promo codes. We do not sell data, do not show ads based on it, and do not pass it to third parties except those listed in section 4.</p>
+
+    <h2>3. Where the data is stored</h2>
+    <p>Account data is stored in a Supabase database in a data center in Ireland (European Union). Access to the site goes through our proxy address, so the browser does not make direct requests to Supabase.</p>
+
+    <h2>4. Who else has access to the data</h2>
+    <ul>
+      <li><b>Supabase</b> (database hosting and account sign-in) — processes data on our behalf;</li>
+      <li><b>Yandex Cloud</b> (proxy gateway and request processing) — relays requests between the site and the database;</li>
+      <li><b>GitHub Pages</b> (site file hosting) — site files only, no personal data.</li>
+    </ul>
+    <p>Other players can see only your nickname, avatar, game scores and messages you sent to a friend.</p>
+
+    <h2>5. Cookies and localStorage</h2>
+    <p>The site uses localStorage for game progress and settings on your device, as well as service data for signing in. You can clear them in your browser settings or by signing out.</p>
+
+    <h2>6. How long we keep data and how to delete it</h2>
+    <p>Account data is kept as long as the account exists. To delete your account and all related data (progress, friends, messages, coins), write to support at <a href="https://t.me/kap_manager">@kap_manager</a> with your nickname. We will delete the data within 30 days. Local browser data is deleted by clearing the site data.</p>
+
+    <h2>7. Your rights</h2>
+    <p>You can request a copy of your data, correct it, or delete it. To do so, write to support.</p>
+
+    <h2>8. Children</h2>
+    <p>The site is not intended for children under 13. If you learn that a child has given us data without parental consent, write to support and we will delete it.</p>
+
+    <h2>9. Copyright</h2>
+    <p>All Flade Games materials (code, design, texts, graphics) are protected by copyright. Copying, distribution or use without permission is prohibited.</p>
+
+    <h2>10. Changes</h2>
+    <p>We may update this policy. The new version is published on this page with a new date. If the changes are significant, we will tell you in the game.</p>
+
+    <h2>11. Contacts</h2>
+    <p>Support: <a href="https://t.me/kap_manager">@kap_manager</a> on Telegram.</p>
+
+    <a class="back" href="/">← Back to Flade Games</a>
+  </div>
+  <script>
+  (function () {
+    try {
+      if (localStorage.getItem('flade-lang') === 'en') {
+        document.getElementById('policyRu').style.display = 'none';
+        document.getElementById('policyEn').style.display = '';
+        document.documentElement.lang = 'en';
+        document.title = 'Privacy Policy — Flade Games';
+      }
+    } catch (e) {}
+  })();
+  </script>
 </body>
 </html>

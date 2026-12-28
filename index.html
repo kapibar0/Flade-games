@@ -372,7 +372,7 @@ document.body.dataset.theme=t;}catch(e){}})();
             <div class="tree-preview" id="treePreview"></div>
             <div class="tree-empty" id="treeEmpty">Ёлки пока нет. Создай её в редакторе!</div>
             <div class="profile-io">
-                <button class="btn secondary" id="treeEditBtn" onclick="openTreeEditor()">🎄 Создать ёлку</button>
+                <button class="btn secondary" id="treeEditBtn" onclick="openTreeEditor()">✏️ Редактировать</button>
                 <button class="btn danger" id="treeDelBtn" onclick="deleteMyTree()" style="display:none">🗑️ Удалить</button>
             </div>
         </div>
@@ -434,7 +434,7 @@ document.body.dataset.theme=t;}catch(e){}})();
 
 <div class="modal" id="avatarModal" onclick="if(event.target===this)hideAvatarPicker()">
     <div class="modal-content">
-        <h2>Настройки</h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0">Настройки</h2><button class="btn secondary" onclick="hideAvatarPicker()" aria-label="Закрыть" style="padding:6px 12px">✕</button></div>
 
         <h3>Никнейм</h3>
         <div class="profile-edit">
@@ -483,6 +483,9 @@ document.body.dataset.theme=t;}catch(e){}})();
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-10" data-frame="10"></div><button class="title-choice frame-choice" data-frame="10" style="--tc:var(--fg);margin-top:6px" onclick="setFrame(10)">Полоса</button></div>
             <div id="frame11" style="text-align:center;"><div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div><button class="title-choice frame-choice" data-frame="11" style="--tc:var(--fg);margin-top:6px" onclick="setFrame(11)">НГ</button></div>
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-12" data-frame="12"></div><button class="title-choice frame-choice" data-frame="12" style="--tc:var(--fg);margin-top:6px" onclick="setFrame(12)">Радуга</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-13" data-frame="13"></div><button class="title-choice frame-choice" data-frame="13" style="--tc:var(--fg);margin-top:6px" onclick="setFrame(13)">Пунктир</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-14" data-frame="14"></div><button class="title-choice frame-choice" data-frame="14" style="--tc:var(--fg);margin-top:6px" onclick="setFrame(14)">Двойная</button></div>
+            <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-15" data-frame="15"></div><button class="title-choice frame-choice" data-frame="15" style="--tc:var(--fg);margin-top:6px" onclick="setFrame(15)">Точки</button></div>
         </div>
 
         <h3>Фон аватарки</h3>
@@ -530,6 +533,7 @@ document.body.dataset.theme=t;}catch(e){}})();
             <button class="btn" style="flex:1" onclick="saveAvatarChoice()">💾 Сохранить</button>
             <button class="btn secondary" style="flex:1" onclick="hideAvatarPicker()">Отмена</button>
         </div>
+        <button class="btn danger" style="width:100%;margin-top:10px" onclick="logoutAndClose()">🚪 Выйти</button>
     </div>
 </div>
 

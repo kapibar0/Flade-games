@@ -3,6 +3,7 @@
   const SB_KEY = 'sb_publishable_elRx4Ys0bRNxHJeHjSwbYA_fA7tXng7';
   const sb = supabase.createClient(SB_URL, SB_KEY);
   window.sb = sb;
+  window.logout = function () { return logout(); };
   window.openFriendProfile = function (nick, avatar) { return openFriendProfile(nick, avatar); };
   const $ = id => document.getElementById(id);
 
