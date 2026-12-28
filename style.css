@@ -1532,3 +1532,8 @@ body.glass #premiumAvatarGrid .avatar-choice::before, body.glass #premiumAvatarG
 .status-bubble { border-radius: 22px; }
 .status-bubble::after { left: -12px; bottom: -10px; width: 11px; height: 11px; }
 .status-bubble::before { left: -26px; bottom: -24px; width: 6px; height: 6px; }
+
+/* Мысль: компактнее, пузырьки ближе к ней и друг к другу */
+.status-bubble { top: -54px; padding: 6px 10px; }
+.status-bubble::after { left: -8px; bottom: -6px; width: 10px; height: 10px; }
+.status-bubble::before { left: -16px; bottom: -15px; width: 6px; height: 6px; }
