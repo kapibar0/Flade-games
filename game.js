@@ -10,7 +10,7 @@ const BANNER_DECOR = [
   {id:'heart', name:'❤️ Сердце', svg:'<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>'},
   {id:'crown', name:'👑 Корона', svg:'<path d="M3 18l-1-11 5 4 5-7 5 7 5-4-1 11z"/>'}
 ];
-const BANNER_INK = {1:'#052e3a',2:'#ffffff',3:'#2a1a05',4:'#ffffff',5:'#2a1a05',6:'#ffffff',7:'#ffffff',8:'#9ca3af',9:'#9ca3af'};
+const BANNER_INK = {1:'#03343f',2:'#3b0764',3:'#5c3300',4:'#052e16',5:'#422006',6:'#0a1a3f',7:'#450a0a',8:'#9ca3af',9:'#d8c3a5'};
 const BANNER_COUNT = 9;
 const $ = id => document.getElementById(id);
 let activeGame = null;
