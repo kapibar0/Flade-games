@@ -2063,6 +2063,26 @@ function renderTree() {
     if (del) del.style.display = '';
     if (edit) edit.textContent = '✏️ Редактировать';
 }
+function importTree() {
+    const raw = prompt('Вставь ссылку на ёлку (из редактора) или её код:');
+    if (!raw) return;
+    try {
+        let code = raw.trim();
+        const m = code.match(/#tree=([^&\s]+)/);
+        if (m) code = m[1];
+        code = code.replace(/-/g,'+').replace(/_/g,'/');
+        while (code.length % 4) code += '=';
+        const bin = atob(code);
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        const obj = sanitizeTree(JSON.parse(new TextDecoder().decode(bytes)));
+        if (!obj) throw new Error('bad');
+        localStorage.setItem(treeKey(), JSON.stringify(obj));
+        renderTree(); Haptic.medium();
+        showToast('Ёлка импортирована', '', '🎄');
+    } catch (e) {
+        showToast('Не получилось', 'Проверь ссылку или код ёлки', '⚠️');
+    }
+}
 function logoutAndClose() { hideAvatarPicker(); if (window.logout) window.logout(); }
 function deleteMyTree() {
    if (!confirm('Удалить твою ёлку?')) return;
