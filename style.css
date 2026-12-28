@@ -1582,3 +1582,8 @@ body.glass #friendsBox {
 .avatar-frame-13 { border: 3px dashed #7dd3fc; }
 .avatar-frame-14 { border: 6px double #f5c542; }
 .avatar-frame-15 { border: 3px dotted #f472b6; box-shadow: 0 0 10px rgba(244,114,182,.5); }
+
+/* Кнопки ёлки: две в ряд, удалить на всю ширину, текст не обрезается */
+.tree-box div:has(> #treeDelBtn) { display: flex; flex-wrap: wrap; gap: 10px; }
+.tree-box div:has(> #treeDelBtn) > .btn { flex: 1 1 calc(50% - 5px); min-width: 0; font-size: 14px; padding: 12px 8px; white-space: normal; line-height: 1.2; }
+.tree-box #treeDelBtn { flex-basis: 100%; }
