@@ -506,13 +506,30 @@ function setBannerPreset(n) {
     profile.bannerImage = '';
     saveProfile(); renderProfile(); highlightAvatarChoice(); Haptic.light();
 }
+function loadScriptOnce(src) {
+    return new Promise((res, rej) => {
+        if (window.heic2any) return res();
+        const sc = document.createElement('script');
+        sc.src = src; sc.onload = () => res(); sc.onerror = () => rej(new Error('load'));
+        document.head.appendChild(sc);
+    });
+}
+async function bannerSourceBlob(file) {
+    const isHeic = /heic|heif/i.test(file.type || '') || /\.(heic|heif)$/i.test(file.name || '');
+    if (!isHeic) return file;
+    await loadScriptOnce('heic2any.min.js');
+    const out = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+    return Array.isArray(out) ? out[0] : out;
+}
 function uploadBanner(ev) {
     if (!profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 FCoins', '🖼️'); return; }
     const file = ev.target.files && ev.target.files[0];
     ev.target.value = '';
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
+    const fail = () => showToast('Картинка не открылась', 'Попробуй JPG, PNG или HEIC', '⚠️');
+    showToast('Загружаю картинку…', '', '🖼');
+    bannerSourceBlob(file).then(blob => {
+        const url = URL.createObjectURL(blob);
         const img = new Image();
         img.onload = () => {
             const canvas = document.createElement('canvas');
@@ -523,16 +540,14 @@ function uploadBanner(ev) {
             const sw = w / scale, sh = h / scale;
             const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
             ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
-            const data = canvas.toDataURL('image/jpeg', 0.7);
-            profile.bannerImage = data;
+            URL.revokeObjectURL(url);
+            profile.bannerImage = canvas.toDataURL('image/jpeg', 0.7);
             saveProfile(); renderProfile();
             showToast('Баннер загружен', '', '🖼');
         };
-        img.onerror = () => showToast('Картинка не открылась', 'Попробуй JPG или PNG', '⚠️');
-        img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-    ev.target.value = '';
+        img.onerror = () => { URL.revokeObjectURL(url); fail(); };
+        img.src = url;
+    }).catch(fail);
 }
 function clearBanner() {
     profile.bannerImage = '';
