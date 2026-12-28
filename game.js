@@ -4577,9 +4577,11 @@ window.shuffleDecorPos = function () { window.__decorPos = makeDecorPos(6); };
 function paintDecor(b, ids) {
     b.querySelectorAll('.bdecor').forEach(n => n.remove());
     if (!window.__decorPos) shuffleDecorPos();
-    // Каждый выбранный эмодзи (до трёх) ставится дважды: всего до шести точек
+    // До двух эмодзи, каждый размножается, всего до шести точек
+    const kinds = (ids || []).slice(0, 2);
+    const copies = kinds.length ? Math.floor(6 / kinds.length) : 0;
     const seq = [];
-    (ids || []).slice(0, 3).forEach(id => { seq.push(id, id); });
+    kinds.forEach(id => { for (let c = 0; c < copies; c++) seq.push(id); });
     seq.slice(0, 6).forEach((id, i) => {
         const d = BANNER_DECOR.find(x => x.id === id); if (!d) return;
         const p = window.__decorPos[i]; const sp = document.createElement('span');
@@ -4614,7 +4616,7 @@ function toggleDecor(id) {
     shuffleDecorPos();
     const i = arr.indexOf(id);
     if (i >= 0) arr.splice(i, 1);
-    else if (arr.length >= 3) { showToast('Не больше трёх', 'Сними один эмодзи, чтобы добавить другой', '✨'); return; }
+    else if (arr.length >= 2) { showToast('Не больше двух', 'Сними один эмодзи, чтобы добавить другой', '✨'); return; }
     else arr.push(id);
     saveProfile(); renderProfile(); Haptic.light();
 }
