@@ -4786,6 +4786,7 @@ function clearStatus() {
    (кнопки, подписи, плейсхолдеры). Включается только при языке en.
    ============================================================ */
 const EN_FALLBACK = {
+    'Входящие':'Incoming','Вы вошли как':'Signed in as','Вы вошли как @':'Signed in as @','Автопродление премиума за FCoins (7 дней = 2500)':'Auto-renew premium for FCoins (7 days = 2500)','Ваш профиль':'Your profile','Легенда Нового года':'New Year Legend','Ваш код для друзей':'Your friend code','Твой код для друга:':'Your friend code:','Мой код друга':'My friend code','Друг':'Friend','Ник':'Nick','Дата регистрации':'Registered','Блэкджек':'Blackjack','Вордли':'Wordle','Пинг понг':'Pong','Шашки':'Checkers',
     'Добро пожаловать!':'Welcome!','Зарегистрируйтесь, войдите в аккаунт или играйте как гость. Прогресс сохраняется на этом устройстве.':'Sign up, sign in, or play as a guest. Progress is saved on this device.','📝 Регистрация':'📝 Sign up','🔑 Вход':'🔑 Sign in','👤 Продолжить как гость':'👤 Continue as guest',
     'Авто':'Auto','Бирюза':'Teal','Бирюза→Голубой':'Teal→Sky','Ваши мысли...':'Your thoughts...','Достижения':'Achievements',
     'Жёлтый':'Yellow','Закрыть':'Close','Звук':'Sound','Зелёный':'Green','Зелёный→Бирюза':'Green→Teal','Золото':'Gold',
