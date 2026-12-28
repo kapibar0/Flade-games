@@ -1551,3 +1551,7 @@ body.glass #premiumAvatarGrid .avatar-choice::before, body.glass #premiumAvatarG
 #profileModal .gamehead { margin: 14px 18px 0; padding: 8px 10px 8px 18px; }
 #profileModal .gamehead h2 { text-align: center; padding-left: 0; }
 #profileModal .status-bubble { top: -30px; }
+
+/* Профиль: шапка в более широкой рамке с воздухом сверху и по бокам */
+#profileModal .gamehead { margin: 14px 16px 0; padding: 14px 14px 14px 18px; border-radius: 28px; }
+#profileModal .gamehead .btn { margin-right: 0; }
