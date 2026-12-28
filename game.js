@@ -476,7 +476,8 @@ function renderPremiumAvatarGrid() {
 }
 
 function highlightAvatarChoice() {
-    document.querySelectorAll('.title-choice').forEach(el => el.classList.toggle('selected', el.dataset.title === (profile.title || '')));
+    document.querySelectorAll('.title-choice[data-title]').forEach(el => el.classList.toggle('selected', el.dataset.title === (profile.title || '')));
+    document.querySelectorAll('.title-choice[data-decor]').forEach(el => el.classList.toggle('selected', (profile.bannerDecor || []).includes(el.dataset.decor)));
     document.querySelectorAll('.frame-choice').forEach(el => el.classList.toggle('selected', el.dataset.frame === String(profile.frame || 0)));
     document.querySelectorAll('.avatar-choice').forEach(el => el.classList.remove('selected'));
     document.querySelectorAll('.avatar-frame-preview').forEach(el => el.classList.remove('selected'));
@@ -4566,16 +4567,17 @@ function decorUrl(svg) {
     return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000">' + svg + '</svg>') + '")';
 }
 function makeDecorPos(n = 6) {
-    // Сетка как на референсе: три ряда, нечётные ряды сдвинуты; случайные n ячеек с лёгким сдвигом
+    // Сетка из трёх рядов (нечётные сдвинуты). Берём по два случайных места из каждого ряда — ровно по всему баннеру
     const rows = [
-        { y: 14, xs: [10, 36, 62, 88] },
-        { y: 46, xs: [23, 49, 75] },
-        { y: 78, xs: [10, 36, 62, 88] }
+        [10, 36, 62, 88],
+        [23, 49, 75],
+        [10, 36, 62, 88]
     ];
+    const ys = [14, 46, 78];
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const cells = [];
-    rows.forEach(r => r.xs.forEach(x => cells.push({ l: x, t: r.y })));
-    for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
-    return cells.slice(0, n).map(c => ({
+    rows.forEach((xs, ri) => shuffle(xs).slice(0, 2).forEach(x => cells.push({ l: x, t: ys[ri] })));
+    return shuffle(cells).slice(0, n).map(c => ({
         l: c.l + (Math.random() * 4 - 2), t: c.t + (Math.random() * 4 - 2), s: 30, r: 0
     }));
 }
