@@ -454,6 +454,7 @@ function renderPremiumAvatarGrid() {
 
 function highlightAvatarChoice() {
     document.querySelectorAll('.title-choice').forEach(el => el.classList.toggle('selected', el.dataset.title === (profile.title || '')));
+    document.querySelectorAll('.frame-choice').forEach(el => el.classList.toggle('selected', el.dataset.frame === String(profile.frame || 0)));
     document.querySelectorAll('.avatar-choice').forEach(el => el.classList.remove('selected'));
     document.querySelectorAll('.avatar-frame-preview').forEach(el => el.classList.remove('selected'));
     if (profile.avatar) { const el = document.querySelector(`.avatar-choice[data-avatar="${profile.avatar}"]`); if (el) el.classList.add('selected'); }
@@ -4074,7 +4075,7 @@ function durakHumanPlay(idx) {
         }
         st.table.push({attack: card, defend: null});
         st.hands.human.splice(idx, 1);
-        st.phase = 'defend'; Sound.card(); Haptic.light(); renderDurak();
+        st.phase = 'defend'; st.turn = 'ai'; Sound.card(); Haptic.light(); renderDurak();
     } else if (st.phase === 'defend') {
         const undefended = st.table.find(p => !p.defend);
         if (!undefended) return;
