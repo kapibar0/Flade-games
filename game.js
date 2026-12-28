@@ -2078,7 +2078,7 @@ function showOnboardingStep() {
     if (onbCurrentTarget) onbCurrentTarget.classList.remove('onb-highlight');
     onbCurrentTarget = target;
     target.classList.add('onb-highlight');
-    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     const popup = $('onbPopup'), label = $('onbStepLabel'), title = $('onbTitle'), text = $('onbText'), nextBtn = $('onbNext');
     if (label) label.textContent = `${currentLang==='en'?'STEP':'ШАГ'} ${onbIndex+1} / ${ONB_STEPS.length}`;
     if (title) title.textContent = onbTitleText(step.titleKey);
@@ -4730,3 +4730,7 @@ function buildCrop(img, url) {
 // Порядок важен: после базовой отрисовки профиля добавляем фото и блок «О себе»
 const __renderProfileBase = renderProfile;
 renderProfile = function () { __renderProfileBase(); renderAvatarPhoto(); renderAboutCard(); };
+
+// При открытии сайта всегда показываем шапку, а не прокрученную середину страницы
+try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+window.addEventListener('load', () => { if (!location.hash) window.scrollTo(0, 0); });
