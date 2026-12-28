@@ -4659,7 +4659,7 @@ function renderAboutCard() {
     const bub = $('statusBubble');
     if (bub) { if (statusActive()) { bub.textContent = profile.status.text; bub.hidden = false; } else bub.hidden = true; }
     const rm = $('removePhotoBtn'); if (rm) rm.hidden = !profile.avatarPhoto;
-    const pt = $('profileTitle'); if (pt) pt.textContent = (profile.nickname || 'Игрок') + ', ваш профиль';
+    const pt = $('profileTitle'); if (pt) pt.textContent = 'Ваш профиль';
     const cs = $('clearStatusBtn'); if (cs) cs.hidden = !statusActive();
 }
 function saveAbout() {
