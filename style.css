@@ -1567,3 +1567,13 @@ body .controls { flex-wrap: nowrap; gap: 10px; }
 /* Шапка профиля: выше, шире, с зазором до баннера; крестик чуть меньше */
 #profileModal .gamehead { margin: 4px 6px 22px; padding: 10px 10px 10px 16px; border-radius: 28px; }
 #profileModal .gamehead .btn { width: 46px; height: 46px; min-width: 46px; padding: 0; font-size: 18px; }
+
+/* Аккаунт и друзья: блоки снова с подложкой в Liquid Glass (строки внутри остаются без рамок) */
+body.glass #accDetails,
+body.glass #friendsBox {
+  background: rgba(255,255,255,.06) !important;
+  border: 1px solid rgba(255,255,255,.14) !important;
+  border-radius: 22px !important;
+  padding: 12px !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25) !important;
+}
