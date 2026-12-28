@@ -1441,10 +1441,22 @@ body.glass #premiumAvatarGrid .avatar-choice::before, body.glass #premiumAvatarG
   padding: 0 !important;
 }
 
-/* ===== Профиль: баннер тянется до строки с премиумом и растворяется в фон ===== */
-#profileModal .profile-banner {
-  height: 290px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
-          mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
-}
-#profileModal .profile-top { margin-top: -170px; }
+
+/* ===== Баннеры: цветные + эмодзи-украшения ===== */
+.profile-banner.banner-4 { background: #22c55e; }
+.profile-banner.banner-5 { background: #facc15; }
+.profile-banner.banner-6 { background: #2563eb; }
+.profile-banner.banner-7 { background: #dc2626; }
+.profile-banner.banner-8 { background: #0b0b0f; }
+.profile-banner.banner-9 { background: linear-gradient(135deg, #0b0b0f, #5a3a1e); }
+.bg-solid-green { background: #22c55e; }
+.bg-solid-yellow { background: #facc15; }
+.bg-solid-blue { background: #2563eb; }
+.bg-solid-red { background: #dc2626; }
+.bg-solid-black { background: #0b0b0f; }
+.bg-black-brown { background: linear-gradient(135deg, #0b0b0f, #5a3a1e); }
+.bdecor { position: absolute; width: 34px; height: 34px; background: var(--bink, #fff);
+  -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; opacity: .95; pointer-events: none; }
+.bdecor-0 { right: 16px; top: 16px; width: 44px; height: 44px; }
+.bdecor-1 { left: 18px; top: 18px; width: 30px; height: 30px; }
+.bdecor-2 { right: 70px; top: 70px; width: 26px; height: 26px; }

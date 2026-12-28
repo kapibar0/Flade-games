@@ -1,3 +1,17 @@
+const BANNER_DECOR = [
+  {id:'star', name:'⭐ Звезда', svg:'<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>'},
+  {id:'moon', name:'🌙 Луна', svg:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'},
+  {id:'snow', name:'❄️ Снежинка', svg:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10" stroke="#000" stroke-width="2.4" stroke-linecap="round" fill="none"/>'},
+  {id:'bolt', name:'⚡ Молния', svg:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'},
+  {id:'flame', name:'🔥 Огонь', svg:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 4-5z"/>'},
+  {id:'gift', name:'🎁 Подарок', svg:'<path d="M3 8h18v4H3zM4 12h16v9H4zM11 8h2v13h-2z"/>'},
+  {id:'tree', name:'🎄 Ёлка', svg:'<path d="M12 2l6 8h-3l5 7H4l5-7H6z"/><path d="M11 17h2v4h-2z"/>'},
+  {id:'gem', name:'💎 Кристалл', svg:'<path d="M6 3h12l4 6-10 12L2 9z"/>'},
+  {id:'heart', name:'❤️ Сердце', svg:'<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>'},
+  {id:'crown', name:'👑 Корона', svg:'<path d="M3 18l-1-11 5 4 5-7 5 7 5-4-1 11z"/>'}
+];
+const BANNER_INK = {1:'#052e3a',2:'#ffffff',3:'#2a1a05',4:'#052e16',5:'#3a2a00',6:'#ffffff',7:'#ffffff',8:'#cbd5e1',9:'#e5e7eb'};
+const BANNER_COUNT = 9;
 const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
@@ -184,7 +198,7 @@ const defaultProfile = {
     nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI:false, snow:true }, streak:{ count:0, lastDate:null },
     avatar:'', frame:0, title:'', avatarBg:'auto', gotNY2027:false, onboarded:false, achievements:{},
     coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: [], unlockedSkins: [], skins: {}, coinLog: [],
-    unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false,
+    unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false, bannerDecor: [],
     xp: 0, usedPromos: [], glass: false
 };
 let profile = loadProfile();
@@ -214,6 +228,7 @@ function loadProfile() {
             coinLog: Array.isArray(s.coinLog) ? s.coinLog : [],
             unlockedTitles: Array.isArray(s.unlockedTitles) ? s.unlockedTitles : [],
             banner: Number.isFinite(s.banner) ? s.banner : 1,
+            bannerDecor: Array.isArray(s.bannerDecor) ? s.bannerDecor.filter(x => typeof x === 'string').slice(0, 3) : [],
             bannerImage: typeof s.bannerImage === 'string' ? s.bannerImage : '',
             bannerUnlocked: !!s.bannerUnlocked,
             xp: Number.isFinite(s.xp) ? s.xp : 0,
@@ -251,7 +266,9 @@ function normalizeProfile() {
     if (!profile.skins || typeof profile.skins !== 'object') profile.skins = {};
     if (!Array.isArray(profile.coinLog)) profile.coinLog = [];
     if (!Array.isArray(profile.unlockedTitles)) profile.unlockedTitles = [];
-    if (!Number.isFinite(profile.banner) || profile.banner < 1 || profile.banner > 5) profile.banner = 1;
+    if (!Number.isFinite(profile.banner) || profile.banner < 1 || profile.banner > BANNER_COUNT) profile.banner = 1;
+    if (!Array.isArray(profile.bannerDecor)) profile.bannerDecor = [];
+    profile.bannerDecor = profile.bannerDecor.filter(x => BANNER_DECOR.some(d => d.id === x)).slice(0, 3);
     if (typeof profile.bannerImage !== 'string') profile.bannerImage = '';
     if (typeof profile.bannerUnlocked !== 'boolean') profile.bannerUnlocked = false;
     if (!Number.isFinite(profile.xp) || profile.xp < 0) profile.xp = 0;
@@ -600,6 +617,7 @@ function renderProfile() {
             else if (profile.title === 'pro') titleSub.innerHTML = '<div class="profile-title" style="color:#ff7a59;border-color:#ff7a59;">🔥 PRO</div>';
             else titleSub.textContent = 'Профиль Flade Games';
         }
+        renderDecorPicker(); renderBannerLook();
         const banner = $('profileBanner');
         if (banner) {
             if (profile.bannerImage) {
@@ -4536,3 +4554,43 @@ function renderCoins() {
     const f = document.getElementById('footerText');
     if (f && typeof APP_VERSION !== 'undefined') f.textContent = `FLADE GAMES © 2026 · v${APP_VERSION} · Разработано: Kap Team`;
 })();
+
+
+// ===== Баннер: цвет, эмодзи-украшения (до трёх) =====
+function decorUrl(svg) {
+    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000">' + svg + '</svg>') + '")';
+}
+function renderBannerLook() {
+    const b = $('profileBanner'); if (!b) return;
+    b.style.setProperty('--bink', BANNER_INK[profile.banner || 1] || '#ffffff');
+    b.querySelectorAll('.bdecor').forEach(n => n.remove());
+    (profile.bannerDecor || []).slice(0, 3).forEach((id, i) => {
+        const d = BANNER_DECOR.find(x => x.id === id); if (!d) return;
+        const sp = document.createElement('span');
+        sp.className = 'bdecor bdecor-' + i;
+        sp.style.setProperty('--m', decorUrl(d.svg));
+        b.appendChild(sp);
+    });
+}
+function renderDecorPicker() {
+    const grid = $('decorGrid'); if (!grid) return;
+    const sel = profile.bannerDecor || [];
+    grid.innerHTML = '';
+    BANNER_DECOR.forEach(d => {
+        const b = document.createElement('button');
+        b.className = 'title-choice'; b.dataset.decor = d.id;
+        b.style.setProperty('--tc', 'var(--fg)');
+        b.textContent = d.name;
+        if (sel.includes(d.id)) b.classList.add('selected');
+        b.onclick = () => toggleDecor(d.id);
+        grid.appendChild(b);
+    });
+}
+function toggleDecor(id) {
+    const arr = profile.bannerDecor || (profile.bannerDecor = []);
+    const i = arr.indexOf(id);
+    if (i >= 0) arr.splice(i, 1);
+    else if (arr.length >= 3) { showToast('Не больше трёх', 'Сними один эмодзи, чтобы добавить другой', '✨'); return; }
+    else arr.push(id);
+    saveProfile(); renderProfile(); Haptic.light();
+}

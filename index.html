@@ -497,12 +497,15 @@ document.body.dataset.theme=t;}catch(e){}})();
                 <button class="avatar-bg-choice bg-grad-1" data-banner="1" onclick="setBannerPreset(1)" title="Бирюза"></button>
                 <button class="avatar-bg-choice bg-grad-2" data-banner="2" onclick="setBannerPreset(2)" title="Фиолет"></button>
                 <button class="avatar-bg-choice bg-grad-3" data-banner="3" onclick="setBannerPreset(3)" title="Золото"></button>
-                <button class="avatar-bg-choice bg-pat-1" data-banner="4" onclick="setBannerPreset(4)" title="Точки"></button>
-                <button class="avatar-bg-choice bg-pat-2" data-banner="5" onclick="setBannerPreset(5)" title="Полосы"></button>
+                <button class="avatar-bg-choice bg-solid-green" data-banner="4" onclick="setBannerPreset(4)" title="Зелёный"></button>
+                <button class="avatar-bg-choice bg-solid-yellow" data-banner="5" onclick="setBannerPreset(5)" title="Жёлтый"></button>
+            <button class="avatar-bg-choice bg-solid-blue" data-banner="6" onclick="setBannerPreset(6)" title="Синий"></button>
+            <button class="avatar-bg-choice bg-solid-red" data-banner="7" onclick="setBannerPreset(7)" title="Красный"></button>
+            <button class="avatar-bg-choice bg-solid-black" data-banner="8" onclick="setBannerPreset(8)" title="Чёрный"></button>
+            <button class="avatar-bg-choice bg-black-brown" data-banner="9" onclick="setBannerPreset(9)" title="Чёрно-коричневый"></button>
             </div>
-            <input type="file" id="bannerUpload" accept="image/*" style="display:none" onchange="uploadBanner(event)">
+            <div id="decorGrid" class="avatar-bg-grid" style="grid-template-columns:repeat(2,1fr);margin:0 0 12px;"></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn secondary" style="flex:1; font-size:12px; padding:8px 10px" onclick="document.getElementById('bannerUpload').click()">🖼 Загрузить картинку</button>
                 <button class="btn secondary" style="flex:1; font-size:12px; padding:8px 10px" onclick="clearBanner()">Сбросить</button>
             </div>
         </div>
