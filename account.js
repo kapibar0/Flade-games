@@ -550,6 +550,16 @@
       av.textContent = data.avatar || avatar || nick.charAt(0).toUpperCase();
       const bg = data.avatarBg || 'auto';
       av.style.background = AV_BG[bg] || 'linear-gradient(135deg, var(--accent), var(--accent2))';
+      if (data.avatarPhoto) { av.innerHTML = ''; const im = document.createElement('img'); im.className = 'avphoto'; im.alt = ''; im.src = data.avatarPhoto; av.appendChild(im); av.style.background = 'none'; }
+      if (!data.bannerImage) { fb.style.setProperty('--bink', BANNER_INK[data.banner || 1] || '#ffffff'); paintDecor(fb, data.bannerDecor); }
+      const fst = $('fpStatus');
+      if (fst) { if (data.status && data.status.text) { fst.textContent = data.status.text; fst.hidden = false; } else fst.hidden = true; }
+      const fab = $('fpAbout');
+      if (fab) {
+        $('fpAboutTitle').textContent = TITLE_LABEL[data.title] || 'Без титула';
+        $('fpAboutText').textContent = data.about || 'Описания пока нет';
+        fab.hidden = false;
+      }
 
       const sub = TITLE_TEXT[data.title];
       $('fpSubtitle').innerHTML = sub ? '<div class="profile-title">' + sub + '</div>' : 'Профиль Flade Games';

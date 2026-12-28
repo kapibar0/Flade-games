@@ -4566,12 +4566,10 @@ function renderCoins() {
 function decorUrl(svg) {
     return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000">' + svg + '</svg>') + '")';
 }
-function renderBannerLook() {
-    const b = $('profileBanner'); if (!b) return;
-    b.style.setProperty('--bink', BANNER_INK[profile.banner || 1] || '#ffffff');
+function paintDecor(b, ids) {
     b.querySelectorAll('.bdecor').forEach(n => n.remove());
     const SLOTS = [{l:6,t:12,s:34,r:-12},{l:70,t:8,s:30,r:10},{l:38,t:22,s:22,r:0},{l:84,t:44,s:34,r:-8},{l:10,t:50,s:28,r:14},{l:56,t:50,s:22,r:-16}];
-    (profile.bannerDecor || []).slice(0, 6).forEach((id, i) => {
+    (ids || []).slice(0, 6).forEach((id, i) => {
         const d = BANNER_DECOR.find(x => x.id === id); if (!d) return;
         const p = SLOTS[i]; const sp = document.createElement('span');
         sp.className = 'bdecor';
@@ -4579,6 +4577,11 @@ function renderBannerLook() {
         sp.style.setProperty('--m', decorUrl(d.svg));
         b.appendChild(sp);
     });
+}
+function renderBannerLook() {
+    const b = $('profileBanner'); if (!b) return;
+    b.style.setProperty('--bink', BANNER_INK[profile.banner || 1] || '#ffffff');
+    paintDecor(b, profile.bannerDecor);
 }
 function renderDecorPicker() {
     const grid = $('decorGrid'); if (!grid) return;
