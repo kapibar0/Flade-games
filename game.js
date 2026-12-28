@@ -4584,20 +4584,25 @@ function makeDecorPos(n = 6) {
 window.shuffleDecorPos = function () { window.__decorPos = makeDecorPos(6); };
 function paintDecor(b, ids) {
     b.querySelectorAll('.bdecor').forEach(n => n.remove());
-    if (!window.__decorPos) shuffleDecorPos();
-    // До двух эмодзи, каждый размножается, всего до шести точек
     const kinds = (ids || []).slice(0, 2);
-    const copies = kinds.length ? Math.floor(6 / kinds.length) : 0;
-    const seq = [];
-    kinds.forEach(id => { for (let c = 0; c < copies; c++) seq.push(id); });
-    seq.slice(0, 6).forEach((id, i) => {
-        const d = BANNER_DECOR.find(x => x.id === id); if (!d) return;
-        const p = window.__decorPos[i]; const sp = document.createElement('span');
-        sp.className = 'bdecor';
-        sp.style.cssText = `left:${p.l}%;top:${p.t}%;width:${p.s}px;height:${p.s}px;transform:none`;
-        sp.style.setProperty('--m', decorUrl(d.svg));
-        sp.appendChild(document.createElement('i'));
-        b.appendChild(sp);
+    if (!kinds.length) return;
+    // Как на референсе: стаггер-сетка по всему баннеру; ближе к аватарке крупнее, к краям мельче
+    const ROWS = [6, 24, 42, 60, 78];
+    const AV = { x: 50, y: 60 };
+    ROWS.forEach((y, r) => {
+        const xs = (r % 2 === 0) ? [6, 22, 38, 54, 70, 86] : [14, 30, 46, 62, 78, 94];
+        xs.forEach((x, c) => {
+            const id = kinds[(r + c) % kinds.length];
+            const d = BANNER_DECOR.find(q => q.id === id); if (!d) return;
+            const dist = Math.min(1, Math.hypot((x - AV.x) / 50, (y - AV.y) / 42) / 1.2);
+            const size = Math.round(38 - 20 * dist);
+            const sp = document.createElement('span');
+            sp.className = 'bdecor';
+            sp.style.cssText = `left:${x}%;top:${y}%;width:${size}px;height:${size}px;transform:translate(-50%,-50%);`;
+            sp.style.setProperty('--m', decorUrl(d.svg));
+            sp.appendChild(document.createElement('i'));
+            b.appendChild(sp);
+        });
     });
 }
 function renderBannerLook() {
