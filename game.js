@@ -1031,7 +1031,7 @@ function packProfile() {
 }
 
 function shareProfile() {
-    const url = location.origin + location.pathname + '?p=' + packProfile();
+    const url = location.origin + location.pathname + '?u=' + encodeURIComponent(profile.nickname || '');
     const text = `🔥 Мой профиль в Flade Games: смотреть ${url}`;
     const html = `🔥 Мой профиль в Flade Games: <a href="${url}">смотреть</a>`;
     if (typeof Haptic !== 'undefined' && Haptic.light) Haptic.light();
@@ -1364,6 +1364,13 @@ function hideSharedProfile() { const m = $('sharedProfileModal'); if (m) m.style
 function checkSharedProfileFromUrl() {
     try {
         const params = new URLSearchParams(location.search);
+        const u = params.get('u');
+        if (u) {
+            history.replaceState(null, '', location.pathname);
+            const tryOpen = (n) => { if (window.openFriendProfile) window.openFriendProfile(u); else if (n < 40) setTimeout(() => tryOpen(n + 1), 150); };
+            tryOpen(0);
+            return;
+        }
         const p = params.get('p');
         if (!p) return;
         const data = unpackProfile(p);
