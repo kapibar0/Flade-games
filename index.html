@@ -483,11 +483,11 @@ document.body.dataset.theme=t;}catch(e){}})();
 
         <h3 style="margin-top:20px">Титул</h3>
         <div class="avatar-pick-grid" id="titleGrid" style="grid-template-columns: repeat(2, 1fr);">
-            <div style="text-align:center"><button class="btn secondary" style="height: 40px; font-size: 12px; width: 100%;" onclick="setTitle('')">Без титула</button></div>
-            <div id="titleLegenda" style="text-align:center; width: 100%;"><button class="btn secondary" style="height: 40px; font-size: 12px; color: #ffdb70; border-color: #ffdb70; width: 100%;" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button></div>
-            <div id="titlePremium" style="text-align:center; display: none; width: 100%;"><button class="btn secondary" style="height: 40px; font-size: 12px; color: #f4d35e; border-color: #f4d35e; width: 100%;" onclick="setTitle('premium')">👑 Премиум</button></div>
-            <div id="titleVip" style="text-align:center; display: none; width: 100%;"><button class="btn secondary" style="height: 40px; font-size: 12px; color: #5da9ff; border-color: #5da9ff; width: 100%;" onclick="setTitle('vip')">💎 VIP</button></div>
-            <div id="titlePro" style="text-align:center; display: none; width: 100%;"><button class="btn secondary" style="height: 40px; font-size: 12px; color: #ff7a59; border-color: #ff7a59; width: 100%;" onclick="setTitle('pro')">🔥 PRO</button></div>
+            <div style="text-align:center"><button class="title-choice" data-title="" style="--tc:var(--fg)" onclick="setTitle('')">Без титула</button></div>
+            <div id="titleLegenda" style="text-align:center; width: 100%;"><button class="title-choice" data-title="legenda_ny" style="--tc:#ffdb70" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button></div>
+            <div id="titlePremium" style="text-align:center; display: none; width: 100%;"><button class="title-choice" data-title="premium" style="--tc:#f4d35e" onclick="setTitle('premium')">👑 Премиум</button></div>
+            <div id="titleVip" style="text-align:center; display: none; width: 100%;"><button class="title-choice" data-title="vip" style="--tc:#5da9ff" onclick="setTitle('vip')">💎 VIP</button></div>
+            <div id="titlePro" style="text-align:center; display: none; width: 100%;"><button class="title-choice" data-title="pro" style="--tc:#ff7a59" onclick="setTitle('pro')">🔥 PRO</button></div>
         </div>
 
         <h3 style="margin-top:20px">Баннер профиля</h3>

@@ -703,8 +703,8 @@
       '</b></div>' +
       '<div class="acc-row"><span>Друзья</span><b>' +
         (friends.map(r =>
-          '<span class="friend-chip" style="display:inline-flex;align-items:center;gap:4px;margin:2px 4px 2px 0">' +
-            '<span>' + r.nick + '</span>' +
+          '<span class="friend-chip" style="display:inline-flex;align-items:center;gap:4px;margin:2px 4px 2px 0;white-space:nowrap">' +
+            '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px">' + r.nick + '</span>' +
             '<button class="btn secondary" style="padding:4px 6px;font-size:12px" data-prof="' + r.nick + '" title="Профиль">👤</button>' +
             '<button class="btn secondary" style="padding:4px 6px;font-size:12px" data-chat="' + r.nick + '" title="Чат">💬</button>' +
             '<button class="btn secondary" style="padding:4px 6px;font-size:12px" data-rm="' + r.nick + '" title="Удалить">✕</button>' +

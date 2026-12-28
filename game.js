@@ -453,6 +453,7 @@ function renderPremiumAvatarGrid() {
 }
 
 function highlightAvatarChoice() {
+    document.querySelectorAll('.title-choice').forEach(el => el.classList.toggle('selected', el.dataset.title === (profile.title || '')));
     document.querySelectorAll('.avatar-choice').forEach(el => el.classList.remove('selected'));
     document.querySelectorAll('.avatar-frame-preview').forEach(el => el.classList.remove('selected'));
     if (profile.avatar) { const el = document.querySelector(`.avatar-choice[data-avatar="${profile.avatar}"]`); if (el) el.classList.add('selected'); }
