@@ -70,6 +70,20 @@
     if (user) pushCloud();
   };
 
+  // Галочка и значок разработчика должны оставаться у ника при каждом обновлении профиля
+  function addNameBadges() {
+    const pn = $('profileName');
+    if (!pn || !user) return;
+    pn.querySelectorAll('.vbadge, .dbadge').forEach(n => n.remove());
+    const pre = (isVerified ? BADGE : '') + (isDev ? DEV_BADGE : '');
+    if (pre) pn.insertAdjacentHTML('afterbegin', pre);
+  }
+  const origRenderProfile = window.renderProfile;
+  window.renderProfile = function () {
+    const r = origRenderProfile.apply(this, arguments);
+    addNameBadges();
+    return r;
+  };
   window.openProfile = function () {
     updateAccUI();
     origOpen.apply(this, arguments);
