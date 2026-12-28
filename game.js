@@ -4568,7 +4568,7 @@ function decorUrl(svg) {
 function paintDecor(b, ids) {
     b.querySelectorAll('.bdecor').forEach(n => n.remove());
     const SLOTS = [{l:13,t:20,s:36,r:-30},{l:41,t:22,s:36,r:30},{l:78,t:25,s:36,r:-25},{l:14,t:67,s:34,r:20},{l:87,t:77,s:36,r:-15},{l:55,t:70,s:30,r:0}];
-    (ids || []).slice(0, 6).forEach((id, i) => {
+    (ids || []).slice(0, 3).forEach((id, i) => {
         const d = BANNER_DECOR.find(x => x.id === id); if (!d) return;
         const p = SLOTS[i]; const sp = document.createElement('span');
         sp.className = 'bdecor';
@@ -4600,7 +4600,7 @@ function toggleDecor(id) {
     const arr = profile.bannerDecor || (profile.bannerDecor = []);
     const i = arr.indexOf(id);
     if (i >= 0) arr.splice(i, 1);
-    else if (arr.length >= 6) { showToast('Не больше шести', 'Сними один эмодзи, чтобы добавить другой', '✨'); return; }
+    else if (arr.length >= 3) { showToast('Не больше трёх', 'Сними один эмодзи, чтобы добавить другой', '✨'); return; }
     else arr.push(id);
     saveProfile(); renderProfile(); Haptic.light();
 }
