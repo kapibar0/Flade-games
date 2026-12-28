@@ -340,5 +340,30 @@
     setInterval(kill, 1500);
 })();
 </script>
+<script>
+(function () {
+  try { if (localStorage.getItem('flade-lang') !== 'en') return; } catch (e) { return; }
+  var D = {
+    'Войти':'Sign in','Войти?':'Sign in?','Вход':'Sign in','Добро пожаловать!':'Welcome!','Забыл пароль?':'Forgot password?',
+    'Зарегистрируйтесь, войдите в аккаунт или играйте как гость. Прогресс сохраняется на этом устройстве.':'Sign up, sign in, or play as a guest. Progress is saved on this device.',
+    'Поддержка:':'Support:','Я принимаю':'I accept the','политику конфиденциальности':'privacy policy','← Назад':'← Back',
+    '👤 Продолжить как гость':'👤 Continue as guest','📝 Регистрация':'📝 Sign up','🔑 Вход':'🔑 Sign in',
+    'На весь экран':'Fullscreen','Ник (латиница, цифры, _)':'Nickname (latin, digits, _)','Пароль (минимум 6 символов)':'Password (min 6 characters)','Почта':'Email'
+  };
+  function run() {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var t = n.nodeValue.trim();
+      if (t && D[t]) n.nodeValue = n.nodeValue.replace(t, D[t]);
+    }
+    document.querySelectorAll('[placeholder],[title]').forEach(function (el) {
+      ['placeholder','title'].forEach(function (a) {
+        var v = el.getAttribute(a); if (v && D[v]) el.setAttribute(a, D[v]);
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+</script>
 </body>
 </html>

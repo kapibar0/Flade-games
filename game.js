@@ -4740,3 +4740,109 @@ function clearStatus() {
     profile.status = null; saveProfile(); renderProfile();
     showToast('Мысль удалена', '', '🗑️');
 }
+
+/* ============================================================
+   EN fallback: переводит оставшийся русский текст в статичной разметке
+   (кнопки, подписи, плейсхолдеры). Включается только при языке en.
+   ============================================================ */
+const EN_FALLBACK = {
+    'Добро пожаловать!':'Welcome!','Зарегистрируйтесь, войдите в аккаунт или играйте как гость. Прогресс сохраняется на этом устройстве.':'Sign up, sign in, or play as a guest. Progress is saved on this device.','📝 Регистрация':'📝 Sign up','🔑 Вход':'🔑 Sign in','👤 Продолжить как гость':'👤 Continue as guest',
+    'Авто':'Auto','Бирюза':'Teal','Бирюза→Голубой':'Teal→Sky','Ваши мысли...':'Your thoughts...','Достижения':'Achievements',
+    'Жёлтый':'Yellow','Закрыть':'Close','Звук':'Sound','Зелёный':'Green','Зелёный→Бирюза':'Green→Teal','Золото':'Gold',
+    'Золото→Оранж':'Gold→Orange','Код друга (8 символов)':'Friend code (8 characters)','Красный':'Red','На весь экран':'Fullscreen',
+    'Напиши сообщение…':'Write a message…','Настройки':'Settings','Неон-пятна':'Neon dots','Новая почта':'New email',
+    'Новый никнейм':'New nickname','Новый пароль (минимум 6)':'New password (min 6)','Полосы':'Stripes','Промокод':'Promo code',
+    'Профиль':'Profile','Расскажи о себе (до 100 символов)':'Tell about yourself (up to 100 characters)','Синий':'Blue',
+    'Скопировать':'Copy','Тема оформления':'Theme','Точки':'Dots','Тёмно-синий':'Dark blue','Фиолет':'Violet','Фиолет→Роза':'Violet→Rose',
+    'Фото':'Photo','Чёрно-коричневый':'Black-brown','Чёрный':'Black','Язык / Language':'Language',
+    'FLADE GAMES © 2026 · v4.5.0 · Разработано: Kap Team':'FLADE GAMES © 2026 · v4.5.0 · Made by Kap Team',
+    'Flade Games — небольшая коллекция мини-игр, созданная Kap Team.':'Flade Games is a small collection of mini-games made by Kap Team.',
+    '«На экран «Домой»»':'"Add to Home screen"','«Поделиться»':'"Share"','Ёлки пока нет. Создай её в редакторе!':'No tree yet. Create one in the editor!',
+    'А':'A','Аватар':'Avatar','Аркады':'Arcade','Баланс:':'Balance:','Баннер профиля':'Profile banner','Без рамки':'No frame',
+    'Без титула':'No title','Белый':'White','Бирюза':'Teal','Блики':'Glare','Блэкджек':'Blackjack','Вордли':'Wordle','Вс':'Su',
+    'Все':'All','Вт':'Tu','Вы играете как гость. Войдите, чтобы увидеть данные аккаунта.':'You are playing as a guest. Sign in to see account data.',
+    'Выключи, если лагает':'Turn off if it lags','Головоломки':'Puzzles','Громкость':'Volume','Далее':'Next','Дата регистрации':'Registered',
+    'Двойная':'Double','День':'Day','Дней подряд':'days in a row','До Нового года 2027 осталось':'Days left until New Year 2027',
+    'Достижений':'Achievements','Друг':'Friend','Дурак':'Durak','Забрать можно только награду за сегодня':"You can only claim today's reward",
+    'Забрать награду':'Claim reward','Запусков':'Launches','Здесь твой ник, аватар, рамка и титул. Нажми — откроется кастомизация.':'Your nickname, avatar, frame and title are here. Tap to customize.',
+    'Игрок':'Player','Игры:':'Games:','Играй.':'Play.','И':'And','НГ':'NY','Карточные':'Cards','Категория':'Category','Классика':'Classic',
+    'Козёл':'Kozel','Крестики-нолики':'Tic-tac-toe','Меньше эффектов, выше FPS':'Fewer effects, higher FPS','Месяц':'Month',
+    'Мои рекорды':'My records','Мой код друга':'My friend code','Никнейм':'Nickname','Ник':'Nick','Новый рекорд!':'New record!',
+    'Неделя':'Week','Неон':'Neon','Отмена':'Cancel','Пинг понг':'Pong','Побеждай.':'Win.','Покер (Холдем)':"Poker (Hold'em)",
+    'Полоса':'Bar','Понятно':'Got it','Почта':'Email','Преломление':'Refraction','Премиум 👑':'Premium 👑','Премиум-аватарки':'Premium avatars',
+    'Прозрачность':'Transparency','Пропустить':'Skip','Профиль друга':"Friend's profile",'Профиль игрока':'Player profile',
+    'Пунктир':'Dashed','Пятнашки':'15 Puzzle','Радуга':'Rainbow','Размытие':'Blur','Рамка профиля':'Profile frame',
+    'Режим производительности':'Performance mode','Рекордов':'Records','Рекорды':'Records','Роза':'Rose','Сбросить':'Reset',
+    'Сильное размытие может тормозить на слабых телефонах.':'Strong blur may slow down weak phones.','Сложнее соперники в играх':'Tougher opponents in games',
+    'Снегопад':'Snowfall','Сохранить':'Save','Стеклянный стиль. Нажми на строку, чтобы настроить':'Glass style. Tap the row to adjust',
+    'Стрик:':'Streak:','Твой код для друга:':'Your friend code:','Твой новогодний стрик:':'Your New Year streak:','Тень':'Shadow',
+    'Титул':'Title','Точки':'Dots','У тебя:':'You have:','Убрать фото':'Remove photo','Удалить мысль':'Delete thought',
+    'Улучшенный ИИ':'Smarter AI','Уровень':'Level','Уровень 1':'Level 1','Фон аватарки':'Avatar background','Чт':'Th',
+    'Чтобы играть без панели браузера, нажми':'To play without the browser bar, tap','ШАГ 1 / 4':'STEP 1 / 4','Шашки':'Checkers',
+    'в сети':'online','дн.':'d.','дней подряд':'days in a row','← Категории':'← Categories',
+    '✖ пропущено · 🔒 откроется':'✖ skipped · 🔒 unlocks','✦ СЧАСТЛИВОГО НОВОГО ГОДА ✦':'✦ HAPPY NEW YEAR ✦',
+    '➕ Добавить':'➕ Add','⭐ премиум · ✅ получено':'⭐ premium · ✅ claimed','🌐 Онлайн: Понг':'🌐 Online: Pong','🌐 Онлайн: Шашки':'🌐 Online: Checkers',
+    '🎁 Ежедневная награда':'🎁 Daily reward','🎄 Легенда НГ':'🎄 NY Legend','🎄 Моя ёлка':'🎄 My tree','🎄 Создать ёлку':'🎄 Create a tree',
+    '🎟️ Активировать':'🎟️ Activate','🎲 Случайная игра':'🎲 Random game','🏆 Достижения':'🏆 Achievements','🏆 Таблица рекордов':'🏆 High scores',
+    '👑 Премиум':'👑 Premium','👤 Аккаунт':'👤 Account','👤 Профиль друга':"👤 Friend's profile",'💬 Написать':'💬 Message',
+    '💾 Сохранить':'💾 Save','📋 Скопировать текст':'📋 Copy text','📤 Поделиться профилем':'📤 Share profile','📧 Сменить почту':'📧 Change email',
+    '🔄 Авто':'🔄 Auto','🔐 Сменить пароль':'🔐 Change password','🔑 Войти / Регистрация':'🔑 Sign in / Sign up',
+    '🔒 Политика конфиденциальности и авторские права':'🔒 Privacy policy and copyright','🗑️ Сбросить профиль':'🗑️ Reset profile',
+    '🗑️ Удалить':'🗑️ Delete','🚪 Выйти из аккаунта':'🚪 Sign out','🛒 Магазин':'🛒 Shop','➕ Добавить':'➕ Add',
+    'Пн':'Mo','Пт':'Fr','Ср':'We','Сб':'Sa','Вт':'Tu','Шашки':'Checkers','Дурак':'Durak','Головоломки':'Puzzles',
+    'Настройки':'Settings','Профиль':'Profile','Закрыть':'Close','Сохранить':'Save','Понятно':'Got it',
+    'Пинг понг':'Pong','Блэкджек':'Blackjack','Вордли':'Wordle','Пятнашки':'15 Puzzle','Козёл':'Kozel',
+    '2 игры':'2 games','4 игры':'4 games','5 игр':'5 games','7 игр':'7 games','Блики':'Glare','Тень':'Shadow',
+    'Аватар':'Avatar','Фото':'Photo','Точки':'Dots','Бирюза':'Teal','Выключи, если лагает':'Turn off if it lags',
+    'Забрать награду':'Claim reward','Мои рекорды':'My records','Новый рекорд!':'New record!','Пропустить':'Skip','Далее':'Next',
+    'Сложнее соперники в играх':'Tougher opponents in games','Улучшенный ИИ':'Smarter AI'
+};
+function enLookup(s) {
+    if (Object.prototype.hasOwnProperty.call(EN_FALLBACK, s)) return EN_FALLBACK[s];
+    const m = s.match(/^([\p{Extended_Pictographic}\uFE0F\u200D\s]+)(.+)$/u);
+    if (m && Object.prototype.hasOwnProperty.call(EN_FALLBACK, m[2].trim())) return m[1] + EN_FALLBACK[m[2].trim()];
+    return null;
+}
+const __enOriginal = new WeakMap();
+const __enAttrs = ['placeholder', 'title', 'aria-label'];
+function enTranslateTree(root) {
+    const en = currentLang === 'en';
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+        const p = node.parentNode;
+        if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) continue;
+        if (!__enOriginal.has(node)) __enOriginal.set(node, node.nodeValue);
+        const orig = __enOriginal.get(node);
+        let next = orig;
+        if (en) {
+            const trimmed = orig.trim();
+            const tr = trimmed && enLookup(trimmed);
+            if (tr) next = orig.replace(trimmed, tr);
+        }
+        if (node.nodeValue !== next) node.nodeValue = next;
+    }
+    root.querySelectorAll && root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+        for (const a of __enAttrs) {
+            if (!el.hasAttribute(a)) continue;
+            const key = '__en_' + a;
+            if (el[key] === undefined) el[key] = el.getAttribute(a);
+            const orig = el[key];
+            const tr = en ? enLookup(orig.trim()) : null;
+            const next = tr || orig;
+            if (el.getAttribute(a) !== next) el.setAttribute(a, next);
+        }
+    });
+}
+let __enScheduled = false;
+function enScheduleTranslate() {
+    if (__enScheduled) return;
+    __enScheduled = true;
+    requestAnimationFrame(() => { __enScheduled = false; try { enTranslateTree(document.body); } catch (e) {} });
+}
+try {
+    new MutationObserver(enScheduleTranslate).observe(document.body, { childList: true, subtree: true, characterData: true });
+    enScheduleTranslate();
+} catch (e) {}
+try { document.getElementById('langSelect') && document.getElementById('langSelect').addEventListener('change', () => setTimeout(enScheduleTranslate, 0)); } catch (e) {}
