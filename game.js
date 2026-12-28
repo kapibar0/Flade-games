@@ -441,7 +441,7 @@ function renderPremiumAvatarGrid() {
         const owned = profile.premium;
         const btn = document.createElement('button');
         btn.className = 'btn secondary avatar-choice';
-        btn.style.cssText = 'font-size:24px;padding:10px;opacity:' + (owned ? '1' : '0.45');
+        btn.style.cssText = 'opacity:' + (owned ? '1' : '0.45');
         btn.dataset.avatar = av;
         btn.textContent = av;
         btn.onclick = () => {
