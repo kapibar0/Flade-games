@@ -33,11 +33,12 @@
   }
 
   async function pushCloud() {
-    if (!user || !cloudReady) return;
+    if (!user || !cloudReady) return false;
     const { error } = await sb.from('game_profiles').upsert({
       user_id: user.id, data: cleanProfile(), updated_at: new Date().toISOString()
     });
-    if (error) console.warn('Sync error:', error.message);
+    if (error) { console.warn('Sync error:', error.message); return false; }
+    return true;
   }
 
   function scheduleUpload() {
@@ -120,7 +121,7 @@
     if (!force && Date.now() - lastSync < 15000) return;
     syncBusy = true; lastSync = Date.now();
     try {
-      if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; await pushCloud(); }
+      if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; const ok = await pushCloud(); if (!ok) return; }
       await pullCloud();
     } catch (e) { console.warn('Sync:', e.message); }
     finally { syncBusy = false; }
