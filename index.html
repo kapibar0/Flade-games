@@ -11,6 +11,7 @@
 <script>
 // === ПЕРЕХВАТ ОШИБОК → MAINTENANCE ===
 window.addEventListener('error', function(e) {
+    try { if (localStorage.getItem('flade-dev') === '1') return; } catch (_) {} // разработчики не уходят на maintenance
     if (!e.message || e.message === 'Script error.' || !e.filename) return;
 
     try {
