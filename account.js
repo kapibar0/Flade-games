@@ -87,6 +87,8 @@
   window.openProfile = function () {
     updateAccUI();
     origOpen.apply(this, arguments);
+    if (window.shuffleDecorPos) shuffleDecorPos();
+    if (window.renderBannerLook) renderBannerLook();
     const pn = $('profileName');
     if (pn) {
       pn.querySelectorAll('.vbadge, .dbadge').forEach(n => n.remove());

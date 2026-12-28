@@ -1499,3 +1499,10 @@ body.glass #premiumAvatarGrid .avatar-choice::before, body.glass #premiumAvatarG
 #friendProfileModal .profile-top { margin-top: -170px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
 #friendProfileModal .profile-avatar { position: relative; width: 104px; height: 104px; flex: 0 0 104px; font-size: 44px; border: 4px solid var(--panel, #0f1b2d); box-shadow: 0 6px 18px rgba(0,0,0,.35); overflow: hidden; margin: 0 auto 6px; }
 #fpAbout[hidden], #fpStatus[hidden] { display: none !important; }
+
+/* Украшения баннера: тень на внешнем слое, маска на внутреннем */
+#profileModal .profile-banner .bdecor, #friendProfileModal .profile-banner .bdecor, .profile-banner .bdecor {
+  position: absolute; -webkit-mask: none; mask: none; background: none; pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,.45)); opacity: .95; }
+.profile-banner .bdecor > i { display: block; width: 100%; height: 100%; background: var(--bink, #fff);
+  -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }

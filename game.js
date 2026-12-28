@@ -4565,15 +4565,25 @@ function renderCoins() {
 function decorUrl(svg) {
     return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000">' + svg + '</svg>') + '")';
 }
+function makeDecorPos() {
+    const out = [];
+    for (let tries = 0; tries < 500 && out.length < 3; tries++) {
+        const c = { l: 6 + Math.random() * 80, t: 6 + Math.random() * 70, s: 26 + Math.random() * 14, r: -25 + Math.random() * 50 };
+        if (out.every(o => Math.hypot(o.l - c.l, o.t - c.t) > 26)) out.push(c);
+    }
+    return out;
+}
+window.shuffleDecorPos = function () { window.__decorPos = makeDecorPos(); };
 function paintDecor(b, ids) {
     b.querySelectorAll('.bdecor').forEach(n => n.remove());
-    const SLOTS = [{l:13,t:20,s:36,r:-30},{l:41,t:22,s:36,r:30},{l:78,t:25,s:36,r:-25},{l:14,t:67,s:34,r:20},{l:87,t:77,s:36,r:-15},{l:55,t:70,s:30,r:0}];
+    if (!window.__decorPos) shuffleDecorPos();
     (ids || []).slice(0, 3).forEach((id, i) => {
         const d = BANNER_DECOR.find(x => x.id === id); if (!d) return;
-        const p = SLOTS[i]; const sp = document.createElement('span');
+        const p = window.__decorPos[i]; const sp = document.createElement('span');
         sp.className = 'bdecor';
         sp.style.cssText = `left:${p.l}%;top:${p.t}%;width:${p.s}px;height:${p.s}px;transform:rotate(${p.r}deg)`;
         sp.style.setProperty('--m', decorUrl(d.svg));
+        sp.appendChild(document.createElement('i'));
         b.appendChild(sp);
     });
 }
@@ -4598,6 +4608,7 @@ function renderDecorPicker() {
 }
 function toggleDecor(id) {
     const arr = profile.bannerDecor || (profile.bannerDecor = []);
+    shuffleDecorPos();
     const i = arr.indexOf(id);
     if (i >= 0) arr.splice(i, 1);
     else if (arr.length >= 3) { showToast('Не больше трёх', 'Сними один эмодзи, чтобы добавить другой', '✨'); return; }
