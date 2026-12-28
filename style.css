@@ -1518,3 +1518,6 @@ body.glass #premiumAvatarGrid .avatar-choice::before, body.glass #premiumAvatarG
 .bg-solid-blue { background: linear-gradient(135deg, #1e3a8a, #38bdf8); }
 .bg-solid-red { background: linear-gradient(135deg, #7f1d1d, #f87171); }
 .bg-solid-black { background: linear-gradient(135deg, #0b0b0f, #3f3f46); }
+
+/* Мысль: второй, меньший кружок-хвостик для плавного перехода к аватарке */
+.status-bubble::before { content: ''; position: absolute; left: -24px; bottom: -22px; width: 7px; height: 7px; border-radius: 50%; background: #334155; }
