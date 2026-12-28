@@ -1559,3 +1559,7 @@ body.glass #premiumAvatarGrid .avatar-choice::before, body.glass #premiumAvatarG
 /* Фон игры: без заливки, выбранный подсвечивается контуром */
 .skin-row .btn, .skin-row .btn.secondary { background: transparent !important; box-shadow: none !important; border: 2px solid rgba(128,128,128,.35) !important; }
 .skin-row .btn.active, .skin-row .btn.secondary.active { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent), 0 0 12px rgba(85,214,194,.45) !important; }
+
+/* Стрелки управления: одинаковый размер, одна стрелка по центру, без растягивания */
+body .controls > .control-btn { width: 76px; min-width: 76px; max-width: 76px; flex: 0 0 76px; min-height: 45px; }
+body .controls { flex-wrap: nowrap; gap: 10px; }
