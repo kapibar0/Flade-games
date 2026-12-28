@@ -1403,3 +1403,11 @@ body .avatar-pick-grid .btn.secondary, body.glass .avatar-pick-grid .btn.seconda
 body #coinsPeriods .btn.secondary, body .period-tabs .btn.secondary {
   background: rgba(128,128,128,.12) !important; background-image: none !important; color: var(--fg) !important; border: 2px solid transparent !important; box-shadow: none !important;
 }
+
+/* ===== Аватарки: убрать блик-псевдоэлементы глассa (давали «полоску» над эмодзи) ===== */
+body #avatarGrid .avatar-choice::before, body #avatarGrid .avatar-choice::after,
+body #premiumAvatarGrid .avatar-choice::before, body #premiumAvatarGrid .avatar-choice::after,
+body.glass #avatarGrid .avatar-choice::before, body.glass #avatarGrid .avatar-choice::after,
+body.glass #premiumAvatarGrid .avatar-choice::before, body.glass #premiumAvatarGrid .avatar-choice::after {
+  content: none !important; display: none !important;
+}
