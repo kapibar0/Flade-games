@@ -55,7 +55,8 @@ async function handlePromo() {
   const rows = p.map(x => {
     const uses = x.max ? `${x.uses} из ${x.max}` : `${x.uses} (без лимита)`;
     const when = x.when ? `до ${x.when} МСК` : 'бессрочно';
-    return `${esc(x.code)}: ${uses}, ${when}`;
+    const reward = x.reward ? `\n   🎁 Награда: ${esc(String(x.reward))}` : '';
+    return `${esc(x.code)}: ${uses}, ${when}${reward}`;
   });
   return '🎟 Промокоды:\n' + rows.join('\n');
 }

@@ -9,6 +9,7 @@ begin
       'code', code,
       'uses', uses,
       'max', max_uses,
+      'reward', reward::text,
       'when', to_char(expires_at at time zone 'Europe/Moscow', 'DD.MM HH24:MI')
     ) order by expires_at nulls last, code)
     from promo_codes
