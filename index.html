@@ -269,10 +269,6 @@ document.body.dataset.theme=t;}catch(e){}})();
             <div class="profile-xp-bar"><div id="xpBarFill"></div></div>
         </div>
 
-        <div class="profile-edit">
-            <input id="nicknameInput" maxlength="20" placeholder="Новый никнейм" autocomplete="off">
-            <button class="btn" onclick="saveNickname()">Сохранить</button>
-        </div>
 
         <div class="profile-edit" style="margin-top:10px">
             <input id="promoInput" placeholder="Промокод" autocomplete="off" maxlength="20">
@@ -424,6 +420,11 @@ document.body.dataset.theme=t;}catch(e){}})();
     <div class="modal-content">
         <h2>Кастомизация</h2>
 
+        <h3>Никнейм</h3>
+        <div class="profile-edit">
+            <input id="nicknameInput" maxlength="20" placeholder="Новый никнейм" autocomplete="off">
+            <button class="btn" onclick="saveNickname()">Сохранить</button>
+        </div>
         <h3>Аватар</h3>
         <div id="avatarGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0">
             <button class="btn secondary avatar-choice" data-avatar="🐱" onclick="setAvatar('🐱')">🐱</button>
