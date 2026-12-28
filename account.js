@@ -97,6 +97,10 @@
       const ls = localStreak || { count: 0, lastDate: null };
       if (ls.lastDate && (!cs.lastDate || ls.lastDate > cs.lastDate || (ls.lastDate === cs.lastDate && ls.count > cs.count))) profile.streak = ls;
       if (typeof checkStreak === 'function') checkStreak();
+      try {
+        const cloudTheme = row.data.theme;
+        if (cloudTheme && cloudTheme !== localStorage.getItem('flade-theme-v200') && window.setTheme) window.setTheme(cloudTheme);
+      } catch (e) {}
       premiumUntil = row.data.premium_until || null;
       autorenew = row.data.autorenew === true;
       checkPremiumExpiry();
@@ -108,6 +112,23 @@
       await pushCloud();
     }
   }
+
+  // Живая синхронизация между устройствами: отправить несохранённое и подтянуть облако
+  let syncBusy = false, lastSync = 0;
+  async function syncNow(force) {
+    if (syncBusy || !user || !cloudReady || document.hidden) return;
+    if (!force && Date.now() - lastSync < 15000) return;
+    syncBusy = true; lastSync = Date.now();
+    try {
+      if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; await pushCloud(); }
+      await pullCloud();
+    } catch (e) { console.warn('Sync:', e.message); }
+    finally { syncBusy = false; }
+  }
+  window.syncNow = syncNow;
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(true); });
+  window.addEventListener('focus', () => syncNow(false));
+  setInterval(() => syncNow(false), 30000);
 
   function updateAccUI() {
     const logged = !!user;
