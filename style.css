@@ -1521,3 +1521,14 @@ body.glass #premiumAvatarGrid .avatar-choice::before, body.glass #premiumAvatarG
 
 /* Мысль: второй, меньший кружок-хвостик для плавного перехода к аватарке */
 .status-bubble::before { content: ''; position: absolute; left: -24px; bottom: -22px; width: 7px; height: 7px; border-radius: 50%; background: #334155; }
+
+/* Декор баннера: полупрозрачнее */
+.profile-banner .bdecor { opacity: .6 !important; }
+/* Шапка профиля: запас от краёв, отступы, ник в заголовке */
+#profileModal .gamehead { margin: 8px 10px 0; padding: 8px 10px 8px 18px; }
+#profileModal .gamehead h2 { margin: 0; padding-left: 4px; font-size: 19px; min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#profileModal .gamehead .btn { margin-right: 8px; flex: 0 0 auto; }
+/* Мысль: облачко и цепочка кружков к аватарке */
+.status-bubble { border-radius: 22px; }
+.status-bubble::after { left: -12px; bottom: -10px; width: 11px; height: 11px; }
+.status-bubble::before { left: -26px; bottom: -24px; width: 6px; height: 6px; }

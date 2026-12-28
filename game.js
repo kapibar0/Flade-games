@@ -10,7 +10,7 @@ const BANNER_DECOR = [
   {id:'heart', name:'❤️ Сердце', svg:'<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>'},
   {id:'crown', name:'👑 Корона', svg:'<path d="M3 18l-1-11 5 4 5-7 5 7 5-4-1 11z"/>'}
 ];
-const BANNER_INK = {1:'#052e3a',2:'#ffffff',3:'#2a1a05',4:'#ffffff',5:'#2a1a05',6:'#ffffff',7:'#ffffff',8:'#e5e7eb',9:'#e5e7eb'};
+const BANNER_INK = {1:'#052e3a',2:'#ffffff',3:'#2a1a05',4:'#ffffff',5:'#2a1a05',6:'#ffffff',7:'#ffffff',8:'#9ca3af',9:'#9ca3af'};
 const BANNER_COUNT = 9;
 const $ = id => document.getElementById(id);
 let activeGame = null;
@@ -4659,6 +4659,7 @@ function renderAboutCard() {
     const bub = $('statusBubble');
     if (bub) { if (statusActive()) { bub.textContent = profile.status.text; bub.hidden = false; } else bub.hidden = true; }
     const rm = $('removePhotoBtn'); if (rm) rm.hidden = !profile.avatarPhoto;
+    const pt = $('profileTitle'); if (pt) pt.textContent = (profile.nickname || 'Игрок') + ', ваш профиль';
     const cs = $('clearStatusBtn'); if (cs) cs.hidden = !statusActive();
 }
 function saveAbout() {
