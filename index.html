@@ -6,7 +6,7 @@
 
 <meta name="yandex-verification" content="dc5c15c18843ac38" />
 
-<script>const MAINTENANCE = false; var __dev = false; try { __dev = localStorage.getItem('flade-dev') === '1'; } catch (e) {} if (MAINTENANCE && !__dev) location.replace('/maintenance.html');</script>
+<script>const MAINTENANCE = false; var __dev = false; try { __dev = localStorage.getItem('flade-dev') === '1'; } catch (e) {} var __verified = false; try { var __fv = localStorage.getItem('flade-verified'); __verified = __fv === '1' || __fv === 'true'; } catch (e) {} if (MAINTENANCE && !__dev && !__verified) location.replace('/maintenance.html');</script>
 
 <script>
 // === ПЕРЕХВАТ ОШИБОК → MAINTENANCE ===
@@ -673,7 +673,7 @@ document.body.dataset.theme=t;}catch(e){}})();
       var v = (res.data && res.data.value) || {};
       var active = v.on === true && Date.now() < Date.parse(v.until);
       var fv = localStorage.getItem('flade-verified');
-      var verified = fv === '1' || fv === 'true' || localStorage.getItem('flade-dev') === '1';
+      var verified = localStorage.getItem('flade-dev') === '1';
       if (active && !verified && !location.pathname.endsWith('tech-break.html')) {
         location.replace('tech-break.html');
       }
