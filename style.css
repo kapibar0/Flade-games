@@ -1488,3 +1488,7 @@ body.glass #premiumAvatarGrid .avatar-choice::before, body.glass #premiumAvatarG
 .crop-panel input[type=range] { width: 100%; }
 .crop-actions { display: flex; gap: 10px; width: 100%; }
 .crop-actions .btn { flex: 1; }
+
+/* Мысль: приглушённый цвет, не спорит с баннером */
+.status-bubble { background: #334155; color: #e2e8f0; box-shadow: 0 8px 18px rgba(0,0,0,.3); }
+.status-bubble::after { background: #334155; }
