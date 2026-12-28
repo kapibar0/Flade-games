@@ -4097,8 +4097,7 @@ function renderDurak() {
             </div>
             <div class="action-bar">
                 ${st.phase==='attack' && st.turn==='human' && st.table.length>0 ? `<button class="btn" onclick="durakHumanDone()">${t('done')}</button>` : ''}
-                ${st.phase==='defend' && st.turn==='human' ? `<button class="btn secondary" onclick="durakHumanTake()">${t('take')}</button>` : ''}
-                ${st.phase==='attack' && st.turn==='human' && st.table.length>0 ? `<button class="btn secondary" onclick="durakHumanTake()">${t('take')}</button>` : ''}
+                ${st.phase==='defend' && st.turn==='human' && st.table.some(p => !p.defend) ? `<button class="btn secondary" onclick="durakHumanTake()">${t('take')}</button>` : ''}
             </div>
         </div>
         <div class="controls"><button class="btn secondary" onclick="startDurak()">${t('newGame')}</button></div>
