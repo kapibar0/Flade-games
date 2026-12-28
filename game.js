@@ -886,8 +886,48 @@ function updateMemoryRecord(moves) {
 }
 
 let toastTimer = null;
+const TOAST_EN = {
+    'Новый уровень!':'New level!','Не получилось':'Failed','Уже получено':'Already claimed','Приходи завтра':'Come back tomorrow',
+    'Войди в аккаунт':'Sign in','Попробуй позже':'Try later','Награда получена':'Reward claimed','Пропущено':'Skipped',
+    'Награду за':'Reward for','число уже не забрать':'can no longer be claimed','Ещё закрыто':'Locked for now','Откроется':'Unlocks on',
+    'Только для премиума':'Premium only','Купи премиум в магазине':'Buy premium in the shop','Рамка 2027':'2027 frame','Получи за Новый год':'Get it for New Year',
+    'Премиум-рамка':'Premium frame','Титул закрыт':'Title locked','Купи премиум':'Buy premium','Титул VIP закрыт':'VIP title locked','Купи в магазине':'Buy in the shop',
+    'Титул PRO закрыт':'PRO title locked','Баннер не куплен':'Banner not bought','Купи в магазине за 1000 FCoins':'Buy in the shop for 1000 FCoins',
+    'Картинка не открылась':"Couldn't open the image",'Попробуй JPG, PNG или HEIC':'Try JPG, PNG or HEIC','Загружаю картинку…':'Uploading image…',
+    'Баннер загружен':'Banner uploaded','Ссылка скопирована':'Link copied','Введи промокод':'Enter a promo code','Уже использован':'Already used',
+    'Неверный промокод':'Invalid promo code','Промокод активирован!':'Promo code activated!','Неверный пароль':'Wrong password',
+    'Недоступно':'Unavailable','Войдите в аккаунт':'Sign in to your account','Ошибка':'Error','Премиум: вкл на 30 дней':'Premium: on for 30 days',
+    'Все достижения выданы':'All achievements granted','Укажи ник игрока':'Enter a player nickname','Нет связи с сервером':'No connection to the server',
+    'Игрок не найден':'Player not found','Нет доступа':'No access','Тема не открыта':'Theme not unlocked','Купи её в магазине':'Buy it in the shop',
+    'Бонусная игра':'Bonus game','Сегодня двойные FCoins и опыт':'Double FCoins and XP today','Магазин недоступен':'Shop unavailable',
+    'Войдите в аккаунт':'Sign in to your account','Фон выбран':'Background selected','Недостаточно FCoins':'Not enough FCoins',
+    'Фон куплен!':'Background bought!','Уже куплено':'Already bought','Тема открыта!':'Theme unlocked!','Титул открыт!':'Title unlocked!',
+    'Баннер открыт!':'Banner unlocked!','Уже открыто':'Already unlocked','Премиум уже куплен':'Premium already bought','Куплено!':'Bought!',
+    'Достижение получено!':'Achievement unlocked!','Проверь вкладку 🏆':'Check the 🏆 tab','Ёлка сохранена!':'Tree saved!',
+    'Она в твоём профиле':'It is on your profile','Результат скопирован':'Result copied','Слово неполное':'Word is incomplete',
+    'Слова нет в словаре':'Word not in dictionary','Победа!':'Victory!','Попытки кончились':'Out of guesses','Есть обязательное взятие!':'You must take!',
+    'Не больше двух':'No more than two','Сними один эмодзи, чтобы добавить другой':'Remove one emoji to add another','Сохранено':'Saved',
+    'Мысль видна 24 часа':'Thought is visible for 24 hours','Фото сохранено':'Photo saved','Мысль удалена':'Thought deleted',
+    'Твой код для друзей':'Your friend code','друг вводит его здесь, вы оба получаете 300 FCoins':'a friend enters it here, you both get 300 FCoins',
+    'Друзья':'Friends','Заявка отправлена':'Request sent','Готово':'Done','Награда начислена':'Reward added','Не отправлено':'Not sent',
+    'Скопировано':'Copied','Отправь другу':'Send it to a friend','Не скопировалось':"Couldn't copy",'Выдели код и скопируй вручную':'Select the code and copy it manually',
+    'Код пока не загружен':'Code not loaded yet','Попробуй JPG, PNG или HEIC':'Try JPG, PNG or HEIC','Ошибка':'Error','Промокоды работают для вошедших':'Promo codes work for signed-in players',
+    'Покупки доступны для вошедших':'Purchases are available for signed-in players','Ссылка скопирована':'Link copied','Пятнашки':'15 Puzzle','Новый рекорд!':'New record!',
+    'ходов':'moves','Убрано фонов':'Backgrounds removed','Фон':'Background','Премиум':'Premium','FCoins установлены':'FCoins set','Уровень установлен':'Level set',
+    'Ошибка: ':'Error: ','Недостаточно FCoins':'Not enough FCoins','Сохранено':'Saved','Ур.':'Lvl','Награда получена':'Reward claimed'
+};
+function translateToastText(s) {
+    if (currentLang !== 'en' || !s) return s;
+    if (TOAST_EN[s]) return TOAST_EN[s];
+    let out = s;
+    const keys = Object.keys(TOAST_EN).sort((a, b) => b.length - a.length);
+    for (const k of keys) if (out.includes(k)) out = out.split(k).join(TOAST_EN[k]);
+    out = out.replace(/ числа/g, ' of the month').replace(/ число/g, ' of the month').replace(/ дн\./g, ' d.').replace(/ и премиум/g, ' and premium');
+    return out;
+}
 function showToast(title, subtitle, emoji='🏆') {
     const toast = $('toast'); if (!toast) return;
+    title = translateToastText(title); subtitle = translateToastText(subtitle);
     const em = toast.querySelector('.toast-emoji'); if (em) em.textContent = emoji;
     const tt = $('toastTitle'); if (tt) tt.textContent = title;
     const tg = $('toastGame'); if (tg) tg.textContent = subtitle || '';
