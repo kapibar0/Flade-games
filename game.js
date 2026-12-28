@@ -4659,6 +4659,7 @@ function renderAboutCard() {
     const bub = $('statusBubble');
     if (bub) { if (statusActive()) { bub.textContent = profile.status.text; bub.hidden = false; } else bub.hidden = true; }
     const rm = $('removePhotoBtn'); if (rm) rm.hidden = !profile.avatarPhoto;
+    const cs = $('clearStatusBtn'); if (cs) cs.hidden = !statusActive();
 }
 function saveAbout() {
     profile.about = ($('aboutInput').value || '').trim().slice(0, 100);
@@ -4734,3 +4735,8 @@ renderProfile = function () { __renderProfileBase(); renderAvatarPhoto(); render
 // При открытии сайта всегда показываем шапку, а не прокрученную середину страницы
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
 window.addEventListener('load', () => { if (!location.hash) window.scrollTo(0, 0); });
+
+function clearStatus() {
+    profile.status = null; saveProfile(); renderProfile();
+    showToast('Мысль удалена', '', '🗑️');
+}
