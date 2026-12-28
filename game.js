@@ -10,7 +10,7 @@ const BANNER_DECOR = [
   {id:'heart', name:'❤️ Сердце', svg:'<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>'},
   {id:'crown', name:'👑 Корона', svg:'<path d="M3 18l-1-11 5 4 5-7 5 7 5-4-1 11z"/>'}
 ];
-const BANNER_INK = {1:'#052e3a',2:'#ffffff',3:'#2a1a05',4:'#052e16',5:'#3a2a00',6:'#ffffff',7:'#ffffff',8:'#cbd5e1',9:'#e5e7eb'};
+const BANNER_INK = {1:'#052e3a',2:'#ffffff',3:'#2a1a05',4:'#ffffff',5:'#2a1a05',6:'#ffffff',7:'#ffffff',8:'#e5e7eb',9:'#e5e7eb'};
 const BANNER_COUNT = 9;
 const $ = id => document.getElementById(id);
 let activeGame = null;
@@ -4565,23 +4565,26 @@ function renderCoins() {
 function decorUrl(svg) {
     return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000">' + svg + '</svg>') + '")';
 }
-function makeDecorPos() {
+function makeDecorPos(n = 6) {
     const out = [];
-    for (let tries = 0; tries < 500 && out.length < 3; tries++) {
-        const c = { l: 6 + Math.random() * 80, t: 6 + Math.random() * 70, s: 26 + Math.random() * 14, r: -25 + Math.random() * 50 };
-        if (out.every(o => Math.hypot(o.l - c.l, o.t - c.t) > 26)) out.push(c);
+    for (let tries = 0; tries < 800 && out.length < n; tries++) {
+        const c = { l: 6 + Math.random() * 80, t: 6 + Math.random() * 70, s: 26 + Math.random() * 12, r: 0 };
+        if (out.every(o => Math.hypot(o.l - c.l, o.t - c.t) > 20)) out.push(c);
     }
     return out;
 }
-window.shuffleDecorPos = function () { window.__decorPos = makeDecorPos(); };
+window.shuffleDecorPos = function () { window.__decorPos = makeDecorPos(6); };
 function paintDecor(b, ids) {
     b.querySelectorAll('.bdecor').forEach(n => n.remove());
     if (!window.__decorPos) shuffleDecorPos();
-    (ids || []).slice(0, 3).forEach((id, i) => {
+    // Каждый выбранный эмодзи (до трёх) ставится дважды: всего до шести точек
+    const seq = [];
+    (ids || []).slice(0, 3).forEach(id => { seq.push(id, id); });
+    seq.slice(0, 6).forEach((id, i) => {
         const d = BANNER_DECOR.find(x => x.id === id); if (!d) return;
         const p = window.__decorPos[i]; const sp = document.createElement('span');
         sp.className = 'bdecor';
-        sp.style.cssText = `left:${p.l}%;top:${p.t}%;width:${p.s}px;height:${p.s}px;transform:rotate(${p.r}deg)`;
+        sp.style.cssText = `left:${p.l}%;top:${p.t}%;width:${p.s}px;height:${p.s}px;transform:none`;
         sp.style.setProperty('--m', decorUrl(d.svg));
         sp.appendChild(document.createElement('i'));
         b.appendChild(sp);
