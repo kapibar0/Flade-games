@@ -4081,6 +4081,8 @@ function renderPoker() {
 
 /* ---- DURAK ---- */
 let durakState = null;
+let durakAITimer = null;
+const DURAK_MAX_THROWS = 3;
 function startDurak() {
     const deck = shuffle(makeDeck(RANKS36));
     const trumpCard = deck[0];
@@ -4105,6 +4107,10 @@ function durakDrawToSix(who) {
 }
 function renderDurak() {
     const st = durakState; if (!st) return;
+    if (!st.over && st.table.length === 0 && st.deck.length === 0) {
+        if (st.hands.human.length === 0) return durakEnd('human');
+        if (st.hands.ai.length === 0) return durakEnd('ai');
+    }
     const panel = $('gamePanel'); if (!panel) return;
     const humanCards = st.hands.human.map((c, i) => `
         <div class="playing-card ${SUIT_COLORS[c.s]==='red'?'red':''}" onclick="durakHumanPlay(${i})" style="cursor:pointer">
@@ -4142,13 +4148,13 @@ function renderDurak() {
         </div>
         <div class="controls"><button class="btn secondary" onclick="startDurak()">${t('newGame')}</button></div>
     `;
-    if (st.turn === 'ai' && !st.over) setTimeout(durakAITurn, 700);
+    if (st.turn === 'ai' && !st.over) { clearTimeout(durakAITimer); durakAITimer = setTimeout(durakAITurn, 700); }
 }
 function durakHumanPlay(idx) {
     const st = durakState; if (!st || st.turn !== 'human' || st.over) return;
     const card = st.hands.human[idx];
     if (st.phase === 'attack') {
-        if (st.table.length > 0 && st.table.length >= st.hands.ai.length) { st.message = 'Нельзя больше подкидывать'; renderDurak(); return; }
+        if (st.table.length >= DURAK_MAX_THROWS) { st.message = 'Больше 3 карт не подкинуть'; renderDurak(); return; }
         if (st.table.length > 0) {
             const ranksOnTable = new Set(st.table.flatMap(p => [p.attack.r, p.defend ? p.defend.r : null]).filter(Boolean));
             if (!ranksOnTable.has(card.r)) { st.message = 'Нужен такой же ранг'; renderDurak(); return; }
@@ -4164,7 +4170,7 @@ function durakHumanPlay(idx) {
             st.hands.human.splice(idx, 1);
             Sound.card(); Haptic.light();
             const stillOpen = st.table.some(p => !p.defend);
-            if (!stillOpen) { st.phase = 'attack'; st.turn = 'human'; st.message = 'Бито. Можешь подкинуть или завершить'; }
+            if (!stillOpen) { st.phase = 'attack'; st.turn = 'ai'; st.message = 'Бито. ИИ может подкинуть'; }
             renderDurak();
         } else { st.message = 'Эта карта не бьёт'; renderDurak(); }
     }
@@ -4204,7 +4210,7 @@ function durakAITurn() {
         } else {
             const ranksOnTable = new Set(st.table.flatMap(p => [p.attack.r, p.defend ? p.defend.r : null]).filter(Boolean));
             const canAdd = st.hands.ai.find(c => ranksOnTable.has(c.r));
-            if (canAdd && st.table.length < 6) {
+            if (canAdd && st.table.length < DURAK_MAX_THROWS) {
                 const idx = st.hands.ai.indexOf(canAdd);
                 st.table.push({attack: canAdd, defend: null});
                 st.hands.ai.splice(idx, 1);
