@@ -149,7 +149,7 @@ function spawnConfetti() {
    ============================================================ */
 const I18N = {
     ru: {
-        heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Играй.', heroTitle2:'Побеждай.', heroSub:'',
+        heroTitle1:'Играй.', heroTitle2:'Побеждай.', heroSub:'',
         catArcade:'Аркады', catPuzzle:'Головоломки', catClassic:'Классика', catCards:'Карточные',
         gamesCount:n=>`${n} ${n===1?'игра':(n<5?'игры':'игр')}`,
         play:'Играть', buy:'Купить', locked:'Закрыто', back:'← Назад', backToCategories:'← Категории', newGame:'Новая игра', restart:'Начать заново', score:'Счёт', record:'Рекорд',
@@ -164,7 +164,7 @@ const I18N = {
         gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг',breakout:'Arkanoid',puzzle15:'Пятнашки',poker:'Покер',durak:'Дурак',koz:'Козёл',blackjack:'Блэкджек',wordle:'Вордли',checkers:'Шашки'}
     },
     en: {
-        heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Play.', heroTitle2:'Win.', heroSub:'Pick a category and start playing.',
+        heroTitle1:'Play.', heroTitle2:'Win.', heroSub:'Pick a category and start playing.',
         catArcade:'Arcade', catPuzzle:'Puzzles', catClassic:'Classic', catCards:'Cards',
         gamesCount:n=>`${n} ${n===1?'game':'games'}`,
         play:'Play', buy:'Buy', locked:'Locked', back:'← Back', backToCategories:'← Categories', newGame:'New game', restart:'Restart', score:'Score', record:'Best',
