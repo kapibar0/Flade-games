@@ -1111,9 +1111,8 @@ body.glass .glass-panel,
 body.glass .controls {
   background: rgba(255,255,255,var(--gl-alpha)) !important;
   border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .7)) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 10px 28px rgba(0,0,0,var(--gl-shadow)) !important;
-  -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(160%);
-          backdrop-filter: blur(var(--gl-blur)) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 8px 18px rgba(0,0,0,var(--gl-shadow)) !important;
+  /* Keep the glass tint and highlight here; reserve backdrop blur for the main glass surfaces. */
 }
 body.glass .modal-content,
 body.glass .toast,
@@ -1161,9 +1160,7 @@ body.glass #nyCountdown,
 body.glass .icon-btn {
   background: rgba(255,255,255,calc(var(--gl-alpha) + .06)) !important;
   border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .7)) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 10px 26px rgba(0,0,0,var(--gl-shadow)) !important;
-  -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(170%);
-          backdrop-filter: blur(var(--gl-blur)) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 8px 18px rgba(0,0,0,var(--gl-shadow)) !important;
 }
 /* Основные кнопки: стеклянная заливка в цвет акцента, текст белый */
 body.glass .btn:not(.secondary):not(.danger):not(.skip) {
@@ -1172,13 +1169,10 @@ body.glass .btn:not(.secondary):not(.danger):not(.skip) {
   box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 10px 26px rgba(0,0,0,var(--gl-shadow)) !important;
   color: var(--btn-fg) !important;
   text-shadow: none;
-  -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(170%);
-          backdrop-filter: blur(var(--gl-blur)) saturate(170%);
 }
 body.glass .btn.danger {
   background: rgba(255,80,90,calc(var(--gl-alpha) + .35)) !important;
   border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .7)) !important;
-  -webkit-backdrop-filter: blur(var(--gl-blur)); backdrop-filter: blur(var(--gl-blur));
 }
 @media (prefers-reduced-motion: reduce) { body.glass * { transition: none !important; } }
 
@@ -1191,7 +1185,7 @@ body.glass.refract .gamehead,
 body.glass.refract .controls,
 body.glass.refract #nyCountdown,
 body.glass.refract .btn:not(.secondary):not(.danger):not(.skip) {
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), inset 0 2px 8px rgba(255,255,255,.35), inset 0 -8px 16px rgba(0,0,0,.18), 0 10px 26px rgba(0,0,0,var(--gl-shadow)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 16px rgba(0,0,0,var(--gl-shadow)) !important;
 }
 /* ===== Режим производительности: без блюра, анимаций и снега ===== */
 body.perf *, body.perf *::before, body.perf *::after {

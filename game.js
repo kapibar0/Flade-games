@@ -101,26 +101,13 @@ try {
 /* ============================================================
    RIPPLE
    ============================================================ */
-document.addEventListener('pointerdown', function(e) {
-    const target = e.target.closest('.btn, .control-btn, .icon-btn, .category-card, .memory-card, .ttt-cell, .profile-button, .share-btn, .avatar-bg-choice, .wordle-key');
-    if (!target) return;
-    const rect = target.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const ripple = document.createElement('span');
-    ripple.className = 'ripple';
-    const size = Math.max(rect.width, rect.height);
-    ripple.style.width = ripple.style.height = size + 'px';
-    ripple.style.left = (x - size/2) + 'px';
-    ripple.style.top = (y - size/2) + 'px';
-    target.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 600);
-});
+// Ripple отключён в polish-glass.css; не создаём скрытые DOM-элементы на каждом нажатии.
 
 /* ============================================================
    CONFETTI
    ============================================================ */
 function spawnConfetti() {
+    if (profile && profile.perfMode) return;
     const container = $('confetti-container'); if (!container) return;
     const colors = ['#55d6c2', '#5da9ff', '#f4d35e', '#ff647c', '#70d68a', '#b58cff'];
     for (let i = 0; i < 40; i++) {
