@@ -1384,9 +1384,9 @@ function checkSharedProfileFromUrl() {
     } catch(e){}
 }
 
-function resetProfile() {
+async function resetProfile() {
     const msg = currentLang === 'en' ? 'Reset profile? All records will be lost.' : 'Сбросить профиль? Все рекорды будут удалены.';
-    if (!confirm(msg)) return;
+    if (!(await window.gameConfirm(msg))) return;
     profile = JSON.parse(JSON.stringify(defaultProfile));
     try { Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-')) localStorage.removeItem(k); }); } catch(e){}
     volumeLevel = 1;
@@ -2079,6 +2079,20 @@ function treeDialog(opts) {
     document.body.appendChild(back);
     setTimeout(() => { ta.focus(); if (opts.readonly) ta.select(); }, 50);
 }
+// Окно подтверждения в стиле игры (вместо системного confirm)
+window.gameConfirm = function (msg) {
+    return new Promise(resolve => {
+        const back = document.createElement('div');
+        back.className = 'tree-dlg-back';
+        back.innerHTML = '<div class="tree-dlg"><div class="tree-dlg-title">Подтверждение</div><div class="tree-dlg-text"></div><div class="tree-dlg-btns"><button class="btn secondary tree-dlg-cancel">Отмена</button><button class="btn tree-dlg-ok">Да</button></div></div>';
+        back.querySelector('.tree-dlg-text').textContent = msg;
+        const done = (v) => { back.remove(); resolve(v); };
+        back.querySelector('.tree-dlg-cancel').onclick = () => done(false);
+        back.querySelector('.tree-dlg-ok').onclick = () => done(true);
+        back.onclick = (e) => { if (e.target === back) done(false); };
+        document.body.appendChild(back);
+    });
+};
 function importTree() {
     treeDialog({
         title: 'Импорт ёлки', okText: 'Импортировать', value: '',
@@ -2119,8 +2133,8 @@ function exportTree() {
     Haptic.light();
 }
 function logoutAndClose() { hideAvatarPicker(); if (window.logout) window.logout(); }
-function deleteMyTree() {
-   if (!confirm('Удалить твою ёлку?')) return;
+async function deleteMyTree() {
+   if (!(await window.gameConfirm('Удалить твою ёлку?'))) return;
     try { localStorage.removeItem(treeKey()); } catch(e){}
     bridgeCall({ type: 'del' });
     renderTree(); Haptic.medium();

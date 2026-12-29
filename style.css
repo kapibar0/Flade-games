@@ -1604,3 +1604,5 @@ body.glass #friendsBox {
 .tree-dlg-input:focus { border-color: #5eead4; }
 .tree-dlg-btns { display: flex; gap: 10px; }
 .tree-dlg-btns .btn { flex: 1; }
+
+.tree-dlg-text { font-size: 15px; line-height: 1.45; color: #cbd5e1; text-align: center; padding: 4px 6px; }

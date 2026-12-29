@@ -238,7 +238,7 @@
   $('logoutBtn').onclick = logout;
 
   async function logout() {
-    if (!confirm('Выйти? Прогресс на этом устройстве будет очищен. Данные аккаунта сохранятся в облаке.')) return;
+    if (!(await window.gameConfirm('Выйти? Прогресс на этом устройстве будет очищен. Данные аккаунта сохранятся в облаке.'))) return;
     clearTimeout(pushTimer);
     await sb.auth.signOut();
     user = null;
