@@ -1881,9 +1881,9 @@ body.nyon :is(.category-card, #nyCountdown)::before {
           mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
 }
 
-/* Снег на таймере: сугроб плавно опускается к боковым краям,
-   заканчиваясь чётким закруглённым сходом, а не растворяется в воздухе. */
-body.nyon #nyCountdown::before {
+/* Единая форма сугроба для всех видимых снежных блоков:
+   плавный скат к обоим краям с чётким закруглённым окончанием. */
+body.nyon :is(.category-card, #nyCountdown)::before {
   left: 3%;
   right: 3%;
   top: -20px;
