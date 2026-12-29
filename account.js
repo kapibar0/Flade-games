@@ -175,10 +175,8 @@
     $('accArrow').textContent = box.hidden ? '▸' : '▾';
   };
 
-  const pcEl = $('profilePremiumLine') || document.createElement('div');
-  pcEl.id = 'profilePremiumLine';
-  pcEl.classList.add('profile-premium-line');
-  if (!pcEl.isConnected) $('profileName').insertAdjacentElement('afterend', pcEl);
+  const premiumStatusEl = $('premiumCurrentStatus');
+  const premiumCountdownEl = $('premiumCountdown');
 
   function fmtLeft(ms) {
     const s = Math.floor(ms / 1000);
@@ -188,18 +186,31 @@
     const sec = s % 60;
     const pad = n => String(n).padStart(2, '0');
     const time = pad(h) + ':' + pad(m) + ':' + pad(sec);
-    return d > 0 ? d + ' д ' + time : time;
+    const dayUnit = typeof t === 'function' ? t('premiumDaysShort') : 'd';
+    return d > 0 ? d + ' ' + dayUnit + ' ' + time : time;
   }
 
   function tickPremium() {
-    if (!premiumUntil || !user) {
-      pcEl.textContent = profile.premium ? '⭐ Премиум активен' : '⭐ Премиум не активен';
-      pcEl.classList.toggle('is-active', !!profile.premium);
-      return;
+    if (!premiumStatusEl || !premiumCountdownEl) return;
+    const active = !!profile.premium;
+    premiumStatusEl.textContent = active
+      ? (typeof t === 'function' ? t('premiumActive') : '⭐ Premium active')
+      : (typeof t === 'function' ? t('premiumInactive') : '⭐ Premium inactive');
+    premiumStatusEl.classList.toggle('is-active', active);
+
+    if (premiumUntil && user) {
+      const left = new Date(premiumUntil) - Date.now();
+      if (left > 0) {
+        premiumCountdownEl.textContent = (typeof t === 'function' ? t('premiumRemaining') : 'Time left: ') + fmtLeft(left);
+      } else {
+        premiumCountdownEl.textContent = typeof t === 'function' ? t('premiumExpired') : 'Premium has expired';
+        if (profile.premium) checkPremiumExpiry();
+      }
+    } else {
+      premiumCountdownEl.textContent = active
+        ? (typeof t === 'function' ? t('premiumNoExpiry') : 'Expiration date is unavailable')
+        : (typeof t === 'function' ? t('premiumActivateHint') : 'Choose a plan below to activate Premium.');
     }
-    const left = new Date(premiumUntil) - Date.now();
-    pcEl.textContent = left > 0 ? '⭐ Премиум: ' + fmtLeft(left) : '⭐ Премиум не активен';
-    pcEl.classList.toggle('is-active', left > 0);
   }
   setInterval(tickPremium, 1000);
   tickPremium();

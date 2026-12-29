@@ -114,6 +114,49 @@ window.addEventListener('error', function(e) {
 }
 </style>
 
+<style id="premium-page-theme">
+#premiumScreen { width:100%; min-width:0; justify-content:center; }
+#premiumScreen .premium-page { width:min(920px,100%); margin:0 auto; padding:4px 0 28px; color:var(--text); }
+.premium-page-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 16px; }
+.premium-page-mark { color:var(--muted); font-size:11px; font-weight:900; letter-spacing:2px; }
+.premium-hero-card { position:relative; overflow:hidden; padding:26px 22px 22px; border:1px solid var(--line); border-radius:24px; background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--panel)),var(--panel) 58%,color-mix(in srgb,var(--accent2) 16%,var(--panel))); box-shadow:var(--shadow); text-align:center; }
+.premium-crown { font-size:42px; line-height:1; margin:0 auto 10px; filter:drop-shadow(0 5px 12px color-mix(in srgb,var(--accent) 35%,transparent)); }
+.premium-hero-card h1 { margin:0 0 8px; color:var(--text); font-size:clamp(25px,5vw,36px); font-weight:950; }
+.premium-hero-card>p { max-width:560px; margin:0 auto 20px; color:var(--muted); line-height:1.55; }
+.premium-status-panel { max-width:520px; margin:0 auto; padding:15px 18px; border:1px solid var(--line); border-radius:17px; background:var(--card); }
+.premium-status-label { color:var(--muted); font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1px; }
+#premiumCurrentStatus { display:block; margin-top:5px; color:var(--text); font-size:20px; font-weight:950; }
+#premiumCurrentStatus.is-active { color:var(--accent); }
+.premium-countdown { margin-top:5px; color:var(--muted); font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; }
+.premium-section { margin-top:24px; }
+.premium-section h2 { margin:0 0 13px; color:var(--text); font-size:20px; font-weight:900; }
+.premium-benefits-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.premium-benefit { display:flex; align-items:flex-start; gap:13px; min-width:0; padding:16px; border:1px solid var(--line); border-radius:17px; background:var(--card); }
+.premium-benefit>span { flex:0 0 34px; font-size:27px; text-align:center; }
+.premium-benefit b { display:block; margin:1px 0 5px; color:var(--text); font-size:15px; }
+.premium-benefit p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
+.premium-plans-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.premium-plan { display:flex; flex-direction:column; align-items:center; gap:8px; min-width:0; padding:18px 14px; border:1px solid var(--line); border-radius:19px; background:var(--card); text-align:center; }
+.premium-plan-featured { border-color:color-mix(in srgb,var(--accent) 65%,var(--line)); box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 12%,transparent); }
+.premium-plan-name { color:var(--text); font-size:16px; font-weight:900; }
+.premium-plan-duration { color:var(--muted); font-size:13px; }
+.premium-plan-price { margin:7px 0; color:var(--accent); font-size:25px; font-weight:950; white-space:nowrap; }
+.premium-plan-price small { color:var(--muted); font-size:11px; font-weight:800; }
+.premium-buy-btn { width:100%; max-width:220px; padding:10px 12px !important; }
+.shop-premium-link { display:block; width:100%; margin:0 0 14px; border-color:color-mix(in srgb,var(--accent) 55%,var(--line)) !important; }
+.premium-footnote { margin:14px 0 0; color:var(--muted); font-size:12px; line-height:1.5; text-align:center; }
+@media(max-width:650px) {
+  #premiumScreen .premium-page { padding-left:2px; padding-right:2px; }
+  .premium-hero-card { padding:22px 14px 17px; }
+  .premium-benefits-grid { grid-template-columns:1fr; }
+  .premium-plans-grid { grid-template-columns:1fr; }
+  .premium-plan { display:grid; grid-template-columns:1fr auto; text-align:left; align-items:center; gap:4px 12px; }
+  .premium-plan-name,.premium-plan-duration { grid-column:1; }
+  .premium-plan-price { grid-column:1; margin:4px 0 0; }
+  .premium-buy-btn { grid-column:2; grid-row:1 / span 3; width:auto; min-width:125px; }
+}
+</style>
+
 </head>
 <body data-theme="dark">
 <script>
@@ -252,6 +295,7 @@ document.body.dataset.theme=t;}catch(e){}})();
             </div>
 
             <div class="quick-actions-redesign">
+                <button class="btn" id="premiumPageBtn" onclick="openPremiumPage()">👑 Premium</button>
                 <button class="btn secondary" id="boardBtn">🏆 Таблица рекордов</button>
                 <a class="btn" href="pong.html">🌐 Онлайн: Понг</a>
                 <a class="btn" href="checkers.html">🌐 Онлайн: Шашки</a>
@@ -260,6 +304,61 @@ document.body.dataset.theme=t;}catch(e){}})();
             <div id="nyStreak" style="display:block; text-align:center; margin: 20px auto; padding: 14px; background: rgba(0,0,0,.2); border-radius: 16px; border: 1px solid var(--line); max-width: 500px;">
                 <span style="font-size: 22px; margin-right: 8px; display: inline-block;">🎄</span>
                 <span style="color: var(--muted); font-size: 14px;">Твой новогодний стрик: <b id="nyStreakValue" style="color: var(--accent); font-size: 18px;">0</b> дней подряд</span>
+            </div>
+        </div>
+
+        <div id="premiumScreen" class="screen" style="display:none">
+            <div class="premium-page">
+                <div class="premium-page-top">
+                    <button class="btn secondary" type="button" onclick="closePremiumPage()" data-i18n="premiumBack">← Назад</button>
+                    <span class="premium-page-mark">FLADE GAMES</span>
+                </div>
+
+                <section class="premium-hero-card">
+                    <div class="premium-crown">👑</div>
+                    <h1 data-i18n="premiumTitle">Flade Premium</h1>
+                    <p data-i18n="premiumPageDescription">Открой дополнительные возможности Flade Games с Premium.</p>
+                    <div class="premium-status-panel">
+                        <div class="premium-status-label" data-i18n="premiumStatusTitle">Текущий статус</div>
+                        <strong id="premiumCurrentStatus">Премиум не активен</strong>
+                        <div id="premiumCountdown" class="premium-countdown">Выберите тариф ниже, чтобы активировать Premium.</div>
+                    </div>
+                </section>
+
+                <section class="premium-section">
+                    <h2 data-i18n="premiumBenefitsTitle">Что даёт Premium</h2>
+                    <div class="premium-benefits-grid">
+                        <article class="premium-benefit"><span>🎮</span><div><b data-i18n="premiumBenefitGamesTitle">Все платные игры</b><p data-i18n="premiumBenefitGames">Открывает доступ ко всем играм, которые обычно требуют отдельной покупки.</p></div></article>
+                        <article class="premium-benefit"><span>🦉</span><div><b data-i18n="premiumBenefitAvatarsTitle">Премиум-аватарки</b><p data-i18n="premiumBenefitAvatars">10 эксклюзивных аватарок для профиля.</p></div></article>
+                        <article class="premium-benefit"><span>🌈</span><div><b data-i18n="premiumBenefitFrameTitle">Радужная рамка</b><p data-i18n="premiumBenefitFrame">Доступ к радужной рамке профиля без отдельной покупки.</p></div></article>
+                        <article class="premium-benefit"><span>🏷️</span><div><b data-i18n="premiumBenefitTitleTitle">Титул Premium</b><p data-i18n="premiumBenefitTitle">Эксклюзивный титул «Премиум» под ником.</p></div></article>
+                    </div>
+                </section>
+
+                <section class="premium-section">
+                    <h2 data-i18n="premiumPlansTitle">Выбери срок Premium</h2>
+                    <div class="premium-plans-grid">
+                        <article class="premium-plan">
+                            <div class="premium-plan-name" data-i18n="premiumPlanWeek">На неделю</div>
+                            <div class="premium-plan-duration" data-i18n="premiumPlanWeekDuration">7 дней</div>
+                            <div class="premium-plan-price">2500 <small>FCoins</small></div>
+                            <button class="btn premium-buy-btn" type="button" onclick="buyPremiumPlan('week')"><span data-i18n="premiumBuy">Активировать</span></button>
+                        </article>
+                        <article class="premium-plan premium-plan-featured">
+                            <div class="premium-plan-name" data-i18n="premiumPlanThreeWeeks">На 3 недели</div>
+                            <div class="premium-plan-duration" data-i18n="premiumPlanThreeWeeksDuration">21 день</div>
+                            <div class="premium-plan-price">7000 <small>FCoins</small></div>
+                            <button class="btn premium-buy-btn" type="button" onclick="buyPremiumPlan('three_weeks')"><span data-i18n="premiumBuy">Активировать</span></button>
+                        </article>
+                        <article class="premium-plan">
+                            <div class="premium-plan-name" data-i18n="premiumPlanMonth">На месяц</div>
+                            <div class="premium-plan-duration" data-i18n="premiumPlanMonthDuration">30 дней</div>
+                            <div class="premium-plan-price">9500 <small>FCoins</small></div>
+                            <button class="btn premium-buy-btn" type="button" onclick="buyPremiumPlan('month')"><span data-i18n="premiumBuy">Активировать</span></button>
+                        </article>
+                    </div>
+                </section>
+                <p class="premium-footnote" data-i18n="premiumFootnote">Для покупки войдите в аккаунт. Оплата списывается в FCoins.</p>
             </div>
         </div>
 
@@ -326,7 +425,6 @@ document.body.dataset.theme=t;}catch(e){}})();
             <div class="profile-identity">
                 <div class="profile-name" id="profileName">Игрок</div>
                 <div class="profile-badges" id="profileBadges" aria-label="Значки профиля"></div>
-                <div class="profile-premium-line" id="profilePremiumLine">⭐ Премиум не активен</div>
                 <div class="profile-subtitle" id="profileSubtitle"></div>
                 <div class="profile-actions">
                     <div class="pbtn-wrap"><button class="pbtn" onclick="openPhotoPicker()" aria-label="Фото">📷</button><span>Фото</span></div>
@@ -616,6 +714,7 @@ document.body.dataset.theme=t;}catch(e){}})();
             <button class="btn secondary" onclick="hideShop()">✕</button>
         </div>
         <p style="text-align:center;font-size:16px;margin-bottom:15px">У тебя: <b id="shopCoins" style="color:#f4d35e;font-size:20px">0</b> FCoins</p>
+        <button class="btn secondary shop-premium-link" id="shopPremiumLink" type="button" onclick="openPremiumPage()" data-i18n="premiumShopLink">👑 Перейти на страницу Premium</button>
         <div id="shopGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px"></div>
     </div>
 </div>

@@ -137,6 +137,17 @@ function spawnConfetti() {
 const I18N = {
     ru: {
         heroTitle1:'Играй.', heroTitle2:'Побеждай.', heroSub:'',
+        premiumTitle:'Flade Premium', premiumBack:'← Назад', premiumShopLink:'👑 Перейти на страницу Premium', premiumPageDescription:'Открой дополнительные возможности Flade Games с Premium.',
+        premiumStatusTitle:'Текущий статус', premiumActive:'⭐ Премиум активен', premiumInactive:'⭐ Премиум не активен',
+        premiumRemaining:'Осталось: ', premiumDaysShort:'д', premiumNoExpiry:'Дата окончания не указана', premiumExpired:'Срок действия истёк',
+        premiumActivateHint:'Выбери тариф ниже, чтобы активировать Premium.', premiumBenefitsTitle:'Что даёт Premium',
+        premiumBenefitGamesTitle:'Все платные игры', premiumBenefitGames:'Открывает доступ ко всем играм, которые обычно требуют отдельной покупки.',
+        premiumBenefitAvatarsTitle:'Премиум-аватарки', premiumBenefitAvatars:'10 эксклюзивных аватарок для профиля.',
+        premiumBenefitFrameTitle:'Радужная рамка', premiumBenefitFrame:'Доступ к радужной рамке профиля без отдельной покупки.',
+        premiumBenefitTitleTitle:'Титул Premium', premiumBenefitTitle:'Эксклюзивный титул «Премиум» под ником.',
+        premiumPlansTitle:'Выбери срок Premium', premiumPlanWeek:'На неделю', premiumPlanWeekDuration:'7 дней',
+        premiumPlanThreeWeeks:'На 3 недели', premiumPlanThreeWeeksDuration:'21 день', premiumPlanMonth:'На месяц',
+        premiumPlanMonthDuration:'30 дней', premiumBuy:'Активировать', premiumFootnote:'Для покупки войди в аккаунт. Оплата списывается в FCoins.',
         catArcade:'Аркады', catPuzzle:'Головоломки', catClassic:'Классика', catCards:'Карточные',
         gamesCount:n=>`${n} ${n===1?'игра':(n<5?'игры':'игр')}`,
         play:'Играть', buy:'Купить', locked:'Закрыто', back:'← Назад', backToCategories:'← Категории', newGame:'Новая игра', restart:'Начать заново', score:'Счёт', record:'Рекорд',
@@ -152,6 +163,17 @@ const I18N = {
     },
     en: {
         heroTitle1:'Play.', heroTitle2:'Win.', heroSub:'Pick a category and start playing.',
+        premiumTitle:'Flade Premium', premiumBack:'← Back', premiumShopLink:'👑 Go to Premium page', premiumPageDescription:'Unlock more Flade Games features with Premium.',
+        premiumStatusTitle:'Current status', premiumActive:'⭐ Premium active', premiumInactive:'⭐ Premium inactive',
+        premiumRemaining:'Time left: ', premiumDaysShort:'d', premiumNoExpiry:'Expiration date is unavailable', premiumExpired:'Premium has expired',
+        premiumActivateHint:'Choose a plan below to activate Premium.', premiumBenefitsTitle:'What Premium includes',
+        premiumBenefitGamesTitle:'All paid games', premiumBenefitGames:'Unlocks every game that normally requires a separate purchase.',
+        premiumBenefitAvatarsTitle:'Premium avatars', premiumBenefitAvatars:'10 exclusive avatars for your profile.',
+        premiumBenefitFrameTitle:'Rainbow frame', premiumBenefitFrame:'Access to the profile rainbow frame at no extra cost.',
+        premiumBenefitTitleTitle:'Premium title', premiumBenefitTitle:'An exclusive “Premium” title displayed under your nickname.',
+        premiumPlansTitle:'Choose your Premium duration', premiumPlanWeek:'1 week', premiumPlanWeekDuration:'7 days',
+        premiumPlanThreeWeeks:'3 weeks', premiumPlanThreeWeeksDuration:'21 days', premiumPlanMonth:'1 month',
+        premiumPlanMonthDuration:'30 days', premiumBuy:'Activate', premiumFootnote:'Sign in to purchase. Payment is charged in FCoins.',
         catArcade:'Arcade', catPuzzle:'Puzzles', catClassic:'Classic', catCards:'Cards',
         gamesCount:n=>`${n} ${n===1?'game':'games'}`,
         play:'Play', buy:'Buy', locked:'Locked', back:'← Back', backToCategories:'← Categories', newGame:'New game', restart:'Restart', score:'Score', record:'Best',
@@ -619,8 +641,6 @@ function renderProfile() {
                 + (developer ? '<span class="dbadge" title="Разработчик">◆</span>' : '');
             badges.hidden = !verified && !developer;
         }
-        const premiumLine = $('profilePremiumLine');
-        if (premiumLine) premiumLine.classList.toggle('is-active', !!profile.premium);
         const titleSub = $('profileSubtitle');
         if (titleSub) {
             if (profile.title === 'legenda_ny') titleSub.innerHTML = '<div class="profile-title">🎄 Легенда Нового Года</div>';
@@ -1698,6 +1718,12 @@ function applyLanguage() {
         if (tEl) tEl.textContent = t(cat.titleKey);
         if (sEl) sEl.textContent = t('gamesCount')(cat.games.length);
     });
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (key) el.textContent = t(key);
+    });
+    const premiumBtn = $('premiumPageBtn');
+    if (premiumBtn) premiumBtn.textContent = '👑 Premium';
     const backToCatBtn = document.querySelector('#categoryScreen .category-header .btn');
     if (backToCatBtn) backToCatBtn.textContent = t('backToCategories');
     if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') openCategory(lastOpenedCategory);
@@ -1708,9 +1734,6 @@ function applyLanguage() {
    SHOP
    ============================================================ */
 const SHOP_ITEMS = [
-    { id:'premium-week', type:'premium_time', value:'week', price:2500, emoji:'👑', name:'Премиум на неделю', desc:'7 дней премиума' },
-    { id:'premium-3w', type:'premium_time', value:'three_weeks', price:7000, emoji:'👑', name:'Премиум на 3 недели', desc:'21 день премиума' },
-    { id:'premium-month', type:'premium_time', value:'month', price:9500, emoji:'👑', name:'Премиум на месяц', desc:'30 дней премиума' },
     { id:'frame-12', type:'frame', value:12, price:250, emoji:'🌈', name:'Радужная рамка', desc:'Без премиума — за FCoins. Если первым купить премиум, рамка откроется автоматически' },
     { id:'frame-13', type:'frame', value:13, price:300, emoji:'⬚', name:'Пунктирная рамка', desc:'Рамка аватарки с пунктиром' },
     { id:'frame-14', type:'frame', value:14, price:350, emoji:'◎', name:'Двойная рамка', desc:'Двойная рамка аватарки' },
@@ -1780,6 +1803,32 @@ function activeSkinFor(gid) {
 }
 GAME_SKINS.forEach(s => SHOP_ITEMS.push({ id:'skin-'+s.game+'-'+s.key, type:'skin', value:s.game+':'+s.key, price:s.price, emoji:'🎨', name:s.name, desc:'Фон для игры: '+s.game }));
 
+let premiumReturnScreen = 'categoriesScreen';
+function openPremiumPage() {
+    const current = ['categoriesScreen','categoryScreen','gamePanel'].find(id => $(id) && $(id).style.display !== 'none') || 'categoriesScreen';
+    premiumReturnScreen = current;
+    hideShop();
+    if (typeof hideShopSub === 'function') hideShopSub();
+    const hero = $('hero'); if (hero) hero.style.display = 'none';
+    switchScreen(current, 'premiumScreen');
+    applyLanguage();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    Haptic.light();
+}
+function closePremiumPage() {
+    const hero = $('hero'); if (hero) hero.style.display = '';
+    switchScreen('premiumScreen', premiumReturnScreen || 'categoriesScreen');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    Haptic.light();
+}
+async function buyPremiumPlan(plan) {
+    if (typeof window.buyPremium !== 'function') {
+        showToast('Покупки недоступны', 'Попробуй обновить страницу', '⚠️');
+        return;
+    }
+    await window.buyPremium(plan);
+}
+
 function openShop() {
     const m = $('shopModal'); if (m) m.style.display = 'flex';
     renderShop();
@@ -1823,7 +1872,6 @@ function shopCard(item) {
 }
 // Блоки категорий магазина; по нажатию открывается отдельное окно
 const SHOP_CATS = [
-    { title: '👑 Премиум', items: i => i.type === 'premium_time' },
     { title: '✨ Рамки', items: i => i.type === 'frame' },
     { title: '🎨 Темы', items: i => i.type === 'theme' },
     { title: '🏷️ Титулы', items: i => i.type === 'title' },
@@ -1882,12 +1930,6 @@ function buyShopItem(id) {
     const item = SHOP_ITEMS.find(i => i.id === id);
     if (!item) return;
     if (['frame', 'banner_style', 'decor'].includes(item.type)) { buyGenericItem(item); return; }
-   if (item.type === 'premium_time') {
-        if (!window.buyPremium) { showToast('Магазин недоступен', 'Войдите в аккаунт', '🔑'); return; }
-        window.buyPremium(item.value).then(() => renderShop());
-        return;
-   }
-
     if (item.type === 'skin') {
         const [gid, key] = item.value.split(':');
         if (profile.unlockedSkins.includes(item.id)) {
@@ -5085,6 +5127,32 @@ const EN_FALLBACK = {
     "Вы вошли как": "Signed in as",
     "Вы вошли как @": "Signed in as @",
     "Входящие": "Incoming",
+    "✏️ Редактировать":"✏️ Edit","📥 Импорт ёлки":"📥 Import tree","📤 Экспорт ёлки":"📤 Export tree",
+    "🚪 Выйти":"🚪 Leave","👑 Перейти на страницу Premium":"👑 Go to Premium page",
+    "Вы играете как гость":"You are playing as a guest","Ошибка: ":"Error: ",
+    "Письмо отправлено на новую почту. Подтвердите смену по ссылке.":"A confirmation email was sent to your new address. Confirm the change using the link.",
+    "Выйти? Прогресс на этом устройстве будет очищен. Данные аккаунта сохранятся в облаке.":"Sign out? Progress on this device will be cleared. Account data will remain in the cloud.",
+    "Твой код для друзей":"Your friend code","Введи промокод":"Enter a promo code","Попробуй позже":"Try again later",
+    "Готово":"Done","+300 FCoins тебе и другу":"+300 FCoins for you and your friend","Не получилось":"Failed",
+    "Ты уже вводил код приглашения":"You have already used an invite code","Нельзя вводить свой код":"You cannot use your own code",
+    "Такого кода нет":"This code does not exist","У этого игрока закончились приглашения":"This player has no invitations left",
+    "Что-то пошло не так":"Something went wrong","Приглашение друга":"Friend invitation","Заявка отправлена":"Request sent",
+    "Промокод закончился":"Promo code has expired","Ты уже активировал этот код":"You have already activated this code",
+    "Срок действия истёк":"This code has expired","Награда начислена":"Reward added",
+    "Описания пока нет":"No description yet","Рекордов пока нет":"No records yet","Не удалось загрузить":"Could not load",
+    "Загрузка сообщений…":"Loading messages…","Сообщений пока нет. Напиши первым 👋":"No messages yet. Send the first one 👋",
+    "Не отправлено":"Not sent","Ошибка загрузки друзей":"Could not load friends",
+    "Скопировано":"Copied","Отправь другу":"Send to a friend","Не скопировалось":"Could not copy",
+    "Выдели код и скопируй вручную: ":"Select the code and copy it manually: ","Код пока не загружен":"Code has not loaded yet",
+    "Войди в аккаунт":"Sign in to your account","Войдите, чтобы сменить пароль":"Sign in to change your password",
+    "Войдите, чтобы сменить почту":"Sign in to change your email","Покупки доступны для вошедших":"Purchases are available to signed-in users",
+    "Премиум куплен":"Premium purchased","Срок продлён":"Duration extended","Недостаточно FCoins":"Not enough FCoins",
+    "Неизвестный тариф":"Unknown plan","Нет профиля в облаке":"Cloud profile not found","Попробуйте позже":"Please try again later",
+    "Пароль изменён":"Password changed","Пароль: минимум 6 символов":"Password: at least 6 characters",
+    "Укажите корректную почту":"Enter a valid email address","Подождите...":"Please wait...",
+    "Промокоды работают для вошедших":"Promo codes are available to signed-in users",
+    "Пока никто не записал рекорд":"No one has posted a record yet","Загрузка...":"Loading...",
+    "Автопродление премиума за FCoins (7 дней = 2500)":"Auto-renew Premium for FCoins (7 days = 2500)",
     'Входящие':'Incoming','Вы вошли как':'Signed in as','Вы вошли как @':'Signed in as @','Автопродление премиума за FCoins (7 дней = 2500)':'Auto-renew premium for FCoins (7 days = 2500)','Ваш профиль':'Your profile','Легенда Нового года':'New Year Legend','Ваш код для друзей':'Your friend code','Твой промокод для друга:':'Your friend promo code:','Твой код для друга:':'Your friend code:','Мой код друга':'My friend code','Друг':'Friend','Ник':'Nick','Дата регистрации':'Registered','Блэкджек':'Blackjack','Вордли':'Wordle','Пинг понг':'Pong','Шашки':'Checkers',
     'Добро пожаловать!':'Welcome!','Зарегистрируйтесь, войдите в аккаунт или играйте как гость. Прогресс сохраняется на этом устройстве.':'Sign up, sign in, or play as a guest. Progress is saved on this device.','📝 Регистрация':'📝 Sign up','🔑 Вход':'🔑 Sign in','👤 Продолжить как гость':'👤 Continue as guest',
     'Авто':'Auto','Бирюза':'Teal','Бирюза→Голубой':'Teal→Sky','Ваши мысли...':'Your thoughts...','Достижения':'Achievements',
