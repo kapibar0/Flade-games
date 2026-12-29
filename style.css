@@ -1917,7 +1917,7 @@ body.nyon a.btn[href$=".html"] {
 
 
 /* Четыре новогодних действия: одна вертикальная колонка, одинаковые интервалы. */
-body.nyon .ny-action-buttons {
+.ny-action-buttons {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1925,7 +1925,7 @@ body.nyon .ny-action-buttons {
   width: min(100%, 500px);
   margin: 20px auto 0;
 }
-body.nyon .ny-action-buttons > :is(#boardBtn, #treeBtn, a.btn) {
+.ny-action-buttons > :is(#boardBtn, #treeBtn, a.btn) {
   display: flex;
   align-items: center;
   justify-content: center;
