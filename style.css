@@ -1587,3 +1587,11 @@ body.glass #friendsBox {
 .tree-box div:has(> #treeDelBtn) { display: flex; flex-wrap: wrap; gap: 10px; }
 .tree-box div:has(> #treeDelBtn) > .btn { flex: 1 1 calc(50% - 5px); min-width: 0; font-size: 14px; padding: 12px 8px; white-space: normal; line-height: 1.2; }
 .tree-box #treeDelBtn { flex-basis: 100%; }
+
+/* Аккаунт в профиле: без пустых отступов между строками */
+#profileModal #accDetails,
+#profileModal #friendsBox { gap: 0 !important; padding-block: 6px !important; }
+#profileModal #accDetails .acc-row,
+#profileModal #friendsBox .acc-row { padding: 0 2px !important; margin: 0 !important; min-height: 0 !important; line-height: 1.25 !important; gap: 0 !important; }
+#profileModal #accDetails .acc-row b,
+#profileModal #friendsBox .acc-row b { line-height: 1.25 !important; }
