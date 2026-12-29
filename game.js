@@ -774,7 +774,7 @@ function buildGarland() {
     wire.setAttribute('stroke', 'rgba(255,255,255,.4)'); wire.setAttribute('stroke-width', '2');
     wire.setAttribute('vector-effect', 'non-scaling-stroke');
     svg.appendChild(wire);
-    const colors = ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0', '#c77dff'];
+    const colors = ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0'];
     const N = 22;
     const total = wire.getTotalLength();
     for (let i = 0; i < N; i++) {
