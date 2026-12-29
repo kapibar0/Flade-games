@@ -1914,3 +1914,31 @@ body.nyon a.btn[href$=".html"] {
   padding-bottom: 12px !important;
   line-height: normal;
 }
+
+
+/* Четыре новогодних действия: одна вертикальная колонка, одинаковые интервалы. */
+body.nyon .ny-action-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 500px);
+  margin: 20px auto 0;
+}
+body.nyon .ny-action-buttons > :is(#boardBtn, #treeBtn, a.btn) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  text-decoration: none;
+}
+/* На этих четырёх кнопках снежные шапки полностью отключены. */
+body.nyon .ny-action-buttons > :is(#boardBtn, #treeBtn, a.btn)::before {
+  content: none !important;
+  display: none !important;
+}
