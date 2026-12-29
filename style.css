@@ -1714,3 +1714,17 @@ body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCoun
   pointer-events: none;
   z-index: 3;
 }
+
+/* Сугробы разной высоты, отдельными горками над верхним краем блока */
+body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -16px;
+  height: 16px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 16' preserveAspectRatio='none'><path d='M14 16 C22.4 11 61.6 11 70 16 Z' fill='%23ffffff' fill-opacity='.96'/><path d='M92 16 C101.0 2 143.0 2 152 16 Z' fill='%23ffffff' fill-opacity='.96'/><path d='M176 16 C182.9 7 215.1 7 222 16 Z' fill='%23ffffff' fill-opacity='.96'/><path d='M240 16 C246.9 12 279.1 12 286 16 Z' fill='%23ffffff' fill-opacity='.96'/></svg>") center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(40, 60, 110, .35));
+  pointer-events: none;
+  z-index: 3;
+}
