@@ -1742,3 +1742,17 @@ body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCoun
   pointer-events: none;
   z-index: 3;
 }
+
+/* Снег: тонкая неровная шапка по верхнему краю блоков, как в референсе */
+body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -7px;
+  height: 12px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none'><path d='M0 12 Q12.0 4 24 10 Q33.0 6 42 11 Q55.0 -2 68 9 Q75.5 0 83 9 Q91.0 6 99 11 Q107.5 -2 116 9 Q128.5 6 141 11 Q148.5 4 156 10 Q171.0 -4 186 8 Q196.0 -4 206 8 Q213.5 -2 221 9 Q229.0 6 237 11 Q250.5 -2 264 9 Q277.5 -2 291 9 Q295.5 0 300 9 L300 12 Z' fill='%23ffffff' fill-opacity='.97'/></svg>") center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(40, 60, 110, .3));
+  pointer-events: none;
+  z-index: 3;
+}
