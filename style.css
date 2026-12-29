@@ -1728,3 +1728,17 @@ body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCoun
   pointer-events: none;
   z-index: 3;
 }
+
+/* Снег лежит на верхнем крае блоков неровной кромкой, как в жизни */
+body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown)::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: -9px;
+  height: 14px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'><path d='M8 14 Q21.0 0 34.0 7 Q47.0 0 60 14 Z' fill='%23dfe9f7'/><path d='M72 14 Q78.5 6 85.0 10 Q91.5 6 98 14 Z' fill='%23dfe9f7'/><path d='M106 14 Q122.0 -4 138.0 5 Q154.0 -4 170 14 Z' fill='%23dfe9f7'/><path d='M182 14 Q188.0 4 194.0 9 Q200.0 4 206 14 Z' fill='%23dfe9f7'/><path d='M218 14 Q230.0 -2 242.0 6 Q254.0 -2 266 14 Z' fill='%23dfe9f7'/><path d='M276 14 Q281.0 6 286.0 10 Q291.0 6 296 14 Z' fill='%23dfe9f7'/><path d='M8 14 Q21.0 0 34.0 7 Q47.0 0 60 14 Z' transform='translate(0 -1)' fill='%23ffffff'/><path d='M72 14 Q78.5 6 85.0 10 Q91.5 6 98 14 Z' transform='translate(0 -1)' fill='%23ffffff'/><path d='M106 14 Q122.0 -4 138.0 5 Q154.0 -4 170 14 Z' transform='translate(0 -1)' fill='%23ffffff'/><path d='M182 14 Q188.0 4 194.0 9 Q200.0 4 206 14 Z' transform='translate(0 -1)' fill='%23ffffff'/><path d='M218 14 Q230.0 -2 242.0 6 Q254.0 -2 266 14 Z' transform='translate(0 -1)' fill='%23ffffff'/><path d='M276 14 Q281.0 6 286.0 10 Q291.0 6 296 14 Z' transform='translate(0 -1)' fill='%23ffffff'/></svg>") center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(40, 60, 110, .35));
+  pointer-events: none;
+  z-index: 3;
+}
