@@ -2063,35 +2063,59 @@ function renderTree() {
     if (del) del.style.display = '';
     if (edit) edit.textContent = '✏️ Редактировать';
 }
+// Окно ёлки в стиле игры (вместо системного prompt)
+function treeDialog(opts) {
+    const back = document.createElement('div');
+    back.className = 'tree-dlg-back';
+    back.innerHTML = '<div class="tree-dlg"><div class="tree-dlg-title"></div><textarea class="tree-dlg-input" spellcheck="false" autocapitalize="off"></textarea><div class="tree-dlg-btns"><button class="btn secondary tree-dlg-cancel">Отмена</button><button class="btn tree-dlg-ok"></button></div></div>';
+    back.querySelector('.tree-dlg-title').textContent = opts.title;
+    const ta = back.querySelector('.tree-dlg-input');
+    ta.value = opts.value || ''; ta.readOnly = !!opts.readonly;
+    back.querySelector('.tree-dlg-ok').textContent = opts.okText;
+    const close = () => back.remove();
+    back.querySelector('.tree-dlg-cancel').onclick = close;
+    back.onclick = (e) => { if (e.target === back) close(); };
+    back.querySelector('.tree-dlg-ok').onclick = () => { if (opts.onOk(ta.value, ta) !== false) close(); };
+    document.body.appendChild(back);
+    setTimeout(() => { ta.focus(); if (opts.readonly) ta.select(); }, 50);
+}
 function importTree() {
-    const raw = prompt('Вставь ссылку на ёлку (из редактора) или её код:');
-    if (!raw) return;
-    try {
-        let code = raw.trim();
-        const m = code.match(/#tree=([^&\s]+)/);
-        if (m) code = m[1];
-        code = code.replace(/-/g,'+').replace(/_/g,'/');
-        while (code.length % 4) code += '=';
-        const bin = atob(code);
-        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-        const obj = sanitizeTree(JSON.parse(new TextDecoder().decode(bytes)));
-        if (!obj) throw new Error('bad');
-        localStorage.setItem(treeKey(), JSON.stringify(obj));
-        renderTree(); Haptic.medium();
-        showToast('Ёлка импортирована', '', '🎄');
-    } catch (e) {
-        showToast('Не получилось', 'Проверь ссылку или код ёлки', '⚠️');
-    }
+    treeDialog({
+        title: 'Импорт ёлки', okText: 'Импортировать', value: '',
+        onOk: (raw) => {
+            try {
+                let code = raw.trim();
+                const m = code.match(/#tree=([^&\s]+)/);
+                if (m) code = m[1];
+                code = code.replace(/-/g,'+').replace(/_/g,'/');
+                while (code.length % 4) code += '=';
+                const bytes = Uint8Array.from(atob(code), c => c.charCodeAt(0));
+                const obj = sanitizeTree(JSON.parse(new TextDecoder().decode(bytes)));
+                if (!obj) throw new Error('bad');
+                localStorage.setItem(treeKey(), JSON.stringify(obj));
+                renderTree(); Haptic.medium();
+                showToast('Ёлка импортирована', '', '🎄');
+                return true;
+            } catch (e) {
+                showToast('Не получилось', 'Проверь код ёлки', '⚠️');
+                return false;
+            }
+        }
+    });
 }
 function exportTree() {
     const tr = getTree();
     if (!tr) { showToast('Ёлки пока нет', 'Сначала создай её', '🎄'); return; }
-    const code = packTree(tr);
-    const done = () => showToast('Код ёлки скопирован', 'Вставь его в «Импорт ёлки»', '📤');
-    const fallback = () => prompt('Скопируй код ёлки:', code);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(done).catch(fallback);
-    } else fallback();
+    treeDialog({
+        title: 'Экспорт ёлки', okText: 'Скопировать', value: packTree(tr), readonly: true,
+        onOk: (code, ta) => {
+            if (!(navigator.clipboard && navigator.clipboard.writeText)) { ta.select(); showToast('Скопируй код вручную', '', '📤'); return false; }
+            navigator.clipboard.writeText(code)
+                .then(() => showToast('Код ёлки скопирован', '', '📤'))
+                .catch(() => { ta.select(); showToast('Скопируй код вручную', '', '📤'); });
+            return true;
+        }
+    });
     Haptic.light();
 }
 function logoutAndClose() { hideAvatarPicker(); if (window.logout) window.logout(); }
