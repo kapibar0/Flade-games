@@ -620,10 +620,7 @@ function renderProfile() {
             badges.hidden = !verified && !developer;
         }
         const premiumLine = $('profilePremiumLine');
-        if (premiumLine) {
-            premiumLine.textContent = profile.premium ? '⭐ Премиум активен' : '⭐ Премиум не активен';
-            premiumLine.classList.toggle('is-active', !!profile.premium);
-        }
+        if (premiumLine) premiumLine.classList.toggle('is-active', !!profile.premium);
         const titleSub = $('profileSubtitle');
         if (titleSub) {
             if (profile.title === 'legenda_ny') titleSub.innerHTML = '<div class="profile-title">🎄 Легенда Нового Года</div>';

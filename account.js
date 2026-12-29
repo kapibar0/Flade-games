@@ -175,10 +175,10 @@
     $('accArrow').textContent = box.hidden ? '▸' : '▾';
   };
 
-  const pcEl = document.createElement('div');
-  pcEl.id = 'premCountdown';
-  pcEl.style.cssText = 'font-size:12px;color:#f4d35e;margin-top:4px;text-align:center';
-  $('profileName').insertAdjacentElement('afterend', pcEl);
+  const pcEl = $('profilePremiumLine') || document.createElement('div');
+  pcEl.id = 'profilePremiumLine';
+  pcEl.classList.add('profile-premium-line');
+  if (!pcEl.isConnected) $('profileName').insertAdjacentElement('afterend', pcEl);
 
   function fmtLeft(ms) {
     const s = Math.floor(ms / 1000);
@@ -192,9 +192,14 @@
   }
 
   function tickPremium() {
-    if (!premiumUntil || !user) { pcEl.textContent = ''; return; }
+    if (!premiumUntil || !user) {
+      pcEl.textContent = profile.premium ? '⭐ Премиум активен' : '⭐ Премиум не активен';
+      pcEl.classList.toggle('is-active', !!profile.premium);
+      return;
+    }
     const left = new Date(premiumUntil) - Date.now();
-    pcEl.textContent = left > 0 ? '⭐ Премиум: ' + fmtLeft(left) : '';
+    pcEl.textContent = left > 0 ? '⭐ Премиум: ' + fmtLeft(left) : '⭐ Премиум не активен';
+    pcEl.classList.toggle('is-active', left > 0);
   }
   setInterval(tickPremium, 1000);
   tickPremium();
