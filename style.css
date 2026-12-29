@@ -1853,3 +1853,22 @@ body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCoun
   filter: drop-shadow(0 -1px 4px rgba(255, 255, 255, .25));
   opacity: .95;
 }
+
+/* Сугробы: сбалансированные и низкие. Только на категориях и таймере, нижние кнопки без снега */
+body.nyon :is(#boardBtn, #treeBtn, a.btn[href$=".html"])::before {
+  display: none;
+}
+body.nyon :is(.category-card, #nyCountdown)::before {
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 14px;
+  background:
+    radial-gradient(ellipse 16% 100% at 12% 100%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 18% 70% at 34% 100%, #f4f8ff 96%, transparent 100%),
+    radial-gradient(ellipse 14% 100% at 56% 100%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 18% 62% at 78% 100%, #f4f8ff 96%, transparent 100%),
+    radial-gradient(ellipse 12% 90% at 94% 100%, #fff 96%, transparent 100%);
+  filter: drop-shadow(0 1px 2px rgba(40, 60, 110, .25));
+  opacity: .92;
+}
