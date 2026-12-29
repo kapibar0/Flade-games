@@ -691,6 +691,7 @@ function saveNickname() {
     saveProfile(); renderProfile(); Haptic.light();
 }
 function toggleAI(checked) { profile.settings.smartAI = checked; saveProfile(); Haptic.light(); }
+function toggleSnowMenu() { toggleSnow(profile.settings.snow === false); }
 function toggleSnow(checked) { profile.settings.snow = checked; saveProfile(); applySnowSetting(); Haptic.light(); }
 function toggleGlass(checked) {
     profile.glass = checked;
@@ -743,10 +744,24 @@ function applyGlassSetting() {
     const gt = $('glassToggle');
     if (gt) gt.checked = !!profile.glass;
 }
+const SNOW_SVG = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5' stroke='white' stroke-width='2' stroke-linecap='round' fill='none'/></svg>");
+function buildSnow() {
+    const box = document.querySelector('.snow');
+    if (!box || box.childElementCount) return;
+    for (let i = 0; i < 22; i++) {
+        const f = document.createElement('span');
+        const size = 10 + Math.random() * 12;
+        f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${size.toFixed(0)}px;height:${size.toFixed(0)}px;` +
+            `animation-duration:${(9 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 15).toFixed(1)}s;` +
+            `opacity:${(0.45 + Math.random() * 0.5).toFixed(2)};background-image:url("${SNOW_SVG}")`;
+        box.appendChild(f);
+    }
+}
 function applySnowSetting() {
-    const snowEl = document.querySelector('.snow');
-    if (snowEl) { if (profile.settings.snow === false) snowEl.classList.add('hidden'); else snowEl.classList.remove('hidden'); }
-    const st = $('snowToggle'); if (st) st.checked = profile.settings.snow !== false;
+    const on = profile.settings.snow !== false && !document.body.classList.contains('perf');
+    document.body.classList.toggle('nysnow', on);
+    if (on) buildSnow();
+    const btn = $('snowBtn'); if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 // Фон игры: ставим на панель игры, холст делаем прозрачным (см. style.css)
 // Узоры для фонов: слои, размеры слоёв и ключ соответствия «игра:ключ фона»

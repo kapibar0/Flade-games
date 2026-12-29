@@ -43,7 +43,7 @@ window.addEventListener('error', function(e) {
 <link rel="stylesheet" href="polish.css">
 <link rel="stylesheet" href="polish-glass.css">
 </head>
-<body data-theme="newyear">
+<body data-theme="dark">
 <script>
 (function(){try{var t=localStorage.getItem('flade-theme-v200');
 if(!t)return; if(t==='auto'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}
@@ -100,6 +100,7 @@ document.body.dataset.theme=t;}catch(e){}})();
             <div class="divider-v"></div>
             <button class="icon-btn" id="soundBtn" onclick="toggleSound()" aria-label="Звук" title="Звук">🔊</button>
             <button class="icon-btn" onclick="showAbout()" aria-label="About" title="About">❓</button>
+            <button id="snowBtn" class="snow-switch" type="button" aria-pressed="true" onclick="toggleSnowMenu()" title="Снег и гирлянды">❄️</button>
             <button id="fullscreenBtn" class="icon-btn" title="На весь экран">⛶</button>
             <div class="divider-v"></div>
             <select class="select-compact" id="langSelect" aria-label="Язык / Language">
@@ -108,7 +109,6 @@ document.body.dataset.theme=t;}catch(e){}})();
             </select>
             <select class="select-compact" id="themeSelect" aria-label="Тема оформления">
                 <option value="auto">🔄 Авто</option>
-                <option value="newyear">❄ New Year</option>
                 <option value="dark">🌙 Dark</option>
                 <option value="light">☀ Light</option>
                 <option value="purple">🟣 Purple</option>
@@ -313,16 +313,6 @@ document.body.dataset.theme=t;}catch(e){}})();
             </label>
         </div>
 
-        <div class="toggle-row">
-            <div>
-                <div class="toggle-label">Снегопад</div>
-                <div class="toggle-desc">Выключи, если лагает</div>
-            </div>
-            <label class="switch">
-                <input type="checkbox" id="snowToggle" onchange="toggleSnow(this.checked)">
-                <span class="slider"></span>
-            </label>
-        </div>
         <div class="toggle-row glass-row" id="glassRow" role="button" tabindex="0" aria-expanded="false">
     <div>
         <div class="toggle-label">Liquid Glass <span class="glass-chev" aria-hidden="true">▸</span></div>
