@@ -1895,3 +1895,48 @@ body.nyon :is(.category-card, #nyCountdown)::before {
   justify-content: center;
   box-sizing: border-box;
 }
+
+
+/* === Fix: цельные широкие кнопки и мягкие края снежных сугробов === */
+body.nyon :is(#boardBtn, #treeBtn, a.btn[href$=".html"]) {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  height: auto !important;
+  max-height: none !important;
+  padding: 16px 20px !important;
+  line-height: 1.25;
+  white-space: normal;
+  overflow: visible !important;
+  vertical-align: middle;
+}
+
+/* Кромка снега плавно сходит на нет у боковых краёв, без вертикального обрыва. */
+body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown)::before {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0,0,0,.18) 3%,
+    #000 11%,
+    #000 89%,
+    rgba(0,0,0,.18) 97%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0,0,0,.18) 3%,
+    #000 11%,
+    #000 89%,
+    rgba(0,0,0,.18) 97%,
+    transparent 100%
+  );
+}
+
+/* Не обрезаем верхний снежный слой у кнопок. */
+body.nyon :is(#boardBtn, #treeBtn, a.btn[href$=".html"]) {
+  overflow: visible !important;
+}
