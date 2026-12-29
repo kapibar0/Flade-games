@@ -1756,3 +1756,10 @@ body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCoun
   pointer-events: none;
   z-index: 3;
 }
+
+/* Снег: ниже и ровнее, лежит над краем и не заходит на кнопки */
+body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown)::before {
+  top: -9px;
+  height: 9px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 9' preserveAspectRatio='none'><path d='M0 9 Q23.5 1 47 9 Q76.0 3 105 9 Q133.5 1 162 9 Q184.0 1 206 9 Q231.5 5 257 9 Q278.5 1 300 9 Z' fill='%23ffffff' fill-opacity='.97'/></svg>") center bottom / 100% 100% no-repeat;
+}
