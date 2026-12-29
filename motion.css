@@ -1,0 +1,33 @@
+/* Движение интерфейса: короткие, мягкие переходы. Уважает настройку "уменьшить анимацию". */
+
+/* Появление карточек категорий по очереди */
+@keyframes flRise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.category-card { animation: flRise .5s cubic-bezier(.2,.8,.2,1) both; }
+.category-card:nth-child(2) { animation-delay: .05s; }
+.category-card:nth-child(3) { animation-delay: .10s; }
+.category-card:nth-child(4) { animation-delay: .15s; }
+.category-card:nth-child(5) { animation-delay: .20s; }
+.category-card:nth-child(6) { animation-delay: .25s; }
+.category-card:nth-child(7) { animation-delay: .30s; }
+.category-card:nth-child(8) { animation-delay: .35s; }
+
+/* Окна: плавное появление с лёгким подъёмом */
+@keyframes flModalIn { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+.modal-content { animation: flModalIn .32s cubic-bezier(.2,.9,.3,1.1) both; }
+
+/* Кнопки: отклик на нажатие и мягкое поднятие при наведении */
+.btn { transition: transform .18s ease, box-shadow .2s ease, filter .2s ease; }
+.btn:active { transform: scale(.97); }
+@media (hover: hover) {
+  .btn:hover { filter: brightness(1.06); }
+  .category-card { transition: transform .25s ease, box-shadow .25s ease; }
+  .category-card:hover { transform: translateY(-3px); }
+}
+
+/* Выбор в списках: короткая подсветка */
+.title-choice, .avatar-choice, .frame-choice { transition: transform .15s ease, box-shadow .2s ease; }
+.title-choice:active, .avatar-choice:active, .frame-choice:active { transform: scale(.94); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
