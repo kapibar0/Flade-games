@@ -113,3 +113,198 @@ body.low-power .game-card::after { display: none; }
 /* 7. Убираем большую волну при нажатии (ripple из game.js).
    Она вылезала за кнопку и лагала. Чтобы вернуть, удали этот блок. */
 .ripple { display: none !important; }
+
+
+/* ===== Telegram-style profile: fully opaque, independent from Liquid Glass ===== */
+#profileModal .modal-content {
+  --panel: #1a1a2a;
+  --card: #24243a;
+  --fg: #f4f1ff;
+  --text: #f4f1ff;
+  --muted: #aaa6bf;
+  --line: #39364f;
+  --accent: #b58cff;
+  --accent2: #a78bfa;
+  color: #f4f1ff !important;
+  background: #1a1a2a !important;
+  background-color: #1a1a2a !important;
+  background-image: none !important;
+  border: 1px solid #39364f !important;
+  box-shadow: 0 18px 48px rgba(0,0,0,.48) !important;
+  opacity: 1 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#profileModal .modal-content,
+#profileModal .modal-content * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#profileModal .gamehead,
+#profileModal .profile-top {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+#profileModal .profile-banner {
+  height: 218px !important;
+  margin: -4px -4px 0 !important;
+  border-radius: 17px 17px 34px 34px !important;
+  position: relative !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  overflow: hidden !important;
+}
+#profileModal .profile-top {
+  margin-top: -96px !important;
+  margin-bottom: 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 5px !important;
+  position: relative !important;
+  padding: 0 !important;
+}
+#profileModal .profile-avatar {
+  width: 104px !important;
+  height: 104px !important;
+  flex: 0 0 104px !important;
+  font-size: 44px !important;
+  border: 3px solid #1a1a2a !important;
+  box-shadow: 0 0 0 2px rgba(181,140,255,.75), 0 8px 24px rgba(0,0,0,.48) !important;
+  margin: 0 auto 7px !important;
+}
+#profileModal .profile-identity {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: transparent !important;
+}
+#profileModal .profile-name {
+  color: #fff !important;
+  font-size: 25px !important;
+  line-height: 1.2 !important;
+  text-align: center;
+}
+#profileModal .profile-badges {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 0;
+}
+#profileModal .profile-badges[hidden] { display: none !important; }
+#profileModal .profile-premium-line {
+  color: #d7c7ff !important;
+  font-size: 13px;
+  font-weight: 750;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #302544 !important;
+  border: 1px solid #574477 !important;
+}
+#profileModal .profile-premium-line:not(.is-active) {
+  color: #aaa6bf !important;
+  background: #24243a !important;
+  border-color: #39364f !important;
+}
+#profileModal .profile-subtitle { margin-top: 1px !important; min-height: 0 !important; }
+#profileModal .profile-title {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px !important;
+  border-radius: 999px !important;
+  background: #302544 !important;
+  border: 1px solid #66508c !important;
+  color: #e7d8ff !important;
+  font-size: 12px !important;
+  font-weight: 850 !important;
+  letter-spacing: .45px;
+}
+#profileModal .profile-actions {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 30px !important;
+  margin: 13px 0 3px !important;
+}
+#profileModal .pbtn-wrap { color: #bdb8d0 !important; font-weight: 650; }
+#profileModal .pbtn {
+  width: 58px !important;
+  height: 58px !important;
+  background: #29263d !important;
+  background-color: #29263d !important;
+  border: 1px solid #51466d !important;
+  color: #eee7ff !important;
+  box-shadow: 0 7px 18px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+#profileModal .about-card,
+#profileModal .profile-xp,
+#profileModal .profile-edit,
+#profileModal .profile-volume,
+#profileModal .profile-io,
+#profileModal .toggle-row,
+#profileModal .glass-panel,
+#profileModal .stat-box,
+#profileModal .record-row,
+#profileModal .tree-box,
+#profileModal .acc-details,
+#profileModal .acc-box,
+#profileModal .profile-reset {
+  background: #24243a !important;
+  background-color: #24243a !important;
+  background-image: none !important;
+  border: 1px solid #39364f !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,.2) !important;
+}
+#profileModal .about-card { padding: 15px !important; gap: 10px !important; }
+#profileModal .about-title { color: #cbb0ff !important; font-size: 14px !important; }
+#profileModal .about-card textarea,
+#profileModal .about-card input,
+#profileModal .profile-edit input,
+#profileModal .acc-pass input {
+  background: #171725 !important;
+  background-color: #171725 !important;
+  color: #f4f1ff !important;
+  border: 1px solid #45405c !important;
+  border-radius: 13px !important;
+}
+#profileModal .about-card textarea::placeholder,
+#profileModal .about-card input::placeholder { color: #8f8aa4 !important; }
+#profileModal .about-count { color: #aaa6bf !important; }
+#profileModal .about-row .btn:not(.danger) {
+  background: #8b5cf6 !important;
+  background-image: linear-gradient(135deg,#a78bfa,#7c5ce7) !important;
+  color: #fff !important;
+  border: 1px solid #b99bff !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 16px rgba(124,92,231,.28) !important;
+}
+#profileModal .profile-xp { padding: 14px 16px !important; }
+#profileModal .profile-xp-top { color: #c9c4d8 !important; }
+#profileModal .profile-xp-top span:first-child { color: #c5a5ff !important; }
+#profileModal .profile-xp-bar { background: #171725 !important; }
+#profileModal .stat-box { background: #24243a !important; }
+#profileModal .profile-stats { gap: 9px !important; }
+#profileModal .stat-number { color: #c5a5ff !important; }
+#profileModal .record-row { background: #202034 !important; }
+#profileModal .acc-details { padding: 12px !important; }
+#profileModal .linkbtn { color: #b8add0 !important; }
+#profileModal .status-bubble { background: #35304b !important; color: #eee7ff !important; }
+#profileModal .status-bubble::before,
+#profileModal .status-bubble::after { background: #35304b !important; }
+#profileModal .gamehead h2,
+#profileModal h3 { color: #f4f1ff !important; }
+@media (max-width: 480px) {
+  #profileModal .modal-content { padding: 16px !important; }
+  #profileModal .profile-banner { height: 205px !important; }
+  #profileModal .profile-avatar { width: 96px !important; height: 96px !important; flex-basis: 96px !important; }
+  #profileModal .profile-top { margin-top: -88px !important; }
+  #profileModal .profile-actions { gap: 24px !important; }
+}

@@ -608,6 +608,22 @@ function renderProfile() {
         normalizeProfile();
         if (!$('profileName')) return;
         $('profileName').textContent = profile.nickname;
+        const badges = $('profileBadges');
+        if (badges) {
+            let verified = false, developer = false;
+            try {
+                verified = ['1', 'true'].includes(localStorage.getItem('flade-verified'));
+                developer = ['1', 'true'].includes(localStorage.getItem('flade-dev'));
+            } catch (e) {}
+            badges.innerHTML = (verified ? '<span class="vbadge" title="Верифицированный игрок">✓</span>' : '')
+                + (developer ? '<span class="dbadge" title="Разработчик">◆</span>' : '');
+            badges.hidden = !verified && !developer;
+        }
+        const premiumLine = $('profilePremiumLine');
+        if (premiumLine) {
+            premiumLine.textContent = profile.premium ? '⭐ Премиум активен' : '⭐ Премиум не активен';
+            premiumLine.classList.toggle('is-active', !!profile.premium);
+        }
         const titleSub = $('profileSubtitle');
         if (titleSub) {
             if (profile.title === 'legenda_ny') titleSub.innerHTML = '<div class="profile-title">🎄 Легенда Нового Года</div>';
