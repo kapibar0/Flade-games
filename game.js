@@ -759,10 +759,42 @@ function buildSnow() {
         box.appendChild(f);
     }
 }
+// Цветная гирлянда по дуге над главным экраном: лампочки медленно мигают разными цветами
+function buildGarland() {
+    const hero = $('hero');
+    if (!hero || hero.querySelector('.xmas-string')) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'xmas-string');
+    svg.setAttribute('viewBox', '0 0 1000 260');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    const d = 'M30 20 C150 230 350 260 500 200 C650 140 850 230 970 20';
+    const wire = document.createElementNS(NS, 'path');
+    wire.setAttribute('d', d); wire.setAttribute('fill', 'none');
+    wire.setAttribute('stroke', 'rgba(255,255,255,.4)'); wire.setAttribute('stroke-width', '2');
+    wire.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.appendChild(wire);
+    const colors = ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0', '#c77dff'];
+    const N = 22;
+    const total = wire.getTotalLength();
+    for (let i = 0; i < N; i++) {
+        const p = wire.getPointAtLength(total * i / (N - 1));
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1));
+        c.setAttribute('r', '11');
+        c.setAttribute('fill', 'currentColor');
+        c.style.color = colors[i % colors.length];
+        c.style.animationDuration = (1.8 + Math.random() * 1.6).toFixed(2) + 's';
+        c.style.animationDelay = (-Math.random() * 3).toFixed(2) + 's';
+        c.setAttribute('class', 'bulb');
+        svg.appendChild(c);
+    }
+    hero.appendChild(svg);
+}
 function applySnowSetting() {
     const on = profile.settings.snow !== false;
     document.body.classList.toggle('nyon', on);
-    if (on) buildSnow();
+    if (on) { buildSnow(); buildGarland(); }
     const btn = $('snowBtn'); if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 // Фон игры: ставим на панель игры, холст делаем прозрачным (см. style.css)
