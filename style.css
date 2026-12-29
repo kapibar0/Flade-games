@@ -1621,7 +1621,7 @@ body.nyon .modal-content::before { content: ""; position: absolute; top: -7px; l
 .snow-switch[aria-pressed="false"] { filter: grayscale(1); opacity: .55; }
 
 /* Сугробы внизу экрана (часть снега: выключается в производительном режиме) */
-.snow .drift { position: absolute; left: -5%; right: -5%; bottom: -8px; height: 74px; pointer-events: none;
+.drift { position: absolute; left: -5%; right: -5%; bottom: -8px; height: 74px; pointer-events: none;
   background:
     radial-gradient(ellipse 22% 100% at 12% 100%, #fff 96%, transparent 100%),
     radial-gradient(ellipse 26% 90% at 38% 100%, #f4f8ff 96%, transparent 100%),
@@ -1637,9 +1637,20 @@ body:not(.nyon) .xmas-string { display: none; }
 @keyframes flBulb { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .xmas-string .bulb { animation: none; opacity: 1; } }
 /* Сугробы: крупнее и поверх карточек */
-.snow { z-index: 5; }
-.snow .drift { height: 130px; bottom: -14px; background:
+.snow { z-index: 0; }
+.drift { height: 130px; bottom: -14px; background:
     radial-gradient(ellipse 26% 100% at 10% 100%, #fff 97%, transparent 100%),
     radial-gradient(ellipse 30% 84% at 36% 100%, #f4f8ff 97%, transparent 100%),
     radial-gradient(ellipse 24% 100% at 62% 100%, #fff 97%, transparent 100%),
     radial-gradient(ellipse 32% 78% at 90% 100%, #f4f8ff 97%, transparent 100%); }
+
+/* Сугробы: отдельным слоем поверх всего, но только в новогоднем режиме */
+.drift { position: fixed; display: none; z-index: 6; }
+body.nyon .drift { display: block; }
+body.perf .drift { display: none !important; }
+/* Одинаковое стеклянное размытие для всех блоков: снег за ними размывается */
+body.nyon .category-card, body.nyon #nyCountdown, body.nyon #nyStreak,
+body.nyon .stat-box, body.nyon .tree-box {
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+}

@@ -749,7 +749,7 @@ function buildSnow() {
     const box = document.querySelector('.snow');
     if (!box || box.dataset.built) return;
     box.dataset.built = '1';
-    const drift = document.createElement('div'); drift.className = 'drift'; box.appendChild(drift);
+    const drift = document.createElement('div'); drift.className = 'drift'; document.body.appendChild(drift);
     for (let i = 0; i < 22; i++) {
         const f = document.createElement('span');
         const size = 10 + Math.random() * 12;
