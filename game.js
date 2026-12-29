@@ -1773,10 +1773,9 @@ function shopCard(item) {
 const SHOP_CATS = [
     { title: '👑 Премиум', items: i => i.type === 'premium_time' },
     { title: '✨ Рамки', items: i => i.type === 'frame' },
-    { title: '🖼️ Баннеры и украшения', items: i => i.type === 'banner_style' || i.type === 'decor' },
     { title: '🎨 Темы', items: i => i.type === 'theme' },
     { title: '🏷️ Титулы', items: i => i.type === 'title' },
-    { title: '🖼️ Баннер', items: i => i.type === 'banner' }
+    { title: '🖼️ Баннер', items: i => i.type === 'banner' || i.type === 'banner_style' || i.type === 'decor' }
 ];
 function renderShop() {
     const grid = $('shopGrid'); if (!grid) return;
