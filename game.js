@@ -747,7 +747,9 @@ function applyGlassSetting() {
 const SNOW_SVG = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5' stroke='white' stroke-width='2' stroke-linecap='round' fill='none'/></svg>");
 function buildSnow() {
     const box = document.querySelector('.snow');
-    if (!box || box.childElementCount) return;
+    if (!box || box.dataset.built) return;
+    box.dataset.built = '1';
+    const drift = document.createElement('div'); drift.className = 'drift'; box.appendChild(drift);
     for (let i = 0; i < 22; i++) {
         const f = document.createElement('span');
         const size = 10 + Math.random() * 12;
@@ -758,8 +760,8 @@ function buildSnow() {
     }
 }
 function applySnowSetting() {
-    const on = profile.settings.snow !== false && !document.body.classList.contains('perf');
-    document.body.classList.toggle('nysnow', on);
+    const on = profile.settings.snow !== false;
+    document.body.classList.toggle('nyon', on);
     if (on) buildSnow();
     const btn = $('snowBtn'); if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 }

@@ -101,7 +101,7 @@ body[data-theme="forest"] {
   background: radial-gradient(circle at 50% 0%, rgba(112, 214, 138, .1), transparent 60%), #0d1f17;
 }
 
-body[data-theme="newyear"] {
+body.nyon {
   background: radial-gradient(ellipse at 50% -20%, #17486a 0%, transparent 65%), linear-gradient(145deg, #071321, #0b2031 55%, #102b3c);
 }
 
@@ -156,7 +156,7 @@ body::before {
   background-repeat: repeat;
 }
 
-body[data-theme="newyear"]::before {
+body.nyon::before {
   background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M50 10 L50 90 M10 50 L90 50 M22 22 L78 78 M22 78 L78 22" stroke="%23ffffff" stroke-width="2" stroke-linecap="round"/></svg>');
   background-size: 80px 80px;
   opacity: .08;
@@ -260,7 +260,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 @keyframes snowfall { from { background-position: 0 -300px; } to { background-position: 0 300px; } }
 
 .newyear-decor { display: none; }
-body[data-theme="newyear"] .newyear-decor { display: block; }
+body.nyon .newyear-decor { display: block; }
 .garland { height: 13px; margin: 0 auto; width: min(850px, 95%); border-top: 2px solid rgba(255, 255, 255, .35); border-radius: 50%; position: relative; }
 .garland::before { content: ""; position: absolute; inset: -4px 0 auto; height: 10px; background: radial-gradient(circle, #ffdb70 0 3px, transparent 4px) 0 0 / 52px 10px repeat-x; filter: drop-shadow(0 0 5px #ffdb70); }
 .newyear-greeting { text-align: center; color: #f8d98b; font-size: 12px; font-weight: 800; letter-spacing: 3px; margin: 4px 0 0; }
@@ -950,16 +950,16 @@ select {
 #accForm input { width: 100%; margin-bottom: 8px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 12px; }
 
 /* === Сугробы: одна общая «шапка» над верхним краем, без перекрытия текста и иконок === */
-body[data-theme="newyear"] .category-card,
-body[data-theme="newyear"] .btn,
-body[data-theme="newyear"] #nyCountdown,
-body[data-theme="newyear"] #nyStreak {
+body.nyon .category-card,
+body.nyon .btn,
+body.nyon #nyCountdown,
+body.nyon #nyStreak {
     position: relative;
 }
-body[data-theme="newyear"] .category-card::before,
-body[data-theme="newyear"] .btn::before,
-body[data-theme="newyear"] #nyCountdown::before,
-body[data-theme="newyear"] #nyStreak::before {
+body.nyon .category-card::before,
+body.nyon .btn::before,
+body.nyon #nyCountdown::before,
+body.nyon #nyStreak::before {
     content: "";
     position: absolute;
     left: 6px;
@@ -1260,7 +1260,7 @@ body.glass .profile-stats > * {
 /* ===== Кнопки: цвет темы + контрастный цвет надписи ===== */
 body[data-theme="dark"]      { --btn-a:#a78bfa; --btn-b:#60a5fa; --btn-fg:#0b1420; }
 body[data-theme="light"]     { --btn-a:#168b9a; --btn-b:#3978d6; --btn-fg:#ffffff; }
-body[data-theme="newyear"]   { --btn-a:#22d3ee; --btn-b:#3b82f6; --btn-fg:#0b1420; }
+body.nyon   { --btn-a:#22d3ee; --btn-b:#3b82f6; --btn-fg:#0b1420; }
 body[data-theme="cyberpunk"] { --btn-a:#ff00ff; --btn-b:#00ffff; --btn-fg:#0b0014; }
 body[data-theme="retro"]     { --btn-a:#f4d35e; --btn-b:#ee964b; --btn-fg:#1a1404; }
 body[data-theme="dracula"]   { --btn-a:#c86bff; --btn-b:#ff5d8f; --btn-fg:#0b1420; }
@@ -1609,13 +1609,22 @@ body.glass #friendsBox {
 
 /* Новый год: снег, гирлянды и переключатель в главном меню */
 .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; display: none; }
-body.nysnow .snow { display: block; }
+body.nyon .snow { display: block; }
 .snow span { position: absolute; top: -30px; background: no-repeat center / contain; animation-name: snowFallFl; animation-timing-function: linear; animation-iteration-count: infinite; }
 @keyframes snowFallFl { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(115vh) rotate(360deg); } }
 body.perf .snow { display: none !important; }
-body.nysnow .newyear-decor { display: block; }
-body.nysnow .modal-content { position: relative; }
-body.nysnow .modal-content::before { content: ""; position: absolute; top: -7px; left: 12px; right: 12px; height: 12px; pointer-events: none; background: radial-gradient(circle, #ffdb70 0 3px, transparent 4px) 0 0 / 26px 12px repeat-x; border-top: 2px solid rgba(255,255,255,.35); border-radius: 50%; }
+body.nyon .newyear-decor { display: block; }
+body.nyon .modal-content { position: relative; }
+body.nyon .modal-content::before { content: ""; position: absolute; top: -7px; left: 12px; right: 12px; height: 12px; pointer-events: none; background: radial-gradient(circle, #ffdb70 0 3px, transparent 4px) 0 0 / 26px 12px repeat-x; border-top: 2px solid rgba(255,255,255,.35); border-radius: 50%; }
 .snow-switch { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(125,211,252,.55); background: linear-gradient(160deg,#1e3a8a,#0ea5e9); color: #fff; font-size: 18px; cursor: pointer; box-shadow: 0 6px 16px rgba(14,165,233,.35); transition: transform .15s ease, opacity .2s ease, filter .2s ease; }
 .snow-switch:active { transform: scale(.94); }
 .snow-switch[aria-pressed="false"] { filter: grayscale(1); opacity: .55; }
+
+/* Сугробы внизу экрана (часть снега: выключается в производительном режиме) */
+.snow .drift { position: absolute; left: -5%; right: -5%; bottom: -8px; height: 74px; pointer-events: none;
+  background:
+    radial-gradient(ellipse 22% 100% at 12% 100%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 26% 90% at 38% 100%, #f4f8ff 96%, transparent 100%),
+    radial-gradient(ellipse 20% 100% at 62% 100%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 28% 86% at 88% 100%, #f4f8ff 96%, transparent 100%);
+  opacity: .92; filter: drop-shadow(0 -2px 6px rgba(255,255,255,.25)); }
