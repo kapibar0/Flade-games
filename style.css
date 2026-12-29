@@ -1653,3 +1653,7 @@ body.glass .category-card, body.glass .stat-box, body.glass .tree-box, body.glas
 body.glass.perf .category-card, body.glass.perf .stat-box, body.glass.perf .tree-box, body.glass.perf #nyStreak {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
+
+/* Стекло: карточки категорий без постоянного transform и обрезки — чтобы размытие за ними работало как у таймера */
+body.glass .category-card { transform: none; overflow: visible; animation: none; }
+body.glass .category-card:hover { transform: translateY(-4px); }
