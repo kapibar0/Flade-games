@@ -1895,26 +1895,6 @@ body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCoun
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'><defs><linearGradient id='snow' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.72' stop-color='%23f1f6ff'/><stop offset='1' stop-color='%23dce8f7'/></linearGradient></defs><path d='M0 20 C8 20 10 15 18 13 C28 10 38 8 51 8 C72 8 82 10 99 7 C117 4 128 3 145 6 C163 9 174 11 190 8 C208 4 222 3 239 6 C257 9 270 11 282 13 C291 15 293 20 300 20 Z' fill='url(%23snow)'/></svg>") center bottom / 100% 100% no-repeat;
 }
 
-/* Сохраняем исходные размеры кнопок; убираем только обрезание их содержимого. */
-body.nyon :is(#boardBtn, #treeBtn, a.btn[href$=".html"]) {
-  overflow: visible;
-}
-
-
-/* Полностью показываем кнопки рекордов, ёлки и онлайн-игр.
-   Сохраняем их штатные размеры и расположение; снимаем только обрезание. */
-body.nyon #boardBtn,
-body.nyon #treeBtn,
-body.nyon a.btn[href$=".html"] {
-  box-sizing: border-box;
-  height: auto !important;
-  min-height: 0;
-  max-height: none !important;
-  overflow: visible !important;
-  padding-bottom: 12px !important;
-  line-height: normal;
-}
-
 
 /* Четыре быстрых действия под категориями: одна вертикальная колонка. */
 .quick-actions {
@@ -1927,4 +1907,9 @@ body.nyon a.btn[href$=".html"] {
 }
 .quick-actions .btn {
   width: 100%;
+}
+/* Снег отключён только на этих четырёх кнопках. */
+body.nyon .quick-actions .btn::before {
+  display: none !important;
+  content: none !important;
 }
