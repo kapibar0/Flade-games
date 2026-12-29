@@ -43,25 +43,31 @@ window.addEventListener('error', function(e) {
 <link rel="stylesheet" href="polish.css">
 <link rel="stylesheet" href="polish-glass.css">
 
-<style id="quick-actions-redesign-v3">
-/* Four homepage actions: a single, predictable column. */
-#categoriesScreen > .quick-actions-redesign {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  grid-auto-rows: 52px !important;
+<style id="quick-actions-redesign-v4">
+/* Invisible hard boundary for the four homepage action buttons. */
+#categoriesScreen .quick-actions-redesign {
+  all: initial !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
   gap: 12px !important;
-  width: min(100%, 500px) !important;
+  width: min(500px, 100%) !important;
   margin: 22px auto !important;
   padding: 0 !important;
   box-sizing: border-box !important;
-}
-#categoriesScreen > .quick-actions-redesign > .btn {
-  display: flex !important;
   position: relative !important;
-  float: none !important;
+  isolation: isolate !important;
+}
+#categoriesScreen .quick-actions-redesign > button,
+#categoriesScreen .quick-actions-redesign > a {
+  all: unset !important;
+  display: flex !important;
+  flex: 0 0 52px !important;
+  align-self: stretch !important;
   width: 100% !important;
   min-width: 0 !important;
-  max-width: none !important;
+  max-width: 100% !important;
   height: 52px !important;
   min-height: 52px !important;
   max-height: 52px !important;
@@ -70,38 +76,32 @@ window.addEventListener('error', function(e) {
   box-sizing: border-box !important;
   align-items: center !important;
   justify-content: center !important;
-  border: 1px solid rgba(148, 163, 184, .28) !important;
+  border: 1px solid rgba(148,163,184,.3) !important;
   border-radius: 14px !important;
-  background: linear-gradient(135deg, #172b45, #102035) !important;
+  background: linear-gradient(135deg,#172b45,#102035) !important;
   color: #eaf3ff !important;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255,255,255,.07) !important;
-  font: 800 15px/1.2 Arial, Helvetica, sans-serif !important;
+  box-shadow: 0 5px 14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.07) !important;
+  font: 800 15px/1.2 Arial,Helvetica,sans-serif !important;
   letter-spacing: .1px !important;
   text-align: center !important;
   text-decoration: none !important;
   white-space: normal !important;
-  overflow: hidden !important;
+  cursor: pointer !important;
+  float: none !important;
+  position: static !important;
   transform: none !important;
 }
-#categoriesScreen > .quick-actions-redesign > .btn.secondary {
-  border-color: rgba(96, 165, 250, .4) !important;
-  background: linear-gradient(135deg, #1d3554, #142840) !important;
-  color: #f0f7ff !important;
+#categoriesScreen .quick-actions-redesign > #boardBtn {
+  border-color: rgba(96,165,250,.4) !important;
+  background: linear-gradient(135deg,#1d3554,#142840) !important;
 }
-#categoriesScreen > .quick-actions-redesign > .btn::before,
-#categoriesScreen > .quick-actions-redesign > .btn::after {
+#categoriesScreen .quick-actions-redesign > *::before,
+#categoriesScreen .quick-actions-redesign > *::after {
   content: none !important;
   display: none !important;
 }
-#categoriesScreen > .quick-actions-redesign > .btn:active {
-  transform: scale(.985) !important;
+#categoriesScreen .quick-actions-redesign > *:active {
   filter: brightness(1.12) !important;
-}
-@media (max-width: 600px) {
-  #categoriesScreen > .quick-actions-redesign {
-    width: 100% !important;
-    max-width: 500px !important;
-  }
 }
 </style>
 
