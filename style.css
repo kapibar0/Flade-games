@@ -1837,3 +1837,19 @@ body.nyon #nyCountdown::before {
   height: 20px;
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.7' stop-color='%23f1f6ff'/><stop offset='1' stop-color='%23c9dcf2'/></linearGradient></defs><path d='M0 20 L0 19 Q55 9 86.5 8.5 Q118 8 154.0 6.5 Q190 5 221.5 7.5 Q253 10 276.5 14.5 Q300 19 300 19 L300 20 Z' fill='url(%23g)'/></svg>") center bottom / 100% 100% no-repeat;
 }
+
+/* Сугробы как в новогодней теме: белые холмы, растут от нижнего края блока вверх, без обрезки */
+body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown)::before {
+  left: 0;
+  right: 0;
+  top: -22px;
+  height: 30px;
+  background:
+    radial-gradient(ellipse 18% 100% at 9% 100%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 22% 80% at 31% 100%, #f4f8ff 96%, transparent 100%),
+    radial-gradient(ellipse 16% 100% at 52% 100%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 24% 70% at 74% 100%, #f4f8ff 96%, transparent 100%),
+    radial-gradient(ellipse 14% 90% at 92% 100%, #fff 96%, transparent 100%);
+  filter: drop-shadow(0 -1px 4px rgba(255, 255, 255, .25));
+  opacity: .95;
+}
