@@ -1660,3 +1660,7 @@ body.glass .category-card:hover { transform: translateY(-4px); }
 
 /* Снег уходит под все блоки: тогда стекло их размывает */
 body.nyon .snow { z-index: -1 !important; }
+
+/* Стекло: экран без анимации и transform — иначе браузер не размывает блоки внутри него */
+body.glass .screen { animation: none !important; transform: none !important; opacity: 1 !important; }
+body.glass .category-card, body.glass .stat-box, body.glass .tree-box, body.glass #nyStreak, body.glass #nyCountdown { isolation: isolate; }
