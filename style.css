@@ -1776,3 +1776,13 @@ body.nyon #boardBtn, #treeBtn, a.btn[href$=".html"]::before {
 body.nyon #nyCountdown::before {
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 9' preserveAspectRatio='none'><path d='M0 9 Q40.0 1 80 9 Q128.0 1 176 9 Q224.0 3 272 9 Q286.0 1 300 9 Z' fill='%23ffffff' fill-opacity='.97'/></svg>") center bottom / 100% 100% no-repeat;
 }
+
+/* Снег как в референсе: тонкая мягкая кромка по всему верхнему краю блоков */
+body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown)::before {
+  top: -6px;
+  height: 8px;
+  left: 0;
+  right: 0;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8' preserveAspectRatio='none'><path d='M0 8 Q10.0 6 20 8 Q25.5 2 31 8 Q36.0 2 41 8 Q48.0 2 55 8 Q61.5 2 68 8 Q74.5 4 81 8 Q87.0 6 93 8 Q98.5 4 104 8 Q114.0 2 124 8 Q133.0 4 142 8 Q147.5 6 153 8 Q162.5 6 172 8 Q180.0 2 188 8 Q193.0 4 198 8 Q203.0 4 208 8 Q213.5 4 219 8 Q225.5 6 232 8 Q238.5 6 245 8 Q254.0 4 263 8 Q272.5 6 282 8 Q287.0 6 292 8 Q296.0 4 300 8 Z' fill='%23f4f8ff' fill-opacity='.92'/></svg>") center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 2px rgba(220, 235, 255, .45));
+}
