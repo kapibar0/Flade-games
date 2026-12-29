@@ -1681,3 +1681,22 @@ body .header-actions {
   -webkit-backdrop-filter: blur(var(--gl-blur, 8px)) saturate(170%) !important;
   backdrop-filter: blur(var(--gl-blur, 8px)) saturate(170%) !important;
 }
+
+/* Сугробы на верхних краях блоков (только новогодняя тема, в производительном режиме скрыты) */
+body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown) {
+  position: relative;
+}
+body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown)::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: -11px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    radial-gradient(ellipse 58% 70% at 50% 100%, #ffffff 0 62%, rgba(255,255,255,.92) 70%, rgba(255,255,255,0) 100%) 0 100% / 30px 14px repeat-x;
+  filter: drop-shadow(0 1px 1px rgba(40, 60, 110, .35));
+}
+body.perf.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown)::before { display: none; }
