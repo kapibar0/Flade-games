@@ -1854,9 +1854,9 @@ body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCoun
   opacity: .95;
 }
 
-/* Сугробы: сбалансированные и низкие. Только на категориях и таймере, нижние кнопки без снега */
+/* Снег также отображается на кнопках таблицы рекордов, ёлки и онлайн-игр. */
 body.nyon :is(#boardBtn, #treeBtn, a.btn[href$=".html"])::before {
-  display: none;
+  display: block;
 }
 body.nyon :is(.category-card, #nyCountdown)::before {
   left: 0;
@@ -1883,7 +1883,9 @@ body.nyon :is(.category-card, #nyCountdown)::before {
 
 /* Единая форма сугроба для всех видимых снежных блоков:
    плавный скат к обоим краям с чётким закруглённым окончанием. */
-body.nyon :is(.category-card, #nyCountdown)::before {
+body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown)::before {
+  content: "";
+  position: absolute;
   left: 3%;
   right: 3%;
   top: -20px;
