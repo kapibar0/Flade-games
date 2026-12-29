@@ -1899,3 +1899,18 @@ body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCoun
 body.nyon :is(#boardBtn, #treeBtn, a.btn[href$=".html"]) {
   overflow: visible;
 }
+
+
+/* Полностью показываем кнопки рекордов, ёлки и онлайн-игр.
+   Сохраняем их штатные размеры и расположение; снимаем только обрезание. */
+body.nyon #boardBtn,
+body.nyon #treeBtn,
+body.nyon a.btn[href$=".html"] {
+  box-sizing: border-box;
+  height: auto !important;
+  min-height: 0;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-bottom: 12px !important;
+  line-height: normal;
+}
