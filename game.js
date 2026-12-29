@@ -749,7 +749,7 @@ function buildSnow() {
     const box = document.querySelector('.snow');
     if (!box || box.dataset.built) return;
     box.dataset.built = '1';
-    const drift = document.createElement('div'); drift.className = 'drift'; document.body.appendChild(drift);
+    
     for (let i = 0; i < 22; i++) {
         const f = document.createElement('span');
         const size = 10 + Math.random() * 12;
@@ -761,14 +761,14 @@ function buildSnow() {
 }
 // Цветная гирлянда по дуге над главным экраном: лампочки медленно мигают разными цветами
 function buildGarland() {
-    const hero = $('hero');
+    const hero = $('nyCountdown');
     if (!hero || hero.querySelector('.xmas-string')) return;
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'xmas-string');
-    svg.setAttribute('viewBox', '0 0 1000 260');
+    svg.setAttribute('viewBox', '0 0 1000 200');
     svg.setAttribute('preserveAspectRatio', 'none');
-    const d = 'M30 20 C150 230 350 260 500 200 C650 140 850 230 970 20';
+    const d = 'M20 0 C200 190 800 190 980 0';
     const wire = document.createElementNS(NS, 'path');
     wire.setAttribute('d', d); wire.setAttribute('fill', 'none');
     wire.setAttribute('stroke', 'rgba(255,255,255,.4)'); wire.setAttribute('stroke-width', '2');
@@ -781,7 +781,7 @@ function buildGarland() {
         const p = wire.getPointAtLength(total * i / (N - 1));
         const c = document.createElementNS(NS, 'circle');
         c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1));
-        c.setAttribute('r', '11');
+        c.setAttribute('r', '9');
         c.setAttribute('fill', 'currentColor');
         c.style.color = colors[i % colors.length];
         c.style.animationDuration = (1.8 + Math.random() * 1.6).toFixed(2) + 's';
