@@ -61,26 +61,7 @@
       });
     });
   }
-  function addSelector() {
-    if (document.getElementById('pageLangSelect')) return;
-    const select = document.createElement('select');
-    select.id = 'pageLangSelect';
-    select.className = 'page-lang-select';
-    select.setAttribute('aria-label','Language');
-    select.innerHTML = '<option value="ru">RU</option><option value="en">EN</option>';
-    select.value = localStorage.getItem('flade-lang') === 'en' ? 'en' : 'ru';
-    select.addEventListener('change', () => {
-      try { localStorage.setItem('flade-lang', select.value); } catch (e) {}
-      document.documentElement.lang = select.value;
-      apply(document.body);
-    });
-    const style = document.createElement('style');
-    style.textContent = '.page-lang-select{position:fixed;top:12px;right:12px;z-index:99999;padding:8px 10px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:#17283b;color:#fff;font:700 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.2)}';
-    document.head.appendChild(style);
-    document.body.appendChild(select);
-  }
   try {
-    addSelector();
     document.documentElement.lang = localStorage.getItem('flade-lang') === 'en' ? 'en' : 'ru';
     apply(document.body);
     new MutationObserver(records => {
