@@ -1664,3 +1664,22 @@ body.nyon .snow { z-index: -1 !important; }
 /* Стекло: экран без анимации и transform — иначе браузер не размывает блоки внутри него */
 body.glass .screen { animation: none !important; transform: none !important; opacity: 1 !important; }
 body.glass .category-card, body.glass .stat-box, body.glass .tree-box, body.glass #nyStreak, body.glass #nyCountdown { isolation: isolate; }
+
+/* Без подложек: шапка и верхняя панель кнопок на всех темах */
+header,
+body header,
+body.glass header,
+body[data-theme] header,
+body.perf header,
+body.glass .header-actions,
+body[data-theme] .header-actions,
+body.perf.glass .header-actions,
+.header-actions {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
