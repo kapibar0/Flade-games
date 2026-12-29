@@ -1916,32 +1916,15 @@ body.nyon a.btn[href$=".html"] {
 }
 
 
-/* Кнопки главной: исходный вид .btn, только ровная вертикальная колонка. */
-.ny-action-buttons {
+/* Четыре быстрых действия под категориями: одна вертикальная колонка. */
+.quick-actions {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   max-width: 500px;
-  margin: 20px auto 0;
+  margin: 20px auto;
 }
-.ny-action-buttons > #boardBtn,
-.ny-action-buttons > #treeBtn,
-.ny-action-buttons > a.btn {
-  display: block;
-  box-sizing: border-box;
+.quick-actions .btn {
   width: 100%;
-  min-width: 0;
-  max-width: none;
-  margin: 0;
-  text-align: center;
-  text-decoration: none;
-}
-/* Без снега только на этих четырёх кнопках. */
-body.nyon .ny-action-buttons > #boardBtn::before,
-body.nyon .ny-action-buttons > #treeBtn::before,
-body.nyon .ny-action-buttons > a.btn::before {
-  display: none !important;
-  content: none !important;
 }
