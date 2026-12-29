@@ -1631,10 +1631,10 @@ body.nyon .modal-content { position: relative; }
 body.nyon .modal-content::before { content: ""; position: absolute; top: -7px; left: 12px; right: 12px; height: 12px; pointer-events: none; background: radial-gradient(circle, #ffdb70 0 3px, transparent 4px) 0 0 / 26px 12px repeat-x; border-top: 2px solid rgba(255,255,255,.35); border-radius: 50%; }
 /* Гирлянда-улыбка под таймером */
 body.nyon #nyCountdown { position: relative; overflow: visible; }
-.xmas-string { position: absolute; left: -3%; width: 106%; top: calc(100% + 4px); height: 94px; pointer-events: none; z-index: 2; overflow: visible; }
+.xmas-string { position: absolute; left: 0; width: 100%; top: calc(100% - 10px); height: 94px; pointer-events: none; z-index: 2; overflow: visible; }
 body:not(.nyon) .xmas-string { display: none; }
 .xmas-string .bulb { animation-name: flBulb; animation-timing-function: ease-in-out; animation-iteration-count: infinite; filter: drop-shadow(0 0 5px currentColor); }
-@keyframes flBulb { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+@keyframes flBulb { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .xmas-string .bulb { animation: none; opacity: 1; } }
 /* Одинаковое стеклянное размытие для блоков */
 body.nyon .category-card, body.nyon #nyCountdown, body.nyon #nyStreak,

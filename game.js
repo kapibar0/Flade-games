@@ -768,10 +768,10 @@ function buildGarland() {
     svg.setAttribute('class', 'xmas-string');
     svg.setAttribute('viewBox', '0 0 1000 200');
     svg.setAttribute('preserveAspectRatio', 'none');
-    const d = 'M20 0 C200 190 800 190 980 0';
+    const d = 'M0 0 C200 190 800 190 1000 0';
     const wire = document.createElementNS(NS, 'path');
     wire.setAttribute('d', d); wire.setAttribute('fill', 'none');
-    wire.setAttribute('stroke', 'rgba(255,255,255,.4)'); wire.setAttribute('stroke-width', '2');
+    wire.setAttribute('stroke', 'rgba(255,255,255,.85)'); wire.setAttribute('stroke-width', '2');
     wire.setAttribute('vector-effect', 'non-scaling-stroke');
     svg.appendChild(wire);
     const colors = ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0'];
