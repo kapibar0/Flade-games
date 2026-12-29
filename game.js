@@ -2126,6 +2126,11 @@ function importTreeFromHash() {
 function runLoadingScreen() {
     const screen = $('loadingScreen'), bar = $('loadingBar'), pct = $('loadingPercent');
     if (!screen || !bar) { afterLoading(); return; }
+    // Загрузка только при первом входе в этой вкладке: при возврате с других страниц сразу показываем игру
+    try {
+        if (sessionStorage.getItem('flade-booted')) { screen.style.display = 'none'; afterLoading(); return; }
+        sessionStorage.setItem('flade-booted', '1');
+    } catch (e) {}
     let progress = 0, finished = false;
     const finish = () => {
         if (finished) return; finished = true;
@@ -2147,10 +2152,25 @@ function runLoadingScreen() {
     setTimeout(finish, dur + 300);
 }
 
+// Запоминаем, где был пользователь, перед уходом на другую страницу (например, редактор ёлки)
+function isModalOpen(id) { const m = $(id); return !!m && getComputedStyle(m).display !== 'none'; }
+function saveReturnState() {
+    try { sessionStorage.setItem('flade-return', JSON.stringify({ y: window.scrollY, p: isModalOpen('profileModal'), s: isModalOpen('shopModal'), t: Date.now() })); } catch (e) {}
+}
+function restoreReturnState(skipProfile) {
+    let st = null;
+    try { st = JSON.parse(sessionStorage.getItem('flade-return') || 'null'); sessionStorage.removeItem('flade-return'); } catch (e) {}
+    if (!st || Date.now() - st.t > 30 * 60 * 1000) return;
+    if (st.s) openShop(); else if (st.p && !skipProfile) openProfile();
+    setTimeout(() => window.scrollTo(0, st.y || 0), 200);
+}
+window.addEventListener('pagehide', saveReturnState);
+
 function afterLoading() {
     document.body.classList.add('ready');
     normalizeProfile();
     checkSharedProfileFromUrl();
+    if (!pendingTreeOpen) restoreReturnState();
     if (pendingTreeOpen) { pendingTreeOpen = false; showToast('Ёлка сохранена!', 'Она в твоём профиле', '🎄'); openProfile(); return; }
     if (!profile.onboarded) setTimeout(() => startOnboarding(), 350);
 }
