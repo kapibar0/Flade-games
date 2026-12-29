@@ -1929,3 +1929,55 @@ body.glass .glass-lazy:not(.glass-in-view) {
   backdrop-filter: none !important;
   box-shadow: none !important;
 }
+
+
+/* Более быстрое и выразительное мерцание лампочек гирлянды */
+.xmas-string .bulb {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: flBulb;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  filter: drop-shadow(0 0 3px currentColor);
+  will-change: opacity, transform, filter;
+}
+@keyframes flBulb {
+  0%, 100% {
+    opacity: .48;
+    transform: scale(.78);
+    filter: drop-shadow(0 0 2px currentColor);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.28);
+    filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 11px currentColor);
+  }
+  34% {
+    opacity: .68;
+    transform: scale(.9);
+    filter: drop-shadow(0 0 3px currentColor);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 13px currentColor);
+  }
+  70% {
+    opacity: .58;
+    transform: scale(.84);
+    filter: drop-shadow(0 0 2px currentColor);
+  }
+  84% {
+    opacity: .95;
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 10px currentColor);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-string .bulb {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: drop-shadow(0 0 5px currentColor);
+  }
+}
