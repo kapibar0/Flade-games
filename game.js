@@ -529,8 +529,8 @@ function setTitle(titleId) {
 function setAvatarBg(bg) { profile.avatarBg = bg; highlightAvatarChoice(); applyAvatarBg(); Haptic.light(); }
 
 function setBannerPreset(n) {
-    if (n === 5 && !(profile.unlockedBanners || []).includes(5)) { showToast('Баннер закрыт', 'Купи в магазине за 750 FCoins', '🖼️'); return; }
-    if (n !== 5 && !profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 FCoins', '🖼️'); return; }
+    if (n === 9 && !(profile.unlockedBanners || []).includes(9)) { showToast('Баннер закрыт', 'Купи в магазине за 750 FCoins', '🖼️'); return; }
+    if (n !== 5 && n !== 9 && !profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 FCoins', '🖼️'); return; }
     profile.banner = n;
     profile.bannerImage = '';
     saveProfile(); renderProfile(); highlightAvatarChoice(); Haptic.light();
@@ -1614,7 +1614,7 @@ const SHOP_ITEMS = [
     { id:'frame-13', type:'frame', value:13, price:300, emoji:'⬚', name:'Пунктирная рамка', desc:'Рамка аватарки с пунктиром' },
     { id:'frame-14', type:'frame', value:14, price:350, emoji:'◎', name:'Двойная рамка', desc:'Двойная рамка аватарки' },
     { id:'frame-15', type:'frame', value:15, price:250, emoji:'⁙', name:'Точечная рамка', desc:'Рамка аватарки из точек' },
-    { id:'banner-5', type:'banner_style', value:5, price:750, emoji:'🟫', name:'Баннер: коричнево-чёрный', desc:'Градиент от коричневого к чёрному' },
+    { id:'banner-9', type:'banner_style', value:9, price:750, emoji:'🟫', name:'Баннер: коричнево-чёрный', desc:'Градиент от коричневого к чёрному' },
     { id:'decor-tree', type:'decor', value:'tree', price:200, emoji:'🎄', name:'Украшение: Ёлка', desc:'Ёлка на баннер профиля' },
     { id:'decor-gem', type:'decor', value:'gem', price:200, emoji:'💎', name:'Украшение: Кристалл', desc:'Кристалл на баннер профиля' },
     { id:'decor-heart', type:'decor', value:'heart', price:200, emoji:'❤️', name:'Украшение: Сердце', desc:'Сердце на баннер профиля' },
