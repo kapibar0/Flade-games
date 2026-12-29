@@ -722,10 +722,62 @@ function initGlassSettings() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGlassSettings); else initGlassSettings();
 function toggleRefract(v) { profile.glassRefract = !!v; saveProfile(); applyGlassSetting(); Haptic.light(); }
 function togglePerf(v) { profile.perfMode = !!v; saveProfile(); applyGlassSetting(); Haptic.light(); }
+let glassVisibilityObserver = null;
+let glassVisibilityMutationObserver = null;
+const GLASS_LAZY_SELECTOR = [
+    '.card', '.shop-item', '.category-card', '.toggle-row', '.glass-panel', '.controls',
+    '.btn.secondary', '.stat-box', '.profile-stats > *', '.profile-io', '.gamehead',
+    '.control-btn', '.setting-row', '.game-stats', '.record-row', '.acc-row',
+    '.profile-top', '.records-list', '#nyCountdown', '.icon-btn',
+    '.modal-content', '.toast', '.header-actions'
+].join(',');
+
+function stopGlassVisibilityTracking() {
+    if (glassVisibilityObserver) glassVisibilityObserver.disconnect();
+    if (glassVisibilityMutationObserver) glassVisibilityMutationObserver.disconnect();
+    glassVisibilityObserver = null;
+    glassVisibilityMutationObserver = null;
+    document.querySelectorAll('.glass-lazy').forEach(el => {
+        el.classList.remove('glass-lazy', 'glass-in-view');
+    });
+}
+
+function startGlassVisibilityTracking() {
+    if (!('IntersectionObserver' in window)) return;
+    if (glassVisibilityObserver) glassVisibilityObserver.disconnect();
+    glassVisibilityObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            entry.target.classList.toggle('glass-in-view', entry.isIntersecting);
+        });
+    }, { root: null, rootMargin: '100px 0px', threshold: 0 });
+
+    const observeGlassElements = root => {
+        if (!root || root.nodeType !== 1) return;
+        if (root.matches(GLASS_LAZY_SELECTOR) && !root.classList.contains('glass-lazy')) {
+            root.classList.add('glass-lazy');
+            glassVisibilityObserver.observe(root);
+        }
+        root.querySelectorAll(GLASS_LAZY_SELECTOR + ':not(.glass-lazy)').forEach(el => {
+            el.classList.add('glass-lazy');
+            glassVisibilityObserver.observe(el);
+        });
+    };
+
+    observeGlassElements(document.body);
+    glassVisibilityMutationObserver = new MutationObserver(records => {
+        records.forEach(record => record.addedNodes.forEach(node => {
+            if (node.nodeType === 1) observeGlassElements(node);
+        }));
+    });
+    glassVisibilityMutationObserver.observe(document.body, { childList: true, subtree: true });
+}
+
 function applyGlassSetting() {
     document.body.classList.toggle('glass', !!profile.glass);
     document.body.classList.toggle('refract', !!profile.glassRefract && !!profile.glass);
     document.body.classList.toggle('perf', !!profile.perfMode);
+    if (profile.glass && !profile.perfMode) startGlassVisibilityTracking();
+    else stopGlassVisibilityTracking();
     const rt = $('glassRefract'); if (rt) rt.checked = !!profile.glassRefract;
     const pt = $('perfToggle'); if (pt) pt.checked = !!profile.perfMode;
     const gt = $('glassToggle');

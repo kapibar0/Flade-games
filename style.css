@@ -1921,3 +1921,11 @@ body.nyon #categoriesScreen > .quick-actions > .btn::before {
   display: none !important;
   content: none !important;
 }
+
+
+/* ===== Liquid Glass: render only near the visible viewport ===== */
+body.glass .glass-lazy:not(.glass-in-view) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
