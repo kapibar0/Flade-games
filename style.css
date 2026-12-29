@@ -1652,3 +1652,6 @@ body.nyon .category-card, body.nyon #nyStreak {
   background: rgba(255,255,255,.12) !important;
   border: 1px solid rgba(255,255,255,.22) !important;
 }
+
+/* Новогодний режим: контейнер экрана прозрачный, чтобы снег был виден и размывался под блоками */
+body.nyon .screen { background: transparent !important; }
