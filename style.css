@@ -1812,3 +1812,28 @@ body.nyon .btn {
 @media (prefers-reduced-motion: reduce) {
   body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown)::before { animation: none; }
 }
+
+/* Три варианта снега: 1 — категории, 2 — широкие кнопки, 3 — таймер. Без обрезки по краям. */
+body.nyon .category-card::before {
+  left: 10px;
+  right: 10px;
+  top: -13px;
+  height: 14px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.7' stop-color='%23f1f6ff'/><stop offset='1' stop-color='%23c9dcf2'/></linearGradient></defs><path d='M0 14 L0 13 Q36 8 52.5 7.0 Q69 6 84.0 6.0 Q99 6 112.0 5.5 Q125 5 138.5 7.5 Q152 10 163.0 7.5 Q174 5 190.0 6.0 Q206 7 225.0 8.0 Q244 9 262.0 7.0 Q280 5 290.0 9.0 Q300 13 300 13 L300 14 Z' fill='url(%23g)'/></svg>") center bottom / 100% 100% no-repeat;
+}
+
+body.nyon #boardBtn, #treeBtn, a.btn[href$=".html"]::before {
+  left: 10px;
+  right: 10px;
+  top: -9px;
+  height: 8px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.7' stop-color='%23f1f6ff'/><stop offset='1' stop-color='%23c9dcf2'/></linearGradient></defs><path d='M0 8 L0 7 Q15 4 25.5 4.5 Q36 5 46.0 4.5 Q56 4 63.0 4.0 Q70 4 78.5 4.5 Q87 5 97.5 5.0 Q108 5 117.5 4.5 Q127 4 138.0 5.0 Q149 6 159.5 6.0 Q170 6 176.5 5.0 Q183 4 193.5 5.0 Q204 6 210.0 5.0 Q216 4 225.5 4.5 Q235 5 243.0 4.5 Q251 4 261.0 5.0 Q271 6 278.5 5.0 Q286 4 293.0 5.5 Q300 7 300 7 L300 8 Z' fill='url(%23g)'/></svg>") center bottom / 100% 100% no-repeat;
+}
+
+body.nyon #nyCountdown::before {
+  left: 10px;
+  right: 10px;
+  top: -20px;
+  height: 20px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.7' stop-color='%23f1f6ff'/><stop offset='1' stop-color='%23c9dcf2'/></linearGradient></defs><path d='M0 20 L0 19 Q55 9 86.5 8.5 Q118 8 154.0 6.5 Q190 5 221.5 7.5 Q253 10 276.5 14.5 Q300 19 300 19 L300 20 Z' fill='url(%23g)'/></svg>") center bottom / 100% 100% no-repeat;
+}
