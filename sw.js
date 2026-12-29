@@ -1,4 +1,4 @@
-const CACHE = 'flade-v148-buttons-v4';
+const CACHE = 'flade-v149-buttons-v4';
 const FILES = ['/', '/index.html', '/style.css', '/game.js', '/account.js', '/supabase.js', '/manifest.json'];
 self.addEventListener('install', e => {
   self.skipWaiting();
