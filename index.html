@@ -43,8 +43,8 @@ window.addEventListener('error', function(e) {
 <link rel="stylesheet" href="polish.css">
 <link rel="stylesheet" href="polish-glass.css">
 
-<style id="quick-actions-redesign-v4">
-/* Invisible hard boundary for the four homepage action buttons. */
+<style id="quick-actions-redesign-v5">
+/* Invisible fixed layout boundary; colors inherit the active site theme. */
 #categoriesScreen .quick-actions-redesign {
   all: initial !important;
   display: flex !important;
@@ -76,11 +76,12 @@ window.addEventListener('error', function(e) {
   box-sizing: border-box !important;
   align-items: center !important;
   justify-content: center !important;
-  border: 1px solid rgba(148,163,184,.3) !important;
+  border: 1px solid color-mix(in srgb, var(--btn-a, #55d6c2) 55%, transparent) !important;
   border-radius: 14px !important;
-  background: linear-gradient(135deg,#172b45,#102035) !important;
-  color: #eaf3ff !important;
-  box-shadow: 0 5px 14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.07) !important;
+  background: linear-gradient(135deg, var(--btn-a, #55d6c2), var(--btn-b, #5da9ff)) !important;
+  color: var(--btn-fg, #0b1420) !important;
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--btn-a, #55d6c2) 22%, transparent),
+              inset 0 1px 0 rgba(255,255,255,.2) !important;
   font: 800 15px/1.2 Arial,Helvetica,sans-serif !important;
   letter-spacing: .1px !important;
   text-align: center !important;
@@ -90,10 +91,14 @@ window.addEventListener('error', function(e) {
   float: none !important;
   position: static !important;
   transform: none !important;
+  -webkit-tap-highlight-color: transparent !important;
 }
 #categoriesScreen .quick-actions-redesign > #boardBtn {
-  border-color: rgba(96,165,250,.4) !important;
-  background: linear-gradient(135deg,#1d3554,#142840) !important;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--btn-a, #55d6c2) 78%, #101827),
+    color-mix(in srgb, var(--btn-b, #5da9ff) 78%, #101827)) !important;
+  color: #fff !important;
+  border-color: color-mix(in srgb, var(--btn-a, #55d6c2) 72%, white) !important;
 }
 #categoriesScreen .quick-actions-redesign > *::before,
 #categoriesScreen .quick-actions-redesign > *::after {
@@ -102,6 +107,12 @@ window.addEventListener('error', function(e) {
 }
 #categoriesScreen .quick-actions-redesign > *:active {
   filter: brightness(1.12) !important;
+}
+@media (max-width: 600px) {
+  #categoriesScreen .quick-actions-redesign {
+    width: 100% !important;
+    max-width: 500px !important;
+  }
 }
 </style>
 
