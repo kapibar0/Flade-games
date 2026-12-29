@@ -1692,7 +1692,7 @@ function openModePicker(id) {
         <div class="gamehead"><h2>${title}</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div style="display:grid;gap:12px;margin-top:12px">
             <button class="btn" onclick="startGameMode('${id}','offline')">🤖 Против ИИ</button>
-            <button class="btn secondary" onclick="startGameMode('${id}','online')">🌐 Онлайн с другом</button>
+            <button class="btn secondary" onclick="startGameMode('${id}','online')">🌐 Играть онлайн</button>
         </div>`;
 }
 function startGameMode(id, mode) {
