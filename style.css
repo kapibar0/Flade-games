@@ -1881,62 +1881,19 @@ body.nyon :is(.category-card, #nyCountdown)::before {
           mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
 }
 
-/* Нижние кнопки: полный размер и текст целиком на всех темах */
-#boardBtn, #treeBtn, .btn[href$=".html"] {
-  height: auto !important;
-  min-height: 52px;
-  max-height: none !important;
-  overflow: visible !important;
-  line-height: 1.25;
-  padding-top: 13px;
-  padding-bottom: 13px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
+/* Снег на таймере: сугроб плавно опускается к боковым краям,
+   заканчиваясь чётким закруглённым сходом, а не растворяется в воздухе. */
+body.nyon #nyCountdown::before {
+  left: 3%;
+  right: 3%;
+  top: -20px;
+  height: 20px;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'><defs><linearGradient id='snow' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.72' stop-color='%23f1f6ff'/><stop offset='1' stop-color='%23dce8f7'/></linearGradient></defs><path d='M0 20 C8 20 10 15 18 13 C28 10 38 8 51 8 C72 8 82 10 99 7 C117 4 128 3 145 6 C163 9 174 11 190 8 C208 4 222 3 239 6 C257 9 270 11 282 13 C291 15 293 20 300 20 Z' fill='url(%23snow)'/></svg>") center bottom / 100% 100% no-repeat;
 }
 
-
-/* === Fix: цельные широкие кнопки и мягкие края снежных сугробов === */
+/* Сохраняем исходные размеры кнопок; убираем только обрезание их содержимого. */
 body.nyon :is(#boardBtn, #treeBtn, a.btn[href$=".html"]) {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 64px;
-  height: auto !important;
-  max-height: none !important;
-  padding: 16px 20px !important;
-  line-height: 1.25;
-  white-space: normal;
-  overflow: visible !important;
-  vertical-align: middle;
-}
-
-/* Кромка снега плавно сходит на нет у боковых краёв, без вертикального обрыва. */
-body.nyon :is(.category-card, #boardBtn, #treeBtn, a.btn[href$=".html"], #nyCountdown)::before {
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(0,0,0,.18) 3%,
-    #000 11%,
-    #000 89%,
-    rgba(0,0,0,.18) 97%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(0,0,0,.18) 3%,
-    #000 11%,
-    #000 89%,
-    rgba(0,0,0,.18) 97%,
-    transparent 100%
-  );
-}
-
-/* Не обрезаем верхний снежный слой у кнопок. */
-body.nyon :is(#boardBtn, #treeBtn, a.btn[href$=".html"]) {
-  overflow: visible !important;
+  overflow: visible;
 }
