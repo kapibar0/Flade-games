@@ -179,15 +179,11 @@ document.body.dataset.theme=t;}catch(e){}})();
                 </button>
             </div>
 
-            <div style="text-align:center; margin: 20px auto 0;">
-                <button class="btn secondary" id="boardBtn" style="max-width:500px;width:100%">🏆 Таблица рекордов</button>
-            </div>
-            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin: 20px auto 0; max-width:500px;">
-                <a class="btn" href="pong.html" style="flex:1; min-width:200px; text-align:center; text-decoration:none;">🌐 Онлайн: Понг</a>
-                <a class="btn" href="checkers.html" style="flex:1; min-width:200px; text-align:center; text-decoration:none;">🌐 Онлайн: Шашки</a>
-            </div>
-            <div style="text-align:center; margin: 20px auto 0;">
-                <button class="btn" id="treeBtn" onclick="openTreeEditor()" style="max-width:500px;width:100%">🎄 Создать ёлку</button>
+            <div class="ny-action-buttons">
+                <button class="btn secondary" id="boardBtn">🏆 Таблица рекордов</button>
+                <a class="btn" href="pong.html">🌐 Онлайн: Понг</a>
+                <a class="btn" href="checkers.html">🌐 Онлайн: Шашки</a>
+                <button class="btn" id="treeBtn" onclick="openTreeEditor()">🎄 Создать ёлку</button>
             </div>
             <div id="nyStreak" style="display:block; text-align:center; margin: 20px auto; padding: 14px; background: rgba(0,0,0,.2); border-radius: 16px; border: 1px solid var(--line); max-width: 500px;">
                 <span style="font-size: 22px; margin-right: 8px; display: inline-block;">🎄</span>
