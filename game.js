@@ -2083,6 +2083,17 @@ function importTree() {
         showToast('Не получилось', 'Проверь ссылку или код ёлки', '⚠️');
     }
 }
+function exportTree() {
+    const tr = getTree();
+    if (!tr) { showToast('Ёлки пока нет', 'Сначала создай её', '🎄'); return; }
+    const code = packTree(tr);
+    const done = () => showToast('Код ёлки скопирован', 'Вставь его в «Импорт ёлки»', '📤');
+    const fallback = () => prompt('Скопируй код ёлки:', code);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(fallback);
+    } else fallback();
+    Haptic.light();
+}
 function logoutAndClose() { hideAvatarPicker(); if (window.logout) window.logout(); }
 function deleteMyTree() {
    if (!confirm('Удалить твою ёлку?')) return;
