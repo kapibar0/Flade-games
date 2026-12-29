@@ -1653,7 +1653,7 @@ body.glass .category-card { transform: none; overflow: visible; animation: none;
 body.glass .category-card:hover { transform: translateY(-4px); }
 
 /* Снег уходит под все блоки: тогда стекло их размывает */
-body.nyon .snow { z-index: -1 !important; }
+body.nyon .snow { z-index: 5 !important; }
 
 /* Стекло: экран без анимации и transform — иначе браузер не размывает блоки внутри него */
 body.glass .screen { animation: none !important; transform: none !important; opacity: 1 !important; }
@@ -1950,3 +1950,30 @@ body.glass .glass-lazy:not(.glass-in-view) {
     opacity: 1;
   }
 }
+
+
+/* Восстановление новогоднего снега поверх интерфейса */
+body.nyon .snow {
+  z-index: 5 !important;
+  opacity: .78;
+  pointer-events: none !important;
+}
+body.nyon #categoriesScreen .quick-actions-redesign > :is(button, a)::before,
+body.nyon #nyStreak::before {
+  content: "";
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: -13px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 4;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'><defs><linearGradient id='snowcap' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.72' stop-color='%23f1f6ff'/><stop offset='1' stop-color='%23dce8f7'/></linearGradient></defs><path d='M0 14 C8 14 10 9 18 7 C28 4 38 3 51 3 C72 3 82 5 99 2 C117 -1 128 -1 145 2 C163 5 174 7 190 4 C208 0 222 0 239 2 C257 5 270 7 282 9 C291 11 293 14 300 14 Z' fill='url(%23snowcap)'/></svg>") center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(40,60,110,.25));
+}
+body.nyon #categoriesScreen .quick-actions-redesign > :is(button, a),
+body.nyon #nyStreak {
+  position: relative;
+  overflow: visible;
+}
+body.perf.nyon .snow { display: none !important; }
