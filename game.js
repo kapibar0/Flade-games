@@ -856,8 +856,8 @@ function buildGarland() {
         c.setAttribute('r', '9');
         c.setAttribute('fill', 'currentColor');
         c.style.color = colors[i % colors.length];
-        c.style.animationDuration = (0.65 + Math.random() * 0.45).toFixed(2) + 's';
-        c.style.animationDelay = (-Math.random() * 1.1).toFixed(2) + 's';
+        c.style.animationDuration = (2.5 + Math.random() * 1.5).toFixed(2) + 's';
+        c.style.animationDelay = (-Math.random() * 4).toFixed(2) + 's';
         c.setAttribute('class', 'bulb');
         svg.appendChild(c);
     }
