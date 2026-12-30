@@ -745,11 +745,18 @@ html body .btn.btn:not(.secondary):not(.danger):not(.skip),
   text-shadow: none !important;
 }
 
-/* Телефоны (касание): размытие фона на блоках отключено — оно вызывало скачки и лаги.
-   Заливка, рамка и блики Liquid Glass остаются. */
-@media (pointer: coarse) {
-  body.glass *, body.glass *::before, body.glass *::after {
-    -webkit-backdrop-filter: none !important;
-            backdrop-filter: none !important;
-  }
+/* Режим производительности: блюр выключен везде, даже в правилах с высокой специфичностью. */
+body.perf {
+  --fl-glass-backdrop: none !important;
+}
+body.perf.glass :is(header, .card, .shop-item, .shop-block, .category-card, .toggle-row,
+  .glass-panel, .stat-box, .gamehead, .controls, .record-row, .tree-box, #nyCountdown,
+  .header-actions, .btn.secondary, .modal .modal-content, .toast, .btn, .control-btn, .icon-btn) {
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+html body.perf.glass #nyCountdown, html body.perf.glass #profileModal .modal-content,
+html body.perf.glass .header-actions, html body.perf.glass #treeBtn {
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
 }
