@@ -577,3 +577,21 @@ html body.glass header:not(#nope):not(#nope2), html body[data-theme] header:not(
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
 }
+
+/* Профиль: без размытия и без затухания-маски у банера. */
+#profileModal .profile-banner,
+#profileModal .profile-banner *,
+#profileModal .profile-banner::before,
+#profileModal .profile-banner::after,
+#friendProfileModal .profile-banner,
+#friendProfileModal .profile-banner::before,
+#friendProfileModal .profile-banner::after {
+  -webkit-mask-image: none !important;
+          mask-image: none !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+#profileModal .profile-banner {
+  border-radius: 17px 17px 34px 34px !important;
+}
