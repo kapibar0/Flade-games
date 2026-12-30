@@ -2738,10 +2738,11 @@ function bjStand() {
     st.message = result;
 
     if (p <= 21 && (d > 21 || p > d)) {
+        const before = getCoins();
         const payout = Math.floor(st.bet * 1.5);
         addCoins(payout);
         updateRecord('blackjack', getCoins());
-        showVictoryToast('blackjack', payout);
+        showVictoryToast('blackjack', getCoins() - before);
         Sound.win(); Haptic.heavy();
     } else if (p === d) {
         addCoins(st.bet);
