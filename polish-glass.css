@@ -697,9 +697,10 @@ html body.glass.glass.glass.glass #soundBtn {
           backdrop-filter: none !important;
 }
 html body.glass.glass.glass.glass #fullscreenBtn {
-  background: transparent !important;
+  background: rgba(255, 255, 255, .10) !important;
   background-image: none !important;
-  border: 1px solid transparent !important;
+  border: 1px solid rgba(255, 255, 255, .35) !important;
+  border-radius: 50% !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
@@ -711,9 +712,10 @@ html body.glass.glass.glass.glass #fullscreenBtn.active {
 }
 html body.glass.glass.glass.glass #achBtn,
 html body.glass.glass.glass.glass #aboutBtn {
-  background: var(--panel) !important;
+  background: rgba(255, 255, 255, .10) !important;
   background-image: none !important;
-  border: 1px solid var(--line) !important;
+  border: 1px solid rgba(255, 255, 255, .35) !important;
+  border-radius: 50% !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
