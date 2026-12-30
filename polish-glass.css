@@ -1479,3 +1479,13 @@ html body.glass:not(.perf) .glass-lazy:not(.glass-in-view) {
 #accountSwitcher .account-add-btn:disabled {
   opacity: .48 !important;
 }
+
+
+/* Восстановление текстур игровых столов скинов в карточных играх. */
+#gamePanel[data-skin] .cards-table,
+#gamePanel[data-skin] .bj-table {
+  background-image: var(--skin-field) !important;
+  background-size: var(--skin-size) !important;
+  background-repeat: repeat !important;
+  background-position: center !important;
+}
