@@ -7,6 +7,18 @@
   window.openFriendProfile = function (nick, avatar) { return openFriendProfile(nick, avatar); };
   const $ = id => document.getElementById(id);
 
+  const accountMenuStyle = document.createElement('style');
+  accountMenuStyle.textContent = `
+    #accountSwitcher .account-switch-actions{position:relative;display:flex;align-items:center;gap:6px;flex:none}
+    #accountSwitcher .account-more-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line,rgba(128,128,128,.22));border-radius:10px;background:var(--card,rgba(128,128,128,.1));color:var(--text,inherit);font-size:21px;line-height:1;cursor:pointer}
+    #accountSwitcher .account-more-menu{position:absolute;z-index:30;right:0;top:calc(100% + 6px);min-width:190px;display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line,rgba(128,128,128,.22));border-radius:12px;background:var(--panel,#202034);box-shadow:0 10px 28px rgba(0,0,0,.24)}
+    #accountSwitcher .account-more-menu button{width:100%;padding:10px 11px;border:0;border-radius:8px;background:transparent;color:var(--text,inherit);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+    #accountSwitcher .account-more-menu button.is-danger{color:#ef626f}
+    @media(max-width:380px){#accountSwitcher .account-more-btn{width:31px;height:32px}#accountSwitcher .account-more-menu{min-width:176px}}
+  `;
+  document.head.appendChild(accountMenuStyle);
+
+
   const ls = {
     get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -201,11 +213,46 @@
       const name = document.createElement('strong'); name.textContent = item.username || 'Аккаунт';
       const status = document.createElement('span'); status.textContent = item.user_id === user.id ? t('accountCurrent') : (item.premium ? '👑 Premium' : 'Flade Games');
       info.append(name, status);
+      const actions = document.createElement('div'); actions.className = 'account-switch-actions';
       const action = document.createElement('button'); action.type = 'button'; action.className = 'account-switch-action';
       action.textContent = item.user_id === user.id ? '✓' : t('accountSwitch');
       action.disabled = item.user_id === user.id;
       if (item.user_id !== user.id) action.onclick = () => switchSavedAccount(item.user_id);
-      row.append(avatar, info, action); listEl.appendChild(row);
+      const more = document.createElement('button'); more.type = 'button'; more.className = 'account-more-btn';
+      more.textContent = '⋮'; more.title = 'Действия с аккаунтом'; more.setAttribute('aria-label', 'Действия с аккаунтом');
+      more.setAttribute('aria-expanded', 'false');
+      more.onclick = event => {
+        event.stopPropagation();
+        const opened = actions.querySelector('.account-more-menu');
+        if (opened) { opened.remove(); more.setAttribute('aria-expanded', 'false'); return; }
+        listEl.querySelectorAll('.account-more-menu').forEach(menu => menu.remove());
+        listEl.querySelectorAll('.account-more-btn').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
+        const menu = document.createElement('div'); menu.className = 'account-more-menu';
+        const view = document.createElement('button'); view.type = 'button'; view.textContent = 'Просмотр профиля';
+        view.onclick = () => {
+          menu.remove(); more.setAttribute('aria-expanded', 'false');
+          if (item.user_id === user.id) window.openProfile();
+          else if (typeof window.openFriendProfile === 'function') window.openFriendProfile(item.username, item.avatar);
+          else showToast('Профиль недоступен', 'Не удалось открыть просмотр профиля.', '⚠️');
+        };
+        menu.appendChild(view);
+        if (item.user_id !== user.id) {
+          const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'is-danger';
+          remove.textContent = 'Удалить из переключателя';
+          remove.onclick = async () => {
+            menu.remove(); more.setAttribute('aria-expanded', 'false');
+            const ok = await window.gameConfirm('Убрать аккаунт «' + (item.username || 'Аккаунт') + '» из переключателя? Сам аккаунт Flade Games не будет удалён.');
+            if (!ok) return;
+            removeAccountSession(item.user_id);
+            renderSavedAccounts();
+            showToast('Аккаунт удалён из списка', 'Сам аккаунт и его данные не удалены.', '✓');
+          };
+          menu.appendChild(remove);
+        }
+        actions.appendChild(menu); more.setAttribute('aria-expanded', 'true');
+      };
+      actions.append(action, more);
+      row.append(avatar, info, actions); listEl.appendChild(row);
     });
     if (addBtn) {
       addBtn.disabled = items.length >= max;
