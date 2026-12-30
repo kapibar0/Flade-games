@@ -690,17 +690,19 @@ body.glass .icon-btn {
   border-color: transparent !important;
 }
 
-/* Кнопки при стекле — ровно как без стекла (высокая специфичность, перекрывает всё). */
-html body.glass #soundBtn {
+/* Кнопки при стекле — ровно как без стекла. Id-селекторы + 4 класса: перекрывают правила с :is(...) и #nyCountdown. */
+html body.glass.glass.glass.glass #soundBtn {
   background: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
+  background-image: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
   border: 1px solid rgba(0, 0, 0, .12) !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
 }
-html body.glass #fullscreenBtn,
-html body.glass #snowBtn,
-html body.glass .icon-btn {
+html body.glass.glass.glass.glass #fullscreenBtn,
+html body.glass.glass.glass.glass #snowBtn,
+html body.glass.glass.glass.glass #achBtn,
+html body.glass.glass.glass.glass #aboutBtn {
   background: transparent !important;
   background-image: none !important;
   border: 1px solid transparent !important;
@@ -708,11 +710,11 @@ html body.glass .icon-btn {
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
 }
-html body.glass .btn:not(.secondary):not(.danger),
-html body.glass #boardBtn,
-html body.glass #dailyBtn,
-html body.glass #treeBtn {
+html body.glass.glass.glass.glass #dailyBtn {
   border: 1px solid rgba(0, 0, 0, .12) !important;
+}
+html body.glass.glass.glass.glass #boardBtn,
+html body.glass.glass.glass.glass #treeBtn {
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;

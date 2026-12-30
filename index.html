@@ -199,7 +199,7 @@ document.body.dataset.theme=t;}catch(e){}})();
         <div class="header-actions">
             <button class="coin-badge" id="coinBadge" onclick="openCoins()" title="FCoins">🪙 <span id="coinValue">0</span></button>
             <div class="divider-v"></div>
-            <button class="icon-btn" onclick="openAchievements()" title="Достижения">🏆</button>
+            <button class="icon-btn" id="achBtn" onclick="openAchievements()" title="Достижения">🏆</button>
             <div class="divider-v"></div>
             <button class="profile-button" id="profileButton" onclick="openProfile()" aria-label="Профиль">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -209,7 +209,7 @@ document.body.dataset.theme=t;}catch(e){}})();
             </button>
             <div class="divider-v"></div>
             <button class="icon-btn" id="soundBtn" onclick="toggleSound()" aria-label="Звук" title="Звук">🔊</button>
-            <button class="icon-btn" onclick="showAbout()" aria-label="About" title="About">❓</button>
+            <button class="icon-btn" id="aboutBtn" onclick="showAbout()" aria-label="About" title="About">❓</button>
             <button id="snowBtn" class="snow-switch" type="button" aria-pressed="true" onclick="toggleSnowMenu()" title="Снег и гирлянды">❄️</button>
             <button id="fullscreenBtn" class="icon-btn" title="На весь экран">⛶</button>
             <div class="divider-v"></div>
