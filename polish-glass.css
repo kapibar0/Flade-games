@@ -643,3 +643,49 @@ body:not([data-theme="light"]) .tree-box .btn:not(.danger),
 body:not([data-theme="light"]) .glass-actions .btn {
   color: #fff !important;
 }
+
+/* ЖЁСТКО: кнопки не меняются от Liquid Glass. Меняются только блоки.
+   Возвращаем каждой кнопке её базовую заливку, рамку и тень без стекла. */
+body.glass .btn:not(.secondary):not(.danger),
+body.glass .btn:not(.secondary):not(.danger):hover,
+body.glass .btn:not(.secondary):not(.danger):active {
+  background: linear-gradient(120deg, var(--accent), var(--accent2)) !important;
+  background-image: linear-gradient(120deg, var(--accent), var(--accent2)) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+body.glass .btn.secondary,
+body.glass .btn.secondary:hover,
+body.glass .btn.secondary:active {
+  background: var(--panel) !important;
+  background-image: none !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+body.glass .btn.danger {
+  background: rgba(255, 100, 124, .12) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 100, 124, .4) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+body.glass .control-btn,
+body.glass .icon-btn,
+body.glass .pbtn,
+body.glass .share-btn {
+  background: var(--panel) !important;
+  background-image: none !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+body.glass .icon-btn {
+  background: transparent !important;
+  border-color: transparent !important;
+}
