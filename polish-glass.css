@@ -1082,3 +1082,22 @@ html body .breakout-controls {
 .nickname-gradient-reset{margin-top:12px;padding:7px 12px!important;font-size:12px!important}
 .nickname-gradient{display:inline-block;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
 @media(max-width:420px){.nickname-gradient-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Менеджер сохранённых аккаунтов: цвета берутся из текущей темы. */
+#accountSwitcher { margin-top: 14px; padding: 12px; border-radius: 16px; background: var(--card, rgba(128,128,128,.1)); border: 1px solid var(--line, rgba(128,128,128,.2)); color: var(--text, inherit); }
+#accountSwitcher[hidden] { display: none !important; }
+.account-switcher-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; color:var(--text,inherit); font-size:14px; }
+.account-switcher-head span { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+.account-switcher-list { display:flex; flex-direction:column; gap:8px; }
+.account-switch-item { display:flex; align-items:center; gap:10px; min-width:0; padding:9px; border-radius:13px; background:var(--panel,rgba(128,128,128,.08)); border:1px solid var(--line,rgba(128,128,128,.18)); color:var(--text,inherit); }
+.account-switch-item.is-current { border-color:var(--accent, #55d6c2); }
+.account-switch-avatar { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; border-radius:50%; background:linear-gradient(135deg,var(--btn-a,#55d6c2),var(--btn-b,#5da9ff)); color:var(--btn-fg,#0b1420); font-weight:800; font-size:17px; overflow:hidden; }
+.account-switch-info { display:flex; flex:1; min-width:0; flex-direction:column; gap:2px; }
+.account-switch-info strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text,inherit); font-size:13px; }
+.account-switch-info span { color:var(--muted); font-size:11px; }
+.account-switch-action { border:1px solid var(--line,rgba(128,128,128,.2)); border-radius:10px; padding:7px 9px; background:var(--card,rgba(128,128,128,.1)); color:var(--text,inherit); font:inherit; font-size:12px; cursor:pointer; }
+.account-switch-action:disabled { color:var(--accent,#55d6c2); opacity:1; cursor:default; }
+.account-add-btn { width:100%; margin-top:10px; }
+.account-add-btn:disabled { opacity:.45; cursor:not-allowed; }
+@media (max-width:380px) { .account-switch-item { gap:7px; padding:7px; } .account-switch-action { padding:6px 7px; } }

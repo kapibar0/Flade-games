@@ -13,6 +13,37 @@
     del: k => { try { localStorage.removeItem(k); } catch (e) {} }
   };
 
+  const ACCOUNT_VAULT_KEY = 'flade-account-vault-v1';
+  function readAccountVault() {
+    try {
+      const value = JSON.parse(ls.get(ACCOUNT_VAULT_KEY) || '[]');
+      return Array.isArray(value) ? value.filter(x => x && typeof x.user_id === 'string' && x.refresh_token && x.access_token) : [];
+    } catch (e) { return []; }
+  }
+  function writeAccountVault(items) { ls.set(ACCOUNT_VAULT_KEY, JSON.stringify(items)); }
+  function saveAccountSession(session, username) {
+    if (!session || !session.user || !session.access_token || !session.refresh_token) return;
+    const id = session.user.id;
+    const list = readAccountVault().filter(x => x.user_id !== id);
+    list.unshift({
+      user_id: id,
+      username: username || (session.user.user_metadata && session.user.user_metadata.username) || session.user.email || 'Аккаунт',
+      avatar: profile && typeof profile.avatar === 'string' ? profile.avatar : '',
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+      token_type: session.token_type || 'bearer',
+      expires_at: session.expires_at || null,
+      expires_in: session.expires_in || null
+    });
+    writeAccountVault(list.slice(0, 5));
+  }
+  function removeAccountSession(id) {
+    const next = readAccountVault().filter(x => x.user_id !== id);
+    writeAccountVault(next);
+  }
+  function accountLimit() { return profile && profile.premium ? 5 : 3; }
+
+
   const origSave = saveProfile;
   const origReset = resetProfile;
   const origOpen = openProfile;
@@ -65,6 +96,7 @@
     origSave.apply(this, arguments);
     scheduleUpload();
     syncMeta();
+    renderSavedAccounts();
   };
 
   window.resetProfile = function () {
@@ -149,6 +181,80 @@
   window.addEventListener('focus', () => syncNow(false));
   setInterval(() => syncNow(false), 30000);
 
+  function renderSavedAccounts() {
+    const section = $('accountSwitcher'), listEl = $('accountSwitcherList'), countEl = $('accountSwitcherCount'), addBtn = $('accountAddBtn');
+    if (!section || !listEl) return;
+    section.hidden = !user;
+    if (!user) return;
+    const items = readAccountVault();
+    const max = accountLimit();
+    if (countEl) countEl.textContent = (items.length) + '/' + max;
+    listEl.textContent = '';
+    items.forEach(item => {
+      const row = document.createElement('div'); row.className = 'account-switch-item' + (item.user_id === user.id ? ' is-current' : '');
+      const avatar = document.createElement('div'); avatar.className = 'account-switch-avatar'; avatar.textContent = item.avatar || (item.username || 'A').trim().charAt(0).toUpperCase() || 'A';
+      const info = document.createElement('div'); info.className = 'account-switch-info';
+      const name = document.createElement('strong'); name.textContent = item.username || 'Аккаунт';
+      const status = document.createElement('span'); status.textContent = item.user_id === user.id ? t('accountCurrent') : 'Flade Games';
+      info.append(name, status);
+      const action = document.createElement('button'); action.type = 'button'; action.className = 'account-switch-action';
+      action.textContent = item.user_id === user.id ? '✓' : t('accountSwitch');
+      action.disabled = item.user_id === user.id;
+      if (item.user_id !== user.id) action.onclick = () => switchSavedAccount(item.user_id);
+      row.append(avatar, info, action); listEl.appendChild(row);
+    });
+    if (addBtn) {
+      addBtn.disabled = items.length >= max;
+      addBtn.title = items.length >= max ? t('accountLimit') : '';
+      addBtn.onclick = addAnotherAccount;
+    }
+  }
+
+  async function switchSavedAccount(id) {
+    if (!user || id === user.id) return;
+    const target = readAccountVault().find(x => x.user_id === id);
+    if (!target) return;
+    try {
+      const { data: current } = await sb.auth.getSession();
+      if (current.session) saveAccountSession(current.session, account);
+      if (cloudReady && !(await pushCloud())) {
+        showToast('Не удалось сохранить', 'Проверь соединение и попробуй снова', '⚠️'); return;
+      }
+      const { data, error } = await sb.auth.setSession({ access_token: target.access_token, refresh_token: target.refresh_token });
+      if (error || !data.session) throw error || new Error('Session unavailable');
+      saveAccountSession(data.session, target.username);
+      location.reload();
+    } catch (e) {
+      console.warn('Account switch error:', e);
+      showToast(t('accountSwitchError'), 'Возможно, сессия истекла. Войди снова.', '⚠️');
+    }
+  }
+
+  async function addAnotherAccount() {
+    if (!user) return;
+    const items = readAccountVault();
+    if (!items.some(x => x.user_id === user.id) && items.length >= accountLimit()) {
+      showToast(t('accountLimit'), '', '⚠️'); return;
+    }
+    try {
+      const { data } = await sb.auth.getSession();
+      if (data.session) saveAccountSession(data.session, account);
+      if (cloudReady && !(await pushCloud())) {
+        showToast('Не удалось сохранить', 'Проверь соединение и попробуй снова', '⚠️'); return;
+      }
+      await sb.auth.signOut({ scope: 'local' });
+      const keep = [ACCOUNT_VAULT_KEY, 'flade-theme-v200', 'flade-lang'];
+      Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-') && !keep.includes(k)) ls.del(k); });
+      location.replace('start.html');
+    } catch (e) {
+      console.warn('Add account error:', e);
+      showToast('Не удалось открыть вход', 'Попробуй ещё раз', '⚠️');
+    }
+  }
+
+  window.switchSavedAccount = switchSavedAccount;
+  window.addAnotherAccount = addAnotherAccount;
+
   function updateAccUI() {
     const logged = !!user;
     $('accStatus').textContent = logged ? 'Вы вошли как @' + account : 'Вы играете как гость';
@@ -167,6 +273,7 @@
 
     const ar = $('accAutorenew');
     if (ar) { ar.checked = autorenew; ar.disabled = !logged; }
+    renderSavedAccounts();
   }
 
   $('accToggle').onclick = () => {
@@ -174,6 +281,13 @@
     box.hidden = !box.hidden;
     $('accArrow').textContent = box.hidden ? '▸' : '▾';
   };
+
+  sb.auth.onAuthStateChange((event, session) => {
+    if (session && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')) {
+      saveAccountSession(session, account);
+      renderSavedAccounts();
+    }
+  });
 
   const premiumStatusEl = $('premiumCurrentStatus');
   const premiumCountdownEl = $('premiumCountdown');
@@ -256,6 +370,7 @@
   async function logout() {
     if (!(await window.gameConfirm('Выйти? Прогресс на этом устройстве будет очищен. Данные аккаунта сохранятся в облаке.'))) return;
     clearTimeout(pushTimer);
+    if (user) removeAccountSession(user.id);
     await sb.auth.signOut();
     user = null;
     account = '';
@@ -840,6 +955,8 @@
         || ls.get('flade-account') || '';
       if (account) ls.set('flade-account', account);
       await pullCloud();
+      const { data: active } = await sb.auth.getSession();
+      if (active.session) saveAccountSession(active.session, account);
     }
     grantNY();
     updateAccUI();

@@ -157,6 +157,7 @@ const I18N = {
         copyDone:'Профиль скопирован', copyErr:'Не удалось скопировать', importDone:'Профиль загружен', importErr:'Не удалось прочитать JSON',
         pasteEmpty:'Буфер пуст', pasteManual:'Вставь JSON в поле ниже', gamesPlayed:'Запусков игр', recordsCount:'Личных рекордов',
         myRecords:'Мои рекорды', noRecords:'Пока нет рекордов.', moves:'ходов', wins:'побед', aboutTitle:'About Flade Games', close:'Закрыть', newRecord:'Новый рекорд!',
+        aboutPlaceholder:'Расскажи о себе', aboutRemaining:'осталось', accountSavedTitle:'Сохранённые аккаунты', accountSavedCount:'{count}/{max} сохранено', accountCurrent:'Текущий', accountSwitch:'Переключить', accountAdd:'Добавить аккаунт', accountLimit:'Достигнут лимит аккаунтов', accountSwitchError:'Не удалось переключить аккаунт', accountAddHint:'Сначала сохраним текущий аккаунт, затем откроем вход.', accountRemove:'Удалить из списка',
         fold:'Фолд', call:'Колл', raise:'Рейз', check:'Чек', allin:'Олл-ин', pot:'Банк', hand:'Комбинация', trump:'Козырь', deck:'Колода', take:'Взять', done:'Бито', splitPot:'Банк разделён',
         shareTitle:'Поделиться', shareCopied:'Результат скопирован!', shareText:(game,score)=>`Я набрал ${score} в ${game} в Flade Games! Попробуй побить рекорд 🎮`,
         onbSkip:'Пропустить', onbNext:'Далее', onbDone:'Погнали!',
@@ -184,6 +185,7 @@ const I18N = {
         copyDone:'Profile copied', copyErr:'Copy failed', importDone:'Profile loaded', importErr:'Could not parse JSON',
         pasteEmpty:'Clipboard is empty', pasteManual:'Paste JSON below', gamesPlayed:'Games launched', recordsCount:'Records',
         myRecords:'My records', noRecords:'No records yet.', moves:'moves', wins:'wins', aboutTitle:'About Flade Games', close:'Close', newRecord:'New record!',
+        aboutPlaceholder:'Tell us about yourself', aboutRemaining:'left', accountSavedTitle:'Saved accounts', accountSavedCount:'{count}/{max} saved', accountCurrent:'Current', accountSwitch:'Switch', accountAdd:'Add account', accountLimit:'Account limit reached', accountSwitchError:'Could not switch account', accountAddHint:'Your current account will be saved before opening sign-in.', accountRemove:'Remove from list',
         fold:'Fold', call:'Call', raise:'Raise', check:'Check', allin:'All-in', pot:'Pot', hand:'Hand', trump:'Trump', deck:'Deck', take:'Take', done:'Done', splitPot:'Split pot',
         shareTitle:'Share', shareCopied:'Result copied!', shareText:(game,score)=>`I scored ${score} in ${game} on Flade Games! Try to beat it 🎮`,
         onbSkip:'Skip', onbNext:'Next', onbDone:'Let\'s go!',
@@ -5066,10 +5068,14 @@ function renderAboutCard() {
                 if (limited !== ai.value) ai.value = limited;
                 $('aboutCount').textContent = getAboutLength(ai.value);
                 $('aboutLimit').textContent = limitNow;
+                const remaining = $('aboutRemaining'); if (remaining) remaining.textContent = (currentLang === 'en' ? 'left ' : 'осталось ') + Math.max(0, limitNow - getAboutLength(ai.value));
             });
         }
         $('aboutCount').textContent = getAboutLength(ai.value);
         $('aboutLimit').textContent = limit;
+        const left = Math.max(0, limit - getAboutLength(ai.value));
+        const remaining = $('aboutRemaining'); if (remaining) remaining.textContent = (currentLang === 'en' ? 'left ' : 'осталось ') + left;
+        ai.placeholder = t('aboutPlaceholder');
     }
     const bub = $('statusBubble');
     if (bub) { if (statusActive()) { bub.textContent = profile.status.text; bub.hidden = false; } else bub.hidden = true; }

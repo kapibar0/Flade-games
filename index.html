@@ -429,7 +429,7 @@ document.body.dataset.theme=t;}catch(e){}})();
         <div class="about-card" id="aboutCard">
             <div class="about-title" id="aboutTitle">Без титула</div>
             <textarea id="aboutInput" rows="3" placeholder="Расскажи о себе"></textarea>
-            <div class="about-count"><span id="aboutCount">0</span>/<span id="aboutLimit">70</span></div>
+            <div class="about-count"><span id="aboutCount">0</span>/<span id="aboutLimit">70</span> · <span id="aboutRemaining">осталось 70</span></div>
             <input id="statusInput" maxlength="60" placeholder="Ваши мысли..." autocomplete="off">
             <div class="about-row">
                 <button class="linkbtn" id="removePhotoBtn" hidden onclick="removeAvatarPhoto()">Убрать фото</button>
@@ -555,6 +555,14 @@ document.body.dataset.theme=t;}catch(e){}})();
                     <button class="btn secondary" id="accPassBtn" type="button">🔐 Сменить пароль</button>
                 </div>
                 <div id="accPassMsg" class="acc-msg"></div>
+                <section class="account-switcher" id="accountSwitcher">
+                    <div class="account-switcher-head">
+                        <strong id="accountSwitcherTitle" data-i18n="accountSavedTitle">Сохранённые аккаунты</strong>
+                        <span id="accountSwitcherCount">0/3</span>
+                    </div>
+                    <div id="accountSwitcherList" class="account-switcher-list"></div>
+                    <button class="btn secondary account-add-btn" id="accountAddBtn" type="button" data-i18n="accountAdd">Добавить аккаунт</button>
+                </section>
                 <div class="acc-row"><span>Мой код друга</span><b><span id="accFriendCode">—</span> <button id="copyFriendCode" type="button" title="Скопировать">📋</button></b></div>
                 <div class="acc-pass">
                     <input id="friendCodeInput" placeholder="Код друга (8 символов)" maxlength="8" autocomplete="off">
