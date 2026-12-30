@@ -804,3 +804,15 @@ html body #fullscreenBtn.active {
   background: linear-gradient(135deg, var(--accent), var(--accent2));
   border: 1px solid rgba(0, 0, 0, .12);
 }
+
+/* Кнопки шапки без активного состояния: кружок-рамка и белый значок (перекрывает общее правило .icon-btn:not(.active)). */
+html body #fullscreenBtn:not(.active),
+html body #achBtn:not(.active),
+html body #aboutBtn:not(.active) {
+  background: rgba(255, 255, 255, .10) !important;
+  border: 1px solid rgba(255, 255, 255, .35) !important;
+  border-radius: 50% !important;
+}
+html body:not([data-theme="light"]) #fullscreenBtn:not(.active) {
+  color: #fff !important;
+}
