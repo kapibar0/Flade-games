@@ -219,21 +219,56 @@
     const target = readAccountVault().find(x => x.user_id === id);
     if (!target) return;
     try {
+      // Сначала сохраняем актуальную сессию текущего аккаунта и его облачный профиль.
       const { data: current } = await sb.auth.getSession();
       if (current.session) saveAccountSession(current.session, account);
       if (cloudReady && !(await pushCloud())) {
-        showToast('Не удалось сохранить', 'Проверь соединение и попробуй снова', '⚠️'); return;
+        showToast('Не удалось сохранить', 'Проверь соединение и попробуй снова', '⚠️');
+        return;
       }
+
       switchingAccount = true;
-      const { data, error } = await sb.auth.setSession({ access_token: target.access_token, refresh_token: target.refresh_token });
-      if (error || !data.session) throw error || new Error('Session unavailable');
-      saveAccountSession(data.session, target.username, target);
+
+      // Refresh token мог обновиться после последнего сохранения в хранилище.
+      // Принудительно обновляем его до переключения, чтобы записать новую пару токенов.
+      let refreshed = await sb.auth.refreshSession({ refresh_token: target.refresh_token });
+      let session = refreshed && refreshed.data && refreshed.data.session;
+      let authError = refreshed && refreshed.error;
+
+      // Если refresh не прошёл, пробуем восстановить сессию сохранённой парой токенов.
+      if (!session) {
+        const restored = await sb.auth.setSession({
+          access_token: target.access_token,
+          refresh_token: target.refresh_token
+        });
+        session = restored && restored.data && restored.data.session;
+        authError = restored && restored.error || authError;
+      }
+
+      if (!session) throw authError || new Error('Saved account session unavailable');
+      if (!session.user || session.user.id !== target.user_id) {
+        await sb.auth.signOut({ scope: 'local' });
+        throw new Error('Restored session user does not match saved account');
+      }
+
+      // Сохраняем именно обновлённые токены — следующий переход уже не использует старую пару.
+      if (!saveAccountSession(session, target.username, target)) {
+        throw new Error('Could not update saved account session');
+      }
       ['flade-profile-v350','flade-profile-v340','flade-account','flade-dev','flade-verified','flade-scores-synced'].forEach(k => ls.del(k));
       location.reload();
     } catch (e) {
       switchingAccount = false;
-      console.warn('Account switch error:', e);
-      showToast(t('accountSwitchError'), 'Возможно, сессия истекла. Войди снова.', '⚠️');
+      console.warn('Account switch error:', e && (e.message || e));
+      const message = String(e && e.message || '');
+      const expired = /refresh token|invalid grant|session.*(expired|not found)|token.*(expired|invalid)/i.test(message);
+      showToast(
+        expired ? 'Нужно снова войти в аккаунт' : t('accountSwitchError'),
+        expired
+          ? 'Сохранённый вход этого аккаунта больше не действует. Нажми «Добавить аккаунт» и войди в него заново.'
+          : 'Не удалось переключиться. Проверь соединение и попробуй ещё раз.',
+        '⚠️'
+      );
     }
   }
 
