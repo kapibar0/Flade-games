@@ -622,3 +622,24 @@ body:not([data-theme="light"]) .coin-badge.coin-badge * {
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
 }
+
+/* Кнопки внутри блоков не меняются от Liquid Glass: обычная заливка и цвет.
+   Стекло относится только к блокам, а не к кнопкам. */
+body.glass .btn.secondary.btn.secondary,
+body.glass .profile-io .btn:not(.danger),
+body.glass .tree-box .btn:not(.danger),
+body.glass .settings-actions .btn,
+body.glass .glass-actions .btn {
+  background: var(--panel, #1c1c2c) !important;
+  background-image: none !important;
+  border: 1px solid var(--line, #3a3a50) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+body:not([data-theme="light"]) .btn.secondary.btn.secondary,
+body:not([data-theme="light"]) .profile-io .btn:not(.danger),
+body:not([data-theme="light"]) .tree-box .btn:not(.danger),
+body:not([data-theme="light"]) .glass-actions .btn {
+  color: #fff !important;
+}
