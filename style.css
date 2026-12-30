@@ -1105,7 +1105,7 @@ body.glass .category-card,
 body.glass .toggle-row,
 body.glass .glass-panel,
 body.glass .controls {
-  background: rgba(255,255,255,var(--gl-alpha)) !important;
+  background-color: rgba(255,255,255,var(--gl-alpha)) !important;
   border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .7)) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 8px 18px rgba(0,0,0,var(--gl-shadow)) !important;
   /* Keep the glass tint and highlight here; reserve backdrop blur for the main glass surfaces. */
@@ -1113,7 +1113,7 @@ body.glass .controls {
 body.glass .modal-content,
 body.glass .toast,
 body.glass .header-actions {
-  background: rgba(20,24,36,calc(var(--gl-alpha) + .35)) !important;
+  background-color: rgba(20,24,36,calc(var(--gl-alpha) + .35)) !important;
   border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .7)) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 16px 40px rgba(0,0,0,var(--gl-shadow)) !important;
   -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(180%);
@@ -1154,12 +1154,12 @@ body.glass .profile-top,
 body.glass .records-list,
 body.glass #nyCountdown,
 body.glass .icon-btn {
-  background: rgba(255,255,255,calc(var(--gl-alpha) + .06)) !important;
+  background-color: rgba(255,255,255,calc(var(--gl-alpha) + .06)) !important;
   border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .7)) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,var(--gl-hi)), 0 8px 18px rgba(0,0,0,var(--gl-shadow)) !important;
 }
 body.glass .btn.danger {
-  background: rgba(255,80,90,calc(var(--gl-alpha) + .35)) !important;
+  background-color: rgba(255,80,90,calc(var(--gl-alpha) + .35)) !important;
   border: 1px solid rgba(255,255,255,calc(var(--gl-hi) * .7)) !important;
 }
 @media (prefers-reduced-motion: reduce) { body.glass * { transition: none !important; } }
@@ -1173,7 +1173,7 @@ body.perf.glass .btn.secondary, body.perf.glass .category-card, body.perf.glass 
 body.perf.glass .toggle-row, body.perf.glass .gamehead, body.perf.glass .controls,
 body.perf.glass #nyCountdown, body.perf.glass .modal-content, body.perf.glass .toast,
 body.perf.glass .header-actions, body.perf.glass .card {
-  background: var(--panel, #1a1f2e) !important;
+  background-color: var(--panel, #1a1f2e) !important;
 }
 body.perf .snow { display: none !important; }
 .glass-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; font-size: 14px; }
