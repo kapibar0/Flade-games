@@ -1635,7 +1635,7 @@ function hideAbout(){ const m = $('aboutModal'); if(m) m.style.display='none'; }
 
 const themeSelect = $('themeSelect');
 function setTheme(theme) {
-    if ((theme === 'toxic' || theme === 'dracula') && !profile.unlockedThemes.includes(theme)) {
+    if (['retro', 'forest', 'toxic', 'dracula'].includes(theme) && !profile.unlockedThemes.includes(theme)) {
         showToast('Тема не открыта', 'Купи её в магазине', '🛒');
         if (themeSelect) themeSelect.value = localStorage.getItem('flade-theme-v200') || 'auto';
         return;
@@ -1650,13 +1650,18 @@ function updateThemeOptions() {
     const sel = document.getElementById('themeSelect');
     if (!sel) return;
     sel.querySelectorAll('option').forEach(o => {
-        if (o.value === 'toxic' || o.value === 'dracula') {
+        if (['retro', 'forest', 'toxic', 'dracula'].includes(o.value)) {
             const unlocked = profile.unlockedThemes.includes(o.value);
             const item = SHOP_ITEMS.find(i => i.type === 'theme' && i.value === o.value);
             const price = item ? item.price : 500;
+            const labels = {
+                retro: '📼 Retro',
+                forest: '🌲 Forest',
+                toxic: '☢ Toxic',
+                dracula: '🧛 Dracula'
+            };
             o.disabled = !unlocked;
-            o.textContent = (o.value === 'toxic' ? '☢ Toxic' : '🧛 Dracula')
-                + (unlocked ? '' : ` (${price} FCoins)`);
+            o.textContent = labels[o.value] + (unlocked ? '' : ` (${price} FCoins)`);
         }
     });
 }
@@ -1855,6 +1860,8 @@ const SHOP_ITEMS = [
     { id:'decor-heart', type:'decor', value:'heart', price:200, emoji:'❤️', name:'Украшение: Сердце', desc:'Сердце на баннер профиля' },
     { id:'decor-crown', type:'decor', value:'crown', price:200, emoji:'👑', name:'Украшение: Корона', desc:'Корона на баннер профиля' },
     { id:'decor-gift', type:'decor', value:'gift', price:200, emoji:'🎁', name:'Украшение: Подарок', desc:'Подарок на баннер профиля' },
+    { id:'theme-retro', type:'theme', value:'retro', price:750, emoji:'📼', name:'Тема: Retro', desc:'Ретро-оформление в стиле старых экранов' },
+    { id:'theme-forest', type:'theme', value:'forest', price:700, emoji:'🌲', name:'Тема: Forest', desc:'Спокойная природная зелёная тема' },
     { id:'theme-toxic', type:'theme', value:'toxic', price:650, emoji:'☢️', name:'Тема: Toxic', desc:'Кислотно-зелёная тема оформления' },
     { id:'theme-dracula', type:'theme', value:'dracula', price:700, emoji:'🧛', name:'Тема: Dracula', desc:'Тёмно-бордовая тема оформления' },
     { id:'title-vip', type:'title', value:'vip', price:350, emoji:'💎', name:'Титул: VIP', desc:'Особый статус VIP в профиле' },
