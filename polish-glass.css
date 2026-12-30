@@ -983,3 +983,91 @@ html body .breakout-controls::after {
   content: none !important;
   display: none !important;
 }
+
+
+/* Крестовина без общей панели: отдельные клавиши в сетке 3×2. */
+html body .directional-pad {
+  display: grid !important;
+  grid-template-columns: repeat(3, 56px) !important;
+  grid-template-rows: repeat(2, 56px) !important;
+  gap: 10px !important;
+  width: max-content !important;
+  margin: 14px auto !important;
+  justify-content: center !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+html body .snake-pad .control-btn:first-child,
+html body .puzzle-pad .control-btn:first-child {
+  grid-column: 2 !important; grid-row: 1 !important;
+}
+html body .snake-pad .control-btn:nth-child(2),
+html body .puzzle-pad .control-btn:nth-child(2) {
+  grid-column: 1 !important; grid-row: 2 !important;
+}
+html body .snake-pad .control-btn:nth-child(3),
+html body .puzzle-pad .control-btn:nth-child(3) {
+  grid-column: 2 !important; grid-row: 2 !important;
+}
+html body .snake-pad .control-btn:nth-child(4),
+html body .puzzle-pad .control-btn:nth-child(4) {
+  grid-column: 3 !important; grid-row: 2 !important;
+}
+/* В Tetris верхняя клавиша — поворот, нижний ряд — ← ↓ →. */
+html body .tetris-pad .control-btn:first-child {
+  grid-column: 1 !important; grid-row: 2 !important;
+}
+html body .tetris-pad .control-btn:nth-child(2) {
+  grid-column: 3 !important; grid-row: 2 !important;
+}
+html body .tetris-pad .control-btn:nth-child(3) {
+  grid-column: 2 !important; grid-row: 2 !important;
+}
+html body .tetris-pad .control-btn:nth-child(4) {
+  grid-column: 2 !important; grid-row: 1 !important;
+}
+html body .directional-pad .control-btn,
+html body .dodge-controls .control-btn,
+html body .pong-controls .control-btn,
+html body .breakout-controls .control-btn {
+  display: grid !important; place-items: center !important;
+  flex: 0 0 56px !important;
+  width: 56px !important; min-width: 56px !important; max-width: 56px !important;
+  height: 56px !important; min-height: 56px !important; max-height: 56px !important;
+  margin: 0 !important; padding: 0 !important; border-radius: 12px !important;
+  border: 1px solid rgba(220,232,255,.32) !important;
+  background: #182438 !important; color: #fff !important;
+  font-size: 25px !important; font-weight: 800 !important; line-height: 1 !important;
+  box-shadow: 0 4px 0 #0b1220, 0 6px 12px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  touch-action: none !important; user-select: none !important; -webkit-user-select: none !important;
+}
+html body .directional-pad .control-btn:active,
+html body .dodge-controls .control-btn:active,
+html body .pong-controls .control-btn:active,
+html body .breakout-controls .control-btn:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #0b1220, inset 0 1px 2px rgba(0,0,0,.25) !important;
+}
+html body .dodge-controls,
+html body .pong-controls,
+html body .breakout-controls {
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  flex-wrap: nowrap !important; gap: 10px !important;
+  width: max-content !important; max-width: 100% !important; margin: 14px auto !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
+}
+@media (max-width: 380px) {
+  html body .directional-pad { grid-template-columns: repeat(3, 52px) !important; grid-template-rows: repeat(2, 52px) !important; }
+  html body .directional-pad .control-btn,
+  html body .dodge-controls .control-btn,
+  html body .pong-controls .control-btn,
+  html body .breakout-controls .control-btn {
+    flex-basis: 52px !important; width: 52px !important; min-width: 52px !important; max-width: 52px !important;
+    height: 52px !important; min-height: 52px !important; max-height: 52px !important;
+  }
+}

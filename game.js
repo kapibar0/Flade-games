@@ -3519,7 +3519,7 @@ function startTetris() {
                     <button class="btn secondary tetris-pause" onclick="toggleTetrisPause()" id="tetrisPause">${t('pause')}</button>
                 </div>
             </div>
-            <div class="tetris-controls directional-row" aria-label="Управление Тетрисом">
+            <div class="directional-pad tetris-pad" aria-label="Управление Тетрисом">
                 <button type="button" class="control-btn" aria-label="Влево" onclick="moveTetris(-1)">←</button>
                 <button type="button" class="control-btn" aria-label="Вправо" onclick="moveTetris(1)">→</button>
                 <button type="button" class="control-btn" aria-label="Вниз" onclick="softDropTetris()">↓</button>
