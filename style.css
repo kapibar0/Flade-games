@@ -2027,3 +2027,32 @@ body[data-theme="light"] #gamePanel .board2048 { background:radial-gradient(elli
 body[data-theme="light"] #gamePanel .memory-board { background:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.9),transparent 48%),linear-gradient(145deg,#e4e0f0,#d6d2e8 55%,#e0e5ef); }
 body[data-theme="light"] #gamePanel #tttBoard { background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.9),transparent 55%),linear-gradient(145deg,#d8e9eb,#c7dfe2 55%,#dce9ed); }
 body[data-theme="light"] #gamePanel .cards-table,body[data-theme="light"] #gamePanel .bj-table { background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.15),transparent 58%),linear-gradient(145deg,#175b43,#26765a 54%,#174e3b); }
+
+
+/* Акцент счётчика стрика: оттенок берётся из палитры каждой выбранной темы. */
+#nyStreak #nyStreakValue {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.1em;
+    margin: 0 3px;
+    padding: 2px 9px;
+    border-radius: 10px;
+    color: var(--accent) !important;
+    background: color-mix(in srgb, var(--accent) 17%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--accent) 52%, transparent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent),
+                inset 0 1px 0 rgba(255,255,255,.13);
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    line-height: 1.25;
+    letter-spacing: .2px;
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+    text-shadow: 0 1px 10px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+body[data-theme="light"] #nyStreak #nyStreakValue {
+    background: color-mix(in srgb, var(--accent) 13%, white) !important;
+    border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+    box-shadow: 0 2px 9px color-mix(in srgb, var(--accent) 16%, transparent);
+}
