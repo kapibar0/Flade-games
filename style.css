@@ -2057,34 +2057,3 @@ body[data-theme="light"] #nyStreak #nyStreakValue {
     box-shadow: 0 2px 9px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
-
-/* Верхнее меню: селекторы языка и темы остаются в одном ряду. */
-.header-actions {
-  flex-wrap: nowrap !important;
-  min-width: 0;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-}
-.header-actions::-webkit-scrollbar { display: none; }
-#themeSelect {
-  flex: 0 0 96px;
-  width: 96px;
-  min-width: 96px;
-  max-width: 96px;
-}
-#langSelect {
-  flex: 0 0 58px;
-  width: 58px;
-  min-width: 58px;
-  max-width: 58px;
-}
-@media (max-width: 600px) {
-  #themeSelect {
-    flex-basis: 88px;
-    width: 88px;
-    min-width: 88px;
-    max-width: 88px;
-  }
-}
