@@ -569,7 +569,7 @@ body.glass.glass-noblur :is(.header-actions, .controls, #nyCountdown,
 }
 
 /* Шапка без рамки и стекла на всех темах: специфичность выше общего слоя (учтён #profileModal в :is()). */
-body.glass header:not(#nope):not(.nope), body[data-theme] header:not(#nope):not(.nope) {
+html body.glass header:not(#nope):not(#nope2), html body[data-theme] header:not(#nope):not(#nope2) {
   background: transparent !important;
   background-image: none !important;
   border: 0 !important;
