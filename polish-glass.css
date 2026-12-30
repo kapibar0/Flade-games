@@ -831,3 +831,30 @@ html body[data-theme="purple"] .btn.btn:not(.secondary):not(.danger),
 html body[data-theme="purple"] #shareProfileBtn {
   color: #000 !important;
 }
+
+/* Профиль: кнопки-градиенты (вторичные и кнопки аккаунта/ёлки/кода друга) не меняются от стекла. */
+html body.glass.glass.glass.glass #profileModal .btn.secondary,
+html body.glass.glass.glass.glass #profileModal #treeEditBtn,
+html body.glass.glass.glass.glass #profileModal #accToggle,
+html body.glass.glass.glass.glass #profileModal #friendCodeBtn,
+html body.glass.glass.glass.glass #profileModal #accOpenBtn,
+html body.glass.glass.glass.glass #profileModal #shareProfileBtn {
+  background: linear-gradient(135deg, var(--btn-a), var(--btn-b)) !important;
+  background-image: linear-gradient(135deg, var(--btn-a), var(--btn-b)) !important;
+  border: 1px solid rgba(0, 0, 0, .12) !important;
+  color: #0b1420 !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+/* Фиолетовая тема: текст на этих светлых кнопках чёрный. */
+html body[data-theme="purple"] #profileModal .btn.secondary,
+html body[data-theme="purple"] #profileModal #treeEditBtn,
+html body[data-theme="purple"] #profileModal #accToggle,
+html body[data-theme="purple"] #profileModal #friendCodeBtn,
+html body[data-theme="purple"] #profileModal #accOpenBtn {
+  color: #000 !important;
+}
+/* Кнопка «Сбросить» (красная): текст белый всегда. */
+html body #profileModal #resetBtn {
+  color: #fff !important;
+}
