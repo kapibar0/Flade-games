@@ -329,3 +329,108 @@ body:not([data-theme="light"]) :is(.coin-badge, .shop-block, .shop-block-title, 
 body:not([data-theme="light"]) :is(.coin-badge, .shop-block, .shop-block-title, .shop-block-sub, .card, .category-card, .stat-box, .stat-number, .stat-label, .tree-box, .record-row, .acc-row, .about-card, .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan, #coinsModal, #dailyModal, #shopModal, #coinsList, #shopCoins, #coinValue, #coinsInProfile, #nyStreak) :not(button):not(button *):not(input):not(textarea):not(select) {
   color: #fff !important;
 }
+
+
+/* =========================================================
+   FLADE LIQUID GLASS — полный новый слой
+   Снег и фон находятся ПОД стеклянными поверхностями.
+   Профиль #profileModal намеренно остаётся непрозрачным.
+   ========================================================= */
+body.glass {
+  --fl-glass-fill: rgba(13, 22, 39, calc(.27 + var(--gl-alpha, .08)));
+  --fl-glass-line: rgba(255, 255, 255, .20);
+  --fl-glass-highlight: rgba(255, 255, 255, var(--gl-hi, .28));
+  --fl-glass-shadow: 0 14px 34px rgba(0, 0, 0, var(--gl-shadow, .35)),
+                     inset 0 1px 0 rgba(255, 255, 255, var(--gl-hi, .28));
+}
+body[data-theme="light"].glass {
+  --fl-glass-fill: rgba(248, 251, 255, calc(.48 + var(--gl-alpha, .08)));
+  --fl-glass-line: rgba(31, 57, 86, .18);
+  --fl-glass-highlight: rgba(255, 255, 255, .78);
+  --fl-glass-shadow: 0 14px 34px rgba(34, 58, 88, var(--gl-shadow, .35)),
+                     inset 0 1px 0 rgba(255, 255, 255, .82);
+}
+
+/* Снег — именно фон: он проходит за карточками, а не поверх текста. */
+body.glass .snow {
+  z-index: 1 !important;
+  opacity: .76 !important;
+  pointer-events: none !important;
+}
+body.glass .wrap {
+  position: relative;
+  z-index: 2;
+}
+
+/* Единая стеклянная поверхность для основных блоков интерфейса. */
+body.glass .card,
+body.glass .shop-item,
+body.glass .shop-block,
+body.glass .category-card,
+body.glass .toggle-row,
+body.glass .setting-row,
+body.glass .glass-panel,
+body.glass .stat-box,
+body.glass .profile-stats > *,
+body.glass .profile-io,
+body.glass .gamehead,
+body.glass .controls,
+body.glass .control-btn,
+body.glass .game-stats,
+body.glass .record-row,
+body.glass .acc-row,
+body.glass #accDetails .acc-row,
+body.glass .records-list > *,
+body.glass .records-list,
+body.glass .tree-box,
+body.glass #nyCountdown,
+body.glass #nyStreak,
+body.glass .header-actions,
+body.glass .icon-btn,
+body.glass .btn.secondary,
+body.glass .modal:not(#profileModal) .modal-content,
+body.glass .toast,
+body.glass .premium-hero-card,
+body.glass .premium-status-panel,
+body.glass .premium-benefit,
+body.glass .premium-plan {
+  background: var(--fl-glass-fill) !important;
+  border: 1px solid var(--fl-glass-line) !important;
+  box-shadow: var(--fl-glass-shadow) !important;
+  -webkit-backdrop-filter: blur(var(--gl-blur, 8px)) saturate(175%) !important;
+  backdrop-filter: blur(var(--gl-blur, 8px)) saturate(175%) !important;
+  background-clip: padding-box;
+}
+
+/* Тонкий верхний блик, без перекрытия содержимого и нажатий. */
+body.glass :is(.card, .shop-item, .shop-block, .category-card, .toggle-row,
+  .setting-row, .glass-panel, .stat-box, .gamehead, .controls, .game-stats,
+  .record-row, .acc-row, .tree-box, #nyCountdown, #nyStreak,
+  .header-actions, .modal:not(#profileModal) .modal-content, .premium-hero-card,
+  .premium-status-panel, .premium-benefit, .premium-plan) {
+  background-image: linear-gradient(145deg,
+    rgba(255,255,255,calc(var(--gl-hi, .28) * .22)),
+    transparent 42%, rgba(255,255,255,.025)) !important;
+}
+
+/* Вторичные кнопки и маленькие панели не должны становиться глухими. */
+body.glass .btn.secondary,
+body.glass .control-btn,
+body.glass .icon-btn {
+  background-color: var(--fl-glass-fill) !important;
+}
+
+/* Снег остаётся за основным содержимым, даже если у страницы свои слои. */
+body.glass .wrap > *,
+body.glass header {
+  position: relative;
+}
+body.glass .modal,
+body.glass .toast {
+  z-index: 10000;
+}
+
+/* Отключённый стеклянный стиль не меняет обычное оформление. */
+body:not(.glass) .snow {
+  z-index: 5;
+}
