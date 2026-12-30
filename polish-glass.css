@@ -316,3 +316,16 @@ body:not([data-theme="light"]) :is(button, input[type="button"], input[type="sub
 body:not([data-theme="light"]) :is(button, input[type="button"], input[type="submit"], .btn, a.btn, .control-btn, .linkbtn, .pbtn) * {
   color: #000 !important;
 }
+
+
+/* Цвет текста в информационных блоках и монетах:
+   светлая тема — чёрный, остальные темы — белый.
+   Текст внутри обычных кнопок сохраняет отдельное правило выше. */
+body[data-theme="light"] :is(.coin-badge, .shop-block, .shop-block-title, .shop-block-sub, .card, .category-card, .stat-box, .stat-number, .stat-label, .tree-box, .record-row, .acc-row, .about-card, .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan, #coinsModal, #dailyModal, #shopModal, #coinsList, #coinsBalance, #shopCoins, #coinValue, #coinsInProfile, #nyStreak),
+body[data-theme="light"] :is(.coin-badge, .shop-block, .shop-block-title, .shop-block-sub, .card, .category-card, .stat-box, .stat-number, .stat-label, .tree-box, .record-row, .acc-row, .about-card, .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan, #coinsModal, #dailyModal, #shopModal, #coinsList, #coinsBalance, #shopCoins, #coinValue, #coinsInProfile, #nyStreak) :not(button):not(button *):not(input):not(textarea):not(select) {
+  color: #000 !important;
+}
+body:not([data-theme="light"]) :is(.coin-badge, .shop-block, .shop-block-title, .shop-block-sub, .card, .category-card, .stat-box, .stat-number, .stat-label, .tree-box, .record-row, .acc-row, .about-card, .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan, #coinsModal, #dailyModal, #shopModal, #coinsList, #coinsBalance, #shopCoins, #coinValue, #coinsInProfile, #nyStreak),
+body:not([data-theme="light"]) :is(.coin-badge, .shop-block, .shop-block-title, .shop-block-sub, .card, .category-card, .stat-box, .stat-number, .stat-label, .tree-box, .record-row, .acc-row, .about-card, .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan, #coinsModal, #dailyModal, #shopModal, #coinsList, #shopCoins, #coinValue, #coinsInProfile, #nyStreak) :not(button):not(button *):not(input):not(textarea):not(select) {
+  color: #fff !important;
+}
