@@ -3198,7 +3198,7 @@ function startSnake() {
             <div class="snake-score">${t('score')}: <span class="score" id="snakeScore">0</span></div>
             <canvas id="snakeCanvas" width="400" height="400"></canvas>
             <p class="hint" id="snakeHint">Стрелки или WASD. Свайп по полю. Через стены можно проходить!</p>
-            <div class="controls directional-pad snake-pad" aria-label="Управление Змейкой">
+            <div class="directional-pad snake-pad" aria-label="Управление Змейкой">
                 <button type="button" class="control-btn" aria-label="Вверх" onclick="changeSnakeDir(0,-1)">↑</button>
                 <button type="button" class="control-btn" aria-label="Влево" onclick="changeSnakeDir(-1,0)">←</button>
                 <button type="button" class="control-btn" aria-label="Вниз" onclick="changeSnakeDir(0,1)">↓</button>
@@ -3269,7 +3269,7 @@ function start2048() {
         <div class="center">
             <p>${t('score')}: <b class="score" id="score2048">0</b></p>
             <div class="board2048" id="board2048"></div>
-            <div class="controls directional-pad puzzle-pad" aria-label="Управление 2048">
+            <div class="directional-pad puzzle-pad" aria-label="Управление 2048">
                 <button type="button" class="control-btn" aria-label="Вверх" onclick="move2048('up')">↑</button>
                 <button type="button" class="control-btn" aria-label="Влево" onclick="move2048('left')">←</button>
                 <button type="button" class="control-btn" aria-label="Вниз" onclick="move2048('down')">↓</button>
@@ -3519,7 +3519,7 @@ function startTetris() {
                     <button class="btn secondary tetris-pause" onclick="toggleTetrisPause()" id="tetrisPause">${t('pause')}</button>
                 </div>
             </div>
-            <div class="controls tetris-controls directional-row" aria-label="Управление Тетрисом">
+            <div class="tetris-controls directional-row" aria-label="Управление Тетрисом">
                 <button type="button" class="control-btn" aria-label="Влево" onclick="moveTetris(-1)">←</button>
                 <button type="button" class="control-btn" aria-label="Вправо" onclick="moveTetris(1)">→</button>
                 <button type="button" class="control-btn" aria-label="Вниз" onclick="softDropTetris()">↓</button>

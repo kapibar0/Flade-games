@@ -952,3 +952,34 @@ body[data-theme="light"] #dailyModal #dailyClaim{background:#ddd5f1!important;co
 body[data-theme="light"] #dailyModal #dailyClaim:disabled{background:#e6e4ec!important;color:#777286!important}
 body.glass #dailyModal>div{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 @media(max-width:380px){body .controls.directional-pad{grid-template-columns:repeat(3,52px)!important;grid-template-rows:repeat(2,52px)!important}body .controls.directional-pad .control-btn{width:52px!important;min-width:52px!important;max-width:52px!important;height:52px!important;min-height:52px!important;max-height:52px!important}}
+
+
+/* Убираем оформление общих панелей у контейнеров экранного управления. */
+html body .directional-pad,
+html body .directional-row,
+html body .dodge-controls,
+html body .pong-controls,
+html body .breakout-controls {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body .directional-pad::before,
+html body .directional-pad::after,
+html body .directional-row::before,
+html body .directional-row::after,
+html body .dodge-controls::before,
+html body .dodge-controls::after,
+html body .pong-controls::before,
+html body .pong-controls::after,
+html body .breakout-controls::before,
+html body .breakout-controls::after {
+  content: none !important;
+  display: none !important;
+}
