@@ -501,8 +501,9 @@ function openProfile() {
         renderProfile();
         if (typeof Haptic !== 'undefined' && Haptic.light) Haptic.light();
     } catch(e) {
-        console.error('openProfile error:', e);
-        if (typeof showToast === 'function') showToast('Профиль открыт не полностью', 'Не удалось обновить часть данных профиля.', '⚠️');
+        console.error('openProfile error:', e && (e.stack || e));
+        const detail = String(e && e.message || e || 'Неизвестная ошибка').slice(0, 180);
+        if (typeof showToast === 'function') showToast('Ошибка обновления профиля', detail, '⚠️');
     }
 }
 function hideProfile(){ const modal = $('profileModal'); if (modal) { modal.style.display='none'; modal.setAttribute('aria-hidden','true'); } }
@@ -5079,8 +5080,12 @@ function paintDecor(b, ids) {
 }
 function renderBannerLook() {
     const b = $('profileBanner'); if (!b) return;
-    b.style.setProperty('--bink', BANNER_INK[profile.banner || 1] || '#ffffff');
-    paintDecor(b, profile.bannerDecor);
+    try {
+        b.style.setProperty('--bink', BANNER_INK[profile.banner || 1] || '#ffffff');
+        paintDecor(b, profile.bannerDecor);
+    } catch (e) {
+        console.error('renderBannerLook failed:', e && (e.stack || e));
+    }
 }
 function renderDecorPicker() {
     const grid = $('decorGrid'); if (!grid) return;
@@ -5143,8 +5148,9 @@ function renderAboutCard() {
                 const remaining = $('aboutRemaining'); if (remaining) remaining.textContent = (currentLang === 'en' ? 'left ' : 'осталось ') + Math.max(0, limitNow - getAboutLength(ai.value));
             });
         }
-        $('aboutCount').textContent = getAboutLength(ai.value);
-        $('aboutLimit').textContent = limit;
+        const countEl = $('aboutCount'), limitEl = $('aboutLimit');
+        if (countEl) countEl.textContent = getAboutLength(ai.value);
+        if (limitEl) limitEl.textContent = limit;
         const left = Math.max(0, limit - getAboutLength(ai.value));
         const remaining = $('aboutRemaining'); if (remaining) remaining.textContent = (currentLang === 'en' ? 'left ' : 'осталось ') + left;
         ai.placeholder = t('aboutPlaceholder');
@@ -5224,7 +5230,11 @@ function buildCrop(img, url) {
 }
 // Порядок важен: после базовой отрисовки профиля добавляем фото и блок «О себе»
 const __renderProfileBase = renderProfile;
-renderProfile = function () { __renderProfileBase(); renderAvatarPhoto(); renderAboutCard(); };
+renderProfile = function () {
+    __renderProfileBase();
+    try { renderAvatarPhoto(); } catch (e) { console.error('renderAvatarPhoto failed:', e && (e.stack || e)); }
+    try { renderAboutCard(); } catch (e) { console.error('renderAboutCard failed:', e && (e.stack || e)); }
+};
 
 // При открытии сайта всегда показываем шапку, а не прокрученную середину страницы
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
