@@ -125,30 +125,48 @@ window.addEventListener('error', function(e) {
 .premium-countdown { margin-top:5px; color:var(--muted); font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; }
 .premium-section { margin-top:24px; }
 .premium-section h2 { margin:0 0 13px; color:var(--text); font-size:20px; font-weight:900; }
-.premium-benefits-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.premium-benefit { display:flex; align-items:flex-start; gap:13px; min-width:0; padding:16px; border:1px solid var(--line); border-radius:17px; background:var(--card); }
-.premium-benefit>span { flex:0 0 34px; font-size:27px; text-align:center; }
-.premium-benefit b { display:block; margin:1px 0 5px; color:var(--text); font-size:15px; }
-.premium-benefit p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
-.premium-plans-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-.premium-plan { display:flex; flex-direction:column; align-items:center; gap:8px; min-width:0; padding:18px 14px; border:1px solid var(--line); border-radius:19px; background:var(--card); text-align:center; }
-.premium-plan-featured { border-color:color-mix(in srgb,var(--accent) 65%,var(--line)); box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 12%,transparent); }
-.premium-plan-name { color:var(--text); font-size:16px; font-weight:900; }
-.premium-plan-duration { color:var(--muted); font-size:13px; }
-.premium-plan-price { margin:7px 0; color:var(--accent); font-size:25px; font-weight:950; white-space:nowrap; }
-.premium-plan-price small { color:var(--muted); font-size:11px; font-weight:800; }
-.premium-buy-btn { width:100%; max-width:220px; padding:10px 12px !important; }
+.premium-benefits-list{display:grid;grid-template-columns:1fr;gap:9px}
+.premium-benefit-accordion{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--card);transition:border-color .25s,transform .25s,box-shadow .25s}
+.premium-benefit-accordion.is-open{border-color:color-mix(in srgb,var(--accent) 65%,var(--line));box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 10%,transparent);transform:translateY(-1px)}
+.premium-benefit-toggle{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.premium-benefit-toggle>span{font-size:23px;width:30px;text-align:center}
+.premium-benefit-toggle>b{flex:1;font-size:14px}
+.premium-benefit-toggle>i{font-style:normal;color:var(--muted);font-size:20px;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.premium-benefit-accordion.is-open .premium-benefit-toggle>i{transform:rotate(180deg)}
+.premium-benefit-panel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1),opacity .24s ease}
+.premium-benefit-panel>p{overflow:hidden;margin:0;padding:0 16px 0 58px;color:var(--muted);font-size:13px;line-height:1.5;transition:padding .3s ease}
+.premium-benefit-panel:not([hidden]){grid-template-rows:1fr;opacity:1}
+.premium-benefit-panel:not([hidden])>p{padding-bottom:15px}
+.premium-plan-picker{padding:19px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 9%,var(--card)),var(--card));box-shadow:var(--shadow)}
+.premium-plan-current{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.premium-plan-current strong{display:block;color:var(--text);font-size:19px}
+.premium-plan-current small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.premium-plan-current>b{color:var(--accent);font-size:25px;white-space:nowrap}
+.premium-plan-current>b small{display:inline;color:var(--muted);font-size:11px}
+.premium-plan-slider{--slider-fill:50%;display:block;width:100%;height:9px;margin:12px 0 13px;border-radius:20px;appearance:none;-webkit-appearance:none;outline:0;background:linear-gradient(90deg,var(--accent) var(--slider-fill),color-mix(in srgb,var(--line) 75%,transparent) var(--slider-fill));cursor:grab;touch-action:pan-y}
+.premium-plan-slider:active{cursor:grabbing}
+.premium-plan-slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:25px;height:25px;border:3px solid var(--card);border-radius:50%;background:linear-gradient(145deg,var(--accent),var(--accent2));box-shadow:0 3px 12px color-mix(in srgb,var(--accent) 45%,transparent);transition:transform .16s ease,box-shadow .16s ease}
+.premium-plan-slider:active::-webkit-slider-thumb{transform:scale(1.18);box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 17%,transparent),0 3px 14px color-mix(in srgb,var(--accent) 45%,transparent)}
+.premium-plan-slider::-moz-range-thumb{width:19px;height:19px;border:3px solid var(--card);border-radius:50%;background:linear-gradient(145deg,var(--accent),var(--accent2));box-shadow:0 3px 12px color-mix(in srgb,var(--accent) 45%,transparent)}
+.premium-plan-scale{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:11px;font-weight:700}
+.premium-plan-scale span:nth-child(2){color:var(--accent)}
+.premium-plan-dots{display:flex;justify-content:space-between;margin:9px 9px 19px}
+.premium-plan-dots span{width:8px;height:8px;border-radius:50%;background:var(--line);transition:transform .25s,background .25s,box-shadow .25s}
+.premium-plan-dots span.is-selected{transform:scale(1.55);background:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 13%,transparent)}
+.premium-buy-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:none;padding:13px 16px!important;transition:transform .2s,filter .2s,box-shadow .2s}
+.premium-buy-btn:active{transform:scale(.985)}
+.premium-buy-arrow{font-size:20px;transition:transform .2s}
+.premium-buy-btn:hover .premium-buy-arrow{transform:translateX(5px)}
+.shop-premium-link { display:block; width:100%; margin:0 0 14px; border-color:color-mix(in srgb,var(--accent) 55%,var(--line)) !important; }
 .shop-premium-link { display:block; width:100%; margin:0 0 14px; border-color:color-mix(in srgb,var(--accent) 55%,var(--line)) !important; }
 .premium-footnote { margin:14px 0 0; color:var(--muted); font-size:12px; line-height:1.5; text-align:center; }
 @media(max-width:650px) {
   #premiumScreen .premium-page { padding-left:2px; padding-right:2px; }
   .premium-hero-card { padding:22px 14px 17px; }
-  .premium-benefits-grid { grid-template-columns:1fr; }
-  .premium-plans-grid { grid-template-columns:1fr; }
-  .premium-plan { display:grid; grid-template-columns:1fr auto; text-align:left; align-items:center; gap:4px 12px; }
-  .premium-plan-name,.premium-plan-duration { grid-column:1; }
-  .premium-plan-price { grid-column:1; margin:4px 0 0; }
-  .premium-buy-btn { grid-column:2; grid-row:1 / span 3; width:auto; min-width:125px; }
+  .premium-plan-picker{padding:16px 13px}
+  .premium-plan-current strong{font-size:17px}
+  .premium-plan-current>b{font-size:22px}
+  .premium-plan-scale{font-size:10px}
 }
 </style>
 
@@ -320,36 +338,23 @@ document.body.dataset.theme=t;}catch(e){}})();
 
                 <section class="premium-section">
                     <h2 data-i18n="premiumBenefitsTitle">Что даёт Premium</h2>
-                    <div class="premium-benefits-grid">
-                        <article class="premium-benefit"><span>🦉</span><div><b data-i18n="premiumBenefitAvatarsTitle">10 эмодзи для аватара</b><p data-i18n="premiumBenefitAvatars">Можно выбрать: 🦉 🦋 🐉 🦅 🐺 👑 💠 🌌 🎩 🧿.</p></div></article>
-                        <article class="premium-benefit"><span>🌈</span><div><b data-i18n="premiumBenefitFrameTitle">Радужная рамка</b><p data-i18n="premiumBenefitFrame">Доступ к радужной рамке профиля без отдельной покупки.</p></div></article>
-                        <article class="premium-benefit"><span>🏷️</span><div><b data-i18n="premiumBenefitTitleTitle">Титул Premium</b><p data-i18n="premiumBenefitTitle">Можно установить титул «Премиум» под ником в профиле.</p></div></article>
-                        <article class="premium-benefit"><span>🌈</span><div><b data-i18n="premiumBenefitNicknameTitle">Градиент никнейма</b><p data-i18n="premiumBenefitNickname">Шесть цветовых градиентов для оформления ника.</p></div></article>
-                        <article class="premium-benefit"><span>★</span><div><b data-i18n="premiumBenefitLeaderboardTitle">Значок в таблице рекордов</b><p data-i18n="premiumBenefitLeaderboard">Золотая звёздочка рядом с ником.</p></div></article>
+                    <div class="premium-benefits-list">
+                        <article class="premium-benefit-accordion"><button class="premium-benefit-toggle" type="button" aria-expanded="false" onclick="togglePremiumBenefit(this)"><span>🦉</span><b data-i18n="premiumBenefitAvatarsTitle">10 эмодзи для аватара</b><i>⌄</i></button><div class="premium-benefit-panel" hidden><p data-i18n="premiumBenefitAvatars">Можно выбрать: 🦉 🦋 🐉 🦅 🐺 👑 💠 🌌 🎩 🧿.</p></div></article>
+                        <article class="premium-benefit-accordion"><button class="premium-benefit-toggle" type="button" aria-expanded="false" onclick="togglePremiumBenefit(this)"><span>🌈</span><b data-i18n="premiumBenefitFrameTitle">Радужная рамка</b><i>⌄</i></button><div class="premium-benefit-panel" hidden><p data-i18n="premiumBenefitFrame">Доступ к радужной рамке профиля без отдельной покупки.</p></div></article>
+                        <article class="premium-benefit-accordion"><button class="premium-benefit-toggle" type="button" aria-expanded="false" onclick="togglePremiumBenefit(this)"><span>🏷️</span><b data-i18n="premiumBenefitTitleTitle">Титул Premium</b><i>⌄</i></button><div class="premium-benefit-panel" hidden><p data-i18n="premiumBenefitTitle">Можно установить титул «Премиум» под ником в профиле.</p></div></article>
+                        <article class="premium-benefit-accordion"><button class="premium-benefit-toggle" type="button" aria-expanded="false" onclick="togglePremiumBenefit(this)"><span>🌈</span><b data-i18n="premiumBenefitNicknameTitle">Градиент никнейма</b><i>⌄</i></button><div class="premium-benefit-panel" hidden><p data-i18n="premiumBenefitNickname">Шесть цветовых градиентов для оформления ника.</p></div></article>
+                        <article class="premium-benefit-accordion"><button class="premium-benefit-toggle" type="button" aria-expanded="false" onclick="togglePremiumBenefit(this)"><span>★</span><b data-i18n="premiumBenefitLeaderboardTitle">Значок в таблице рекордов</b><i>⌄</i></button><div class="premium-benefit-panel" hidden><p data-i18n="premiumBenefitLeaderboard">Золотая звёздочка рядом с ником.</p></div></article>
                     </div>
                 </section>
 
                 <section class="premium-section">
                     <h2 data-i18n="premiumPlansTitle">Выбери срок Premium</h2>
-                    <div class="premium-plans-grid">
-                        <article class="premium-plan">
-                            <div class="premium-plan-name" data-i18n="premiumPlanWeek">На неделю</div>
-                            <div class="premium-plan-duration" data-i18n="premiumPlanWeekDuration">7 дней</div>
-                            <div class="premium-plan-price">2500 <small>FCoins</small></div>
-                            <button class="btn premium-buy-btn" type="button" onclick="buyPremiumPlan('week')"><span data-i18n="premiumBuy">Активировать</span></button>
-                        </article>
-                        <article class="premium-plan premium-plan-featured">
-                            <div class="premium-plan-name" data-i18n="premiumPlanThreeWeeks">На 3 недели</div>
-                            <div class="premium-plan-duration" data-i18n="premiumPlanThreeWeeksDuration">21 день</div>
-                            <div class="premium-plan-price">7000 <small>FCoins</small></div>
-                            <button class="btn premium-buy-btn" type="button" onclick="buyPremiumPlan('three_weeks')"><span data-i18n="premiumBuy">Активировать</span></button>
-                        </article>
-                        <article class="premium-plan">
-                            <div class="premium-plan-name" data-i18n="premiumPlanMonth">На месяц</div>
-                            <div class="premium-plan-duration" data-i18n="premiumPlanMonthDuration">30 дней</div>
-                            <div class="premium-plan-price">9500 <small>FCoins</small></div>
-                            <button class="btn premium-buy-btn" type="button" onclick="buyPremiumPlan('month')"><span data-i18n="premiumBuy">Активировать</span></button>
-                        </article>
+                    <div class="premium-plan-picker">
+                        <div class="premium-plan-current"><div><strong id="premiumSelectedName" data-i18n="premiumPlanThreeWeeks">На 3 недели</strong><small id="premiumSelectedDuration" data-i18n="premiumPlanThreeWeeksDuration">21 день</small></div><b id="premiumSelectedPrice">7000 <small>FCoins</small></b></div>
+                        <input id="premiumPlanSlider" class="premium-plan-slider" type="range" min="0" max="2" step="1" value="1" aria-label="Выбор срока Premium" oninput="selectPremiumPlan(+this.value)">
+                        <div class="premium-plan-scale"><span data-i18n="premiumPlanWeek">На неделю</span><span data-i18n="premiumPlanThreeWeeks">На 3 недели</span><span data-i18n="premiumPlanMonth">На месяц</span></div>
+                        <div class="premium-plan-dots"><span></span><span class="is-selected"></span><span></span></div>
+                        <button class="btn premium-buy-btn" type="button" onclick="buySelectedPremiumPlan()"><span data-i18n="premiumBuy">Активировать</span><span class="premium-buy-arrow">→</span></button>
                     </div>
                 </section>
                 <p class="premium-footnote" data-i18n="premiumFootnote">Для покупки войдите в аккаунт. Оплата списывается в FCoins.</p>

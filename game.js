@@ -471,15 +471,25 @@ function updateProfileButton() {
 function escapeHTML(v) { return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 function openProfile() {
+    const modal = $('profileModal');
+    if (!modal) {
+        console.error('openProfile: #profileModal не найден');
+        if (typeof showToast === 'function') showToast('Профиль недоступен', 'Не найдено окно профиля. Обнови страницу.', '⚠️');
+        return;
+    }
+    // Сначала показываем окно: ошибка при подготовке данных больше не блокирует его открытие.
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
     try {
         normalizeProfile();
         renderProfile();
-        const modal = $('profileModal');
-        if (modal) modal.style.display = 'flex';
-        Haptic.light();
-    } catch(e) { console.error('openProfile error:', e); }
+        if (typeof Haptic !== 'undefined' && Haptic.light) Haptic.light();
+    } catch(e) {
+        console.error('openProfile error:', e);
+        if (typeof showToast === 'function') showToast('Профиль открыт не полностью', 'Не удалось обновить часть данных профиля.', '⚠️');
+    }
 }
-function hideProfile(){ const modal = $('profileModal'); if (modal) modal.style.display='none'; }
+function hideProfile(){ const modal = $('profileModal'); if (modal) { modal.style.display='none'; modal.setAttribute('aria-hidden','true'); } }
 
 function openAvatarPicker() {
     try {
@@ -1882,6 +1892,7 @@ GAME_SKINS.forEach(s => SHOP_ITEMS.push({ id:'skin-'+s.game+'-'+s.key, type:'ski
 
 let premiumReturnScreen = 'categoriesScreen';
 function openPremiumPage() {
+    selectPremiumPlan(selectedPremiumPlanIndex);
     const current = ['categoriesScreen','categoryScreen','gamePanel'].find(id => $(id) && $(id).style.display !== 'none') || 'categoriesScreen';
     premiumReturnScreen = current;
     hideShop();
@@ -1897,6 +1908,41 @@ function closePremiumPage() {
     switchScreen('premiumScreen', premiumReturnScreen || 'categoriesScreen');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     Haptic.light();
+}
+const PREMIUM_PLAN_OPTIONS = [
+    {key:'week',nameKey:'premiumPlanWeek',durationKey:'premiumPlanWeekDuration',name:'На неделю',duration:'7 дней',price:2500},
+    {key:'three_weeks',nameKey:'premiumPlanThreeWeeks',durationKey:'premiumPlanThreeWeeksDuration',name:'На 3 недели',duration:'21 день',price:7000},
+    {key:'month',nameKey:'premiumPlanMonth',durationKey:'premiumPlanMonthDuration',name:'На месяц',duration:'30 дней',price:9500}
+];
+let selectedPremiumPlanIndex = 1;
+function selectPremiumPlan(index) {
+    selectedPremiumPlanIndex = Math.max(0,Math.min(2,Number(index)||0));
+    const plan = PREMIUM_PLAN_OPTIONS[selectedPremiumPlanIndex];
+    const slider = $('premiumPlanSlider');
+    if (slider) slider.style.setProperty('--slider-fill',(selectedPremiumPlanIndex*50)+'%');
+    const name = $('premiumSelectedName'), duration = $('premiumSelectedDuration'), price = $('premiumSelectedPrice');
+    if (name) { name.dataset.i18n=plan.nameKey; name.textContent=t(plan.nameKey)||plan.name; }
+    if (duration) { duration.dataset.i18n=plan.durationKey; duration.textContent=t(plan.durationKey)||plan.duration; }
+    if (price) price.innerHTML=plan.price+' <small>FCoins</small>';
+    const dots=document.querySelectorAll('.premium-plan-dots span');
+    dots.forEach((dot,i)=>dot.classList.toggle('is-selected',i===selectedPremiumPlanIndex));
+    const scale=document.querySelectorAll('.premium-plan-scale span');
+    scale.forEach((item,i)=>item.classList.toggle('is-current',i===selectedPremiumPlanIndex));
+}
+function buySelectedPremiumPlan() { return buyPremiumPlan(PREMIUM_PLAN_OPTIONS[selectedPremiumPlanIndex].key); }
+function togglePremiumBenefit(button) {
+    const item=button.closest('.premium-benefit-accordion');
+    if (!item) return;
+    const panel=item.querySelector('.premium-benefit-panel');
+    const opening=panel.hidden;
+    panel.hidden=false;
+    item.classList.toggle('is-open',opening);
+    button.setAttribute('aria-expanded',String(opening));
+    button.querySelector('i').textContent=opening?'⌃':'⌄';
+    if (!opening) {
+        panel.hidden=true;
+    }
+    if (typeof Haptic!=='undefined'&&Haptic.light) Haptic.light();
 }
 async function buyPremiumPlan(plan) {
     if (typeof window.buyPremium !== 'function') {
