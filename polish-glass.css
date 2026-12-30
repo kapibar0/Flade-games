@@ -1149,3 +1149,132 @@ body[data-theme="light"] #accountSwitcher .account-switch-action:disabled {
   -webkit-text-fill-color: #172235 !important;
   border-color: #9fb5cf !important;
 }
+
+
+/* Premium: полная привязка интерфейса к палитре активной темы. */
+#premiumScreen,
+#premiumScreen .premium-page {
+  color: var(--text) !important;
+}
+#premiumScreen .premium-page-top .btn,
+#premiumScreen .premium-page-top .btn.secondary {
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+  background: var(--card) !important;
+  background-color: var(--card) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+}
+#premiumScreen .premium-page-mark,
+#premiumScreen .premium-hero-card > p,
+#premiumScreen .premium-status-label,
+#premiumScreen .premium-countdown,
+#premiumScreen .premium-plan-current small,
+#premiumScreen .premium-plan-scale,
+#premiumScreen .premium-footnote,
+#premiumScreen .premium-benefit-toggle > i,
+#premiumScreen .premium-benefit-panel > p {
+  color: var(--muted) !important;
+  -webkit-text-fill-color: var(--muted) !important;
+}
+#premiumScreen .premium-hero-card,
+#premiumScreen .premium-status-panel,
+#premiumScreen .premium-benefit-accordion,
+#premiumScreen .premium-plan-picker {
+  color: var(--text) !important;
+  border-color: var(--line) !important;
+  background: var(--card) !important;
+  box-shadow: var(--shadow) !important;
+}
+#premiumScreen .premium-hero-card {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--accent) 16%, var(--panel)),
+    var(--panel) 62%,
+    color-mix(in srgb, var(--accent2) 13%, var(--panel))) !important;
+}
+#premiumScreen .premium-status-panel,
+#premiumScreen .premium-benefit-accordion {
+  background: var(--card) !important;
+}
+#premiumScreen .premium-plan-picker {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--accent) 10%, var(--card)),
+    var(--card)) !important;
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line)) !important;
+}
+#premiumScreen .premium-hero-card h1,
+#premiumScreen .premium-section h2,
+#premiumScreen .premium-plan-current strong,
+#premiumScreen .premium-benefit-toggle,
+#premiumScreen .premium-benefit-toggle b,
+#premiumScreen #premiumCurrentStatus {
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+}
+#premiumScreen #premiumCurrentStatus.is-active,
+#premiumScreen .premium-plan-current > b {
+  color: var(--accent) !important;
+  -webkit-text-fill-color: var(--accent) !important;
+}
+#premiumScreen .premium-benefit-toggle {
+  background: transparent !important;
+}
+#premiumScreen .premium-benefit-accordion.is-open {
+  border-color: color-mix(in srgb, var(--accent) 68%, var(--line)) !important;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 12%, transparent) !important;
+}
+#premiumScreen .premium-plan-slider {
+  background: linear-gradient(90deg, var(--accent) var(--slider-fill),
+    color-mix(in srgb, var(--line) 78%, var(--panel)) var(--slider-fill)) !important;
+  accent-color: var(--accent) !important;
+}
+#premiumScreen .premium-plan-slider::-webkit-slider-thumb,
+#premiumScreen .premium-plan-slider::-moz-range-thumb {
+  background: linear-gradient(145deg, var(--accent), var(--accent2)) !important;
+  border-color: var(--panel) !important;
+}
+#premiumScreen .premium-plan-dots span { background: var(--line) !important; }
+#premiumScreen .premium-plan-dots span.is-selected {
+  background: var(--accent) !important;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 15%, transparent) !important;
+}
+#premiumScreen .premium-buy-btn,
+#premiumScreen .premium-buy-btn:hover,
+#premiumScreen .premium-buy-btn:focus-visible {
+  color: #10131c !important;
+  -webkit-text-fill-color: #10131c !important;
+  background: linear-gradient(110deg, var(--accent), var(--accent2)) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--line)) !important;
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 22%, transparent) !important;
+}
+#premiumScreen .premium-buy-btn *,
+#premiumScreen .premium-buy-btn:hover * {
+  color: #10131c !important;
+  -webkit-text-fill-color: #10131c !important;
+}
+#premiumScreen .premium-buy-btn:active { filter: brightness(.96); }
+body.glass #premiumScreen .premium-hero-card,
+body.glass #premiumScreen .premium-status-panel,
+body.glass #premiumScreen .premium-benefit-accordion,
+body.glass #premiumScreen .premium-plan-picker {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (max-width: 420px) {
+  #premiumScreen .premium-page-top { gap: 8px; }
+  #premiumScreen .premium-page-mark { font-size: 9px; letter-spacing: 1.4px; }
+  #premiumScreen .premium-benefit-toggle { padding: 13px 12px; }
+  #premiumScreen .premium-benefit-panel > p { padding-left: 54px; padding-right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #premiumScreen .premium-benefit-accordion,
+  #premiumScreen .premium-benefit-toggle > i,
+  #premiumScreen .premium-benefit-panel,
+  #premiumScreen .premium-benefit-panel > p,
+  #premiumScreen .premium-plan-slider::-webkit-slider-thumb,
+  #premiumScreen .premium-plan-dots span,
+  #premiumScreen .premium-buy-btn,
+  #premiumScreen .premium-buy-arrow {
+    transition: none !important;
+  }
+}
