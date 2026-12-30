@@ -2057,3 +2057,111 @@ body[data-theme="light"] #nyStreak #nyStreakValue {
     box-shadow: 0 2px 9px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
+
+
+/* =========================================================
+   FLADE THEMES — художественные мотивы и предметные детали
+   У каждой темы свой узнаваемый визуальный язык, не только цвет.
+   ========================================================= */
+body[data-theme]::before {
+  background-repeat: repeat;
+  background-position: center top;
+  background-size: 180px 180px;
+  opacity: .2;
+}
+/* Dark — ночное небо, созвездия и маленькие звёзды. */
+body[data-theme="dark"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23a78bfa' stroke-width='1.4' opacity='.9'%3E%3Cpath d='M22 30l25 18 18-12 22 25M112 112l19-20 22 12 10 26'/%3E%3C/g%3E%3Cg fill='%23d8ccff'%3E%3Ccircle cx='22' cy='30' r='2'/%3E%3Ccircle cx='47' cy='48' r='2.5'/%3E%3Ccircle cx='65' cy='36' r='1.8'/%3E%3Ccircle cx='87' cy='61' r='2'/%3E%3Ccircle cx='112' cy='112' r='2'/%3E%3Ccircle cx='131' cy='92' r='2.4'/%3E%3Ccircle cx='150' cy='104' r='1.8'/%3E%3C/g%3E%3Cpath d='M145 25v12m-6-6h12M35 118v10m-5-5h10' stroke='%23a78bfa' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-size: 180px 180px; opacity: .24;
+}
+/* Light — лёгкая бумажная фактура с тонкими полями и штампами. */
+body[data-theme="light"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%235b7894' stroke-width='1' opacity='.25'%3E%3Cpath d='M12 18h42M12 24h28M105 118h42M105 124h30'/%3E%3Crect x='103' y='18' width='35' height='25' rx='3'/%3E%3Cpath d='M109 31l7 6 15-15'/%3E%3C/g%3E%3Ccircle cx='31' cy='112' r='9' fill='none' stroke='%235b7894' opacity='.18'/%3E%3C/svg%3E");
+  background-size: 160px 160px; opacity: .28;
+}
+/* Purple — магические созвездия, искры и рунические точки. */
+body[data-theme="purple"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190' viewBox='0 0 190 190'%3E%3Cg fill='none' stroke='%23d49aff' stroke-width='1.5' opacity='.75'%3E%3Cpath d='M25 42l24-17 19 26 26-8M115 125l22-20 25 14'/%3E%3Cpath d='M137 28l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z'/%3E%3C/g%3E%3Cg fill='%23ead4ff'%3E%3Ccircle cx='25' cy='42' r='2'/%3E%3Ccircle cx='49' cy='25' r='2'/%3E%3Ccircle cx='68' cy='51' r='2'/%3E%3Ccircle cx='94' cy='43' r='2'/%3E%3Ccircle cx='115' cy='125' r='2'/%3E%3Ccircle cx='137' cy='105' r='2'/%3E%3Ccircle cx='162' cy='119' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 190px 190px; opacity: .23;
+}
+/* Ocean — контуры волн, пузырьки и силуэты ракушек. */
+body[data-theme="ocean"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='140' viewBox='0 0 180 140'%3E%3Cg fill='none' stroke='%2343d9d0' stroke-width='2' opacity='.8'%3E%3Cpath d='M0 34q22-18 45 0t45 0 45 0 45 0M0 48q22-18 45 0t45 0 45 0 45 0'/%3E%3Ccircle cx='35' cy='94' r='8'/%3E%3Ccircle cx='56' cy='75' r='4'/%3E%3Ccircle cx='139' cy='88' r='6'/%3E%3Cpath d='M102 112q-14-18 0-30 14 12 0 30zm0 0v-30m-10 20 10-10 10 10'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 180px 140px; opacity: .22;
+}
+/* Cyberpunk — дорожки печатной платы, узлы и неоновые соединения. */
+body[data-theme="cyberpunk"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='none' stroke='%2300ffff' stroke-width='2' opacity='.8'%3E%3Cpath d='M8 25h28v18h20v-9h24M142 112h-25V92H93V72H72M12 126h22v-20h20'/%3E%3C/g%3E%3Cg fill='%23ff00ff'%3E%3Ccircle cx='8' cy='25' r='3'/%3E%3Ccircle cx='80' cy='34' r='3'/%3E%3Ccircle cx='72' cy='72' r='3'/%3E%3Ccircle cx='117' cy='112' r='3'/%3E%3Ccircle cx='12' cy='126' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 150px 150px; opacity: .3;
+}
+/* Retro — пиксельные аркадные символы, кассетные катушки и scanlines. */
+body[data-theme="retro"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144' viewBox='0 0 144 144'%3E%3Cg fill='none' stroke='%23f4d35e' stroke-width='3' opacity='.8'%3E%3Crect x='14' y='18' width='42' height='27' rx='3'/%3E%3Ccircle cx='27' cy='31' r='7'/%3E%3Ccircle cx='43' cy='31' r='7'/%3E%3Cpath d='M20 88h8v-8h8v16h8v-8h8M94 20h8v8h8v8h-8v8h-8v-8h-8v-8h8z'/%3E%3C/g%3E%3Cpath d='M12 116h120M12 122h120' stroke='%23ee964b' stroke-width='2' opacity='.45'/%3E%3C/svg%3E");
+  background-size: 144px 144px; opacity: .25;
+}
+/* Forest — листья, ветви и древесные кольца. */
+body[data-theme="forest"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170' viewBox='0 0 170 170'%3E%3Cg fill='none' stroke='%2370d68a' stroke-width='2' opacity='.8'%3E%3Cpath d='M18 135q30-26 48-72M38 104q-20-2-22-22 20 0 22 22zm10-19q-2-20 18-28 2 20-18 28zm-20 31q-17 5-27-10 17-9 27 10z'/%3E%3Cellipse cx='125' cy='118' rx='25' ry='16'/%3E%3Cellipse cx='125' cy='118' rx='16' ry='9'/%3E%3Cellipse cx='125' cy='118' rx='7' ry='4'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 170px 170px; opacity: .25;
+}
+/* Toxic — предупреждающие знаки, пузырьки и химические формулы. */
+body[data-theme="toxic"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='none' stroke='%237dff3a' stroke-width='2.5' opacity='.8'%3E%3Cpath d='M24 18l18 32H6zM24 29v10m0 5v2'/%3E%3Ccircle cx='105' cy='35' r='13'/%3E%3Ccircle cx='105' cy='35' r='5'/%3E%3Cpath d='M84 102h40m-20-20v40M20 105l8-8 8 8-8 8z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 150px 150px; opacity: .25;
+}
+/* Dracula — витражные арки, летучие мыши и лунные акценты. */
+body[data-theme="dracula"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170' viewBox='0 0 170 170'%3E%3Cg fill='none' stroke='%23c86bff' stroke-width='2' opacity='.8'%3E%3Cpath d='M18 120V70a34 34 0 0 1 68 0v50M30 120V72a22 22 0 0 1 44 0v48M108 35q8-10 16 0 8-10 16 0l-4 14-12-6-12 6z'/%3E%3C/g%3E%3Cpath d='M118 105q-12-14 0-27 12 13 0 27z' fill='%23ff5d8f' opacity='.65'/%3E%3C/svg%3E");
+  background-size: 170px 170px; opacity: .24;
+}
+
+/* Декоративная отделка поверхностей и элементов интерфейса в цвет темы. */
+body[data-theme="retro"] :is(.category-card, .shop-block, .card, .gamehead) {
+  border-radius: 7px;
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 9%, transparent), 4px 4px 0 rgba(0,0,0,.2);
+}
+body[data-theme="retro"] :is(.category-card, .shop-block)::after {
+  content: "◆";
+  position: absolute;
+  right: 12px;
+  top: 9px;
+  color: var(--accent);
+  opacity: .65;
+  font-size: 12px;
+  pointer-events: none;
+}
+body[data-theme="forest"] :is(.category-card, .shop-block, .card, .gamehead) {
+  border-color: color-mix(in srgb, #70d68a 35%, var(--line));
+  box-shadow: inset 0 1px 0 rgba(190,255,205,.08), 0 8px 24px rgba(0,0,0,.13);
+}
+body[data-theme="dracula"] :is(.category-card, .shop-block, .card, .gamehead) {
+  border-color: color-mix(in srgb, #c86bff 38%, var(--line));
+  box-shadow: inset 0 1px 0 rgba(255,190,230,.08), 0 8px 26px rgba(20,0,30,.2);
+}
+body[data-theme="toxic"] :is(.category-card, .shop-block, .card, .gamehead) {
+  border-color: color-mix(in srgb, #7dff3a 36%, var(--line));
+}
+body[data-theme="cyberpunk"] :is(.category-card, .shop-block, .card, .gamehead) {
+  border-color: color-mix(in srgb, #00ffff 38%, var(--line));
+  box-shadow: inset 0 0 18px rgba(0,255,255,.035), 0 0 16px rgba(255,0,255,.06);
+}
+body[data-theme="ocean"] :is(.category-card, .shop-block, .card, .gamehead) {
+  border-color: color-mix(in srgb, #43d9d0 34%, var(--line));
+}
+body[data-theme="purple"] :is(.category-card, .shop-block, .card, .gamehead) {
+  border-color: color-mix(in srgb, #d49aff 34%, var(--line));
+}
+body[data-theme="light"] :is(.category-card, .shop-block, .card, .gamehead) {
+  border-color: rgba(57,120,214,.22);
+  box-shadow: 0 8px 22px rgba(40,70,105,.08);
+}
+/* В игровых панелях сохраняем читаемость, добавляя только тематическую рамку. */
+body[data-theme="retro"] #gamePanel { border-color: rgba(244,211,94,.42); }
+body[data-theme="forest"] #gamePanel { border-color: rgba(112,214,138,.36); }
+body[data-theme="dracula"] #gamePanel { border-color: rgba(200,107,255,.38); }
+body[data-theme="toxic"] #gamePanel { border-color: rgba(125,255,58,.38); }
+body[data-theme="cyberpunk"] #gamePanel { border-color: rgba(0,255,255,.4); }
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme] :is(.category-card, .shop-block, .card) { transition: none !important; }
+}
