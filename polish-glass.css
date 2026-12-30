@@ -1421,3 +1421,91 @@ html body.glass:not(.perf) .glass-lazy:not(.glass-in-view) {
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
 }
+
+
+/* Переключатель аккаунтов: единая палитра для всех тем и компактная отметка текущего аккаунта. */
+#accountSwitcher {
+  color: var(--text, inherit) !important;
+  background: var(--card, var(--panel)) !important;
+  border-color: var(--line) !important;
+}
+#accountSwitcher .account-switch-item {
+  color: var(--text, inherit) !important;
+  background: var(--panel, var(--card)) !important;
+  border-color: var(--line) !important;
+}
+#accountSwitcher .account-switch-item.is-current {
+  background: color-mix(in srgb, var(--accent) 9%, var(--panel)) !important;
+  border-color: var(--accent) !important;
+}
+#accountSwitcher .account-switch-info strong,
+#accountSwitcher .account-switch-action,
+#accountSwitcher .account-more-btn {
+  color: var(--text, inherit) !important;
+}
+#accountSwitcher .account-switch-info span,
+#accountSwitcher .account-switcher-head span {
+  color: var(--muted) !important;
+}
+#accountSwitcher .account-switch-action {
+  min-width: 88px;
+  background: var(--card, var(--panel)) !important;
+  color: var(--text, inherit) !important;
+  border: 1px solid var(--line) !important;
+  -webkit-text-fill-color: var(--text, inherit) !important;
+}
+#accountSwitcher .account-switch-action:disabled {
+  width: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 32px !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--accent) 13%, var(--card)) !important;
+  color: var(--accent) !important;
+  -webkit-text-fill-color: var(--accent) !important;
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line)) !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+  opacity: 1 !important;
+}
+#accountSwitcher .account-more-btn {
+  background: var(--card, var(--panel)) !important;
+  border-color: var(--line) !important;
+}
+#accountSwitcher .account-more-btn:hover,
+#accountSwitcher .account-more-btn[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--accent) 13%, var(--card)) !important;
+  border-color: var(--accent) !important;
+}
+#accountSwitcher .account-more-menu {
+  color: var(--text, inherit) !important;
+  background: var(--panel, var(--card)) !important;
+  border-color: var(--line) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#accountSwitcher .account-more-menu button {
+  color: var(--text, inherit) !important;
+}
+#accountSwitcher .account-more-menu button:hover {
+  background: color-mix(in srgb, var(--accent) 12%, var(--card)) !important;
+}
+#accountSwitcher .account-more-menu button.is-danger {
+  color: #e05260 !important;
+}
+#accountSwitcher .account-more-menu button.is-danger:hover {
+  background: color-mix(in srgb, #e05260 13%, var(--card)) !important;
+}
+#accountSwitcher .account-add-btn {
+  color: var(--text, inherit) !important;
+  background: var(--card, var(--panel)) !important;
+  border-color: var(--line) !important;
+}
+#accountSwitcher .account-add-btn:disabled {
+  opacity: .48 !important;
+}
