@@ -74,8 +74,8 @@
   let autorenew = false;
   let isVerified = false;
   let isDev = false;
-  const BADGE = '<svg class="vbadge" viewBox="0 0 24 24" width="21.5" height="21.5" role="img" aria-label="Верифицирован" style="vertical-align:-4px;flex:none"><path fill="#2589ed" d="M12 1.5 L14 4 L17.5 3.5 L18.5 7 L22 8.5 L20.5 12 L22 15.5 L18.5 17 L17.5 20.5 L14 20 L12 22.5 L9.5 20 L6 20.5 L5 17 L1.5 15.5 L3 12 L1.5 8.5 L5 7 L6 3.5 L9.5 4 Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7.2 12.2 L10.4 15.3 L16.9 8.8"/></svg>';
-  const DEV_BADGE = '<svg class="dbadge" viewBox="0 0 24 24" width="21.5" height="21.5" role="img" aria-label="Разработчик Flade Games" style="vertical-align:-4px;flex:none"><path d="M12 1.5 22 8.8 18.2 21.5H5.8L2 8.8Z" fill="#8051d8"/><text x="12" y="11.625" text-anchor="middle" dominant-baseline="central" font-family="ui-monospace,monospace" font-size="11.25" font-weight="900" letter-spacing="-.24" fill="#fff">&lt;/&gt;</text></svg>';
+  const BADGE = '<svg class="vbadge" viewBox="0 0 24 24" width="22.3" height="22.3" role="img" aria-label="Верифицирован" style="vertical-align:-4px;flex:none"><path fill="#2589ed" d="M12 1.5 L14 4 L17.5 3.5 L18.5 7 L22 8.5 L20.5 12 L22 15.5 L18.5 17 L17.5 20.5 L14 20 L12 22.5 L9.5 20 L6 20.5 L5 17 L1.5 15.5 L3 12 L1.5 8.5 L5 7 L6 3.5 L9.5 4 Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7.2 12.2 L10.4 15.3 L16.9 8.8"/></svg>';
+  const DEV_BADGE = '<svg class="dbadge" viewBox="0 0 24 24" width="22.3" height="22.3" role="img" aria-label="Разработчик Flade Games" style="vertical-align:-4px;flex:none"><path d="M12 1.5 22 8.8 18.2 21.5H5.8L2 8.8Z" fill="#8051d8"/><text x="12" y="11.625" text-anchor="middle" dominant-baseline="central" font-family="ui-monospace,monospace" font-size="11.25" font-weight="900" letter-spacing="-.24" fill="#fff">&lt;/&gt;</text></svg>';
 
   function nameBadgesMarkup() {
     const badges = (isVerified ? BADGE : '') + (isDev ? DEV_BADGE : '');
