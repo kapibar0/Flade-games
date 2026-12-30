@@ -1312,3 +1312,103 @@ body.glass #premiumScreen .premium-plan-picker {
     padding: 12px 12px 30px !important;
   }
 }
+
+
+/* Единая адаптация кастомизации профиля под палитру каждой темы. */
+#profileModal .about-card,
+#profileModal .profile-xp,
+#profileModal .profile-edit,
+#profileModal .profile-volume,
+#profileModal .profile-io,
+#profileModal .toggle-row,
+#profileModal #accDetails,
+#avatarModal .modal-content {
+  color: var(--text) !important;
+  background: var(--card, var(--panel)) !important;
+  border-color: var(--line) !important;
+}
+#profileModal .about-card textarea,
+#profileModal .about-card input,
+#profileModal .profile-edit input,
+#profileModal .profile-json,
+#avatarModal input,
+#avatarModal select {
+  color: var(--text) !important;
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+}
+#profileModal .about-title,
+#profileModal .about-count,
+#profileModal .profile-subtitle,
+#profileModal .profile-volume label,
+#profileModal .pbtn-wrap,
+#avatarModal .customization-locked-note { color: var(--muted) !important; }
+#profileModal .pbtn {
+  color: var(--text) !important;
+  background: color-mix(in srgb, var(--card, var(--panel)) 88%, var(--accent) 12%) !important;
+  border: 1px solid var(--line) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#profileModal .status-bubble {
+  background: var(--accent) !important;
+  color: var(--bg) !important;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 24%, transparent) !important;
+}
+#profileModal .status-bubble::before,
+#profileModal .status-bubble::after { background: var(--accent) !important; }
+#profileModal .profile-banner.banner-0 {
+  background: linear-gradient(135deg, var(--panel), var(--card, var(--panel))) !important;
+}
+#avatarModal .avatar-choice,
+#avatarModal .avatar-bg-choice,
+#avatarModal .frame-choice,
+#avatarModal .title-choice {
+  color: var(--text) !important;
+  background-color: var(--card, var(--panel)) !important;
+  border-color: var(--line) !important;
+}
+#avatarModal .avatar-choice.selected,
+#avatarModal .avatar-bg-choice.selected,
+#avatarModal .frame-choice.selected,
+#avatarModal .title-choice.selected {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent) !important;
+}
+#avatarModal .customization-locked-note {
+  grid-column: 1 / -1;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card, var(--panel));
+  font-size: 13px;
+  line-height: 1.45;
+}
+#profileModal .profile-title {
+  color: var(--accent) !important;
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel)) !important;
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line)) !important;
+  box-shadow: none !important;
+}
+body[data-theme="light"] #profileModal .about-card,
+body[data-theme="light"] #profileModal .profile-xp,
+body[data-theme="light"] #profileModal .profile-edit,
+body[data-theme="light"] #profileModal .profile-volume,
+body[data-theme="light"] #profileModal .profile-io,
+body[data-theme="light"] #profileModal .toggle-row,
+body[data-theme="light"] #profileModal #accDetails,
+body[data-theme="light"] #avatarModal .modal-content {
+  color: #172033 !important;
+  background: #ffffff !important;
+  border-color: #d7dfeb !important;
+}
+body[data-theme="light"] #profileModal .about-card textarea,
+body[data-theme="light"] #profileModal .about-card input,
+body[data-theme="light"] #profileModal .profile-edit input,
+body[data-theme="light"] #profileModal .profile-json,
+body[data-theme="light"] #avatarModal input,
+body[data-theme="light"] #avatarModal select {
+  color: #172033 !important;
+  background: #f5f7fb !important;
+  border-color: #d7dfeb !important;
+}

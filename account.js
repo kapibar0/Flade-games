@@ -579,6 +579,9 @@
     premiumUntil = null;
     profile.premium = false;
     origSave();
+    if (window.renderProfile) window.renderProfile();
+    if (window.renderPremiumAvatarGrid) window.renderPremiumAvatarGrid();
+    if (window.renderNicknameGradientPicker) window.renderNicknameGradientPicker();
     scheduleUpload();
   }
 

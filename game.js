@@ -284,6 +284,9 @@ function limitAboutText(value, limit) {
     return result;
 }
 
+function ownsBannerPreset(id) {
+    return Number(id) === 9 ? (profile.unlockedBanners || []).includes(9) : !!profile.bannerUnlocked;
+}
 function normalizeProfile() {
     if (!profile || typeof profile !== 'object') profile = JSON.parse(JSON.stringify(defaultProfile));
     if (typeof profile.nickname !== 'string' || !profile.nickname.trim()) profile.nickname = 'Игрок';
@@ -320,6 +323,19 @@ function normalizeProfile() {
     if (typeof profile.avatarPhoto !== 'string') profile.avatarPhoto = '';
     if (typeof profile.bannerImage !== 'string') profile.bannerImage = '';
     if (typeof profile.bannerUnlocked !== 'boolean') profile.bannerUnlocked = false;
+    // Убираем Premium-кастомизацию сразу после окончания подписки.
+    if (!profile.premium) {
+        if (['🦉','🦋','🐉','🦅','🐺','👑','💠','🌌','🎩','🧿'].includes(profile.avatar)) profile.avatar = '';
+        profile.nicknameGradient = '';
+        if (profile.frame === 12 && !profile.frame12Owned) profile.frame = 0;
+        if (profile.title === 'premium') profile.title = '';
+    }
+    // Баннер и декор нельзя показывать без покупки; баннер №9 покупается отдельно.
+    if (!ownsBannerPreset(profile.banner)) {
+        profile.banner = 0;
+        profile.bannerImage = '';
+        profile.bannerDecor = [];
+    }
     if (!Number.isFinite(profile.xp) || profile.xp < 0) profile.xp = 0;
     if (!Array.isArray(profile.usedPromos)) profile.usedPromos = [];
     if (typeof profile.glass !== 'boolean') profile.glass = false;
@@ -551,8 +567,7 @@ function renderOwnedCustomizationItems(){
  });
  document.querySelectorAll('#bannerBgGrid [data-banner]').forEach(btn=>{
   const id=Number(btn.dataset.banner);
-  const owned=id===5||(id===9?(profile.unlockedBanners||[]).includes(9):!!profile.bannerUnlocked);
-  btn.style.display=owned?'':'none';
+  btn.style.display=ownsBannerPreset(id)?'':'none';
  });
 }
 function refreshCustomizationIfOpen(){
@@ -630,8 +645,10 @@ function setTitle(titleId) {
 function setAvatarBg(bg) { profile.avatarBg = bg; highlightAvatarChoice(); applyAvatarBg(); Haptic.light(); }
 
 function setBannerPreset(n) {
-    if (n === 9 && !(profile.unlockedBanners || []).includes(9)) { showToast('Баннер закрыт', 'Купи в магазине за 750 FCoins', '🖼️'); return; }
-    if (n !== 5 && n !== 9 && !profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 FCoins', '🖼️'); return; }
+    if (!ownsBannerPreset(n)) {
+        showToast('Баннер не куплен', n === 9 ? 'Купи в магазине за 750 FCoins' : 'Купи в магазине за 1000 FCoins', '🖼️');
+        return;
+    }
     profile.banner = n;
     profile.bannerImage = '';
     saveProfile(); renderProfile(); highlightAvatarChoice(); Haptic.light();
@@ -740,7 +757,7 @@ function renderProfile() {
                 banner.className = 'profile-banner custom';
                 banner.style.backgroundImage = `url(${profile.bannerImage})`;
             } else {
-                banner.className = 'profile-banner banner-' + (profile.banner || 1);
+                banner.className = 'profile-banner banner-' + (profile.banner || 0);
                 banner.style.backgroundImage = '';
             }
         }
@@ -5069,6 +5086,10 @@ function renderDecorPicker() {
     const grid = $('decorGrid'); if (!grid) return;
     const sel = profile.bannerDecor || [];
     grid.innerHTML = '';
+    if (!ownsBannerPreset(profile.banner)) {
+        grid.innerHTML = '<div class="customization-locked-note">Сначала купи баннер, чтобы использовать украшения.</div>';
+        return;
+    }
     BANNER_DECOR.filter(d => !['tree','gem','heart','crown','gift'].includes(d.id) || (profile.unlockedDecor || []).includes(d.id)).forEach(d => {
         const b = document.createElement('button');
         b.className = 'title-choice'; b.dataset.decor = d.id;
@@ -5080,6 +5101,7 @@ function renderDecorPicker() {
     });
 }
 function toggleDecor(id) {
+    if (!ownsBannerPreset(profile.banner)) { showToast('Баннер не куплен', 'Сначала купи баннер в магазине', '🖼️'); return; }
     if (['tree','gem','heart','crown','gift'].includes(id) && !(profile.unlockedDecor || []).includes(id)) { showToast('Украшение закрыто', 'Купи в магазине за 200 FCoins', '🔒'); return; }
     const arr = profile.bannerDecor || (profile.bannerDecor = []);
     shuffleDecorPos();
