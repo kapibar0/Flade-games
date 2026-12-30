@@ -580,15 +580,16 @@ html body.glass header:not(#nope):not(#nope2), html body[data-theme] header:not(
 
 /* Профиль: без размытия и без затухания-маски у банера. */
 #profileModal .profile-banner,
-#profileModal .profile-banner *,
-#profileModal .profile-banner::before,
-#profileModal .profile-banner::after,
-#friendProfileModal .profile-banner,
-#friendProfileModal .profile-banner::before,
-#friendProfileModal .profile-banner::after {
+#friendProfileModal .profile-banner {
   -webkit-mask-image: none !important;
           mask-image: none !important;
   filter: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+/* Узор и эмодзи банера не трогаем: их маска нужна для рисунка. */
+#profileModal .profile-banner *,
+#friendProfileModal .profile-banner * {
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
 }
