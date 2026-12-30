@@ -616,7 +616,17 @@
       p_add_premium_days: on ? 30 : null
     });
     if (error) return error.message;
-    if (data === 'ok') await pullCloud();
+    if (data === 'ok') {
+      await pullCloud();
+      if (!on) {
+        // Отключение администратором обнуляет срок полностью, чтобы повторное включение начиналось с 30 дней.
+        premiumUntil = null;
+        profile.premium = false;
+        origSave();
+        await pushCloud();
+        tickPremium();
+      }
+    }
     return data;
   };
 
