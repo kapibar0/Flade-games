@@ -588,6 +588,12 @@ document.body.dataset.theme=t;}catch(e){}})();
             <input id="nicknameInput" maxlength="20" placeholder="Новый никнейм" autocomplete="off">
             <button class="btn" onclick="saveNickname()">Сохранить</button>
         </div>
+        <section id="nicknameGradientSection" class="nickname-gradient-section" style="display:none">
+            <h3>Цвет никнейма · Premium</h3>
+            <p>Выбери один из шести градиентов для своего ника.</p>
+            <div id="nicknameGradientGrid" class="nickname-gradient-grid"></div>
+            <button class="btn secondary nickname-gradient-reset" type="button" onclick="setNicknameGradient('')">Без градиента</button>
+        </section>
         <h3>Аватар</h3>
         <div id="avatarGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0">
             <button class="btn secondary avatar-choice" data-avatar="🐱" onclick="setAvatar('🐱')">🐱</button>

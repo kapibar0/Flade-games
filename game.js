@@ -204,7 +204,7 @@ const PROMO_CODES = {
    ============================================================ */
 const PROFILE_KEY = 'flade-profile-v350';
 const defaultProfile = {
-    nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI:false, snow:true }, streak:{ count:0, lastDate:null },
+    nickname:'Игрок', nicknameGradient:'', gamesPlayed:0, records:{}, settings:{ smartAI:false, snow:true }, streak:{ count:0, lastDate:null },
     avatar:'', frame:0, title:'', avatarBg:'auto', gotNY2027:false, onboarded:false, achievements:{},
     coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: [], unlockedSkins: [], skins: {}, coinLog: [],
     unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false, bannerDecor: [], unlockedDecor: [], unlockedBanners: [], framesOwned: [], frame12Owned: false, about: '', status: null, avatarPhoto: '',
@@ -217,6 +217,7 @@ function loadProfile() {
         const s = JSON.parse(localStorage.getItem(PROFILE_KEY) || localStorage.getItem('flade-profile-v340'));
         if (s && typeof s === 'object') return {
             nickname: typeof s.nickname === 'string' && s.nickname.trim() ? s.nickname : 'Игрок',
+            nicknameGradient: typeof s.nicknameGradient === 'string' ? s.nicknameGradient : '',
             gamesPlayed: Number.isFinite(s.gamesPlayed) ? s.gamesPlayed : 0,
             records: s.records && typeof s.records === 'object' ? s.records : {},
             settings: s.settings && typeof s.settings === 'object' ? s.settings : { smartAI:false, snow:true },
@@ -256,6 +257,7 @@ function loadProfile() {
 function normalizeProfile() {
     if (!profile || typeof profile !== 'object') profile = JSON.parse(JSON.stringify(defaultProfile));
     if (typeof profile.nickname !== 'string' || !profile.nickname.trim()) profile.nickname = 'Игрок';
+    if (!['aurora','sunset','galaxy','emerald','solar','crimson'].includes(profile.nicknameGradient)) profile.nicknameGradient = '';
     if (!Number.isFinite(profile.gamesPlayed)) profile.gamesPlayed = 0;
     if (!profile.records || typeof profile.records !== 'object') profile.records = {};
     if (!profile.settings || typeof profile.settings !== 'object') profile.settings = { smartAI:false, snow:true };
@@ -461,11 +463,62 @@ function openAvatarPicker() {
         if (titleVip) titleVip.style.display = profile.unlockedTitles.includes('vip') ? 'block' : 'none';
         if (titlePro) titlePro.style.display = profile.unlockedTitles.includes('pro') ? 'block' : 'none';
         renderPremiumAvatarGrid();
+        renderNicknameGradientPicker();
+        renderOwnedCustomizationItems();
         const m = $('avatarModal'); if (m) m.style.display = 'flex';
         Haptic.light();
     } catch(e) { console.error('openAvatarPicker error:', e); }
 }
 function hideAvatarPicker() { const m = $('avatarModal'); if (m) m.style.display = 'none'; }
+
+
+const NICKNAME_GRADIENTS = {
+ aurora:'linear-gradient(100deg,#35d6c5,#4c9dff)',
+ sunset:'linear-gradient(100deg,#ffb347,#ff5f8f)',
+ galaxy:'linear-gradient(100deg,#a78bfa,#5b7cfa)',
+ emerald:'linear-gradient(100deg,#55d98a,#19b6a5)',
+ solar:'linear-gradient(100deg,#ffe27a,#f59e0b)',
+ crimson:'linear-gradient(100deg,#ff647c,#c026d3)'
+};
+function applyNicknameGradient(el,id){
+ if(!el)return;
+ const gradient=profile.premium?NICKNAME_GRADIENTS[id]:null;
+ el.classList.toggle('nickname-gradient',!!gradient);
+ el.style.backgroundImage=gradient||'none';
+}
+function renderNicknameGradientPicker(){
+ const section=$('nicknameGradientSection'),grid=$('nicknameGradientGrid');
+ if(!section||!grid)return;
+ section.style.display=profile.premium?'block':'none';grid.innerHTML='';
+ const names={aurora:'Северное сияние',sunset:'Закат',galaxy:'Галактика',emerald:'Изумруд',solar:'Солнечный',crimson:'Рубин'};
+ Object.entries(NICKNAME_GRADIENTS).forEach(([id,gradient])=>{
+  const b=document.createElement('button');b.type='button';
+  b.className='nickname-gradient-choice'+(profile.nicknameGradient===id?' selected':'');
+  b.dataset.gradient=id;b.title=names[id];b.style.backgroundImage=gradient;
+  b.setAttribute('aria-label',names[id]);b.onclick=()=>setNicknameGradient(id);grid.appendChild(b);
+ });
+}
+function setNicknameGradient(id){
+ if(!profile.premium){showToast('Только для Premium','Эта настройка доступна с Premium','👑');return;}
+ if(id&&!Object.prototype.hasOwnProperty.call(NICKNAME_GRADIENTS,id))return;
+ profile.nicknameGradient=id||'';saveProfile();renderNicknameGradientPicker();renderProfile();Haptic.light();
+}
+function renderOwnedCustomizationItems(){
+ const ownedFrame=id=>id===12?(profile.premium||!!profile.frame12Owned):(profile.framesOwned||[]).includes(id);
+ [12,13,14,15].forEach(id=>{
+  const btn=document.querySelector('#frameGrid .frame-choice[data-frame="'+id+'"]');
+  if(btn&&btn.parentElement)btn.parentElement.style.display=ownedFrame(id)?'':'none';
+ });
+ document.querySelectorAll('#bannerBgGrid [data-banner]').forEach(btn=>{
+  const id=Number(btn.dataset.banner);
+  const owned=id===5||(id===9?(profile.unlockedBanners||[]).includes(9):!!profile.bannerUnlocked);
+  btn.style.display=owned?'':'none';
+ });
+}
+function refreshCustomizationIfOpen(){
+ const modal=$('avatarModal');
+ if(modal&&modal.style.display==='flex'){renderOwnedCustomizationItems();renderDecorPicker();highlightAvatarChoice();}
+}
 
 function renderPremiumAvatarGrid() {
     const grid = $('premiumAvatarGrid'); if (!grid) return;
@@ -629,6 +682,7 @@ function renderProfile() {
         normalizeProfile();
         if (!$('profileName')) return;
         $('profileName').textContent = profile.nickname;
+        applyNicknameGradient($('profileName'), profile.premium ? profile.nicknameGradient : '');
         const titleSub = $('profileSubtitle');
         if (titleSub) {
             if (profile.title === 'legenda_ny') titleSub.innerHTML = '<div class="profile-title">🎄 Легенда Нового Года</div>';
@@ -1134,6 +1188,7 @@ function redeemPromo() {
 function packProfile() {
     const mini = {
         nickname: profile.nickname,
+        nicknameGradient: profile.premium ? profile.nicknameGradient : '',
         avatar: profile.avatar,
         frame: profile.frame,
         title: profile.title,
@@ -1444,7 +1499,7 @@ function openSharedProfile(data) {
     }
     const av = $('sharedAvatar');
     if (av) { av.textContent = data.avatar || data.nickname.charAt(0).toUpperCase() || '?'; av.className = 'profile-avatar avatar-frame-' + (data.frame || 0); }
-    const nm = $('sharedName'); if (nm) nm.textContent = data.nickname;
+    const nm = $('sharedName'); if (nm) { nm.textContent = data.nickname; applyNicknameGradient(nm, data.nicknameGradient || ''); }
     const sub = $('sharedSubtitle'); if (sub) {
         if (data.title === 'legenda_ny') sub.innerHTML = '<div class="profile-title">🎄 Легенда Нового Года</div>';
         else if (data.title === 'premium') sub.innerHTML = '<div class="profile-title">👑 Премиум</div>';
@@ -1917,6 +1972,7 @@ function buyGenericItem(item) {
     saveProfile(); Sound.win(); Haptic.heavy();
     showToast('Куплено!', item.name, '✅');
     renderShop();
+    refreshCustomizationIfOpen();
 }
 function buyShopItem(id) {
     const item = SHOP_ITEMS.find(i => i.id === id);
@@ -4933,7 +4989,7 @@ function renderDecorPicker() {
     const grid = $('decorGrid'); if (!grid) return;
     const sel = profile.bannerDecor || [];
     grid.innerHTML = '';
-    BANNER_DECOR.forEach(d => {
+    BANNER_DECOR.filter(d => !['tree','gem','heart','crown','gift'].includes(d.id) || (profile.unlockedDecor || []).includes(d.id)).forEach(d => {
         const b = document.createElement('button');
         b.className = 'title-choice'; b.dataset.decor = d.id;
         b.style.setProperty('--tc', 'var(--fg)');
