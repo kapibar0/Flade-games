@@ -736,3 +736,11 @@ html body.glass.glass.glass.glass #dailyBtn {
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
 }
+
+/* Светлые (градиентные) кнопки — тёмный текст во всех темах. Красные/вторичные не трогаем. */
+html body .btn.btn:not(.secondary):not(.danger):not(.skip),
+#profileModal .btn.btn:not(.secondary):not(.danger):not(.skip),
+#friendProfileModal .btn.btn:not(.secondary):not(.danger):not(.skip) {
+  color: #0b1420 !important;
+  text-shadow: none !important;
+}
