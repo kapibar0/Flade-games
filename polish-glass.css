@@ -305,3 +305,14 @@ body[data-theme="light"] #profileModal .about-row .btn:not(.danger) {
   #profileModal .profile-top { margin-top: -88px !important; }
   #profileModal .profile-actions { gap: 24px !important; }
 }
+
+/* Единый цвет текста всех кнопок по теме:
+   светлая тема — белый, все остальные темы — чёрный. */
+body[data-theme="light"] :is(button, input[type="button"], input[type="submit"], .btn, a.btn, .control-btn, .linkbtn, .pbtn),
+body[data-theme="light"] :is(button, input[type="button"], input[type="submit"], .btn, a.btn, .control-btn, .linkbtn, .pbtn) * {
+  color: #fff !important;
+}
+body:not([data-theme="light"]) :is(button, input[type="button"], input[type="submit"], .btn, a.btn, .control-btn, .linkbtn, .pbtn),
+body:not([data-theme="light"]) :is(button, input[type="button"], input[type="submit"], .btn, a.btn, .control-btn, .linkbtn, .pbtn) * {
+  color: #000 !important;
+}
