@@ -2251,3 +2251,6 @@ body[data-theme="cyberpunk"] #gamePanel { border-color: rgba(0,255,255,.4); }
 @media (prefers-reduced-motion: reduce) {
   #gamePanel[data-skin] * { transition-duration: 0s !important; }
 }
+
+/* Тосты всегда поверх модальных окон, включая админ-панель. */
+#toast { position: fixed !important; z-index: 2147483000 !important; pointer-events: none !important; }

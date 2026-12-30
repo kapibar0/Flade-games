@@ -1095,6 +1095,12 @@ async function loadEvents() {
 }
 window.addEventListener('load', () => { if (window.sb) loadEvents(); });
 
+function showVictoryToast(game, coins = 0) {
+    const names = t('gameNames');
+    const earned = Math.max(0, Math.floor(Number(coins) || 0));
+    showToast('Победа!', `${names[game] || game} · +${earned} FCoins`, '🎉');
+}
+
 function updateRecord(game, value) {
     const score = Math.floor(Number(value) || 0);
     if (score <= 0) return;
@@ -2735,6 +2741,7 @@ function bjStand() {
         const payout = Math.floor(st.bet * 1.5);
         addCoins(payout);
         updateRecord('blackjack', getCoins());
+        showVictoryToast('blackjack', payout);
         Sound.win(); Haptic.heavy();
     } else if (p === d) {
         addCoins(st.bet);
@@ -3064,10 +3071,11 @@ function wordleEnter() {
     st.guesses.push(st.current);
     if (st.current === st.word) {
         st.won = true; st.over = true;
-        showToast('Победа!', st.word, '🎉');
+        const before = getCoins();
         Sound.win(); Haptic.heavy(); spawnConfetti();
         addCoins(Math.floor(200 * eventMult('wordle').coins), 'Победа: Вордли');
         updateRecord('wordle', 100);
+        showVictoryToast('wordle', getCoins() - before);
         renderWordle();
         return;
     }
@@ -3479,7 +3487,7 @@ function move2048(dir) {
     }
     if (old !== JSON.stringify(grid2048)) {
         addTile2048(); render2048(); if (merged) { Sound.score(); Haptic.light(); } else Haptic.light();
-        if (grid2048.flat().includes(2048)) { $('hint2048').textContent = 'Победа! 2048!'; updateRecord('2048',score2048); }
+        if (grid2048.flat().includes(2048)) { const before = getCoins(); $('hint2048').textContent = 'Победа! 2048!'; updateRecord('2048',score2048); showVictoryToast('2048', getCoins() - before); }
         else if (is2048GameOver()) { gameOver2048 = true; $('hint2048').textContent = t('gameOver')+': '+score2048; updateRecord('2048',score2048); Sound.gameover(); Haptic.heavy(); }
     }
 }
@@ -3526,7 +3534,7 @@ function flipMemoryCard(index,card) {
     if (memoryDeck[first.index] === memoryDeck[second.index]) {
         first.card.classList.add('matched'); second.card.classList.add('matched'); first.card.disabled=true; second.card.disabled=true;
         memoryMatched++; $('memoryPairs').textContent = memoryMatched+'/'+memoryPairsTotal; Sound.match(); Haptic.medium(); memoryOpen=[];
-        if (memoryMatched === memoryPairsTotal) { clearInterval(memoryTimer); $('memoryHint').textContent = 'Win! '+memoryMoves+' '+t('moves'); updateMemoryRecord(memoryMoves); Sound.score(); }
+        if (memoryMatched === memoryPairsTotal) { const before = getCoins(); clearInterval(memoryTimer); $('memoryHint').textContent = 'Win! '+memoryMoves+' '+t('moves'); updateMemoryRecord(memoryMoves); showVictoryToast('memory', getCoins() - before); Sound.score(); }
     } else {
         memoryLock = true;
         memoryFlipTimeout = setTimeout(() => { first.card.classList.remove('flipped'); second.card.classList.remove('flipped'); first.card.textContent='?'; second.card.textContent='?'; memoryOpen=[]; memoryLock=false; memoryFlipTimeout=null; },750);
@@ -3947,7 +3955,7 @@ function tttHeuristicMove() { for (const who of [tttAI,tttHuman]) for (let i=0;i
 function tttBestMove() { let bs=-Infinity,b=null; for (let i=0;i<9;i++) if (!tttBoardArr[i]) { tttBoardArr[i]=tttAI; const s = tttMinimax(tttBoardArr,false); tttBoardArr[i]=''; if (s>bs) { bs=s; b=i; } } return b; }
 function tttMinimax(board,isMax) { const w = tttWinner(board); if (w===tttAI) return 10; if (w===tttHuman) return -10; if (board.every(Boolean)) return 0; if (isMax) { let b=-Infinity; for(let i=0;i<9;i++) if(!board[i]){ board[i]=tttAI; b=Math.max(b,tttMinimax(board,false)); board[i]=''; } return b; } else { let b=Infinity; for(let i=0;i<9;i++) if(!board[i]){ board[i]=tttHuman; b=Math.min(b,tttMinimax(board,true)); board[i]=''; } return b; } }
 function tttWinner(b) { const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for (const [a,c,d] of L) if (b[a] && b[a]===b[c] && b[a]===b[d]) return b[a]; return null; }
-function tttFinish(r) { tttOver=true; tttBusy=false; renderTTT(); if (r===tttHuman) { $('tttHint').textContent = 'Ты победил! 🎉'; tttWins++; updateRecord('ttt',tttWins); Sound.score(); Haptic.heavy(); } else if (r===tttAI) { $('tttHint').textContent = 'ИИ победил. Попробуй ещё!'; Sound.gameover(); Haptic.heavy(); } else { $('tttHint').textContent = 'Ничья!'; Sound.flip(); Haptic.medium(); } }
+function tttFinish(r) { tttOver=true; tttBusy=false; renderTTT(); if (r===tttHuman) { const before = getCoins(); $('tttHint').textContent = 'Ты победил! 🎉'; tttWins++; updateRecord('ttt',tttWins); showVictoryToast('ttt', getCoins() - before); Sound.score(); Haptic.heavy(); } else if (r===tttAI) { $('tttHint').textContent = 'ИИ победил. Попробуй ещё!'; Sound.gameover(); Haptic.heavy(); } else { $('tttHint').textContent = 'Ничья!'; Sound.flip(); Haptic.medium(); } }
 
 /* ---- PONG ---- */
 let pongCanvas=null, pongCtx=null, pongAnimation=null, pongLastTime=0;
@@ -4018,7 +4026,7 @@ function updatePong(delta) {
         pongOver = true;
         const win = pongPlayerScore >= PONG_MAX;
         $('pongHint').textContent = win ? 'Ты победил! 🎉' : 'ИИ победил. Попробуй ещё!';
-        if (win) { Sound.score(); pongStreak++; updateRecord('pong', pongStreak); } else { pongStreak = 0; Sound.gameover(); }
+        if (win) { const before = getCoins(); Sound.score(); pongStreak++; updateRecord('pong', pongStreak); showVictoryToast('pong', getCoins() - before); } else { pongStreak = 0; Sound.gameover(); }
         Haptic.heavy();
     }
 }
@@ -4122,7 +4130,9 @@ function updateBreakout(delta) {
     const aliveCount = breakoutBricks.filter(b=>b.alive).length;
     if (aliveCount === 0 && !breakoutOver && !breakoutWon) {
         breakoutWon = true; breakoutOver = true;
+        const before = getCoins();
         updateRecord('breakout', breakoutScore);
+        showVictoryToast('breakout', getCoins() - before);
         $('breakoutHint').textContent = 'Победа! '+t('score')+': '+breakoutScore;
         Sound.win(); Haptic.heavy();
     }
@@ -4212,6 +4222,7 @@ function p15Move(idx) {
     renderP15();
     if (isP15Solved()) {
         p15Over = true; clearInterval(p15Timer);
+        const before = getCoins();
         Sound.win(); Haptic.heavy(); spawnConfetti();
         $('p15Hint').textContent = `🎉 Победа! ${p15Moves} ходов за ${p15Seconds} сек.`;
         const currentRecord = profile.records.puzzle15;
@@ -4221,6 +4232,7 @@ function p15Move(idx) {
             showToast('Новый рекорд!', `Пятнашки — ${p15Moves} ходов`);
         }
         checkAchievements('puzzle15', 1);
+        showVictoryToast('puzzle15', getCoins() - before);
     }
 }
 function isP15Solved() {
@@ -4432,7 +4444,7 @@ function endPokerHand(singleWinner) {
         const w = winners[0];
         const ev = evaluatePokerHand([...w.hand, ...st.community]);
         st.winnerText = `${w.name} — ${ev.name}`;
-        if (w.isHuman) { Sound.win(); Haptic.heavy(); updateRecord('poker', w.stack); }
+        if (w.isHuman) { const before = getCoins(); Sound.win(); Haptic.heavy(); updateRecord('poker', w.stack); showVictoryToast('poker', getCoins() - before); }
         else { Sound.gameover(); Haptic.heavy(); }
     } else {
         st.winnerText = t('splitPot');
@@ -4729,7 +4741,7 @@ function durakEnd(winner) {
     const st = durakState; if (!st) return;
     st.over = true;
     st.message = winner === 'human' ? '🎉 Ты победил!' : 'ИИ победил';
-    if (winner === 'human') { Sound.win(); Haptic.heavy(); const prev = profile.records.durak || 0; updateRecord('durak', prev + 1); }
+    if (winner === 'human') { const before = getCoins(); Sound.win(); Haptic.heavy(); const prev = profile.records.durak || 0; updateRecord('durak', prev + 1); showVictoryToast('durak', getCoins() - before); }
     else { Sound.gameover(); Haptic.heavy(); }
     renderDurak();
 }
@@ -4857,7 +4869,7 @@ function kozAdvanceTurn() {
         Haptic.medium();
         if (st.hands.you.length === 0 && st.hands.ally.length === 0 && st.hands.ai1.length === 0 && st.hands.ai2.length === 0) {
             st.over = true;
-            if (st.teamAScore > st.teamBScore) { st.message = `🎉 Победа! ${st.teamAScore}:${st.teamBScore}`; Sound.win(); Haptic.heavy(); updateRecord('koz', st.teamAScore); }
+            if (st.teamAScore > st.teamBScore) { const before = getCoins(); st.message = `🎉 Победа! ${st.teamAScore}:${st.teamBScore}`; Sound.win(); Haptic.heavy(); updateRecord('koz', st.teamAScore); showVictoryToast('koz', getCoins() - before); }
             else { st.message = `Поражение ${st.teamAScore}:${st.teamBScore}`; Sound.gameover(); Haptic.heavy(); }
         }
     } else {
