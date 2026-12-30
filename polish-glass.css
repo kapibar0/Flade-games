@@ -1115,3 +1115,37 @@ html body .breakout-controls {
 #accountSwitcher .account-switch-info strong{font-size:14px}
 #accountSwitcher .account-switch-action{min-width:88px;font-weight:700}
 #accountSwitcher .account-add-btn{min-height:42px}
+
+
+/* Контрастные действия в переключателе аккаунтов — независимо от общих правил кнопок. */
+#accountSwitcher .account-switch-action {
+  background: #202b40 !important;
+  background-color: #202b40 !important;
+  background-image: none !important;
+  color: #f5f7ff !important;
+  -webkit-text-fill-color: #f5f7ff !important;
+  border: 1px solid #53627d !important;
+  font-weight: 750 !important;
+}
+#accountSwitcher .account-switch-action:disabled {
+  background: #26364b !important;
+  background-color: #26364b !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #6684a8 !important;
+  opacity: 1 !important;
+}
+body[data-theme="light"] #accountSwitcher .account-switch-action {
+  background: #e8eef6 !important;
+  background-color: #e8eef6 !important;
+  color: #172235 !important;
+  -webkit-text-fill-color: #172235 !important;
+  border-color: #c4cfde !important;
+}
+body[data-theme="light"] #accountSwitcher .account-switch-action:disabled {
+  background: #dce8f5 !important;
+  background-color: #dce8f5 !important;
+  color: #172235 !important;
+  -webkit-text-fill-color: #172235 !important;
+  border-color: #9fb5cf !important;
+}
