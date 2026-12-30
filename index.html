@@ -859,23 +859,79 @@ document.body.dataset.theme=t;}catch(e){}})();
   checkTechBreak();
 })();
 </script>
-<style>
-#dailyModal[hidden]{display:none !important}
-#dailyModal, #dailyModal * { box-sizing: border-box; }
+<style id="daily-calendar-telegram-dark">
+#dailyModal[hidden]{display:none!important}
+#dailyModal,#dailyModal *{box-sizing:border-box}
+#dailyModal{background:rgba(2,6,18,.82)!important;color:#fff!important}
+#dailyModal>div{
+  width:min(96vw,440px);max-height:90vh;overflow:auto;
+  background:#101a2b!important;color:#fff!important;
+  border:1px solid #34445f!important;border-radius:22px;
+  padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.48);
+  opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+#dailyModal #dailyMonth,#dailyModal #dailyStreak,#dailyModal #dailyToday,
+#dailyModal .dweek,#dailyModal .dweek span,#dailyModal .dlegend,
+#dailyModal .dlegend *{color:#f4f7ff!important}
+#dailyModal #dailyMonth{font-size:19px;font-weight:850;letter-spacing:.1px}
+#dailyModal>div>div:first-child>button{
+  color:#fff!important;background:transparent!important;border:0!important;
+  font-size:23px;line-height:1;padding:4px 7px
+}
+#dailyModal #dailyStreak{font-weight:850}
+#dailyModal #dailyToday{font-size:13px;font-weight:600;line-height:1.45;color:#dce6f5!important}
+#dailyModal .dweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;
+  margin:0 0 7px;font-size:12px;font-weight:750;color:#dce6f5!important}
 #dailyGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.dweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:12px;color:#a9c7e0;text-align:center;margin-bottom:6px}
-.dtile{position:relative;min-height:62px;border-radius:10px;border:1px solid #2c4170;background:#14294a;color:#f3fbff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px 6px;font:inherit;font-size:12px;line-height:1.2;cursor:pointer;min-width:0;overflow:visible}
-.dnum{display:block;font-weight:700;font-size:15px;color:#ffffff}
-.dcoins{display:block;font-size:11px;color:#a9c7e0}
-.dprem{position:absolute;top:3px;right:4px;font-size:10px;line-height:1}
-.dicon{position:absolute;bottom:3px;right:4px;font-size:10px;line-height:1}
-.dtile-holiday{border-color:#ffd166}
-.dtile-today{border:2px solid #ffd166;background:#1d3863;padding:5px 1px}
-.dtile-got{background:#15344f}
-.dtile-missed{opacity:.5}
-.dtile-locked{opacity:.75}
-#dailyClaim:disabled{opacity:.55;cursor:not-allowed}
-.dlegend{font-size:13px;line-height:1.6;color:#b8d0e6;margin-top:12px;text-align:center}
+#dailyModal .dtile{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;min-width:0;min-height:66px;padding:8px 3px 7px;
+  border:1px solid #465873!important;border-radius:14px!important;
+  background:#1b2940!important;color:#fff!important;opacity:1!important;
+  font:inherit;line-height:1.15;cursor:pointer;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045)
+}
+#dailyModal .dtile .dnum{
+  display:block;color:#fff!important;font-size:18px;font-weight:850;line-height:1.1;
+  text-align:center
+}
+#dailyModal .dtile .dcoins{
+  display:block;color:#dce6f5!important;font-size:10px;font-weight:650;line-height:1.1
+}
+#dailyModal .dtile .dprem{
+  position:absolute;top:3px;right:4px;color:#ffd45e!important;
+  font-size:11px;line-height:1;z-index:1
+}
+#dailyModal .dtile .dicon{
+  position:absolute;right:4px;bottom:3px;color:#dce6f5!important;
+  font-size:10px;line-height:1;z-index:1
+}
+#dailyModal .dtile-got{background:#173449!important;border-color:#36735f!important}
+#dailyModal .dtile-got .dicon{color:#65e6a3!important}
+#dailyModal .dtile-missed{background:#202a3a!important;border-color:#465164!important}
+#dailyModal .dtile-missed .dicon{color:#b8c2d2!important}
+#dailyModal .dtile-locked{background:#172235!important;border-color:#34445f!important}
+#dailyModal .dtile-locked .dicon{color:#f1d27b!important}
+#dailyModal .dtile-today{
+  background:#26334a!important;border:2px solid #ffd166!important;
+  padding:7px 2px 6px;box-shadow:0 0 0 2px rgba(255,209,102,.12),inset 0 1px 0 rgba(255,255,255,.08)
+}
+#dailyModal .dtile-today .dnum{color:#fff!important}
+#dailyModal .dtile-holiday{border-color:#e8bd54!important}
+#dailyModal #dailyClaim{
+  min-height:44px;margin-top:14px!important;border-radius:13px!important;
+  background:#40345f!important;border:1px solid #68558d!important;
+  color:#fff!important;font-weight:800;box-shadow:none!important
+}
+#dailyModal #dailyClaim:disabled{
+  opacity:1!important;cursor:not-allowed!important;
+  background:#29243b!important;border-color:#48405d!important;color:#c9c4d6!important
+}
+#dailyModal .dlegend{
+  margin-top:12px;text-align:center;font-size:12px;line-height:1.65;
+  color:#d5deed!important
+}
+@media(max-width:380px){#dailyModal>div{padding:14px}#dailyModal .dtile{min-height:59px}#dailyModal .dtile .dnum{font-size:16px}}
 </style>
 <div id="dailyModal" hidden style="position:fixed;inset:0;z-index:9000;background:rgba(3,4,12,.7);display:flex;align-items:center;justify-content:center;padding:16px;">
   <div style="width:min(96vw,440px);max-height:90vh;overflow:auto;background:#0b1a2e;border:1px solid #22305c;border-radius:20px;padding:18px;color:#eaf9ff;">
