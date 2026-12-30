@@ -491,8 +491,12 @@ body.perf.glass :is(header, .card, .shop-item, .shop-block, .category-card, .tog
 }
 
 /* Текст: не светлая тема — игровые блоки и монеты чёрные. */
-body:not([data-theme="light"]) :is(.category-card, .category-card *,
-  .shop-block, .shop-block *, .coin-badge, .coin-badge *) {
+body:not([data-theme="light"]) .category-card.category-card,
+body:not([data-theme="light"]) .category-card.category-card *,
+body:not([data-theme="light"]) .shop-block.shop-block,
+body:not([data-theme="light"]) .shop-block.shop-block *,
+body:not([data-theme="light"]) .coin-badge.coin-badge,
+body:not([data-theme="light"]) .coin-badge.coin-badge * {
   color: #000 !important;
 }
 /* Кнопка «Удалить» в блоке ёлки — белая. */
