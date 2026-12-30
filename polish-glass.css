@@ -744,3 +744,12 @@ html body .btn.btn:not(.secondary):not(.danger):not(.skip),
   color: #0b1420 !important;
   text-shadow: none !important;
 }
+
+/* Телефоны (касание): размытие фона на блоках отключено — оно вызывало скачки и лаги.
+   Заливка, рамка и блики Liquid Glass остаются. */
+@media (pointer: coarse) {
+  body.glass *, body.glass *::before, body.glass *::after {
+    -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+  }
+}
