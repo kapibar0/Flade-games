@@ -492,7 +492,9 @@ body.perf.glass :is(header, .card, .shop-item, .shop-block, .category-card, .tog
 
 /* Текст: не светлая тема — игровые блоки и монеты чёрные. */
 body:not([data-theme="light"]) .category-card.category-card,
-body:not([data-theme="light"]) .category-card.category-card *,
+body:not([data-theme="light"]) .category-card.category-card * {
+  color: #fff !important;
+}
 body:not([data-theme="light"]) .shop-block.shop-block,
 body:not([data-theme="light"]) .shop-block.shop-block *,
 body:not([data-theme="light"]) .coin-badge.coin-badge,
@@ -564,4 +566,14 @@ body.glass.glass-noblur :is(.header-actions, .controls, #nyCountdown,
 /* Кнопка «Сбросить» — белый текст. */
 #glassReset, #glassReset * {
   color: #fff !important;
+}
+
+/* Шапка без рамки и стекла на всех темах (высокая специфичность, перекрывает общий слой). */
+body header, body.glass header, body[data-theme] header {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
 }
