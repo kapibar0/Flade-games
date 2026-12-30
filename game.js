@@ -731,7 +731,9 @@ function renderProfile() {
             else if (profile.title === 'pro') titleSub.innerHTML = '<div class="profile-title" style="color:#ff7a59;border-color:#ff7a59;">🔥 PRO</div>';
             else titleSub.textContent = 'Профиль Flade Games';
         }
-        renderDecorPicker(); renderBannerLook();
+        // Декор и оформление баннера не должны прерывать отрисовку остальных данных профиля.
+        try { renderDecorPicker(); } catch (e) { console.error('renderDecorPicker:', e); }
+        try { renderBannerLook(); } catch (e) { console.error('renderBannerLook:', e); }
         const banner = $('profileBanner');
         if (banner) {
             if (profile.bannerImage) {
@@ -743,13 +745,14 @@ function renderProfile() {
             }
         }
         const av = $('profileAvatar'); if (av) av.textContent = profile.avatar || profile.nickname.trim().charAt(0).toUpperCase() || '?';
-        updateProfileAvatar(); applyAvatarBg();
+        try { updateProfileAvatar(); } catch (e) { console.error('updateProfileAvatar:', e); }
+        try { applyAvatarBg(); } catch (e) { console.error('applyAvatarBg:', e); }
         const levelLabel = $('levelLabel'); if (levelLabel) levelLabel.textContent = 'Уровень ' + getLevel();
         const xpLabel = $('xpLabel'); if (xpLabel) xpLabel.textContent = getXpInLevel() + ' / 350 XP';
         const xpFill = $('xpBarFill'); if (xpFill) xpFill.style.width = (getXpInLevel() / 350 * 100).toFixed(1) + '%';
         if ($('nicknameInput')) $('nicknameInput').value = profile.nickname;
         if ($('gamesPlayed')) $('gamesPlayed').textContent = profile.gamesPlayed;
-        if ($('streakValue')) $('streakValue').textContent = profile.streak.count;
+        if ($('streakValue')) $('streakValue').textContent = Number(profile.streak && profile.streak.count) || 0;
         if ($('aiToggle')) $('aiToggle').checked = !!profile.settings.smartAI;
         if ($('snowToggle')) $('snowToggle').checked = profile.settings.snow !== false;
         if ($('glassToggle')) $('glassToggle').checked = !!profile.glass;
@@ -772,7 +775,10 @@ function renderProfile() {
             row.append(l,s); list.appendChild(row);
         });
         const saveBtn = document.querySelector('#profileModal .profile-edit .btn'); if (saveBtn) saveBtn.textContent = t('save');
-    } catch(e) { console.error(e); }
+    } catch(e) {
+        console.error('renderProfile partial failure:', e);
+        // Keep the modal usable even if an optional profile widget has invalid data.
+    }
 }
 
 function saveNickname() {
