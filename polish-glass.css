@@ -1278,3 +1278,37 @@ body.glass #premiumScreen .premium-plan-picker {
     transition: none !important;
   }
 }
+
+
+/* Premium — отдельная полноэкранная область под постоянной верхней панелью. */
+#premiumScreen {
+  position: relative !important;
+  display: block;
+  box-sizing: border-box !important;
+  width: 100vw !important;
+  max-width: none !important;
+  min-height: calc(100vh - 120px) !important;
+  min-height: calc(100dvh - 120px) !important;
+  margin-left: calc(50% - 50vw) !important;
+  padding: clamp(14px, 3vw, 34px) clamp(14px, 4vw, 48px) 40px !important;
+  overflow: visible !important;
+  isolation: isolate;
+}
+#premiumScreen .premium-page {
+  width: min(100%, 1100px) !important;
+  min-height: inherit;
+  margin: 0 auto !important;
+  padding: 0 0 28px !important;
+  box-sizing: border-box !important;
+}
+#premiumScreen .premium-page-top {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 650px) {
+  #premiumScreen {
+    min-height: calc(100vh - 150px) !important;
+    min-height: calc(100dvh - 150px) !important;
+    padding: 12px 12px 30px !important;
+  }
+}
