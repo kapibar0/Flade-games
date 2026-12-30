@@ -394,7 +394,7 @@ body.glass .premium-hero-card,
 body.glass .premium-status-panel,
 body.glass .premium-benefit,
 body.glass .premium-plan {
-  background: var(--fl-glass-fill) !important;
+  background-color: var(--fl-glass-fill) !important;
   border: 1px solid var(--fl-glass-line) !important;
   box-shadow: var(--fl-glass-shadow) !important;
   -webkit-backdrop-filter: blur(var(--gl-blur, 8px)) saturate(175%) !important;
@@ -402,16 +402,8 @@ body.glass .premium-plan {
   background-clip: padding-box;
 }
 
-/* Тонкий верхний блик, без перекрытия содержимого и нажатий. */
-body.glass :is(.card, .shop-item, .shop-block, .category-card, .toggle-row,
-  .setting-row, .glass-panel, .stat-box, .gamehead, .controls, .game-stats,
-  .record-row, .acc-row, .tree-box, #nyCountdown, #nyStreak,
-  .header-actions, .modal:not(#profileModal) .modal-content, .premium-hero-card,
-  .premium-status-panel, .premium-benefit, .premium-plan) {
-  background-image: linear-gradient(145deg,
-    rgba(255,255,255,calc(var(--gl-hi, .28) * .22)),
-    transparent 42%, rgba(255,255,255,.025)) !important;
-}
+/* Блик создаётся inset box-shadow; background-image сохраняем,
+   чтобы не затирать текстуры карточек и игровых поверхностей. */
 
 /* Вторичные кнопки и маленькие панели не должны становиться глухими. */
 body.glass .btn.secondary,
@@ -455,22 +447,8 @@ body[data-theme="light"].glass {
   --fl-glass-shadow: 0 10px 28px rgba(34, 58, 88, .18), inset 0 1px 0 rgba(255, 255, 255, .85);
 }
 
-/* Все стеклянные поверхности: единая заливка, блик сверху, край, размытие. */
-body.glass :is(header, .card, .shop-item, .shop-block, .category-card, .toggle-row,
-  .setting-row, .glass-panel, .stat-box, .profile-stats > *, .profile-io, .gamehead,
-  .controls, .control-btn, .icon-btn, .game-stats, .record-row, .acc-row, .records-list,
-  .tree-box, #nyCountdown, #nyStreak, .header-actions, .btn.secondary,
-  .modal:not(#profileModal) .modal-content, .toast,
-  .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan) {
-  background-color: var(--fl-glass-fill) !important;
-  background-image: linear-gradient(165deg,
-    rgba(255, 255, 255, calc(var(--gl-hi, .28) * .9)) 0%,
-    rgba(255, 255, 255, 0) 45%) !important;
-  border: 1px solid var(--fl-glass-line) !important;
-  box-shadow: var(--fl-glass-shadow) !important;
-  -webkit-backdrop-filter: var(--fl-glass-backdrop) !important;
-          backdrop-filter: var(--fl-glass-backdrop) !important;
-}
+/* Блик создаётся inset box-shadow; background-image сохраняем,
+   чтобы не затирать текстуры карточек и игровых поверхностей. */
 
 /* Профиль остаётся непрозрачным: ни блюра, ни стекла у его содержимого. */
 #profileModal, #profileModal *,
@@ -525,16 +503,8 @@ body[data-theme="light"].glass {
   --fl-glass-shadow: 0 10px 28px rgba(34, 58, 88, .18),
                      inset 0 1px 0 rgba(255, 255, 255, .85);
 }
-body.glass :is(.card, .shop-item, .shop-block, .category-card, .toggle-row,
-  .setting-row, .glass-panel, .stat-box, .profile-stats > *, .profile-io, .gamehead,
-  .controls, .control-btn, .icon-btn, .game-stats, .record-row, .acc-row, .records-list,
-  .tree-box, #nyCountdown, #nyStreak, .header-actions, .btn.secondary,
-  .modal:not(#profileModal) .modal-content, .toast,
-  .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan) {
-  background-image: linear-gradient(170deg,
-    rgba(255, 255, 255, calc(.10 + var(--gl-hi, .28) * .9)) 0%,
-    rgba(255, 255, 255, 0) 40%) !important;
-}
+/* Блик создаётся inset box-shadow; background-image сохраняем,
+   чтобы не затирать текстуры карточек и игровых поверхностей. */
 
 /* Производительность: блюр только на 5 слоях, остальные — заливка и блик. */
 body.glass :is(.card, .shop-item, .shop-block, .category-card, .toggle-row,
