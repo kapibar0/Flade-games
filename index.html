@@ -966,6 +966,81 @@ document.body.dataset.theme=t;}catch(e){}})();
     <div class="dlegend">⭐ премиум · ✅ получено<br>✖ пропущено · 🔒 откроется<br>Забрать можно только награду за сегодня</div>
   </div>
 </div>
+
+<style id="newyear-2027-modal-style">
+#newYear2027Modal[hidden]{display:none!important}
+#newYear2027Modal{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,7,18,.78);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#newYear2027Modal .ny27-card{position:relative;width:min(100%,440px);max-height:88vh;overflow:auto;padding:30px 22px 22px;border:1px solid rgba(255,255,255,.2);border-radius:26px;background:linear-gradient(150deg,#172b4b 0%,#172044 48%,#351c4b 100%);color:#fff;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.5),0 0 42px rgba(124,92,255,.2);animation:ny27-in .45s cubic-bezier(.2,.8,.2,1) both}
+#newYear2027Modal .ny27-close{position:absolute;top:10px;right:11px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:21px;cursor:pointer}
+#newYear2027Modal .ny27-mark{font-size:12px;letter-spacing:3px;font-weight:900;color:#b8caff}
+#newYear2027Modal h2{margin:12px 0 8px;font-size:clamp(28px,7vw,39px);line-height:1.08;font-weight:950;background:linear-gradient(90deg,#ffe28a,#fff,#a9d8ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+#newYear2027Modal .ny27-text{margin:0 auto 20px;max-width:330px;color:#dce6ff;font-size:14px;line-height:1.55}
+#newYear2027Modal .ny27-codebox{padding:14px;border:1px dashed rgba(255,222,132,.65);border-radius:17px;background:rgba(5,12,32,.42)}
+#newYear2027Modal .ny27-code-label{font-size:11px;font-weight:850;letter-spacing:1.5px;color:#c5d5ff}
+#newYear2027Modal .ny27-code{margin:7px 0 12px;font-size:27px;font-weight:950;letter-spacing:3px;color:#ffe28a}
+#newYear2027Modal .ny27-copy{width:100%;padding:12px 16px!important;border:0!important;border-radius:12px!important;background:linear-gradient(100deg,#7c6cff,#4b9dff)!important;color:#fff!important;font-weight:900!important}
+#newYear2027Modal .ny27-foot{margin:15px 0 0;color:#aebde0;font-size:12px;line-height:1.5}
+@keyframes ny27-in{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#newYear2027Modal .ny27-card{animation:none}}
+</style>
+<div id="newYear2027Modal" hidden role="dialog" aria-modal="true" aria-labelledby="ny27Title">
+ <div class="ny27-card">
+  <button class="ny27-close" id="ny27Close" type="button" aria-label="Закрыть">✕</button>
+  <div style="font-size:43px;line-height:1.1">🎆 🥳 🎄</div>
+  <div class="ny27-mark">FLADE GAMES · 2027</div>
+  <h2 id="ny27Title">С Новым 2027 годом!</h2>
+  <p class="ny27-text">Пусть новый год принесёт яркие победы, новые рекорды и побольше приятных моментов. Спасибо, что играешь в Flade Games!</p>
+  <div class="ny27-codebox">
+   <div class="ny27-code-label">ТВОЙ НОВОГОДНИЙ ПРОМОКОД</div>
+   <div class="ny27-code">NEW2027</div>
+   <button class="btn ny27-copy" id="ny27Copy" type="button">📋 Скопировать промокод</button>
+  </div>
+  <p class="ny27-foot">Проведи этот год с удовольствием. Увидимся в игре!</p>
+ </div>
+</div>
+<script>
+(function(){
+  var KEY='flade-newyear-2027-shown-v1';
+  var modal=document.getElementById('newYear2027Modal');
+  if(!modal)return;
+  try{
+    if(localStorage.getItem(KEY)==='1')return;
+    // Дата создаётся в локальном часовом поясе устройства.
+    if(Date.now()<new Date(2027,0,1,0,0,0,0).getTime())return;
+    // Фиксируем показ сразу, чтобы повторный вход или обновление не открыл окно снова.
+    localStorage.setItem(KEY,'1');
+  }catch(e){return;}
+  modal.hidden=false;
+  document.body.style.overflow='hidden';
+  var close=function(){modal.hidden=true;document.body.style.overflow='';};
+  document.getElementById('ny27Close').addEventListener('click',close);
+  modal.addEventListener('click',function(e){if(e.target===modal)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)close();},{once:true});
+  var copy=document.getElementById('ny27Copy');
+  copy.addEventListener('click',async function(){
+    try{
+      if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText('NEW2027');
+      else{
+        var field=document.createElement('textarea');field.value='NEW2027';field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();
+        if(!document.execCommand('copy'))throw new Error('copy failed');field.remove();
+      }
+      copy.textContent='✓ Скопировано!';
+    }catch(e){copy.textContent='Выдели и скопируй: NEW2027';}
+  });
+  // Лёгкое праздничное конфетти, не зависит от настроек производительности игры.
+  var host=document.getElementById('confetti-container');
+  if(host){
+    var palette=['#ffe28a','#ff7b9c','#8ed8ff','#b69aff','#8be3b0'];
+    for(var n=0;n<64;n++){
+      var bit=document.createElement('i'),size=5+Math.random()*7;
+      bit.style.cssText='position:absolute;top:-14px;left:'+Math.random()*100+'%;width:'+size+'px;height:'+(size*1.5)+'px;background:'+palette[n%palette.length]+';border-radius:2px;opacity:.95;pointer-events:none;transform:rotate('+Math.random()*180+'deg);animation:ny27-fall '+(2.8+Math.random()*2.2)+'s '+(Math.random()*.9)+'s linear forwards';
+      host.appendChild(bit);setTimeout(function(el){if(el.parentNode)el.remove();},6500,bit);
+    }
+  }
+})();
+</script>
+<style>@keyframes ny27-fall{to{transform:translate3d(0,105vh,0) rotate(760deg);opacity:.1}}</style>
+
 <div id="iosTip" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9500;background:#0b1a2e;border:1px solid #22305c;border-radius:14px;padding:12px 14px;color:#eaf9ff;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35);">
   <div>Чтобы играть без панели браузера, нажми <b>«Поделиться»</b> (квадрат со стрелкой) и выбери <b>«На экран «Домой»»</b>.</div>
   <button type="button" id="iosTipClose" style="margin-top:8px;background:none;border:none;color:#8fd3ff;font:inherit;cursor:pointer;padding:0;">Понятно</button>
