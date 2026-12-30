@@ -74,12 +74,12 @@
   let autorenew = false;
   let isVerified = false;
   let isDev = false;
-  const BADGE = '<svg class="vbadge" viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="Верифицирован" style="vertical-align:-3px;margin-right:6px;flex:none"><path fill="#2589ed" d="M12 1.5 L14 4 L17.5 3.5 L18.5 7 L22 8.5 L20.5 12 L22 15.5 L18.5 17 L17.5 20.5 L14 20 L12 22.5 L9.5 20 L6 20.5 L5 17 L1.5 15.5 L3 12 L1.5 8.5 L5 7 L6 3.5 L9.5 4 Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7.2 12.2 L10.4 15.3 L16.9 8.8"/></svg>';
-  const DEV_BADGE = '<svg class="dbadge" viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="Разработчик Flade Games" style="vertical-align:-3px;margin-right:6px;flex:none"><path d="M12 1.5 22 8.8 18.2 21.5H5.8L2 8.8Z" fill="#8051d8"/><text x="12" y="11.625" text-anchor="middle" dominant-baseline="central" font-family="ui-monospace,monospace" font-size="11.25" font-weight="900" letter-spacing="-.24" fill="#fff">&lt;/&gt;</text></svg>';
+  const BADGE = '<svg class="vbadge" viewBox="0 0 24 24" width="20" height="20" role="img" aria-label="Верифицирован" style="vertical-align:-4px;flex:none"><path fill="#2589ed" d="M12 1.5 L14 4 L17.5 3.5 L18.5 7 L22 8.5 L20.5 12 L22 15.5 L18.5 17 L17.5 20.5 L14 20 L12 22.5 L9.5 20 L6 20.5 L5 17 L1.5 15.5 L3 12 L1.5 8.5 L5 7 L6 3.5 L9.5 4 Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7.2 12.2 L10.4 15.3 L16.9 8.8"/></svg>';
+  const DEV_BADGE = '<svg class="dbadge" viewBox="0 0 24 24" width="20" height="20" role="img" aria-label="Разработчик Flade Games" style="vertical-align:-4px;flex:none"><path d="M12 1.5 22 8.8 18.2 21.5H5.8L2 8.8Z" fill="#8051d8"/><text x="12" y="11.625" text-anchor="middle" dominant-baseline="central" font-family="ui-monospace,monospace" font-size="11.25" font-weight="900" letter-spacing="-.24" fill="#fff">&lt;/&gt;</text></svg>';
 
   function nameBadgesMarkup() {
     const badges = (isVerified ? BADGE : '') + (isDev ? DEV_BADGE : '');
-    return badges ? '<span class="name-badges" style="display:inline-flex;align-items:center;gap:7px;margin-left:7px;vertical-align:middle;white-space:nowrap">' + badges + '</span>' : '';
+    return badges ? '<span class="name-badges" style="display:inline-flex;align-items:center;gap:2px;margin-right:4px;vertical-align:middle;white-space:nowrap">' + badges + '</span>' : '';
   }
 
   function cleanProfile() {
@@ -135,7 +135,7 @@
     if (!pn || !user) return;
     pn.querySelectorAll('.name-badges, .vbadge, .dbadge').forEach(n => n.remove());
     const suffix = nameBadgesMarkup();
-    if (suffix) pn.insertAdjacentHTML('beforeend', suffix);
+    if (suffix) pn.insertAdjacentHTML('afterbegin', suffix);
   }
   const origRenderProfile = window.renderProfile;
   window.renderProfile = function () {
@@ -153,7 +153,7 @@
       pn.querySelectorAll('.name-badges, .vbadge, .dbadge').forEach(n => n.remove());
       if (user) {
         const suffix = nameBadgesMarkup();
-        if (suffix) pn.insertAdjacentHTML('beforeend', suffix);
+        if (suffix) pn.insertAdjacentHTML('afterbegin', suffix);
       }
     }
   };
@@ -361,7 +361,7 @@
     $('accOpenBtn').style.display = logged ? 'none' : '';
     $('logoutBtn').style.display = logged ? '' : 'none';
 
-    $('accNickView').innerHTML = logged ? escapeHTML(account) + nameBadgesMarkup() : '—';
+    $('accNickView').innerHTML = logged ? nameBadgesMarkup() + escapeHTML(account) : '—';
     $('accDateView').textContent = logged && regDate ? regDate : '—';
     $('accGuestMsg').style.display = logged ? 'none' : '';
     $('accPassRow').style.display = logged ? '' : 'none';
@@ -780,8 +780,8 @@
       profileLoaded = true;
       sb.rpc('public_is_developer', { p_nick: nick }).then(({ data: isDevP }) => {
         const nameBadges = (data.verified ? BADGE : '') + (isDevP ? DEV_BADGE : '');
-        const suffix = nameBadges ? '<span class="name-badges" style="display:inline-flex;align-items:center;gap:7px;margin-left:7px;vertical-align:middle;white-space:nowrap">' + nameBadges + '</span>' : '';
-        $('fpName').innerHTML = escapeHTML(nick) + suffix;
+        const suffix = nameBadges ? '<span class="name-badges" style="display:inline-flex;align-items:center;gap:2px;margin-right:4px;vertical-align:middle;white-space:nowrap">' + nameBadges + '</span>' : '';
+        $('fpName').innerHTML = suffix + escapeHTML(nick);
       }).catch(() => {});
 
       const fb = $('fpBanner');
