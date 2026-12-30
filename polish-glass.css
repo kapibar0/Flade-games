@@ -1624,3 +1624,165 @@ html body #gamePanel .playing-card.small.hidden::after { font-size: 19px !import
   }
   html body #gamePanel .playing-card.small .suit { font-size: 19px !important; }
 }
+
+
+/* =========================================================
+   LIQUID GLASS v3 — единые рабочие настройки поверх каскада.
+   Прозрачность и блик управляют всеми основными поверхностями;
+   backdrop-filter включается только для видимых элементов.
+   ========================================================= */
+body.glass {
+  --fl-glass-fill: rgba(255, 255, 255, var(--gl-alpha, .08));
+  --fl-glass-line: rgba(255, 255, 255, calc(.08 + var(--gl-hi, .28) * .48));
+  --fl-glass-shadow:
+    0 12px 30px rgba(0, 0, 0, .26),
+    inset 0 1.5px 0 rgba(255, 255, 255, calc(var(--gl-hi, .28) * 1.35)),
+    inset 0 0 16px rgba(255, 255, 255, calc(var(--gl-hi, .28) * .18));
+}
+body[data-theme="light"].glass {
+  --fl-glass-fill: rgba(255, 255, 255, var(--gl-alpha, .08));
+  --fl-glass-line: rgba(31, 57, 86, calc(.05 + var(--gl-hi, .28) * .35));
+  --fl-glass-shadow:
+    0 10px 24px rgba(34, 58, 88, .12),
+    inset 0 1.5px 0 rgba(255, 255, 255, calc(var(--gl-hi, .28) * 1.45)),
+    inset 0 0 14px rgba(255, 255, 255, calc(var(--gl-hi, .28) * .18));
+}
+
+body.glass :is(
+  .card, .shop-item, .shop-block, .category-card, .toggle-row, .setting-row,
+  .glass-panel, .stat-box, .gamehead, .controls, .game-stats, .record-row,
+  .acc-row, .records-list, .tree-box, #nyCountdown, #nyStreak, .header-actions,
+  .modal:not(#profileModal) .modal-content, .toast,
+  .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan,
+  .premium-benefit-accordion, .premium-plan-picker,
+  .cards-table, .bj-table, .seat, .wordle-grid, .memory-board, .board2048,
+  #tttBoard, .tetris-next, .bj-actions, .action-bar, .memory-levels,
+  .ttt-levels, .pong-controls, .breakout-controls, .dodge-controls
+) {
+  background-color: var(--fl-glass-fill) !important;
+  border-color: var(--fl-glass-line) !important;
+  box-shadow: var(--fl-glass-shadow) !important;
+  background-clip: padding-box;
+}
+
+/* Градиентные поверхности тоже получают прозрачные стопы:
+   одного background-color недостаточно, когда сверху лежит непрозрачный gradient. */
+body.glass .premium-hero-card {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) calc(var(--gl-alpha, .08) * 100%), transparent),
+    color-mix(in srgb, var(--panel) calc(var(--gl-alpha, .08) * 100%), transparent) 58%,
+    color-mix(in srgb, var(--accent2) calc(var(--gl-alpha, .08) * 100%), transparent)
+  ) !important;
+}
+body.glass .premium-plan-picker {
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent) calc(var(--gl-alpha, .08) * 100%), transparent),
+    color-mix(in srgb, var(--card) calc(var(--gl-alpha, .08) * 100%), transparent)
+  ) !important;
+}
+body.glass #gamePanel .memory-board {
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(180, 140, 255, calc(var(--gl-alpha, .08) * .7)), transparent 48%),
+    linear-gradient(145deg,
+      rgba(23, 26, 48, var(--gl-alpha, .08)),
+      rgba(41, 35, 68, var(--gl-alpha, .08)) 55%,
+      rgba(21, 27, 45, var(--gl-alpha, .08))
+    ) !important;
+}
+body.glass #gamePanel .board2048 {
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 255, 255, calc(var(--gl-alpha, .08) * .8)), transparent 44%),
+    linear-gradient(145deg,
+      rgba(23, 40, 59, var(--gl-alpha, .08)),
+      rgba(36, 59, 80, var(--gl-alpha, .08)) 52%,
+      rgba(20, 36, 56, var(--gl-alpha, .08))
+    ) !important;
+}
+body.glass #gamePanel #tttBoard {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(90, 190, 210, calc(var(--gl-alpha, .08) * .8)), transparent 55%),
+    linear-gradient(145deg,
+      rgba(16, 42, 54, var(--gl-alpha, .08)),
+      rgba(26, 59, 72, var(--gl-alpha, .08)) 55%,
+      rgba(16, 35, 47, var(--gl-alpha, .08))
+    ) !important;
+}
+body.glass #gamePanel .wordle-grid {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(110, 180, 150, calc(var(--gl-alpha, .08) * .7)), transparent 52%),
+    linear-gradient(145deg,
+      rgba(21, 43, 40, var(--gl-alpha, .08)),
+      rgba(32, 58, 52, var(--gl-alpha, .08)) 58%,
+      rgba(20, 38, 34, var(--gl-alpha, .08))
+    ) !important;
+}
+body.glass #gamePanel .cards-table,
+body.glass #gamePanel .bj-table {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(100, 220, 170, calc(var(--gl-alpha, .08) * .8)), transparent 58%),
+    radial-gradient(ellipse at 12% 100%, rgba(20, 100, 65, calc(var(--gl-alpha, .08) * .7)), transparent 48%),
+    linear-gradient(145deg,
+      rgba(8, 45, 32, var(--gl-alpha, .08)),
+      rgba(16, 80, 56, var(--gl-alpha, .08)) 54%,
+      rgba(8, 41, 30, var(--gl-alpha, .08))
+    ) !important;
+}
+body.glass #gamePanel .seat {
+  background-color: rgba(3, 18, 14, var(--gl-alpha, .08)) !important;
+}
+
+/* Сами кнопки сохраняют исходную палитру. Стекло — на поверхностях и контейнерах. */
+body.glass #profileModal :is(.profile-stats > *, .profile-io, .toggle-row, .profile-xp, .about-card, .profile-edit),
+body.glass #friendProfileModal :is(.profile-stats > *, .profile-io, .toggle-row, .profile-xp, .about-card, .profile-edit) {
+  background: var(--panel, #1a1a2a) !important;
+  background-color: var(--panel, #1a1a2a) !important;
+  border-color: var(--line, #39364f) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Размытие только у поверхностей в viewport; blur=0 и perf-mode имеют приоритет. */
+body.glass:not(.perf) :is(
+  .card, .shop-item, .shop-block, .category-card, .toggle-row, .setting-row,
+  .glass-panel, .stat-box, .gamehead, .controls, .game-stats, .record-row,
+  .acc-row, .records-list, .tree-box, #nyCountdown, #nyStreak, .header-actions,
+  .modal:not(#profileModal) .modal-content, .toast,
+  .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan,
+  .premium-benefit-accordion, .premium-plan-picker,
+  .cards-table, .bj-table, .seat, .wordle-grid, .memory-board, .board2048,
+  #tttBoard, .tetris-next, .bj-actions, .action-bar, .memory-levels,
+  .ttt-levels, .pong-controls, .breakout-controls, .dodge-controls
+) {
+  -webkit-backdrop-filter: blur(var(--gl-blur, 8px)) saturate(160%) !important;
+  backdrop-filter: blur(var(--gl-blur, 8px)) saturate(160%) !important;
+}
+body.glass.glass-noblur :is(
+  .card, .shop-item, .shop-block, .category-card, .toggle-row, .setting-row,
+  .glass-panel, .stat-box, .gamehead, .controls, .game-stats, .record-row,
+  .acc-row, .records-list, .tree-box, #nyCountdown, #nyStreak, .header-actions,
+  .modal:not(#profileModal) .modal-content, .toast,
+  .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan,
+  .premium-benefit-accordion, .premium-plan-picker,
+  .cards-table, .bj-table, .seat, .wordle-grid, .memory-board, .board2048,
+  #tttBoard, .tetris-next, .bj-actions, .action-bar, .memory-levels,
+  .ttt-levels, .pong-controls, .breakout-controls, .dodge-controls
+) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.perf.glass :is(
+  .card, .shop-item, .shop-block, .category-card, .toggle-row, .setting-row,
+  .glass-panel, .stat-box, .gamehead, .controls, .game-stats, .record-row,
+  .acc-row, .records-list, .tree-box, #nyCountdown, #nyStreak, .header-actions,
+  .modal-content, .toast, .premium-hero-card, .premium-status-panel,
+  .premium-benefit, .premium-plan, .premium-benefit-accordion, .premium-plan-picker,
+  .cards-table, .bj-table, .seat, .wordle-grid, .memory-board, .board2048,
+  #tttBoard, .tetris-next, .bj-actions, .action-bar, .memory-levels,
+  .ttt-levels, .pong-controls, .breakout-controls, .dodge-controls
+) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}

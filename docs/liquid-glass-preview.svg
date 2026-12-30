@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+<title id="title">Flade Games — Liquid Glass preview</title>
+<desc id="desc">Original visual mockup showing translucent glass panels, bright specular edges and adjustable controls.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071321"/><stop offset=".55" stop-color="#111c36"/><stop offset="1" stop-color="#071a2b"/></linearGradient>
+  <radialGradient id="aura"><stop stop-color="#56d8c8" stop-opacity=".28"/><stop offset="1" stop-color="#56d8c8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="aura2"><stop stop-color="#8e7cff" stop-opacity=".26"/><stop offset="1" stop-color="#8e7cff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".19"/><stop offset=".48" stop-color="#b9e8ff" stop-opacity=".075"/><stop offset="1" stop-color="#ffffff" stop-opacity=".035"/></linearGradient>
+  <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".8"/><stop offset=".28" stop-color="#fff" stop-opacity=".18"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#7fe7e0" stop-opacity=".18"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55d6c2"/><stop offset="1" stop-color="#5da9ff"/></linearGradient>
+  <filter id="blur"><feGaussianBlur stdDeviation="42"/></filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="16"/><feOffset dy="16"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="720" fill="url(#bg)"/>
+<circle cx="250" cy="210" r="280" fill="url(#aura)"/>
+<circle cx="990" cy="520" r="320" fill="url(#aura2)"/>
+<g opacity=".18" filter="url(#blur)"><path d="M80 560C250 360 390 640 560 430S900 250 1120 430" fill="none" stroke="#62e4d7" stroke-width="36"/></g>
+<g fill="#eaf5ff" font-family="Arial,Helvetica,sans-serif">
+  <text x="78" y="88" font-size="15" font-weight="700" letter-spacing="4" opacity=".58">FLADE GAMES / VISUAL SYSTEM</text>
+  <text x="78" y="150" font-size="46" font-weight="800" letter-spacing="-1">Liquid Glass</text>
+  <text x="80" y="184" font-size="17" opacity=".62">Translucent surfaces · controlled highlights · depth</text>
+</g>
+<g filter="url(#shadow)">
+  <rect x="76" y="230" width="650" height="400" rx="34" fill="url(#glass)" stroke="#fff" stroke-opacity=".34" stroke-width="1.5"/>
+  <rect x="78" y="232" width="646" height="396" rx="32" fill="url(#shine)" opacity=".42"/>
+  <path d="M110 245H684" stroke="#fff" stroke-opacity=".72" stroke-width="2" stroke-linecap="round"/>
+  <path d="M110 249H330" stroke="#fff" stroke-opacity=".24" stroke-width="5" stroke-linecap="round" filter="url(#blur)"/>
+  <text x="116" y="292" fill="#effaff" font-size="14" font-family="Arial" letter-spacing="2" opacity=".7">GLASS SURFACE / 01</text>
+  <text x="116" y="350" fill="#fff" font-size="34" font-family="Arial" font-weight="700">A clearer layer.</text>
+  <text x="116" y="382" fill="#d5e6f4" font-size="16" font-family="Arial" opacity=".75">The background stays visible through the panel.</text>
+  <rect x="116" y="430" width="270" height="122" rx="20" fill="#fff" fill-opacity=".075" stroke="#fff" stroke-opacity=".28"/>
+  <path d="M132 441H360" stroke="#fff" stroke-opacity=".58" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="158" cy="478" r="17" fill="url(#accent)" opacity=".95"/>
+  <text x="188" y="477" fill="#fff" font-size="16" font-family="Arial" font-weight="700">Visible highlight</text>
+  <text x="188" y="502" fill="#d5e6f4" font-size="12" font-family="Arial" opacity=".72">A controlled specular edge</text>
+  <rect x="408" y="430" width="270" height="122" rx="20" fill="#fff" fill-opacity=".055" stroke="#fff" stroke-opacity=".2"/>
+  <path d="M424 441H662" stroke="#fff" stroke-opacity=".4" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="434" y="477" fill="#fff" font-size="15" font-family="Arial" font-weight="700">Soft depth</text>
+  <text x="434" y="502" fill="#d5e6f4" font-size="12" font-family="Arial" opacity=".72">Blur only while on screen</text>
+  <rect x="116" y="574" width="138" height="34" rx="12" fill="url(#accent)"/>
+  <text x="185" y="596" text-anchor="middle" fill="#071321" font-size="13" font-family="Arial" font-weight="700">Preview</text>
+  <text x="276" y="596" fill="#d5e6f4" font-size="12" font-family="Arial" opacity=".68">Original mockup · not a live screenshot</text>
+</g>
+<g filter="url(#shadow)">
+  <rect x="770" y="230" width="354" height="400" rx="30" fill="url(#glass)" stroke="#fff" stroke-opacity=".32" stroke-width="1.5"/>
+  <path d="M796 245H1098" stroke="#fff" stroke-opacity=".66" stroke-width="2" stroke-linecap="round"/>
+  <text x="806" y="292" fill="#fff" font-size="14" font-family="Arial" letter-spacing="2" opacity=".72">SETTINGS</text>
+  <text x="806" y="332" fill="#fff" font-size="22" font-family="Arial" font-weight="700">Glass controls</text>
+  <g font-family="Arial" fill="#eaf5ff">
+    <text x="806" y="385" font-size="14">Transparency</text><text x="1088" y="385" text-anchor="end" font-size="13" opacity=".7">08</text>
+    <rect x="806" y="400" width="282" height="7" rx="4" fill="#fff" fill-opacity=".15"/><rect x="806" y="400" width="58" height="7" rx="4" fill="url(#accent)"/>
+    <text x="806" y="453" font-size="14">Blur</text><text x="1088" y="453" text-anchor="end" font-size="13" opacity=".7">08</text>
+    <rect x="806" y="468" width="282" height="7" rx="4" fill="#fff" fill-opacity=".15"/><rect x="806" y="468" width="140" height="7" rx="4" fill="url(#accent)"/>
+    <text x="806" y="521" font-size="14">Highlights</text><text x="1088" y="521" text-anchor="end" font-size="13" opacity=".7">28</text>
+    <rect x="806" y="536" width="282" height="7" rx="4" fill="#fff" fill-opacity=".15"/><rect x="806" y="536" width="158" height="7" rx="4" fill="url(#accent)"/>
+  </g>
+  <rect x="806" y="575" width="282" height="30" rx="10" fill="#fff" fill-opacity=".075" stroke="#fff" stroke-opacity=".2"/>
+  <text x="947" y="595" text-anchor="middle" fill="#eaf5ff" font-size="12" font-family="Arial" opacity=".8">Reset values</text>
+</g>
+<text x="78" y="682" fill="#d5e6f4" font-size="11" font-family="Arial" opacity=".45">FLADE GAMES · LIQUID GLASS REFERENCE</text>
+</svg>

@@ -21,3 +21,10 @@
 
 ## 🔗 Ссылка
 [Играть](https://fladegames.layero.app)
+
+
+## Liquid Glass — визуальный макет
+
+![Оригинальный макет Liquid Glass для Flade Games](docs/liquid-glass-preview.svg)
+
+[Заметки по реализации и референсам Open UI](docs/liquid-glass-reference.md)

@@ -207,12 +207,25 @@ const PROMO_CODES = {
    PROFILE
    ============================================================ */
 const PROFILE_KEY = 'flade-profile-v350';
+const GLASS_DEFAULT = { alpha: 8, blur: 8, hi: 28 };
+function normalizeGlassConfig(value) {
+    const source = value && typeof value === 'object' ? value : {};
+    const read = (key, min, max, fallback) => {
+        const n = Number(source[key]);
+        return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+    };
+    return {
+        alpha: read('alpha', 0, 40, GLASS_DEFAULT.alpha),
+        blur: read('blur', 0, 16, GLASS_DEFAULT.blur),
+        hi: read('hi', 0, 50, GLASS_DEFAULT.hi)
+    };
+}
 const defaultProfile = {
     nickname:'Игрок', nicknameGradient:'', gamesPlayed:0, records:{}, settings:{ smartAI:false, snow:true }, streak:{ count:0, lastDate:null },
     avatar:'', frame:0, title:'', avatarBg:'auto', gotNY2027:false, onboarded:false, achievements:{},
     coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: [], unlockedSkins: [], skins: {}, coinLog: [],
     unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false, bannerDecor: [], unlockedDecor: [], unlockedBanners: [], framesOwned: [], frame12Owned: false, about: '', status: null, avatarPhoto: '',
-    xp: 0, usedPromos: [], glass: false
+    xp: 0, usedPromos: [], glass: false, glassCfg: { ...GLASS_DEFAULT }, perfMode: false
 };
 let profile = loadProfile();
 
@@ -251,6 +264,7 @@ function loadProfile() {
             xp: Number.isFinite(s.xp) ? s.xp : 0,
             usedPromos: Array.isArray(s.usedPromos) ? s.usedPromos : [],
             glass: !!s.glass,
+            glassCfg: normalizeGlassConfig(s.glassCfg),
             perfMode: !!s.perfMode,
             adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
         };
@@ -339,7 +353,7 @@ function normalizeProfile() {
     if (!Number.isFinite(profile.xp) || profile.xp < 0) profile.xp = 0;
     if (!Array.isArray(profile.usedPromos)) profile.usedPromos = [];
     if (typeof profile.glass !== 'boolean') profile.glass = false;
-    if (!profile.glassCfg || typeof profile.glassCfg !== 'object') profile.glassCfg = Object.assign({}, GLASS_DEFAULT);
+    profile.glassCfg = normalizeGlassConfig(profile.glassCfg);
 }
 
 /* ============================================================
@@ -825,9 +839,9 @@ function toggleGlass(checked) {
     applyGlassSetting();
     Haptic.light();
 }
-const GLASS_DEFAULT = { alpha: 8, blur: 8, hi: 28 };
 function applyGlassVars() {
-    const c = Object.assign({}, GLASS_DEFAULT, profile.glassCfg || {});
+    const c = normalizeGlassConfig(profile.glassCfg);
+    profile.glassCfg = c;
     const st = document.body.style;
     st.setProperty('--gl-alpha', (c.alpha / 100).toFixed(2));
     st.setProperty('--gl-blur', c.blur + 'px');
@@ -835,7 +849,7 @@ function applyGlassVars() {
     document.body.classList.toggle('glass-noblur', c.blur === 0);
 }
 function syncGlassInputs() {
-    const c = Object.assign({}, GLASS_DEFAULT, profile.glassCfg || {});
+    const c = normalizeGlassConfig(profile.glassCfg);
     [['glassAlpha','alpha'],['glassBlur','blur'],['glassHi','hi']].forEach(([id,k]) => { const el = $(id); if (el) el.value = c[k]; });
 }
 function initGlassSettings() {
@@ -852,7 +866,7 @@ function initGlassSettings() {
     row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
     [['glassAlpha','alpha'],['glassBlur','blur'],['glassHi','hi']].forEach(([id,k]) => {
         const el = $(id); if (!el) return;
-        el.addEventListener('input', () => { profile.glassCfg = Object.assign({}, GLASS_DEFAULT, profile.glassCfg || {}, { [k]: +el.value }); applyGlassVars(); });
+        el.addEventListener('input', () => { profile.glassCfg = normalizeGlassConfig({ ...profile.glassCfg, [k]: Number(el.value) }); applyGlassVars(); });
         el.addEventListener('change', () => { saveProfile(); Haptic.light(); });
     });
     const rb = $('glassReset');
@@ -868,6 +882,10 @@ const GLASS_LAZY_SELECTOR = [
     '.control-btn', '.setting-row', '.game-stats', '.record-row', '.acc-row',
     '.profile-top', '.profile-xp', '.records-list', '#nyCountdown', '#nyStreak', '.icon-btn',
     '.premium-hero-card', '.premium-status-panel', '.premium-benefit', '.premium-plan',
+    '.shop-block', '.premium-benefit-accordion', '.premium-plan-picker',
+    '.cards-table', '.bj-table', '.seat', '.wordle-grid', '.memory-board', '.board2048',
+    '#tttBoard', '.tetris-next', '.bj-actions', '.action-bar', '.memory-levels', '.ttt-levels',
+    '.pong-controls', '.breakout-controls', '.dodge-controls',
     '.modal-content', '.toast', '.header-actions'
 ].join(',');
 
@@ -921,6 +939,7 @@ function startGlassVisibilityTracking() {
 }
 
 function applyGlassSetting() {
+    applyGlassVars();
     document.body.classList.toggle('glass', !!profile.glass);
     document.body.classList.toggle('perf', !!profile.perfMode);
     if (profile.glass && !profile.perfMode) startGlassVisibilityTracking();
