@@ -780,31 +780,38 @@ function startGlassVisibilityTracking() {
     // Повторные вызовы applyGlassSetting не должны пересоздавать observer:
     // иначе уже помеченные glass-lazy элементы останутся без glass-in-view.
     if (glassVisibilityObserver) return;
-    glassVisibilityObserver = new IntersectionObserver(entries => {
+    // Захватываем observer локально: отложенный MutationObserver callback
+    // может выполниться уже после stopGlassVisibilityTracking().
+    const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
             entry.target.classList.toggle('glass-in-view', entry.isIntersecting);
         });
     }, { root: null, rootMargin: '100px 0px', threshold: 0 });
+    glassVisibilityObserver = observer;
 
     const observeGlassElements = root => {
+        if (glassVisibilityObserver !== observer) return;
         if (!root || root.nodeType !== 1) return;
         if (root.matches(GLASS_LAZY_SELECTOR) && !root.classList.contains('glass-lazy')) {
             root.classList.add('glass-lazy');
-            glassVisibilityObserver.observe(root);
+            observer.observe(root);
         }
         root.querySelectorAll(GLASS_LAZY_SELECTOR + ':not(.glass-lazy)').forEach(el => {
+            if (glassVisibilityObserver !== observer) return;
             el.classList.add('glass-lazy');
-            glassVisibilityObserver.observe(el);
+            observer.observe(el);
         });
     };
 
     observeGlassElements(document.body);
-    glassVisibilityMutationObserver = new MutationObserver(records => {
+    const mutationObserver = new MutationObserver(records => {
+        if (glassVisibilityObserver !== observer) return;
         records.forEach(record => record.addedNodes.forEach(node => {
-            if (node.nodeType === 1) observeGlassElements(node);
+            if (glassVisibilityObserver === observer && node.nodeType === 1) observeGlassElements(node);
         }));
     });
-    glassVisibilityMutationObserver.observe(document.body, { childList: true, subtree: true });
+    glassVisibilityMutationObserver = mutationObserver;
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
 }
 
 function applyGlassSetting() {
