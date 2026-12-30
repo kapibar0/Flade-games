@@ -21,7 +21,7 @@
     } catch (e) { return []; }
   }
   function writeAccountVault(items) { ls.set(ACCOUNT_VAULT_KEY, JSON.stringify(items)); }
-  function saveAccountSession(session, username) {
+  function saveAccountSession(session, username, metadata) {
     if (!session || !session.user || !session.access_token || !session.refresh_token) return;
     const id = session.user.id;
     const existing = readAccountVault();
@@ -30,8 +30,8 @@
     list.unshift({
       user_id: id,
       username: username || (session.user.user_metadata && session.user.user_metadata.username) || session.user.email || 'Аккаунт',
-      avatar: profile && typeof profile.avatar === 'string' ? profile.avatar : '',
-      premium: !!(profile && profile.premium),
+      avatar: metadata && typeof metadata.avatar === 'string' ? metadata.avatar : (profile && typeof profile.avatar === 'string' ? profile.avatar : ''),
+      premium: metadata && typeof metadata.premium === 'boolean' ? metadata.premium : !!(profile && profile.premium),
       access_token: session.access_token,
       refresh_token: session.refresh_token,
       token_type: session.token_type || 'bearer',
@@ -52,7 +52,7 @@
   const origReset = resetProfile;
   const origOpen = openProfile;
 
-  let user = null, account = '', regDate = '', pushTimer = null, startShown = false;
+  let user = null, account = '', regDate = '', pushTimer = null, startShown = false, switchingAccount = false;
   let cloudReady = false;
   let premiumUntil = null;
   let autorenew = false;
@@ -224,12 +224,14 @@
       if (cloudReady && !(await pushCloud())) {
         showToast('Не удалось сохранить', 'Проверь соединение и попробуй снова', '⚠️'); return;
       }
+      switchingAccount = true;
       const { data, error } = await sb.auth.setSession({ access_token: target.access_token, refresh_token: target.refresh_token });
       if (error || !data.session) throw error || new Error('Session unavailable');
-      saveAccountSession(data.session, target.username);
+      saveAccountSession(data.session, target.username, target);
       ['flade-profile-v350','flade-profile-v340','flade-account','flade-dev','flade-verified','flade-scores-synced'].forEach(k => ls.del(k));
       location.reload();
     } catch (e) {
+      switchingAccount = false;
       console.warn('Account switch error:', e);
       showToast(t('accountSwitchError'), 'Возможно, сессия истекла. Войди снова.', '⚠️');
     }
@@ -288,7 +290,7 @@
   };
 
   sb.auth.onAuthStateChange((event, session) => {
-    if (session && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')) {
+    if (!switchingAccount && session && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')) {
       saveAccountSession(session, account);
       renderSavedAccounts();
     }
