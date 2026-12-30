@@ -777,7 +777,9 @@ function stopGlassVisibilityTracking() {
 
 function startGlassVisibilityTracking() {
     if (!('IntersectionObserver' in window)) return;
-    if (glassVisibilityObserver) glassVisibilityObserver.disconnect();
+    // Повторные вызовы applyGlassSetting не должны пересоздавать observer:
+    // иначе уже помеченные glass-lazy элементы останутся без glass-in-view.
+    if (glassVisibilityObserver) return;
     glassVisibilityObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
             entry.target.classList.toggle('glass-in-view', entry.isIntersecting);
