@@ -2603,10 +2603,13 @@ const RANKS36 = ['6','7','8','9','10','J','Q','K','A'];
 const RANKS52 = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 function makeDeck(ranks) { const d=[]; for (const s of SUITS) for (const r of ranks) d.push({r,s}); return d; }
 function shuffle(a) { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function cardHTML(card, small=false, hidden=false) {
-    if (hidden) return `<div class="playing-card hidden ${small?'small':''}"></div>`;
-    const cls = SUIT_COLORS[card.s]==='red' ? 'red' : '';
-    return `<div class="playing-card ${small?'small':''} ${cls}"><span class="rank">${card.r}</span><span class="suit">${card.s}</span></div>`;
+function cardHTML(card, small=false, hidden=false, onClick='') {
+    const sizeClass = small ? ' small' : '';
+    const action = onClick ? ` role="button" tabindex="0" onclick="${onClick}"` : '';
+    if (hidden) return `<div class="playing-card card-back hidden${sizeClass}" aria-label="Закрытая карта"${action}><span class="card-back-mark" aria-hidden="true">✦</span></div>`;
+    const cls = SUIT_COLORS[card.s] === 'red' ? ' red' : '';
+    const label = `${card.r} ${card.s}`;
+    return `<div class="playing-card card-face${sizeClass}${cls}" data-rank="${card.r}" data-suit="${card.s}" aria-label="${label}"${action}><span class="rank">${card.r}</span><span class="suit">${card.s}</span><span class="rank-bottom">${card.r}</span></div>`;
 }
 function updateNyStreak() {
     const el = $('nyStreakValue'); if (!el) return;
@@ -4541,11 +4544,8 @@ function renderDurak() {
         if (st.hands.ai.length === 0) return durakEnd('ai');
     }
     const panel = $('gamePanel'); if (!panel) return;
-    const humanCards = st.hands.human.map((c, i) => `
-        <div class="playing-card ${SUIT_COLORS[c.s]==='red'?'red':''}" onclick="durakHumanPlay(${i})" style="cursor:pointer">
-            <span class="rank">${c.r}</span><span class="suit">${c.s}</span>
-        </div>`).join('');
-    const aiCards = st.hands.ai.map(() => `<div class="playing-card hidden small"></div>`).join('');
+    const humanCards = st.hands.human.map((c, i) => cardHTML(c, false, false, `durakHumanPlay(${i})`)).join('');
+    const aiCards = st.hands.ai.map(() => cardHTML(null, true, true)).join('');
     const tableHTML = st.table.map((pair) => `
         <div style="display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:rgba(0,0,0,.2);margin:2px">
             ${cardHTML(pair.attack)}
@@ -4736,10 +4736,7 @@ function startKoz() {
 function renderKoz() {
     const st = kozState; if (!st) return;
     const panel = $('gamePanel'); if (!panel) return;
-    const youCards = st.hands.you.map((c, i) => `
-        <div class="playing-card ${SUIT_COLORS[c.s]==='red'?'red':''}" onclick="kozPlayCard(${i})" style="cursor:pointer">
-            <span class="rank">${c.r}</span><span class="suit">${c.s}</span>
-        </div>`).join('');
+    const youCards = st.hands.you.map((c, i) => cardHTML(c, false, false, `kozPlayCard(${i})`)).join('');
     const tableHTML = st.table.map((c) => `
         <div style="display:inline-flex;flex-direction:column;align-items:center;margin:2px">
             ${cardHTML(c.card)}
@@ -4750,13 +4747,13 @@ function renderKoz() {
         <div class="cards-table">
             <div class="pot">Ты + Союзник: <b>${st.teamAScore}</b> · ИИ1 + ИИ2: <b>${st.teamBScore}</b> · ${t('trump')}: <b>${st.trump || '—'}</b> · ${t('deck')}: <b>${st.deck.length}</b></div>
             <div class="seat-row">
-                <div class="seat"><div class="seat-name">ИИ1 (${st.hands.ai1.length})</div><div class="seat-cards">${st.hands.ai1.map(()=> '<div class="playing-card hidden small"></div>').join('')}</div></div>
-                <div class="seat"><div class="seat-name">Союзник (${st.hands.ally.length})</div><div class="seat-cards">${st.hands.ally.map(()=> '<div class="playing-card hidden small"></div>').join('')}</div></div>
+                <div class="seat"><div class="seat-name">ИИ1 (${st.hands.ai1.length})</div><div class="seat-cards">${st.hands.ai1.map(()=> cardHTML(null, true, true)).join('')}</div></div>
+                <div class="seat"><div class="seat-name">Союзник (${st.hands.ally.length})</div><div class="seat-cards">${st.hands.ally.map(()=> cardHTML(null, true, true)).join('')}</div></div>
             </div>
             <div class="community" style="min-height:70px">${tableHTML || '<span style="color:var(--muted);align-self:center">Стол пуст</span>'}</div>
             <div class="hand-label">${st.message}</div>
             <div class="seat-row">
-                <div class="seat"><div class="seat-name">ИИ2 (${st.hands.ai2.length})</div><div class="seat-cards">${st.hands.ai2.map(()=> '<div class="playing-card hidden small"></div>').join('')}</div></div>
+                <div class="seat"><div class="seat-name">ИИ2 (${st.hands.ai2.length})</div><div class="seat-cards">${st.hands.ai2.map(()=> cardHTML(null, true, true)).join('')}</div></div>
                 <div class="seat" style="flex:2"><div class="seat-name">Ты</div><div class="seat-cards">${youCards}</div></div>
             </div>
             <div class="action-bar">
