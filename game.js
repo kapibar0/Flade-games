@@ -256,6 +256,32 @@ function loadProfile() {
     return JSON.parse(JSON.stringify(defaultProfile));
 }
 
+function getAboutLimit() { return profile && profile.premium ? 115 : 70; }
+const ABOUT_EMOJI_RE = (() => {
+    try { return new RegExp('[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\u20E3]', 'u'); }
+    catch(e) { return /[\\u2600-\\u27BF\\uD83C-\\uDBFF]/; }
+})();
+function aboutGraphemes(value) {
+    const str = String(value || '');
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        return Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(str), x => x.segment);
+    }
+    return Array.from(str);
+}
+function getAboutLength(value) {
+    return aboutGraphemes(value).reduce((sum, part) => sum + (ABOUT_EMOJI_RE.test(part) ? 2 : 1), 0);
+}
+function limitAboutText(value, limit) {
+    let result = '', used = 0;
+    for (const part of aboutGraphemes(value)) {
+        const cost = ABOUT_EMOJI_RE.test(part) ? 2 : 1;
+        if (used + cost > limit) break;
+        result += part;
+        used += cost;
+    }
+    return result;
+}
+
 function normalizeProfile() {
     if (!profile || typeof profile !== 'object') profile = JSON.parse(JSON.stringify(defaultProfile));
     if (typeof profile.nickname !== 'string' || !profile.nickname.trim()) profile.nickname = 'Игрок';
@@ -287,7 +313,7 @@ function normalizeProfile() {
     if (!Array.isArray(profile.unlockedBanners)) profile.unlockedBanners = [];
     if (!Array.isArray(profile.framesOwned)) profile.framesOwned = [];
     profile.bannerDecor = profile.bannerDecor.filter(x => BANNER_DECOR.some(d => d.id === x)).slice(0, 3);
-    if (typeof profile.about !== 'string') profile.about = ''; profile.about = profile.about.slice(0, 100);
+    if (typeof profile.about !== 'string') profile.about = ''; profile.about = limitAboutText(profile.about, getAboutLimit());
     if (!profile.status || typeof profile.status.text !== 'string' || !Number.isFinite(profile.status.at)) profile.status = null;
     if (typeof profile.avatarPhoto !== 'string') profile.avatarPhoto = '';
     if (typeof profile.bannerImage !== 'string') profile.bannerImage = '';
@@ -5030,9 +5056,20 @@ function renderAboutCard() {
     const t = $('aboutTitle'); if (t) t.textContent = TITLE_LABEL[profile.title] || 'Без титула';
     const ai = $('aboutInput');
     if (ai) {
-        if (document.activeElement !== ai) ai.value = profile.about || '';
-        if (!ai._bound) { ai._bound = true; ai.addEventListener('input', () => { $('aboutCount').textContent = ai.value.length; }); }
-        $('aboutCount').textContent = ai.value.length;
+        const limit = getAboutLimit();
+        if (document.activeElement !== ai) ai.value = limitAboutText(profile.about || '', limit);
+        if (!ai._bound) {
+            ai._bound = true;
+            ai.addEventListener('input', () => {
+                const limitNow = getAboutLimit();
+                const limited = limitAboutText(ai.value, limitNow);
+                if (limited !== ai.value) ai.value = limited;
+                $('aboutCount').textContent = getAboutLength(ai.value);
+                $('aboutLimit').textContent = limitNow;
+            });
+        }
+        $('aboutCount').textContent = getAboutLength(ai.value);
+        $('aboutLimit').textContent = limit;
     }
     const bub = $('statusBubble');
     if (bub) { if (statusActive()) { bub.textContent = profile.status.text; bub.hidden = false; } else bub.hidden = true; }
@@ -5041,7 +5078,7 @@ function renderAboutCard() {
     const cs = $('clearStatusBtn'); if (cs) cs.hidden = !statusActive();
 }
 function saveAbout() {
-    profile.about = ($('aboutInput').value || '').trim().slice(0, 100);
+    profile.about = limitAboutText(($('aboutInput').value || '').trim(), getAboutLimit());
     const st = ($('statusInput').value || '').trim().slice(0, 60);
     if (st) { profile.status = { text: st, at: Date.now() }; $('statusInput').value = ''; }
     saveProfile(); renderProfile();
