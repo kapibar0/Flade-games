@@ -863,10 +863,11 @@ function togglePerf(v) { profile.perfMode = !!v; saveProfile(); applyGlassSettin
 let glassVisibilityObserver = null;
 let glassVisibilityMutationObserver = null;
 const GLASS_LAZY_SELECTOR = [
-    '.card', '.shop-item', '.category-card', '.toggle-row', '.glass-panel', '.controls',
+    'header', '.card', '.shop-item', '.category-card', '.toggle-row', '.glass-panel', '.controls',
     '.btn.secondary', '.stat-box', '.profile-stats > *', '.profile-io', '.gamehead',
     '.control-btn', '.setting-row', '.game-stats', '.record-row', '.acc-row',
-    '.profile-top', '.records-list', '#nyCountdown', '.icon-btn',
+    '.profile-top', '.profile-xp', '.records-list', '#nyCountdown', '#nyStreak', '.icon-btn',
+    '.premium-hero-card', '.premium-status-panel', '.premium-benefit', '.premium-plan',
     '.modal-content', '.toast', '.header-actions'
 ].join(',');
 
@@ -891,7 +892,7 @@ function startGlassVisibilityTracking() {
         entries.forEach(entry => {
             entry.target.classList.toggle('glass-in-view', entry.isIntersecting);
         });
-    }, { root: null, rootMargin: '100px 0px', threshold: 0 });
+    }, { root: null, rootMargin: '0px', threshold: 0 });
     glassVisibilityObserver = observer;
 
     const observeGlassElements = root => {

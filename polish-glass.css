@@ -1412,3 +1412,12 @@ body[data-theme="light"] #avatarModal select {
   background: #f5f7fb !important;
   border-color: #d7dfeb !important;
 }
+
+
+/* Экономия ресурсов: тяжёлое размытие только у элементов в области просмотра.
+   Цвет стекла, границы и тени остаются; отключается только backdrop-filter.
+   При возвращении элемента на экран исходный эффект автоматически включается. */
+html body.glass:not(.perf) .glass-lazy:not(.glass-in-view) {
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
