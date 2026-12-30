@@ -10,10 +10,14 @@
   const accountMenuStyle = document.createElement('style');
   accountMenuStyle.textContent = `
     #accountSwitcher .account-switch-actions{position:relative;display:flex;align-items:center;gap:6px;flex:none}
-    #accountSwitcher .account-more-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line,rgba(128,128,128,.22));border-radius:10px;background:var(--card,rgba(128,128,128,.1));color:var(--text,inherit);font-size:21px;line-height:1;cursor:pointer}
-    #accountSwitcher .account-more-menu{position:absolute;z-index:30;right:0;top:calc(100% + 6px);min-width:190px;display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line,rgba(128,128,128,.22));border-radius:12px;background:var(--panel,#202034);box-shadow:0 10px 28px rgba(0,0,0,.24)}
-    #accountSwitcher .account-more-menu button{width:100%;padding:10px 11px;border:0;border-radius:8px;background:transparent;color:var(--text,inherit);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+    #accountSwitcher .account-more-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line,rgba(128,128,128,.22));border-radius:10px;background:var(--card,rgba(128,128,128,.1));color:var(--text,inherit);font-size:21px;line-height:1;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+    #accountSwitcher .account-more-btn:hover,#accountSwitcher .account-more-btn[aria-expanded="true"]{background:color-mix(in srgb,var(--accent,#55d6c2) 13%,var(--card,transparent));border-color:var(--accent,#55d6c2);color:var(--text,inherit)}
+    #accountSwitcher .account-more-btn:focus-visible,#accountSwitcher .account-more-menu button:focus-visible{outline:2px solid var(--accent,#55d6c2);outline-offset:2px}
+    #accountSwitcher .account-more-menu{position:absolute;z-index:30;right:0;top:calc(100% + 6px);min-width:190px;display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line,rgba(128,128,128,.22));border-radius:12px;background:var(--panel,var(--card,rgba(128,128,128,.96)));color:var(--text,inherit);box-shadow:0 10px 28px rgba(0,0,0,.24);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+    #accountSwitcher .account-more-menu button{width:100%;padding:10px 11px;border:0;border-radius:8px;background:transparent;color:var(--text,inherit);font:inherit;font-size:13px;text-align:left;cursor:pointer;transition:background .15s ease,color .15s ease}
+    #accountSwitcher .account-more-menu button:hover{background:color-mix(in srgb,var(--accent,#55d6c2) 12%,transparent)}
     #accountSwitcher .account-more-menu button.is-danger{color:#ef626f}
+    #accountSwitcher .account-more-menu button.is-danger:hover{background:color-mix(in srgb,#ef626f 13%,transparent)}
     @media(max-width:380px){#accountSwitcher .account-more-btn{width:31px;height:32px}#accountSwitcher .account-more-menu{min-width:176px}}
   `;
   document.head.appendChild(accountMenuStyle);
