@@ -775,3 +775,18 @@ html body.glass.glass.glass.glass #friendsBox .acc-row {
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
 }
+
+/* Внешние рамки-обёртки в профиле (списки, аккаунт, блок ёлки, кнопки профиля): без квадратов вокруг вложенных блоков. */
+html body.glass.glass.glass.glass #profileModal .records-list,
+html body.glass.glass.glass.glass #friendProfileModal .records-list,
+html body.glass.glass.glass.glass #profileModal .acc-details,
+html body.glass.glass.glass.glass #profileModal .tree-box,
+html body.glass.glass.glass.glass #profileModal .profile-io,
+html body.glass.glass.glass.glass #friendProfileModal .profile-io {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
