@@ -844,6 +844,7 @@ function applyGlassVars() {
     profile.glassCfg = c;
     const st = document.body.style;
     st.setProperty('--gl-alpha', (c.alpha / 100).toFixed(2));
+    st.setProperty('--gl-alpha-pct', c.alpha + '%');
     st.setProperty('--gl-blur', c.blur + 'px');
     st.setProperty('--gl-hi', (c.hi / 100).toFixed(2));
     document.body.classList.toggle('glass-noblur', c.blur === 0);
