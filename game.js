@@ -983,39 +983,40 @@ function applySnowSetting() {
 // Фон игры: ставим на панель игры, холст делаем прозрачным (см. style.css)
 // Узоры для фонов: слои, размеры слоёв и ключ соответствия «игра:ключ фона»
 const SKIN_PAT = {
-    stars:   { l: ['radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent)', 'radial-gradient(1px 1px at 70px 80px,#fff,transparent)', 'radial-gradient(1px 1px at 100px 20px,#fff,transparent)'], s: ['120px 120px','120px 120px','120px 120px'] },
-    grid:    { l: ['linear-gradient(rgba(80,220,255,.28) 1px,transparent 1px)', 'linear-gradient(90deg,rgba(80,220,255,.28) 1px,transparent 1px)'], s: ['30px 30px','30px 30px'] },
-    bricks:  { l: ['linear-gradient(rgba(0,0,0,.4) 2px,transparent 2px)', 'linear-gradient(90deg,rgba(0,0,0,.4) 2px,transparent 2px)'], s: ['30px 30px','60px 30px'] },
-    stripes: { l: ['repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 14px)'], s: ['cover'] },
-    dots:    { l: ['radial-gradient(rgba(255,255,255,.22) 1.5px,transparent 1.5px)'], s: ['14px 14px'] },
-    diag:    { l: ['repeating-linear-gradient(45deg,rgba(255,255,255,.1) 0 6px,transparent 6px 14px)'], s: ['cover'] },
-    waves:   { l: ['radial-gradient(circle at 50% 120%,rgba(255,255,255,.22) 30%,transparent 32%)'], s: ['40px 20px'] },
-    clouds:  { l: ['radial-gradient(circle at 30% 40%,rgba(255,255,255,.85) 18px,transparent 19px)', 'radial-gradient(circle at 70% 70%,rgba(255,255,255,.7) 14px,transparent 15px)'], s: ['120px 120px','120px 120px'] },
-    lattice: { l: ['linear-gradient(45deg,rgba(255,215,0,.16) 25%,transparent 25%)', 'linear-gradient(-45deg,rgba(255,215,0,.16) 25%,transparent 25%)'], s: ['24px 24px','24px 24px'] },
-    windows: { l: ['linear-gradient(90deg,rgba(255,220,120,.35) 6px,transparent 6px)', 'linear-gradient(rgba(255,220,120,.25) 6px,transparent 6px)'], s: ['22px 22px','22px 22px'] },
-    forest:  { l: ['radial-gradient(circle at 50% 100%,rgba(0,0,0,.35) 40%,transparent 42%)'], s: ['30px 30px'] },
-    marble:  { l: ['radial-gradient(ellipse 40px 8px at 30px 40px,rgba(255,255,255,.4),transparent)'], s: ['120px 120px'] },
-    lava:    { l: ['radial-gradient(circle at 50% 50%,rgba(255,140,0,.4) 10px,transparent 11px)'], s: ['60px 60px'] },
-    none:    { l: [], s: [] }
+    /* Вместо клеток, точек и полос — мягкие природные фактуры без повторяющейся геометрии. */
+    stars:   { l: ['radial-gradient(ellipse at 18% 22%,rgba(160,205,255,.30),transparent 34%)','radial-gradient(ellipse at 78% 68%,rgba(105,135,255,.20),transparent 42%)','radial-gradient(ellipse at 52% 8%,rgba(255,255,255,.12),transparent 38%)'], s: ['100% 100%','100% 100%','100% 100%'] },
+    grid:    { l: ['radial-gradient(ellipse at 15% 80%,rgba(35,220,210,.25),transparent 42%)','radial-gradient(ellipse at 82% 18%,rgba(40,150,255,.24),transparent 45%)','linear-gradient(125deg,rgba(5,20,38,.05),rgba(4,12,25,.35))'], s: ['100% 100%','100% 100%','100% 100%'] },
+    bricks:  { l: ['radial-gradient(ellipse at 22% 18%,rgba(255,190,130,.18),transparent 38%)','radial-gradient(ellipse at 82% 82%,rgba(120,55,30,.30),transparent 44%)','linear-gradient(145deg,rgba(20,8,4,.06),rgba(8,4,3,.32))'], s: ['100% 100%','100% 100%','100% 100%'] },
+    stripes: { l: ['radial-gradient(ellipse at 18% 30%,rgba(255,225,175,.17),transparent 38%)','radial-gradient(ellipse at 78% 72%,rgba(20,10,5,.22),transparent 46%)','linear-gradient(115deg,rgba(255,255,255,.035),transparent 48%,rgba(0,0,0,.12))'], s: ['100% 100%','100% 100%','100% 100%'] },
+    dots:    { l: ['radial-gradient(ellipse at 28% 22%,rgba(255,255,255,.15),transparent 35%)','radial-gradient(ellipse at 76% 76%,rgba(255,255,255,.09),transparent 42%)','linear-gradient(135deg,rgba(0,0,0,.02),rgba(0,0,0,.18))'], s: ['100% 100%','100% 100%','100% 100%'] },
+    diag:    { l: ['radial-gradient(ellipse at 12% 72%,rgba(255,80,170,.20),transparent 42%)','radial-gradient(ellipse at 88% 20%,rgba(80,210,255,.20),transparent 44%)','linear-gradient(135deg,rgba(8,5,24,.04),rgba(5,5,18,.28))'], s: ['100% 100%','100% 100%','100% 100%'] },
+    waves:   { l: ['radial-gradient(ellipse at 50% 110%,rgba(120,230,220,.28),transparent 58%)','radial-gradient(ellipse at 10% 12%,rgba(255,255,255,.10),transparent 42%)'], s: ['100% 100%','100% 100%'] },
+    clouds:  { l: ['radial-gradient(ellipse at 22% 30%,rgba(255,255,255,.42),transparent 32%)','radial-gradient(ellipse at 72% 58%,rgba(255,255,255,.28),transparent 38%)','radial-gradient(ellipse at 45% 100%,rgba(255,200,170,.18),transparent 48%)'], s: ['100% 100%','100% 100%','100% 100%'] },
+    lattice: { l: ['radial-gradient(ellipse at 50% 0%,rgba(255,215,120,.20),transparent 48%)','radial-gradient(ellipse at 10% 90%,rgba(180,120,40,.16),transparent 44%)','linear-gradient(145deg,rgba(0,0,0,.02),rgba(0,0,0,.24))'], s: ['100% 100%','100% 100%','100% 100%'] },
+    windows: { l: ['radial-gradient(ellipse at 25% 35%,rgba(255,225,155,.24),transparent 38%)','radial-gradient(ellipse at 80% 75%,rgba(255,145,85,.15),transparent 42%)'], s: ['100% 100%','100% 100%'] },
+    forest:  { l: ['radial-gradient(ellipse at 20% 15%,rgba(130,220,145,.24),transparent 42%)','radial-gradient(ellipse at 78% 85%,rgba(5,35,20,.32),transparent 48%)','linear-gradient(150deg,rgba(5,25,15,.02),rgba(0,10,6,.22))'], s: ['100% 100%','100% 100%','100% 100%'] },
+    marble:  { l: ['radial-gradient(ellipse at 28% 18%,rgba(255,255,255,.24),transparent 42%)','radial-gradient(ellipse at 78% 76%,rgba(160,190,210,.16),transparent 48%)','linear-gradient(135deg,rgba(255,255,255,.035),rgba(0,0,0,.18))'], s: ['100% 100%','100% 100%','100% 100%'] },
+    lava:    { l: ['radial-gradient(ellipse at 22% 76%,rgba(255,100,20,.30),transparent 42%)','radial-gradient(ellipse at 78% 20%,rgba(255,190,55,.20),transparent 38%)','linear-gradient(145deg,rgba(35,5,0,.02),rgba(10,0,0,.32))'], s: ['100% 100%','100% 100%','100% 100%'] },
+    none:    { l: ['radial-gradient(ellipse at 18% 20%,rgba(255,255,255,.08),transparent 42%)','radial-gradient(ellipse at 84% 82%,rgba(0,0,0,.14),transparent 46%)'], s: ['100% 100%','100% 100%'] }
 };
 const SKIN_KEY = {
     'snake:grid':'grid','snake:lava':'lava',
-    'flappy:sunset':'clouds','flappy:night':'stars','flappy:mint':'none',
-    'doodle:clouds':'clouds','doodle:space':'stars','doodle:forest':'none',
-    'dodge:stars':'stars','dodge:nebula':'diag','dodge:ice':'none',
-    'breakout:brick':'bricks','breakout:neon':'diag','breakout:glass':'none',
-    '2048:sand':'dots','2048:marble':'marble','2048:choco':'stripes',
-    'memory:velvet':'diag','memory:ice':'none','memory:emerald':'dots',
-    'tetris:night':'stars','tetris:synth':'diag','tetris:bamboo':'stripes',
-    'ttt:chalk':'dots','ttt:paper':'none','ttt:podium':'lattice',
-    'puzzle15:wood':'stripes','puzzle15:ivory':'none','puzzle15:aqua':'dots',
-    'wordle:paper':'none','wordle:midnight':'stars','wordle:forest':'none',
+    'flappy:sunset':'clouds','flappy:night':'stars','flappy:mint':'waves',
+    'doodle:clouds':'clouds','doodle:space':'stars','doodle:forest':'forest',
+    'dodge:stars':'stars','dodge:nebula':'diag','dodge:ice':'marble',
+    'breakout:brick':'bricks','breakout:neon':'diag','breakout:glass':'marble',
+    '2048:sand':'stripes','2048:marble':'marble','2048:choco':'stripes',
+    'memory:velvet':'stripes','memory:ice':'marble','memory:emerald':'forest',
+    'tetris:night':'stars','tetris:synth':'diag','tetris:bamboo':'forest',
+    'ttt:chalk':'marble','ttt:paper':'none','ttt:podium':'lattice',
+    'puzzle15:wood':'stripes','puzzle15:ivory':'marble','puzzle15:aqua':'waves',
+    'wordle:paper':'marble','wordle:midnight':'stars','wordle:forest':'forest',
     'checkers:wood':'stripes','checkers:marble':'marble','checkers:neon':'diag',
-    'pong:court':'dots','pong:night':'stars','pong:fire':'lava',
-    'poker:felt':'dots','poker:bordeaux':'diag','poker:gold':'lattice',
-    'durak:village':'stripes','durak:bluetable':'dots','durak:red':'diag',
-    'koz:emerald':'dots','koz:antique':'lattice','koz:nightk':'stars',
-    'blackjack:casino':'lattice','blackjack:royal':'lattice','blackjack:goldbj':'lattice'
+    'pong:court':'forest','pong:night':'stars','pong:fire':'lava',
+    'poker:felt':'forest','poker:bordeaux':'lava','poker:gold':'lattice',
+    'durak:village':'stripes','durak:bluetable':'waves','durak:red':'lava',
+    'koz:emerald':'forest','koz:antique':'lattice','koz:nightk':'stars',
+    'blackjack:casino':'forest','blackjack:royal':'lattice','blackjack:goldbj':'lattice'
 };
 // Светлый или тёмный фон: по средней яркости первого цвета градиента
 function skinTone(css) {
