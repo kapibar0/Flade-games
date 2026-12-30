@@ -438,7 +438,7 @@ body:not(.glass) .snow {
 /* =========================================================
    LIQUID GLASS — итоговая сборка. Перекрывает прежние слои.
    Настройки: прозрачность (--gl-alpha), размытие (--gl-blur),
-   блики (--gl-hi), преломление (класс .refract, SVG-фильтр #fl-refract).
+   блики (--gl-hi).
    Тень фиксирована, ползунок тени удалён.
    ========================================================= */
 body.glass {
@@ -448,9 +448,6 @@ body.glass {
   --fl-glass-top: rgba(255, 255, 255, var(--gl-hi, .28));
   --fl-glass-shadow: 0 10px 28px rgba(0, 0, 0, .30), inset 0 1px 0 var(--fl-glass-top);
   --fl-glass-backdrop: blur(var(--gl-blur, 8px)) saturate(170%);
-}
-body.glass.refract {
-  --fl-glass-backdrop: url(#fl-refract) blur(var(--gl-blur, 8px)) saturate(170%);
 }
 body[data-theme="light"].glass {
   --fl-glass-fill: rgba(255, 255, 255, calc(.45 + var(--gl-alpha, .08)));
@@ -699,10 +696,7 @@ html body.glass.glass.glass.glass #soundBtn {
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
 }
-html body.glass.glass.glass.glass #fullscreenBtn,
-html body.glass.glass.glass.glass #snowBtn,
-html body.glass.glass.glass.glass #achBtn,
-html body.glass.glass.glass.glass #aboutBtn {
+html body.glass.glass.glass.glass #fullscreenBtn {
   background: transparent !important;
   background-image: none !important;
   border: 1px solid transparent !important;
@@ -710,11 +704,32 @@ html body.glass.glass.glass.glass #aboutBtn {
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
 }
-html body.glass.glass.glass.glass #dailyBtn {
+html body.glass.glass.glass.glass #fullscreenBtn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
+  background-image: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
   border: 1px solid rgba(0, 0, 0, .12) !important;
+}
+html body.glass.glass.glass.glass #achBtn,
+html body.glass.glass.glass.glass #aboutBtn {
+  background: var(--panel) !important;
+  background-image: none !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+html body.glass.glass.glass.glass #snowBtn {
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
 }
 html body.glass.glass.glass.glass #boardBtn,
 html body.glass.glass.glass.glass #treeBtn {
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+html body.glass.glass.glass.glass #dailyBtn {
+  border: 1px solid rgba(0, 0, 0, .12) !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;

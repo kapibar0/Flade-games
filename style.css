@@ -1172,17 +1172,6 @@ body.glass .btn.danger {
 }
 @media (prefers-reduced-motion: reduce) { body.glass * { transition: none !important; } }
 
-/* ===== Преломление (имитация линзы iOS на блоках Liquid Glass) ===== */
-body.glass.refract .btn.secondary,
-body.glass.refract .category-card,
-body.glass.refract .stat-box,
-body.glass.refract .toggle-row,
-body.glass.refract .gamehead,
-body.glass.refract .controls,
-body.glass.refract #nyCountdown,
-body.glass.refract .btn:not(.secondary):not(.danger):not(.skip) {
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 16px rgba(0,0,0,var(--gl-shadow)) !important;
-}
 /* ===== Режим производительности: без блюра, анимаций и снега ===== */
 body.perf *, body.perf *::before, body.perf *::after {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
