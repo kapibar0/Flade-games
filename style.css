@@ -1996,7 +1996,7 @@ body.nyon #categoriesScreen .category-card[data-cat="puzzle"]::before {
    Профиль остаётся исключением: для него сохранён непрозрачный Telegram-стиль. */
 body.glass:not(.perf) :is(.card, .shop-item, .category-card, .toggle-row, .glass-panel, .controls,
   .btn.secondary, .stat-box, .profile-stats > *, .profile-io, .gamehead, .control-btn,
-  .setting-row, .game-stats, .record-row, .acc-row, .profile-top, .records-list,
+  .setting-row, .game-stats, .record-row, .acc-row, .records-list,
   #nyCountdown, .icon-btn, .header-actions, .toast) {
   -webkit-backdrop-filter: blur(var(--gl-blur, 8px)) saturate(160%) !important;
   backdrop-filter: blur(var(--gl-blur, 8px)) saturate(160%) !important;
