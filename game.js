@@ -715,6 +715,7 @@ function applyGlassVars() {
     st.setProperty('--gl-alpha', (c.alpha / 100).toFixed(2));
     st.setProperty('--gl-blur', c.blur + 'px');
     st.setProperty('--gl-hi', (c.hi / 100).toFixed(2));
+    document.body.classList.toggle('glass-noblur', c.blur === 0);
 }
 function syncGlassInputs() {
     const c = Object.assign({}, GLASS_DEFAULT, profile.glassCfg || {});

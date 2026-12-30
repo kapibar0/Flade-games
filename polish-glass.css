@@ -503,3 +503,65 @@ body:not([data-theme="light"]) .coin-badge.coin-badge * {
 #treeDelBtn, #treeDelBtn * {
   color: #fff !important;
 }
+
+/* =========================================================
+   LIQUID GLASS — правки v2
+   ========================================================= */
+/* Шапка: никакой рамки и подложки ни на одной теме. */
+header {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+
+/* Блики: видны при любом значении ползунка, сильнее при большом. */
+body.glass {
+  --fl-glass-shadow: 0 10px 28px rgba(0, 0, 0, .30),
+                     inset 0 1px 0 rgba(255, 255, 255, calc(.25 + var(--gl-hi, .28) * .75));
+}
+body[data-theme="light"].glass {
+  --fl-glass-shadow: 0 10px 28px rgba(34, 58, 88, .18),
+                     inset 0 1px 0 rgba(255, 255, 255, .85);
+}
+body.glass :is(.card, .shop-item, .shop-block, .category-card, .toggle-row,
+  .setting-row, .glass-panel, .stat-box, .profile-stats > *, .profile-io, .gamehead,
+  .controls, .control-btn, .icon-btn, .game-stats, .record-row, .acc-row, .records-list,
+  .tree-box, #nyCountdown, #nyStreak, .header-actions, .btn.secondary,
+  .modal:not(#profileModal) .modal-content, .toast,
+  .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan) {
+  background-image: linear-gradient(170deg,
+    rgba(255, 255, 255, calc(.10 + var(--gl-hi, .28) * .9)) 0%,
+    rgba(255, 255, 255, 0) 40%) !important;
+}
+
+/* Производительность: блюр только на 5 слоях, остальные — заливка и блик. */
+body.glass :is(.card, .shop-item, .shop-block, .category-card, .toggle-row,
+  .setting-row, .glass-panel, .stat-box, .profile-stats > *, .profile-io, .gamehead,
+  .game-stats, .record-row, .acc-row, .records-list, .tree-box, #nyStreak,
+  .btn.secondary, .icon-btn, .control-btn,
+  .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan) {
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+/* При размытии 0 не применяем блюр вообще. */
+body.glass.glass-noblur :is(.header-actions, .controls, #nyCountdown,
+  .modal:not(#profileModal) .modal-content, .toast) {
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+
+/* Профиль: заголовок «Ваш профиль» без подложки и рамки. */
+#profileModal .gamehead {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Кнопка «Сбросить» — белый текст. */
+#glassReset, #glassReset * {
+  color: #fff !important;
+}
