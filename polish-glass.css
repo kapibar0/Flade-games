@@ -790,3 +790,17 @@ html body.glass.glass.glass.glass #friendProfileModal .profile-io {
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
 }
+
+/* Полный экран: рамка-кружок и белый значок (в тёмных темах), с Liquid Glass и без. */
+html body #fullscreenBtn {
+  background: rgba(255, 255, 255, .10);
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 50%;
+}
+html body:not([data-theme="light"]) #fullscreenBtn {
+  color: #fff;
+}
+html body #fullscreenBtn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: 1px solid rgba(0, 0, 0, .12);
+}
