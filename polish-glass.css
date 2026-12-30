@@ -760,3 +760,18 @@ html body.perf.glass .header-actions, html body.perf.glass #treeBtn {
   -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
 }
+
+/* Строки аккаунта (ник, дата, код друга): без квадратных рамок и подложек, везде. */
+html body.glass.glass.glass.glass .acc-row,
+html body.glass.glass.glass.glass #profileModal .acc-row,
+html body.glass.glass.glass.glass #friendProfileModal .acc-row,
+html body.glass.glass.glass.glass #accDetails .acc-row,
+html body.glass.glass.glass.glass #friendsBox .acc-row {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
