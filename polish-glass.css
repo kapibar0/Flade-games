@@ -562,7 +562,7 @@ body.glass.glass-noblur :is(.header-actions, .controls, #nyCountdown,
 
 /* Кнопка «Сбросить» — белый текст. */
 #glassReset, #glassReset * {
-  color: #fff !important;
+  color: #000 !important;
 }
 
 /* Шапка без рамки и стекла на всех темах: специфичность выше общего слоя (учтён #profileModal в :is()). */
