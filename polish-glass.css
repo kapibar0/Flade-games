@@ -858,3 +858,97 @@ html body[data-theme="purple"] #profileModal #accOpenBtn {
 html body #profileModal #resetBtn {
   color: #fff !important;
 }
+
+
+/* =========================================================
+   FLADE — independent game direction buttons, every theme
+   ========================================================= */
+body .controls.directional-pad,
+body .controls.directional-row,
+body .dodge-controls,
+body .pong-controls,
+body .breakout-controls {
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;flex-wrap:nowrap!important;gap:10px!important;
+  width:max-content!important;max-width:100%!important;margin:14px auto!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+body .controls.directional-pad { display:grid!important;grid-template-columns:repeat(3,56px)!important;grid-template-rows:repeat(2,56px)!important;gap:9px!important; }
+body .snake-pad .control-btn:first-child,
+body .puzzle-pad .control-btn:first-child { grid-column:2;grid-row:1; }
+body .snake-pad .control-btn:nth-child(2),
+body .puzzle-pad .control-btn:nth-child(2) { grid-column:1;grid-row:2; }
+body .snake-pad .control-btn:nth-child(3),
+body .puzzle-pad .control-btn:nth-child(3) { grid-column:2;grid-row:2; }
+body .snake-pad .control-btn:nth-child(4),
+body .puzzle-pad .control-btn:nth-child(4) { grid-column:3;grid-row:2; }
+body .controls.directional-row .control-btn,
+body .controls.directional-pad .control-btn,
+body .dodge-controls .control-btn,
+body .pong-controls .control-btn,
+body .breakout-controls .control-btn {
+  display:grid!important;place-items:center!important;
+  flex:0 0 56px!important;width:56px!important;min-width:56px!important;max-width:56px!important;
+  height:56px!important;min-height:56px!important;max-height:56px!important;
+  padding:0!important;margin:0!important;border-radius:16px!important;
+  border:1px solid rgba(220,232,255,.25)!important;
+  background:#182438!important;color:#fff!important;
+  font-size:25px!important;font-weight:800!important;line-height:1!important;
+  text-align:center!important;box-shadow:0 5px 14px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;
+  transition:transform .12s ease,background-color .12s ease,border-color .12s ease,box-shadow .12s ease!important;
+}
+body .controls.directional-row .control-btn:active,
+body .controls.directional-pad .control-btn:active,
+body .dodge-controls .control-btn:active,
+body .pong-controls .control-btn:active,
+body .breakout-controls .control-btn:active {
+  transform:scale(.94)!important;background:#34466a!important;color:#fff!important;
+  border-color:rgba(255,255,255,.55)!important;box-shadow:0 0 0 3px rgba(130,170,255,.13),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+body[data-theme="light"] .controls.directional-row .control-btn,
+body[data-theme="light"] .controls.directional-pad .control-btn,
+body[data-theme="light"] .dodge-controls .control-btn,
+body[data-theme="light"] .pong-controls .control-btn,
+body[data-theme="light"] .breakout-controls .control-btn {
+  background:#26364e!important;color:#fff!important;border-color:#aab8ca!important;
+}
+body.glass .controls.directional-pad,
+body.glass .controls.directional-row,
+body.glass .dodge-controls,
+body.glass .pong-controls,
+body.glass .breakout-controls {background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.glass .controls.directional-row .control-btn,
+body.glass .controls.directional-pad .control-btn,
+body.glass .dodge-controls .control-btn,
+body.glass .pong-controls .control-btn,
+body.glass .breakout-controls .control-btn {background:#182438!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* Daily reward modal: theme-aware opaque surface; never inherits glass blur. */
+#dailyModal{background:rgba(5,10,20,.58)!important;color:var(--text,#edf6ff)!important}
+#dailyModal>div{background:var(--bg,#101a2b)!important;color:var(--text,#edf6ff)!important;border-color:var(--line,rgba(255,255,255,.16))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#dailyModal .dtile{background:var(--panel,#1b2940)!important;color:var(--text,#fff)!important;border-color:var(--line,rgba(255,255,255,.18))!important}
+#dailyModal .dtile .dnum{color:var(--text,#fff)!important}
+#dailyModal .dtile .dcoins,#dailyModal #dailyToday,#dailyModal .dlegend,#dailyModal .dweek{color:var(--muted,#cbd5e1)!important}
+#dailyModal .dtile-got{background:color-mix(in srgb,var(--accent2,#1c9b78) 22%,var(--panel,#1b2940))!important;border-color:#3a9a78!important}
+#dailyModal .dtile-missed{background:color-mix(in srgb,var(--panel,#1b2940) 78%,#687386)!important}
+#dailyModal .dtile-locked{background:color-mix(in srgb,var(--panel,#1b2940) 84%,#000)!important}
+#dailyModal .dtile-today{background:color-mix(in srgb,var(--accent,#e2b94f) 17%,var(--panel,#1b2940))!important;border-color:#e9bd50!important}
+#dailyModal #dailyClaim{background:color-mix(in srgb,var(--accent,#8060b5) 34%,var(--panel,#1b2940))!important;color:var(--text,#fff)!important;border-color:var(--line,rgba(255,255,255,.2))!important}
+#dailyModal #dailyClaim:disabled{background:color-mix(in srgb,var(--panel,#1b2940) 78%,#777)!important;color:var(--muted,#cbd5e1)!important}
+body[data-theme="light"] #dailyModal>div{background:#f7f9fd!important;color:#172235!important;border-color:#d5deeb!important}
+body[data-theme="light"] #dailyModal #dailyMonth,body[data-theme="light"] #dailyModal #dailyStreak,body[data-theme="light"] #dailyModal #dailyToday,body[data-theme="light"] #dailyModal .dweek,body[data-theme="light"] #dailyModal .dlegend{color:#26364e!important}
+body[data-theme="light"] #dailyModal .dtile{background:#e8eef6!important;color:#172235!important;border-color:#c4cfde!important}
+body[data-theme="light"] #dailyModal .dtile .dnum{color:#172235!important}
+body[data-theme="light"] #dailyModal .dtile .dcoins{color:#53647b!important}
+body[data-theme="light"] #dailyModal .dtile-got{background:#dcefe8!important;border-color:#82bba5!important}
+body[data-theme="light"] #dailyModal .dtile-missed{background:#e7eaf0!important}
+body[data-theme="light"] #dailyModal .dtile-locked{background:#edf1f7!important}
+body[data-theme="light"] #dailyModal .dtile-today{background:#fff1c9!important;border-color:#d49b1c!important}
+body[data-theme="light"] #dailyModal #dailyClaim{background:#ddd5f1!important;color:#30264b!important;border-color:#b9abd9!important}
+body[data-theme="light"] #dailyModal #dailyClaim:disabled{background:#e6e4ec!important;color:#777286!important}
+body.glass #dailyModal>div{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(max-width:380px){body .controls.directional-pad{grid-template-columns:repeat(3,52px)!important;grid-template-rows:repeat(2,52px)!important}body .controls.directional-pad .control-btn{width:52px!important;min-width:52px!important;max-width:52px!important;height:52px!important;min-height:52px!important;max-height:52px!important}}

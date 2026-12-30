@@ -3198,8 +3198,12 @@ function startSnake() {
             <div class="snake-score">${t('score')}: <span class="score" id="snakeScore">0</span></div>
             <canvas id="snakeCanvas" width="400" height="400"></canvas>
             <p class="hint" id="snakeHint">Стрелки или WASD. Свайп по полю. Через стены можно проходить!</p>
-            <div class="controls"><button class="control-btn" onclick="changeSnakeDir(0,-1)">↑</button></div>
-            <div class="controls"><button class="control-btn" onclick="changeSnakeDir(-1,0)">←</button><button class="control-btn" onclick="changeSnakeDir(0,1)">↓</button><button class="control-btn" onclick="changeSnakeDir(1,0)">→</button></div>
+            <div class="controls directional-pad snake-pad" aria-label="Управление Змейкой">
+                <button type="button" class="control-btn" aria-label="Вверх" onclick="changeSnakeDir(0,-1)">↑</button>
+                <button type="button" class="control-btn" aria-label="Влево" onclick="changeSnakeDir(-1,0)">←</button>
+                <button type="button" class="control-btn" aria-label="Вниз" onclick="changeSnakeDir(0,1)">↓</button>
+                <button type="button" class="control-btn" aria-label="Вправо" onclick="changeSnakeDir(1,0)">→</button>
+            </div>
             <button class="btn" onclick="startSnake()">${t('restart')}</button>
             <button class="btn secondary" id="snakePauseBtn" onclick="toggleSnakePause()">${t('pause')}</button>
         </div>`;
@@ -3265,8 +3269,12 @@ function start2048() {
         <div class="center">
             <p>${t('score')}: <b class="score" id="score2048">0</b></p>
             <div class="board2048" id="board2048"></div>
-            <div class="controls"><button class="control-btn" onclick="move2048('up')">↑</button></div>
-            <div class="controls"><button class="control-btn" onclick="move2048('left')">←</button><button class="control-btn" onclick="move2048('down')">↓</button><button class="control-btn" onclick="move2048('right')">→</button></div>
+            <div class="controls directional-pad puzzle-pad" aria-label="Управление 2048">
+                <button type="button" class="control-btn" aria-label="Вверх" onclick="move2048('up')">↑</button>
+                <button type="button" class="control-btn" aria-label="Влево" onclick="move2048('left')">←</button>
+                <button type="button" class="control-btn" aria-label="Вниз" onclick="move2048('down')">↓</button>
+                <button type="button" class="control-btn" aria-label="Вправо" onclick="move2048('right')">→</button>
+            </div>
             <p class="hint" id="hint2048">Стрелки или свайпы.</p>
             <button class="btn" onclick="start2048()">${t('newGame')}</button>
             <button class="btn secondary" id="2048PauseBtn" onclick="toggle2048Pause()">${t('pause')}</button>
@@ -3511,11 +3519,11 @@ function startTetris() {
                     <button class="btn secondary tetris-pause" onclick="toggleTetrisPause()" id="tetrisPause">${t('pause')}</button>
                 </div>
             </div>
-            <div class="controls tetris-controls">
-                <button class="control-btn" onclick="moveTetris(-1)">←</button>
-                <button class="control-btn" onclick="rotateTetris()">↻</button>
-                <button class="control-btn" onclick="softDropTetris()">↓</button>
-                <button class="control-btn" onclick="moveTetris(1)">→</button>
+            <div class="controls tetris-controls directional-row" aria-label="Управление Тетрисом">
+                <button type="button" class="control-btn" aria-label="Влево" onclick="moveTetris(-1)">←</button>
+                <button type="button" class="control-btn" aria-label="Вправо" onclick="moveTetris(1)">→</button>
+                <button type="button" class="control-btn" aria-label="Вниз" onclick="softDropTetris()">↓</button>
+                <button type="button" class="control-btn" aria-label="Повернуть" onclick="rotateTetris()">↻</button>
             </div>
             <div class="tetris-stats">
                 <span>${t('score')}: <b id="tetrisScore">0</b></span>
