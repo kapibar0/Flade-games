@@ -190,14 +190,6 @@ body.low-power .game-card::after { display: none; }
   line-height: 1.2 !important;
   text-align: center;
 }
-#profileModal .profile-badges {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 0;
-}
-#profileModal .profile-badges[hidden] { display: none !important; }
 #profileModal .profile-premium-line {
   color: #d7c7ff !important;
   font-size: 13px;

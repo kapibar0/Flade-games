@@ -981,13 +981,9 @@ body.nytheme-off #nyStreak::before {
     background-size: var(--skin-size) !important;
 }
 
-/* Производительность: на телефонах и слабых устройствах без размытия фона и тяжёлых теней */
+/* Производительность: на телефонах облегчаем тени, но не отключаем Liquid Glass.
+   Размытие отключается только отдельным режимом body.perf. */
 @media (max-width: 600px), (prefers-reduced-motion: reduce) {
-    .card, .header-actions, .modal-content, .toast,
-    body.glass .card, body.glass .header-actions, body.glass .modal-content, body.glass .toast {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-    }
     .card { box-shadow: 0 2px 8px rgba(0,0,0,.2) !important; }
 }
 
@@ -1998,4 +1994,18 @@ body.nyon #categoriesScreen .category-card[data-cat="puzzle"]::before {
   pointer-events: none;
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.7' stop-color='%23f1f6ff'/><stop offset='1' stop-color='%23c9dcf2'/></linearGradient></defs><path d='M0 14 L0 13 Q36 8 52.5 7 Q69 6 84 6 Q99 6 112 5.5 Q125 5 138.5 7.5 Q152 10 163 7.5 Q174 5 190 6 Q206 7 225 8 Q244 9 262 7 Q280 5 290 9 Q300 13 300 13 L300 14 Z' fill='url(%23g)'/></svg>") center bottom / 100% 100% no-repeat;
   filter: drop-shadow(0 1px 2px rgba(40,60,110,.25));
+}
+
+
+/* Liquid Glass должен работать и на мобильных экранах.
+   Профиль остаётся исключением: для него сохранён непрозрачный Telegram-стиль. */
+body.glass:not(.perf) :is(.card, .shop-item, .category-card, .toggle-row, .glass-panel, .controls,
+  .btn.secondary, .stat-box, .profile-stats > *, .profile-io, .gamehead, .control-btn,
+  .setting-row, .game-stats, .record-row, .acc-row, .profile-top, .records-list,
+  #nyCountdown, .icon-btn, .header-actions, .toast) {
+  -webkit-backdrop-filter: blur(var(--gl-blur, 8px)) saturate(160%) !important;
+  backdrop-filter: blur(var(--gl-blur, 8px)) saturate(160%) !important;
+}
+body[data-theme="light"] #profileModal .about-row .btn {
+  color: #0b1420 !important;
 }
