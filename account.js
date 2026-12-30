@@ -24,7 +24,9 @@
   function saveAccountSession(session, username) {
     if (!session || !session.user || !session.access_token || !session.refresh_token) return;
     const id = session.user.id;
-    const list = readAccountVault().filter(x => x.user_id !== id);
+    const existing = readAccountVault();
+    if (!existing.some(x => x.user_id === id) && existing.length >= accountLimit()) return false;
+    const list = existing.filter(x => x.user_id !== id);
     list.unshift({
       user_id: id,
       username: username || (session.user.user_metadata && session.user.user_metadata.username) || session.user.email || 'Аккаунт',
@@ -36,6 +38,7 @@
       expires_in: session.expires_in || null
     });
     writeAccountVault(list.slice(0, 5));
+    return true;
   }
   function removeAccountSession(id) {
     const next = readAccountVault().filter(x => x.user_id !== id);
@@ -188,7 +191,7 @@
     if (!user) return;
     const items = readAccountVault();
     const max = accountLimit();
-    if (countEl) countEl.textContent = (items.length) + '/' + max;
+    if (countEl) countEl.textContent = t('accountSavedCount').replace('{count}', items.length).replace('{max}', max);
     listEl.textContent = '';
     items.forEach(item => {
       const row = document.createElement('div'); row.className = 'account-switch-item' + (item.user_id === user.id ? ' is-current' : '');
@@ -380,7 +383,7 @@
     if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
     let savedTheme = null;
     try { savedTheme = localStorage.getItem('flade-theme-v200'); } catch (e) {}
-    Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-')) ls.del(k); });
+    Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-') && k !== ACCOUNT_VAULT_KEY) ls.del(k); });
     if (savedTheme) { try { localStorage.setItem('flade-theme-v200', savedTheme); } catch (e) {} }
     location.replace('start.html');
   }
