@@ -31,6 +31,7 @@
       user_id: id,
       username: username || (session.user.user_metadata && session.user.user_metadata.username) || session.user.email || 'Аккаунт',
       avatar: profile && typeof profile.avatar === 'string' ? profile.avatar : '',
+      premium: !!(profile && profile.premium),
       access_token: session.access_token,
       refresh_token: session.refresh_token,
       token_type: session.token_type || 'bearer',
@@ -198,7 +199,7 @@
       const avatar = document.createElement('div'); avatar.className = 'account-switch-avatar'; avatar.textContent = item.avatar || (item.username || 'A').trim().charAt(0).toUpperCase() || 'A';
       const info = document.createElement('div'); info.className = 'account-switch-info';
       const name = document.createElement('strong'); name.textContent = item.username || 'Аккаунт';
-      const status = document.createElement('span'); status.textContent = item.user_id === user.id ? t('accountCurrent') : 'Flade Games';
+      const status = document.createElement('span'); status.textContent = item.user_id === user.id ? t('accountCurrent') : (item.premium ? '👑 Premium' : 'Flade Games');
       info.append(name, status);
       const action = document.createElement('button'); action.type = 'button'; action.className = 'account-switch-action';
       action.textContent = item.user_id === user.id ? '✓' : t('accountSwitch');
@@ -226,6 +227,7 @@
       const { data, error } = await sb.auth.setSession({ access_token: target.access_token, refresh_token: target.refresh_token });
       if (error || !data.session) throw error || new Error('Session unavailable');
       saveAccountSession(data.session, target.username);
+      ['flade-profile-v350','flade-profile-v340','flade-account','flade-dev','flade-verified','flade-scores-synced'].forEach(k => ls.del(k));
       location.reload();
     } catch (e) {
       console.warn('Account switch error:', e);
@@ -371,10 +373,10 @@
   $('logoutBtn').onclick = logout;
 
   async function logout() {
-    if (!(await window.gameConfirm('Выйти? Прогресс на этом устройстве будет очищен. Данные аккаунта сохранятся в облаке.'))) return;
+    if (!(await window.gameConfirm('Выйти из этого аккаунта? Остальные сохранённые аккаунты останутся на устройстве.'))) return;
     clearTimeout(pushTimer);
     if (user) removeAccountSession(user.id);
-    await sb.auth.signOut();
+    await sb.auth.signOut({ scope: 'local' });
     user = null;
     account = '';
     isVerified = false;

@@ -1101,3 +1101,17 @@ html body .breakout-controls {
 .account-add-btn { width:100%; margin-top:10px; }
 .account-add-btn:disabled { opacity:.45; cursor:not-allowed; }
 @media (max-width:380px) { .account-switch-item { gap:7px; padding:7px; } .account-switch-action { padding:6px 7px; } }
+
+
+/* Счётчик «О себе» — справа в строке заголовка блока. */
+#profileModal .about-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#profileModal .about-head .about-title{margin:0;min-width:0}
+#profileModal .about-head .about-count{margin:0 0 0 auto;white-space:nowrap;font-size:12px;color:var(--muted,#8b93a7);font-variant-numeric:tabular-nums}
+#profileModal .about-head .about-count span{font-weight:800;color:var(--text,var(--fg,#fff))}
+#profileModal .about-head .about-count #aboutRemaining{color:var(--accent,#8b75d7)}
+#accountSwitcher .account-switch-item{min-height:58px;padding:10px 11px;border-radius:14px;transition:border-color .18s ease,background .18s ease}
+#accountSwitcher .account-switch-item.is-current{background:color-mix(in srgb,var(--accent,#55d6c2) 9%,var(--panel,transparent));}
+#accountSwitcher .account-switch-avatar{box-shadow:0 2px 9px rgba(0,0,0,.12)}
+#accountSwitcher .account-switch-info strong{font-size:14px}
+#accountSwitcher .account-switch-action{min-width:88px;font-weight:700}
+#accountSwitcher .account-add-btn{min-height:42px}

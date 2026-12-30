@@ -427,9 +427,8 @@ document.body.dataset.theme=t;}catch(e){}})();
         </div>
 
         <div class="about-card" id="aboutCard">
-            <div class="about-title" id="aboutTitle">Без титула</div>
+            <div class="about-head"><div class="about-title" id="aboutTitle">Без титула</div><div class="about-count" aria-live="polite"><span id="aboutCount">0</span>/<span id="aboutLimit">70</span> · <span id="aboutRemaining">осталось 70</span></div></div>
             <textarea id="aboutInput" rows="3" placeholder="Расскажи о себе"></textarea>
-            <div class="about-count"><span id="aboutCount">0</span>/<span id="aboutLimit">70</span> · <span id="aboutRemaining">осталось 70</span></div>
             <input id="statusInput" maxlength="60" placeholder="Ваши мысли..." autocomplete="off">
             <div class="about-row">
                 <button class="linkbtn" id="removePhotoBtn" hidden onclick="removeAvatarPhoto()">Убрать фото</button>
