@@ -595,3 +595,20 @@ html body.glass header:not(#nope):not(#nope2), html body[data-theme] header:not(
 #profileModal .profile-banner {
   border-radius: 17px 17px 34px 34px !important;
 }
+
+/* Профиль: никакого блюра у шапки профиля и её содержимого (перекрывает правило style.css). */
+#profileModal .profile-top,
+#profileModal .profile-top *,
+#profileModal .profile-identity,
+#profileModal .profile-identity * {
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+
+/* Тёмные темы: текст монет и блоков магазина белый, читается на тёмном стекле. */
+body:not([data-theme="light"]) .shop-block.shop-block,
+body:not([data-theme="light"]) .shop-block.shop-block *,
+body:not([data-theme="light"]) .coin-badge.coin-badge,
+body:not([data-theme="light"]) .coin-badge.coin-badge * {
+  color: #fff !important;
+}
