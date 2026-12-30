@@ -137,8 +137,8 @@
   window.openProfile = function () {
     updateAccUI();
     origOpen.apply(this, arguments);
-    if (window.shuffleDecorPos) shuffleDecorPos();
-    if (window.renderBannerLook) renderBannerLook();
+    if (window.shuffleDecorPos) { try { shuffleDecorPos(); } catch (e) { console.warn('shuffleDecorPos:', e); } }
+    if (window.renderBannerLook) { try { renderBannerLook(); } catch (e) { console.warn('renderBannerLook:', e); } }
     const pn = $('profileName');
     if (pn) {
       pn.querySelectorAll('.vbadge, .dbadge').forEach(n => n.remove());
