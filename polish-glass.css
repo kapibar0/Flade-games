@@ -434,3 +434,68 @@ body.glass .toast {
 body:not(.glass) .snow {
   z-index: 5;
 }
+
+/* =========================================================
+   LIQUID GLASS — итоговая сборка. Перекрывает прежние слои.
+   Настройки: прозрачность (--gl-alpha), размытие (--gl-blur),
+   блики (--gl-hi), преломление (класс .refract, SVG-фильтр #fl-refract).
+   Тень фиксирована, ползунок тени удалён.
+   ========================================================= */
+body.glass {
+  --gl-shadow: .35;
+  --fl-glass-fill: rgba(255, 255, 255, var(--gl-alpha, .08));
+  --fl-glass-line: rgba(255, 255, 255, .30);
+  --fl-glass-top: rgba(255, 255, 255, var(--gl-hi, .28));
+  --fl-glass-shadow: 0 10px 28px rgba(0, 0, 0, .30), inset 0 1px 0 var(--fl-glass-top);
+  --fl-glass-backdrop: blur(var(--gl-blur, 8px)) saturate(170%);
+}
+body.glass.refract {
+  --fl-glass-backdrop: url(#fl-refract) blur(var(--gl-blur, 8px)) saturate(170%);
+}
+body[data-theme="light"].glass {
+  --fl-glass-fill: rgba(255, 255, 255, calc(.45 + var(--gl-alpha, .08)));
+  --fl-glass-line: rgba(31, 57, 86, .18);
+  --fl-glass-shadow: 0 10px 28px rgba(34, 58, 88, .18), inset 0 1px 0 rgba(255, 255, 255, .85);
+}
+
+/* Все стеклянные поверхности: единая заливка, блик сверху, край, размытие. */
+body.glass :is(header, .card, .shop-item, .shop-block, .category-card, .toggle-row,
+  .setting-row, .glass-panel, .stat-box, .profile-stats > *, .profile-io, .gamehead,
+  .controls, .control-btn, .icon-btn, .game-stats, .record-row, .acc-row, .records-list,
+  .tree-box, #nyCountdown, #nyStreak, .header-actions, .btn.secondary,
+  .modal:not(#profileModal) .modal-content, .toast,
+  .premium-hero-card, .premium-status-panel, .premium-benefit, .premium-plan) {
+  background-color: var(--fl-glass-fill) !important;
+  background-image: linear-gradient(165deg,
+    rgba(255, 255, 255, calc(var(--gl-hi, .28) * .9)) 0%,
+    rgba(255, 255, 255, 0) 45%) !important;
+  border: 1px solid var(--fl-glass-line) !important;
+  box-shadow: var(--fl-glass-shadow) !important;
+  -webkit-backdrop-filter: var(--fl-glass-backdrop) !important;
+          backdrop-filter: var(--fl-glass-backdrop) !important;
+}
+
+/* Профиль остаётся непрозрачным: ни блюра, ни стекла у его содержимого. */
+#profileModal, #profileModal *,
+#friendProfileModal, #friendProfileModal * {
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+
+/* Режим производительности: стекло без блюра. */
+body.perf.glass :is(header, .card, .shop-item, .shop-block, .category-card, .toggle-row,
+  .glass-panel, .stat-box, .gamehead, .controls, .record-row, .tree-box, #nyCountdown,
+  .header-actions, .btn.secondary, .modal .modal-content, .toast) {
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
+
+/* Текст: не светлая тема — игровые блоки и монеты чёрные. */
+body:not([data-theme="light"]) :is(.category-card, .category-card *,
+  .shop-block, .shop-block *, .coin-badge, .coin-badge *) {
+  color: #000 !important;
+}
+/* Кнопка «Удалить» в блоке ёлки — белая. */
+#treeDelBtn, #treeDelBtn * {
+  color: #fff !important;
+}

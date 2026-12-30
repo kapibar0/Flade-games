@@ -153,7 +153,7 @@ window.addEventListener('error', function(e) {
 </style>
 
 </head>
-<body data-theme="dark">
+<body data-theme="dark"><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="fl-refract" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <script>
 (function(){try{var t=localStorage.getItem('flade-theme-v200');
 if(!t)return; if(t==='auto'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}
@@ -486,7 +486,6 @@ document.body.dataset.theme=t;}catch(e){}})();
             <label class="glass-slider"><span>Прозрачность</span><input type="range" id="glassAlpha" min="0" max="40" step="1"></label>
             <label class="glass-slider"><span>Размытие</span><input type="range" id="glassBlur" min="0" max="16" step="1"></label>
             <label class="glass-slider"><span>Блики</span><input type="range" id="glassHi" min="0" max="50" step="1"></label>
-            <label class="glass-slider"><span>Тень</span><input type="range" id="glassShadow" min="0" max="60" step="1"></label>
             <div class="glass-actions"><button class="btn secondary" id="glassReset" type="button">Сбросить</button></div>
             <p class="glass-hint">Сильное размытие может тормозить на слабых телефонах.</p>
             <div class="glass-switch">
