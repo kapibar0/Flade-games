@@ -1030,6 +1030,8 @@ document.body.dataset.theme=t;}catch(e){}})();
   // Лёгкое праздничное конфетти, не зависит от настроек производительности игры.
   var host=document.getElementById('confetti-container');
   if(host){
+    host.style.zIndex='12001';
+    setTimeout(function(){host.style.zIndex='100';},6800);
     var palette=['#ffe28a','#ff7b9c','#8ed8ff','#b69aff','#8be3b0'];
     for(var n=0;n<64;n++){
       var bit=document.createElement('i'),size=5+Math.random()*7;
