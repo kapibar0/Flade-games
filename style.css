@@ -1919,13 +1919,8 @@ body.nyon #categoriesScreen > .quick-actions > .btn::before {
 }
 
 
-/* ===== Liquid Glass: render only near the visible viewport ===== */
-body.glass .glass-lazy:not(.glass-in-view) {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
-}
-
+/* Liquid Glass не отключается для элементов, которые observer ещё не успел отметить.
+   Полное отключение размытия остаётся только в отдельном режиме производительности. */
 
 /* Спокойное, плавное мерцание лампочек гирлянды */
 .xmas-string .bulb {

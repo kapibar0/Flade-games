@@ -278,6 +278,11 @@ body.low-power .game-card::after { display: none; }
   border-radius: 999px !important;
   box-shadow: 0 6px 16px rgba(124,92,231,.28) !important;
 }
+
+/* В светлой теме текст кнопки «Сохранить» должен оставаться чёрным. */
+body[data-theme="light"] #profileModal .about-row .btn:not(.danger) {
+  color: #0b1420 !important;
+}
 #profileModal .profile-xp { padding: 14px 16px !important; }
 #profileModal .profile-xp-top { color: #c9c4d8 !important; }
 #profileModal .profile-xp-top span:first-child { color: #c5a5ff !important; }
