@@ -612,3 +612,12 @@ body:not([data-theme="light"]) .coin-badge.coin-badge,
 body:not([data-theme="light"]) .coin-badge.coin-badge * {
   color: #fff !important;
 }
+
+/* Профиль: блюр шапки отключён с максимальной специфичностью (перекрывает правило из style.css). */
+#profileModal #profileModal .profile-top,
+#profileModal #profileModal .profile-top *,
+#profileModal #profileModal .profile-identity,
+#profileModal #profileModal .profile-identity * {
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+}
