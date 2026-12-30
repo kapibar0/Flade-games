@@ -1,4 +1,4 @@
-const CACHE = 'flade-v200';
+const CACHE = 'flade-v201';
 const FILES = ['/', '/index.html', '/style.css', '/game.js', '/account.js', '/supabase.js', '/manifest.json', '/page-i18n.js'];
 self.addEventListener('install', e => {
   self.skipWaiting();
