@@ -355,10 +355,10 @@ document.body.dataset.theme=t;}catch(e){}})();
                 <section class="premium-section">
                     <h2 data-i18n="premiumPlansTitle">Выбери срок Premium</h2>
                     <div class="premium-plan-picker">
-                        <div class="premium-plan-current"><div><strong id="premiumSelectedName" data-i18n="premiumPlanThreeWeeks">На 3 недели</strong><small id="premiumSelectedDuration" data-i18n="premiumPlanThreeWeeksDuration">21 день</small></div><b id="premiumSelectedPrice">7000 <small>FCoins</small></b></div>
-                        <input id="premiumPlanSlider" class="premium-plan-slider" type="range" min="0" max="2" step="1" value="1" aria-label="Выбор срока Premium" oninput="selectPremiumPlan(+this.value)">
-                        <div class="premium-plan-scale"><span data-i18n="premiumPlanWeek">На неделю</span><span data-i18n="premiumPlanThreeWeeks">На 3 недели</span><span data-i18n="premiumPlanMonth">На месяц</span></div>
-                        <div class="premium-plan-dots"><span></span><span class="is-selected"></span><span></span></div>
+                        <div class="premium-plan-current"><div><strong id="premiumSelectedName" data-i18n="premiumPlanWeek">На неделю</strong><small id="premiumSelectedDuration" data-i18n="premiumPlanWeekDuration">7 дней</small></div><b id="premiumSelectedPrice">5000 <small>FCoins</small></b></div>
+                        <input id="premiumPlanSlider" class="premium-plan-slider" type="range" min="0" max="3" step="1" value="1" aria-label="Выбор срока Premium" oninput="selectPremiumPlan(+this.value)">
+                        <div class="premium-plan-scale"><span data-i18n="premiumPlanDay">На день</span><span data-i18n="premiumPlanWeek">На неделю</span><span data-i18n="premiumPlanThreeWeeks">На 3 недели</span><span data-i18n="premiumPlanMonth">На месяц</span></div>
+                        <div class="premium-plan-dots"><span></span><span class="is-selected"></span><span></span><span></span></div>
                         <button class="btn premium-buy-btn" type="button" onclick="buySelectedPremiumPlan()"><span data-i18n="premiumBuy">Активировать</span><span class="premium-buy-arrow">→</span></button>
                     </div>
                 </section>

@@ -1786,3 +1786,14 @@ body.perf.glass :is(
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+
+/* Плавный переезд ползунка Premium: синяя часть и цена едут, а не прыгают */
+@property --slider-fill { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+#premiumScreen .premium-plan-slider { transition: --slider-fill .45s cubic-bezier(.22,.8,.25,1); }
+#premiumScreen .premium-plan-scale span { transition: color .3s ease, opacity .3s ease; }
+#premiumScreen #premiumSelectedPrice.is-bump { animation: premiumPriceIn .35s cubic-bezier(.22,.8,.25,1); }
+@keyframes premiumPriceIn { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #premiumScreen .premium-plan-slider, #premiumScreen #premiumSelectedPrice.is-bump { transition: none; animation: none; }
+}

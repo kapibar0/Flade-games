@@ -147,7 +147,7 @@ const I18N = {
         premiumBenefitFrameTitle:'Радужная рамка', premiumBenefitFrame:'Доступ к радужной рамке профиля без отдельной покупки.',
         premiumBenefitTitleTitle:'Титул Premium', premiumBenefitTitle:'Эксклюзивный титул «Премиум» под ником.',
         premiumBenefitNicknameTitle:'Градиент никнейма', premiumBenefitNickname:'Шесть цветовых градиентов для оформления ника.',
-        premiumPlansTitle:'Выбери срок Premium', premiumPlanWeek:'На неделю', premiumPlanWeekDuration:'7 дней',
+        premiumPlansTitle:'Выбери срок Premium', premiumPlanDay:'На день', premiumPlanDayDuration:'1 день', premiumPlanWeek:'На неделю', premiumPlanWeekDuration:'7 дней',
         premiumPlanThreeWeeks:'На 3 недели', premiumPlanThreeWeeksDuration:'21 день', premiumPlanMonth:'На месяц',
         premiumPlanMonthDuration:'30 дней', premiumBuy:'Активировать', premiumFootnote:'Для покупки войди в аккаунт. Оплата списывается в FCoins.',
         catArcade:'Аркады', catPuzzle:'Головоломки', catClassic:'Классика', catCards:'Карточные',
@@ -175,7 +175,7 @@ const I18N = {
         premiumBenefitFrameTitle:'Rainbow frame', premiumBenefitFrame:'Access to the profile rainbow frame at no extra cost.',
         premiumBenefitTitleTitle:'Premium title', premiumBenefitTitle:'An exclusive “Premium” title displayed under your nickname.',
         premiumBenefitNicknameTitle:'Nickname gradients', premiumBenefitNickname:'Choose from six color gradients for your nickname.',
-        premiumPlansTitle:'Choose your Premium duration', premiumPlanWeek:'1 week', premiumPlanWeekDuration:'7 days',
+        premiumPlansTitle:'Choose your Premium duration', premiumPlanDay:'1 day', premiumPlanDayDuration:'1 day', premiumPlanWeek:'1 week', premiumPlanWeekDuration:'7 days',
         premiumPlanThreeWeeks:'3 weeks', premiumPlanThreeWeeksDuration:'21 days', premiumPlanMonth:'1 month',
         premiumPlanMonthDuration:'30 days', premiumBuy:'Activate', premiumFootnote:'Sign in to purchase. Payment is charged in FCoins.',
         catArcade:'Arcade', catPuzzle:'Puzzles', catClassic:'Classic', catCards:'Cards',
@@ -1974,20 +1974,26 @@ function closePremiumPage() {
     Haptic.light();
 }
 const PREMIUM_PLAN_OPTIONS = [
-    {key:'week',nameKey:'premiumPlanWeek',durationKey:'premiumPlanWeekDuration',name:'На неделю',duration:'7 дней',price:2500},
-    {key:'three_weeks',nameKey:'premiumPlanThreeWeeks',durationKey:'premiumPlanThreeWeeksDuration',name:'На 3 недели',duration:'21 день',price:7000},
-    {key:'month',nameKey:'premiumPlanMonth',durationKey:'premiumPlanMonthDuration',name:'На месяц',duration:'30 дней',price:9500}
+    {key:'day',nameKey:'premiumPlanDay',durationKey:'premiumPlanDayDuration',name:'На день',duration:'1 день',price:1000},
+    {key:'week',nameKey:'premiumPlanWeek',durationKey:'premiumPlanWeekDuration',name:'На неделю',duration:'7 дней',price:5000},
+    {key:'three_weeks',nameKey:'premiumPlanThreeWeeks',durationKey:'premiumPlanThreeWeeksDuration',name:'На 3 недели',duration:'21 день',price:9000},
+    {key:'month',nameKey:'premiumPlanMonth',durationKey:'premiumPlanMonthDuration',name:'На месяц',duration:'30 дней',price:15000}
 ];
+const PREMIUM_LAST_INDEX = PREMIUM_PLAN_OPTIONS.length - 1;
 let selectedPremiumPlanIndex = 1;
 function selectPremiumPlan(index) {
-    selectedPremiumPlanIndex = Math.max(0,Math.min(2,Number(index)||0));
+    selectedPremiumPlanIndex = Math.max(0,Math.min(PREMIUM_LAST_INDEX,Number(index)||0));
     const plan = PREMIUM_PLAN_OPTIONS[selectedPremiumPlanIndex];
     const slider = $('premiumPlanSlider');
-    if (slider) slider.style.setProperty('--slider-fill',(selectedPremiumPlanIndex*50)+'%');
+    if (slider) slider.style.setProperty('--slider-fill',(selectedPremiumPlanIndex*100/PREMIUM_LAST_INDEX)+'%');
     const name = $('premiumSelectedName'), duration = $('premiumSelectedDuration'), price = $('premiumSelectedPrice');
     if (name) { name.dataset.i18n=plan.nameKey; name.textContent=t(plan.nameKey)||plan.name; }
     if (duration) { duration.dataset.i18n=plan.durationKey; duration.textContent=t(plan.durationKey)||plan.duration; }
-    if (price) price.innerHTML=plan.price+' <small>FCoins</small>';
+    if (price) {
+        price.innerHTML=plan.price+' <small>FCoins</small>';
+        // Короткое плавное появление новой цены
+        price.classList.remove('is-bump'); void price.offsetWidth; price.classList.add('is-bump');
+    }
     const dots=document.querySelectorAll('.premium-plan-dots span');
     dots.forEach((dot,i)=>dot.classList.toggle('is-selected',i===selectedPremiumPlanIndex));
     const scale=document.querySelectorAll('.premium-plan-scale span');
@@ -5431,8 +5437,8 @@ const EN_FALLBACK = {
     "Укажите корректную почту":"Enter a valid email address","Подождите...":"Please wait...",
     "Промокоды работают для вошедших":"Promo codes are available to signed-in users",
     "Пока никто не записал рекорд":"No one has posted a record yet","Загрузка...":"Loading...",
-    "Автопродление премиума за FCoins (7 дней = 2500)":"Auto-renew Premium for FCoins (7 days = 2500)",
-    'Входящие':'Incoming','Вы вошли как':'Signed in as','Вы вошли как @':'Signed in as @','Автопродление премиума за FCoins (7 дней = 2500)':'Auto-renew premium for FCoins (7 days = 2500)','Ваш профиль':'Your profile','Легенда Нового года':'New Year Legend','Ваш код для друзей':'Your friend code','Твой промокод для друга:':'Your friend promo code:','Твой код для друга:':'Your friend code:','Мой код друга':'My friend code','Друг':'Friend','Ник':'Nick','Дата регистрации':'Registered','Блэкджек':'Blackjack','Вордли':'Wordle','Пинг понг':'Pong','Шашки':'Checkers',
+    "Автопродление премиума за FCoins (7 дней = 5000)":"Auto-renew Premium for FCoins (7 days = 5000)",
+    'Входящие':'Incoming','Вы вошли как':'Signed in as','Вы вошли как @':'Signed in as @','Автопродление премиума за FCoins (7 дней = 5000)':'Auto-renew premium for FCoins (7 days = 2500)','Ваш профиль':'Your profile','Легенда Нового года':'New Year Legend','Ваш код для друзей':'Your friend code','Твой промокод для друга:':'Your friend promo code:','Твой код для друга:':'Your friend code:','Мой код друга':'My friend code','Друг':'Friend','Ник':'Nick','Дата регистрации':'Registered','Блэкджек':'Blackjack','Вордли':'Wordle','Пинг понг':'Pong','Шашки':'Checkers',
     'Добро пожаловать!':'Welcome!','Зарегистрируйтесь, войдите в аккаунт или играйте как гость. Прогресс сохраняется на этом устройстве.':'Sign up, sign in, or play as a guest. Progress is saved on this device.','📝 Регистрация':'📝 Sign up','🔑 Вход':'🔑 Sign in','👤 Продолжить как гость':'👤 Continue as guest',
     'Авто':'Auto','Бирюза':'Teal','Бирюза→Голубой':'Teal→Sky','Ваши мысли...':'Your thoughts...','Достижения':'Achievements',
     'Жёлтый':'Yellow','Закрыть':'Close','Звук':'Sound','Зелёный':'Green','Зелёный→Бирюза':'Green→Teal','Золото':'Gold',

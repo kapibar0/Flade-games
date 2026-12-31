@@ -432,7 +432,7 @@
   const arLabel = document.createElement('label');
   arLabel.style.cssText = 'display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;cursor:pointer';
   arLabel.className = 'ar-check';
-  arLabel.innerHTML = '<input type="checkbox" id="accAutorenew"> Автопродление премиума за FCoins (7 дней = 2500)';
+  arLabel.innerHTML = '<input type="checkbox" id="accAutorenew"> Автопродление премиума за FCoins (7 дней = 5000)';
   $('accDetails').appendChild(arLabel);
   $('accAutorenew').onchange = e => {
     if (!user) { e.target.checked = false; return; }
