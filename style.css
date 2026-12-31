@@ -2492,3 +2492,28 @@ body[data-theme="light"] :is(button:disabled,.disabled,[aria-disabled="true"]) {
   filter:saturate(.72);
 }
 
+
+
+/* Shop modal must overlay the entire viewport, including the footer, in light theme. */
+body[data-theme="light"] #shopModal,
+body[data-theme="light"] #shopSubModal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10000 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100vh !important;
+  overflow-y: auto !important;
+  isolation: isolate !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(15,23,42,.48) !important;
+}
+body[data-theme="light"] #shopModal > .modal-content,
+body[data-theme="light"] #shopSubModal > .modal-content {
+  position: relative !important;
+  z-index: 1 !important;
+  max-height: calc(100dvh - 36px) !important;
+  overflow-y: auto !important;
+}
+

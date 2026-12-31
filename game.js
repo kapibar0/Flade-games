@@ -2136,9 +2136,15 @@ async function buyPremiumPlan(plan) {
 function openShop() {
     const m = document.getElementById('shopModal');
     if (!m) { console.error('shopModal not found'); return; }
+    // Keep the shop overlay outside transformed/stacked app containers.
+    if (m.parentElement !== document.body) document.body.appendChild(m);
+    m.style.position = 'fixed';
+    m.style.inset = '0';
+    m.style.zIndex = '10000';
     m.style.display = 'flex';
     m.style.visibility = 'visible';
     m.style.opacity = '1';
+    m.style.pointerEvents = 'auto';
     m.setAttribute('aria-hidden', 'false');
     try {
         if (typeof renderShop === 'function') renderShop();
