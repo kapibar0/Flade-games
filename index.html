@@ -1864,5 +1864,47 @@ html body[data-theme="light"] :is(#profileModal,#friendProfileModal,#sharedProfi
 }
 </style>
 
+
+<style id="light-theme-colorful-garland">
+/* Colorful festive lights on the light theme. */
+html body[data-theme="light"] .newyear-decor .garland {
+  height: 30px !important;
+  min-height: 30px !important;
+  background:
+    radial-gradient(circle at 4% 55%,#ff3b65 0 5px,transparent 6px),
+    radial-gradient(circle at 13% 72%,#ffb52e 0 5px,transparent 6px),
+    radial-gradient(circle at 22% 42%,#24c987 0 5px,transparent 6px),
+    radial-gradient(circle at 31% 75%,#398bff 0 5px,transparent 6px),
+    radial-gradient(circle at 40% 43%,#bd62ed 0 5px,transparent 6px),
+    radial-gradient(circle at 50% 76%,#ff4d9d 0 5px,transparent 6px),
+    radial-gradient(circle at 60% 42%,#ffd43b 0 5px,transparent 6px),
+    radial-gradient(circle at 69% 74%,#22c7c7 0 5px,transparent 6px),
+    radial-gradient(circle at 78% 43%,#ff6847 0 5px,transparent 6px),
+    radial-gradient(circle at 87% 72%,#8b69f4 0 5px,transparent 6px),
+    radial-gradient(circle at 96% 48%,#30bd72 0 5px,transparent 6px),
+    linear-gradient(180deg,transparent 0 42%,#60758b 43% 47%,transparent 48%) !important;
+  filter: drop-shadow(0 1px 3px rgba(40,65,95,.22)) !important;
+}
+html body[data-theme="light"] .newyear-decor .garland::before,
+html body[data-theme="light"] .newyear-decor .garland::after {
+  content: none !important;
+}
+html body[data-theme="light"] .hero h1 {
+  color: #2878c8 !important;
+  background: linear-gradient(100deg,#2878c8 0%,#2878c8 48%,#e34b82 52%,#e34b82 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: 0 3px 14px rgba(73,129,205,.12) !important;
+}
+html body[data-theme="light"] .hero h1 span {
+  color: #e34b82 !important;
+  background: linear-gradient(100deg,#e34b82,#a45bd2) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+</style>
+
 </body>
 </html>
