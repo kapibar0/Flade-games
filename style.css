@@ -2272,3 +2272,79 @@ body[data-theme="cyberpunk"] #gamePanel { border-color: rgba(0,255,255,.4); }
   vertical-align: middle !important;
 }
 .profile-name .name-badges { gap: 4px; margin-right: 6px; }
+
+
+/* Loading screen: larger floating logo and a centered, framed progress area. */
+#loadingScreen {
+  overflow: hidden;
+}
+#loadingScreen::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 49%;
+  width: min(88vw, 610px);
+  height: min(46vh, 680px);
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
+  border-radius: 34px;
+  background: color-mix(in srgb, var(--panel) 30%, transparent);
+  box-shadow: 0 16px 54px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.07);
+  pointer-events: none;
+}
+#loadingScreen .loading-icon {
+  z-index: 1;
+  top: 22%;
+  width: clamp(190px, 34vw, 232px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 0;
+  mix-blend-mode: screen;
+  box-shadow: none;
+  filter: drop-shadow(0 10px 22px rgba(0,0,0,.18));
+}
+#loadingScreen.shown .loading-icon {
+  top: 22%;
+  transform: translate(-50%, 0);
+}
+#loadingScreen .loading-rest {
+  z-index: 1;
+  top: 51%;
+  left: 50%;
+  right: auto;
+  width: min(88vw, 610px);
+  height: min(43vh, 630px);
+  transform: translate(-50%, 0);
+  justify-content: center;
+  gap: clamp(16px, 2.2vh, 25px);
+  padding: 22px clamp(18px, 5vw, 38px);
+}
+#loadingScreen.shown .loading-rest {
+  transform: translate(-50%, 0);
+}
+#loadingScreen .loading-logo {
+  font-size: clamp(32px, 8.5vw, 58px);
+  letter-spacing: clamp(1px, .4vw, 3px);
+}
+#loadingScreen .loading-tagline {
+  margin-top: -8px;
+  text-align: center;
+}
+#loadingScreen .loading-bar-wrap {
+  width: min(100%, 520px);
+  height: 12px;
+}
+#loadingScreen .loading-percent { font-size: 17px; }
+#loadingScreen .loading-stage { font-size: 15px; }
+#loadingScreen .loading-meme { font-size: 14px; }
+@media (max-height: 700px) {
+  #loadingScreen .loading-icon { top: 12%; width: clamp(150px, 27vh, 190px); }
+  #loadingScreen.shown .loading-icon { top: 12%; }
+  #loadingScreen::before { top: 43%; height: 52vh; }
+  #loadingScreen .loading-rest { top: 44%; height: 50vh; gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loadingScreen .loading-icon { animation: none !important; }
+}
