@@ -1797,3 +1797,13 @@ body.perf.glass :is(
 @media (prefers-reduced-motion: reduce) {
   #premiumScreen .premium-plan-slider, #premiumScreen #premiumSelectedPrice.is-bump { transition: none; animation: none; }
 }
+
+
+/* Верхнее меню: всегда две строки. Первая: монеты, рекорды, профиль, звук, справка. Вторая: снег, полный экран, язык, тема. */
+html body .header-actions { display: flex !important; flex-direction: column !important; align-items: stretch !important; flex-wrap: nowrap !important; }
+html body .header-actions > .header-actions-row { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; justify-content: center !important; gap: 8px !important; }
+html body .header-actions > .header-actions-row > * { flex: 0 0 auto !important; }
+html body .header-actions select { width: auto !important; min-width: 118px !important; flex: 0 0 auto !important; }
+
+html body .header-actions #langSelect { width: 88px !important; min-width: 0 !important; max-width: 88px !important; flex: 0 0 auto !important; padding-right: 26px !important; }
+html body .header-actions #themeSelect { width: 128px !important; min-width: 0 !important; max-width: 128px !important; flex: 0 0 auto !important; padding-right: 26px !important; }
