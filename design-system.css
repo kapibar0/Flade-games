@@ -294,3 +294,218 @@ header > .header-actions {
   .header-actions-row .coin-badge { padding: 6px 8px; font-size: 13px; }
   .header-actions-row-settings .select-compact { min-width: 0 !important; max-width: none !important; }
 }
+
+
+/* =========================================================
+   LIGHT THEME — high-contrast, device-first visual system.
+   Scoped to light only; game-board skins and other themes stay intact.
+   ========================================================= */
+body[data-theme="light"] {
+  color-scheme: light;
+  --bg: #edf3fa;
+  --panel: #ffffff;
+  --card: #ffffff;
+  --text: #172235;
+  --muted: #526277;
+  --line: #cbd6e3;
+  --accent: #087b89;
+  --accent2: #245db5;
+  --shadow: 0 8px 24px rgba(31, 52, 78, .09);
+  background: #edf3fa !important;
+  color: #172235 !important;
+}
+body[data-theme="light"] :is(h1,h2,h3,h4,p,label,small,strong,b,span,div) {
+  text-shadow: none;
+}
+body[data-theme="light"] :is(.category-card,.stat-box,.record-row,.toggle-row,.setting-row,
+.profile-xp,.about-card,.shop-block,.shop-item,.profile-io,.profile-stats > *,
+.profile-top,.gamehead,.controls,.game-stats,.acc-row,.records-list,
+#nyCountdown,#nyStreak,#eventBanner,.modal-content,
+#premiumScreen .premium-hero-card,#premiumScreen .premium-status-panel,
+#premiumScreen .premium-benefit-accordion,#premiumScreen .premium-plan-picker) {
+  background-color: #ffffff !important;
+  color: #172235 !important;
+  border-color: #cbd6e3 !important;
+  box-shadow: 0 5px 18px rgba(31,52,78,.07) !important;
+}
+body[data-theme="light"] :is(.category-card,.stat-box,.record-row,.toggle-row,.setting-row,
+.profile-xp,.about-card,.shop-block,.shop-item,.profile-io,.profile-stats > *,
+.profile-top,.gamehead,.controls,.game-stats,.acc-row,.records-list,
+#nyCountdown,#nyStreak,#eventBanner,.modal-content,
+#premiumScreen .premium-hero-card,#premiumScreen .premium-status-panel,
+#premiumScreen .premium-benefit-accordion,#premiumScreen .premium-plan-picker) * {
+  text-shadow: none !important;
+}
+body[data-theme="light"] .category-card {
+  background: linear-gradient(155deg,#ffffff 0%,#f4f8fd 100%) !important;
+  color: #172235 !important;
+  border: 1px solid #c7d4e3 !important;
+  box-shadow: 0 7px 20px rgba(31,52,78,.09) !important;
+}
+body[data-theme="light"] .category-card :is(.category-title,h1,h2,h3,h4,strong,b,span,div) {
+  color: #172235 !important;
+  -webkit-text-fill-color: #172235 !important;
+}
+body[data-theme="light"] .category-card .category-sub {
+  color: #526277 !important;
+  -webkit-text-fill-color: #526277 !important;
+}
+body[data-theme="light"] .category-emoji { filter: none; }
+body[data-theme="light"] #eventBanner {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #172235 !important;
+  border: 1px solid #cbd6e3 !important;
+}
+body[data-theme="light"] #eventBanner * {
+  color: #172235 !important;
+  -webkit-text-fill-color: #172235 !important;
+}
+body[data-theme="light"] #nyStreak {
+  background: #ffffff !important;
+  color: #172235 !important;
+  border-color: #cbd6e3 !important;
+}
+body[data-theme="light"] #nyStreak span { color: #526277 !important; }
+body[data-theme="light"] #nyStreak #nyStreakValue {
+  color: #087b89 !important;
+  -webkit-text-fill-color: #087b89 !important;
+}
+body[data-theme="light"] #nyCountdown {
+  background: #ffffff !important;
+  color: #172235 !important;
+}
+body[data-theme="light"] :is(.stat-label,.category-sub,.profile-subtitle,.shop-desc,
+.setting-info label,.hint,.empty-records,.footer,.premium-status-label,
+.premium-countdown,.premium-footnote,.premium-page-mark,.premium-plan-current small,
+.premium-plan-scale,.premium-benefit-panel p) {
+  color: #526277 !important;
+  -webkit-text-fill-color: #526277 !important;
+}
+body[data-theme="light"] :is(.stat-number,.score,.record-row span:last-child,
+.profile-xp strong,.premium-plan-current > b,#premiumCurrentStatus.is-active) {
+  color: #087b89 !important;
+  -webkit-text-fill-color: #087b89 !important;
+}
+body[data-theme="light"] :is(.btn:not(.danger),.control-btn) {
+  color: #102033 !important;
+  -webkit-text-fill-color: #102033 !important;
+}
+body[data-theme="light"] .btn:not(.secondary):not(.danger) {
+  background: linear-gradient(125deg,#55c3c5,#75a9ed) !important;
+  border: 1px solid #438fae !important;
+  color: #102033 !important;
+  -webkit-text-fill-color: #102033 !important;
+  box-shadow: 0 4px 12px rgba(36,93,181,.12) !important;
+}
+body[data-theme="light"] .btn.secondary {
+  background: #f1f5fa !important;
+  border: 1px solid #c5d1df !important;
+  color: #172235 !important;
+  -webkit-text-fill-color: #172235 !important;
+}
+body[data-theme="light"] #categoriesScreen .quick-actions-redesign > #premiumPageBtn {
+  background: linear-gradient(135deg,#ffe39a,#f3bd4d) !important;
+  color: #302006 !important;
+  -webkit-text-fill-color: #302006 !important;
+  border: 1px solid #c69a36 !important;
+  box-shadow: 0 5px 15px rgba(143,102,24,.14) !important;
+}
+body[data-theme="light"] :is(input,select,textarea) {
+  background: #ffffff !important;
+  color: #172235 !important;
+  border-color: #b9c7d7 !important;
+  caret-color: #087b89;
+}
+body[data-theme="light"] :is(input,select,textarea)::placeholder {
+  color: #65758a !important;
+  opacity: 1;
+}
+body[data-theme="light"] :is(.header-actions,.select-compact,.icon-btn) {
+  background-color: #ffffff !important;
+  color: #172235 !important;
+  border-color: #cbd6e3 !important;
+}
+body[data-theme="light"] .modal {
+  background: rgba(18,31,49,.42) !important;
+}
+body[data-theme="light"] .modal-content,
+body[data-theme="light"] .modal-content :is(h1,h2,h3,h4,strong,b,label) {
+  color: #172235 !important;
+  -webkit-text-fill-color: #172235 !important;
+}
+body[data-theme="light"] .modal-content :is(p,small,.muted,.hint) {
+  color: #526277 !important;
+  -webkit-text-fill-color: #526277 !important;
+}
+body[data-theme="light"] .toast {
+  background: #ffffff !important;
+  color: #172235 !important;
+  border: 1px solid #cbd6e3 !important;
+  box-shadow: 0 10px 28px rgba(20,35,55,.18) !important;
+}
+body[data-theme="light"] .toast * {
+  color: #172235 !important;
+  -webkit-text-fill-color: #172235 !important;
+}
+body[data-theme="light"] :is(.shop-item,.shop-block) :is(.shop-name,.shop-desc,.shop-price) {
+  color: #172235 !important;
+  -webkit-text-fill-color: #172235 !important;
+}
+body[data-theme="light"] .shop-item .shop-price { color: #087b89 !important; -webkit-text-fill-color: #087b89 !important; }
+body[data-theme="light"] #premiumScreen,
+body[data-theme="light"] #premiumScreen :is(h1,h2,h3,strong,b,.premium-benefit-toggle,.premium-plan-current strong) {
+  color: #172235 !important;
+  -webkit-text-fill-color: #172235 !important;
+}
+body[data-theme="light"] #premiumScreen :is(.premium-hero-card,.premium-status-panel,.premium-benefit-accordion,.premium-plan-picker) {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-color: #cbd6e3 !important;
+}
+body[data-theme="light"] #premiumScreen .premium-buy-btn {
+  background: linear-gradient(135deg,#ffe39a,#f3bd4d) !important;
+  color: #302006 !important;
+  -webkit-text-fill-color: #302006 !important;
+  border: 1px solid #c69a36 !important;
+}
+body[data-theme="light"] #gamePanel :is(.gamehead,.controls,.game-stats,.hint,.score) {
+  color: #172235 !important;
+}
+body[data-theme="light"] #gamePanel .gamehead {
+  background: #ffffff !important;
+  border-color: #cbd6e3 !important;
+}
+body[data-theme="light"] :is(.category-card,.shop-item,.btn,.control-btn,.modal-content) {
+  -webkit-tap-highlight-color: rgba(8,123,137,.12);
+}
+@media (max-width: 600px) {
+  body[data-theme="light"] .category-card {
+    min-width: 0;
+    padding: 12px 8px !important;
+    gap: 7px !important;
+  }
+  body[data-theme="light"] .category-card .category-title {
+    font-size: clamp(14px,4vw,18px) !important;
+    line-height: 1.25 !important;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  body[data-theme="light"] .category-card .category-sub {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+  }
+  body[data-theme="light"] :is(.category-card,.stat-box,.shop-item,.record-row,.setting-row) {
+    box-shadow: 0 4px 13px rgba(31,52,78,.07) !important;
+  }
+}
+@media (prefers-contrast: more) {
+  body[data-theme="light"] {
+    --text: #101827;
+    --muted: #3f4d60;
+    --line: #9eacbd;
+  }
+  body[data-theme="light"] :is(.category-card,.card,.shop-item,.modal-content) {
+    border-width: 2px !important;
+  }
+}
