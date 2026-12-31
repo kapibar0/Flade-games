@@ -2369,3 +2369,126 @@ body[data-theme="light"]::before {
   background-repeat:repeat;
   pointer-events:none;
 }
+
+
+/* =========================================================
+   LIGHT THEME FINAL CONTRAST PASS — all application surfaces
+   Rule: light surface => dark readable text; dark surface => light text.
+   ========================================================= */
+body[data-theme="light"] {
+  --text:#172b42;
+  --muted:#53677d;
+  --line:rgba(27,55,82,.20);
+  --panel:rgba(255,255,255,.94);
+  --card:rgba(255,255,255,.90);
+}
+body[data-theme="light"] :is(
+  header, main, section, article, nav, .screen, .panel, .card,
+  .category-card, .shop-block, .shop-item, .profile-card, .friend-card,
+  .achievement-card, .record-card, .settings-card, .account-card,
+  .modal-content, .modal-card, .menu-panel, .dropdown-menu,
+  .popover, .tooltip, .calendar, .daily-card, .coins-card
+) {
+  color:#172b42;
+}
+body[data-theme="light"] :is(
+  .screen h1,.screen h2,.screen h3,.screen h4,
+  .modal h1,.modal h2,.modal h3,.modal h4,
+  .card h1,.card h2,.card h3,.card h4,
+  .category-card h1,.category-card h2,.category-card h3,
+  .shop-block-title,.shop-name,.profile-name,.friend-name,
+  .setting-title,.achievement-title,.record-title
+) {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+  opacity:1 !important;
+}
+body[data-theme="light"] :is(
+  .screen p,.screen small,.screen label,.screen .muted,
+  .modal p,.modal small,.modal label,.modal .muted,
+  .shop-desc,.shop-block-sub,.profile-about,.friend-status,
+  .setting-desc,.achievement-desc,.record-desc,.hint,.subtitle
+) {
+  color:#53677d !important;
+  -webkit-text-fill-color:#53677d !important;
+  opacity:1 !important;
+}
+body[data-theme="light"] :is(
+  .card,.category-card,.profile-card,.friend-card,.achievement-card,
+  .record-card,.settings-card,.account-card,.menu-panel,
+  .dropdown-menu,.popover,.tooltip,.calendar,.daily-card,.coins-card,
+  .shop-block,.shop-item
+) {
+  background-color:rgba(255,255,255,.94);
+  border-color:rgba(35,75,112,.20);
+  box-shadow:0 5px 17px rgba(30,60,90,.09);
+}
+body[data-theme="light"] :is(
+  input:not([type="checkbox"]):not([type="radio"]),select,textarea,
+  .search-input,.form-control
+) {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+  background:#fff !important;
+  border:1px solid #b8c9d9 !important;
+  caret-color:#147f91;
+}
+body[data-theme="light"] :is(input,select,textarea)::placeholder {
+  color:#66798d !important;
+  -webkit-text-fill-color:#66798d !important;
+  opacity:1 !important;
+}
+body[data-theme="light"] :is(.modal-content,.modal-card,.menu-panel,.dropdown-menu) {
+  background:linear-gradient(145deg,#fff,#f1f6fc) !important;
+  color:#172b42 !important;
+  border:1px solid #bdcede !important;
+}
+body[data-theme="light"] :is(.modal-content,.modal-card,.menu-panel,.dropdown-menu) :is(h1,h2,h3,h4,p,label,small,span,strong,div) {
+  text-shadow:none;
+}
+body[data-theme="light"] :is(.modal-content,.modal-card,.menu-panel,.dropdown-menu) :is(h1,h2,h3,h4,p,label,small,.muted) {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+}
+/* Keep deliberate dark/colored controls legible with their own foreground. */
+body[data-theme="light"] :is(.btn:not(.secondary),button.primary,.btn.grad,.danger,.skip) {
+  color:#fff;
+  -webkit-text-fill-color:#fff;
+}
+body[data-theme="light"] :is(.btn.secondary,button.secondary) {
+  color:#172b42;
+  -webkit-text-fill-color:#172b42;
+  background:#fff;
+  border:1px solid #b8c9d9;
+}
+/* Premium pricing selector intentionally remains dark; preserve white lettering. */
+body[data-theme="light"] #premiumScreen :is(.premium-plan-card,.premium-plan-selector,.premium-plan-current) {
+  background-color:#302b43;
+  color:#fff !important;
+}
+body[data-theme="light"] #premiumScreen :is(.premium-plan-card,.premium-plan-selector,.premium-plan-current) :is(span,small,strong,b,p,div) {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+/* Light Premium benefits: opaque pale cards and strong dark copy. */
+body[data-theme="light"] #premiumScreen :is(.premium-benefit-accordion,.premium-benefit-item,.premium-feature-row) {
+  background:linear-gradient(145deg,#fff,#eef5ff) !important;
+  border:1px solid #bdcede !important;
+  color:#172b42 !important;
+}
+body[data-theme="light"] #premiumScreen :is(.premium-benefit-accordion,.premium-benefit-item,.premium-feature-row) * {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+  opacity:1 !important;
+}
+/* Secondary metadata remains muted, never near-white on a light card. */
+body[data-theme="light"] :is(.shop-desc,.shop-block-sub,.setting-desc,.friend-status,.achievement-desc,.record-desc) {
+  color:#53677d !important;
+  -webkit-text-fill-color:#53677d !important;
+}
+/* Disabled states remain distinguishable without disappearing. */
+body[data-theme="light"] :is(button:disabled,.disabled,[aria-disabled="true"]) {
+  opacity:.62;
+  filter:saturate(.72);
+}
+
