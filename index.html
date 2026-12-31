@@ -2325,5 +2325,112 @@ html body[data-theme="light"] #premiumScreen .premium-page-mark {
 }
 </style>
 
+
+<style id="premium-light-hard-override">
+/* Hard override for Premium: no inherited dark-theme surfaces in light mode. */
+body[data-theme="light"] #premiumScreen .premium-hero-card,
+body[data-theme="light"] #premiumScreen .premium-status-panel,
+body[data-theme="light"] #premiumScreen .premium-benefit-accordion,
+body[data-theme="light"] #premiumScreen .premium-benefit-accordion.is-open,
+body[data-theme="light"] #premiumScreen .premium-benefit-panel,
+body[data-theme="light"] #premiumScreen .premium-plan-picker {
+  background:#f8fbff !important;
+  background-color:#f8fbff !important;
+  background-image:none !important;
+  color:#172b42 !important;
+  border:1px solid #c5d4e3 !important;
+  box-shadow:0 6px 18px rgba(30,55,85,.09) !important;
+}
+body[data-theme="light"] #premiumScreen .premium-hero-card {
+  background:linear-gradient(145deg,#ffffff 0%,#eef6ff 65%,#f4f0ff 100%) !important;
+  background-image:linear-gradient(145deg,#ffffff 0%,#eef6ff 65%,#f4f0ff 100%) !important;
+}
+body[data-theme="light"] #premiumScreen .premium-benefit-accordion {
+  border-radius:17px !important;
+}
+body[data-theme="light"] #premiumScreen .premium-benefit-toggle {
+  background:transparent !important;
+  color:#172b42 !important;
+}
+body[data-theme="light"] #premiumScreen .premium-benefit-toggle :is(b,i) {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+}
+body[data-theme="light"] #premiumScreen .premium-benefit-panel {
+  background:#f1f6fc !important;
+  border-top:1px solid #d5e0eb !important;
+}
+body[data-theme="light"] #premiumScreen .premium-benefit-panel p,
+body[data-theme="light"] #premiumScreen .premium-hero-card>p,
+body[data-theme="light"] #premiumScreen .premium-status-label,
+body[data-theme="light"] #premiumScreen .premium-countdown,
+body[data-theme="light"] #premiumScreen .premium-plan-current small,
+body[data-theme="light"] #premiumScreen .premium-plan-scale,
+body[data-theme="light"] #premiumScreen .premium-footnote {
+  color:#52677d !important;
+  -webkit-text-fill-color:#52677d !important;
+  opacity:1 !important;
+  text-shadow:none !important;
+}
+body[data-theme="light"] #premiumScreen .premium-hero-card h1,
+body[data-theme="light"] #premiumScreen .premium-section h2,
+body[data-theme="light"] #premiumScreen .premium-status-panel strong,
+body[data-theme="light"] #premiumScreen .premium-benefit-toggle b,
+body[data-theme="light"] #premiumScreen .premium-plan-current strong {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+  opacity:1 !important;
+  text-shadow:none !important;
+}
+body[data-theme="light"] #premiumScreen .premium-plan-picker {
+  padding:22px !important;
+  border-radius:23px !important;
+}
+/* Remove the extra boxed outline around tariff name and price. */
+body[data-theme="light"] #premiumScreen .premium-plan-current,
+body[data-theme="light"] #premiumScreen .premium-plan-current>div,
+body[data-theme="light"] #premiumScreen .premium-plan-current strong,
+body[data-theme="light"] #premiumScreen .premium-plan-current small,
+body[data-theme="light"] #premiumScreen .premium-plan-current>b {
+  background:transparent !important;
+  background-image:none !important;
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+body[data-theme="light"] #premiumScreen .premium-plan-current>b {
+  color:#168b86 !important;
+  -webkit-text-fill-color:#168b86 !important;
+}
+body[data-theme="light"] #premiumScreen .premium-plan-current>b small {
+  color:#52677d !important;
+  -webkit-text-fill-color:#52677d !important;
+}
+body[data-theme="light"] #premiumScreen .premium-buy-btn {
+  background:linear-gradient(120deg,#ffe8a8,#f5c95f) !important;
+  color:#2a210e !important;
+  -webkit-text-fill-color:#2a210e !important;
+  border:1px solid #d6ad4e !important;
+}
+body[data-theme="light"] #premiumScreen .premium-buy-btn * {
+  color:#2a210e !important;
+  -webkit-text-fill-color:#2a210e !important;
+}
+/* Remove dark decorative strips/pseudo overlays from Premium cards. */
+body[data-theme="light"] #premiumScreen .premium-hero-card::before,
+body[data-theme="light"] #premiumScreen .premium-hero-card::after,
+body[data-theme="light"] #premiumScreen .premium-benefit-accordion::before,
+body[data-theme="light"] #premiumScreen .premium-benefit-accordion::after,
+body[data-theme="light"] #premiumScreen .premium-plan-picker::before,
+body[data-theme="light"] #premiumScreen .premium-plan-picker::after {
+  background:transparent !important;
+  box-shadow:none !important;
+}
+body[data-theme="light"] #premiumScreen .premium-hero-particle-canvas,
+body[data-theme="light"] #premiumScreen .premium-particle-canvas {
+  opacity:.08 !important;
+}
+</style>
+
 </body>
 </html>
