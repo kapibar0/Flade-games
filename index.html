@@ -2153,5 +2153,35 @@ html body[data-theme="light"] :is(button:disabled,[aria-disabled=true]) {
 }
 </style>
 
+
+<style id="light-theme-restore-top-garland-and-color-arc">
+/* Restore the header garland to its shared, original appearance across themes. */
+html body[data-theme="light"] .newyear-decor .garland {
+  height:13px !important;
+  min-height:13px !important;
+  background:none !important;
+  border-top:2px solid rgba(255,255,255,.35) !important;
+  border-radius:50% !important;
+  filter:none !important;
+}
+html body[data-theme="light"] .newyear-decor .garland::before {
+  content:"" !important;
+  position:absolute !important;
+  inset:-4px 0 auto !important;
+  height:10px !important;
+  background:radial-gradient(circle,#ffdb70 0 3px,transparent 4px) 0 0 / 52px 10px repeat-x !important;
+  filter:drop-shadow(0 0 5px #ffdb70) !important;
+}
+html body[data-theme="light"] .newyear-decor .garland::after { content:none !important; }
+/* The lower arc is four-color in light theme, with a warm brown cable. */
+html body[data-theme="light"] #nyCountdown .xmas-string path {
+  stroke:#79502f !important;
+  stroke-width:2.5 !important;
+}
+html body[data-theme="light"] #nyCountdown .xmas-string .bulb {
+  filter:drop-shadow(0 0 5px currentColor) !important;
+}
+</style>
+
 </body>
 </html>

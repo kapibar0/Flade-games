@@ -977,7 +977,9 @@ function buildGarland() {
     const d = 'M0 0 C200 190 800 190 1000 0';
     const wire = document.createElementNS(NS, 'path');
     wire.setAttribute('d', d); wire.setAttribute('fill', 'none');
-    wire.setAttribute('stroke', 'rgba(255,255,255,.85)'); wire.setAttribute('stroke-width', '2');
+    const isLightTheme = document.body.dataset.theme === 'light';
+    wire.setAttribute('stroke', isLightTheme ? '#79502f' : 'rgba(255,255,255,.85)');
+    wire.setAttribute('stroke-width', '2.5');
     wire.setAttribute('vector-effect', 'non-scaling-stroke');
     svg.appendChild(wire);
     const colors = ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0'];
@@ -988,7 +990,7 @@ function buildGarland() {
         const c = document.createElementNS(NS, 'circle');
         c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1));
         c.setAttribute('r', '9');
-        c.setAttribute('fill', 'currentColor');
+        c.setAttribute('fill', colors[i % colors.length]);
         c.style.color = colors[i % colors.length];
         c.setAttribute('class', 'bulb ' + (i % 4 < 2 ? 'g0' : 'g1'));
         svg.appendChild(c);
