@@ -2355,25 +2355,38 @@ function checkAchievements(game, score) {
 
 function openAchievements() {
     const modal = $('achievementsModal');
-    if (modal) modal.style.display = 'flex';
+    if (modal) {
+        modal.style.display = 'flex';
+        modal.setAttribute('aria-hidden', 'false');
+    }
     const list = $('achievementsList');
     if (!list) return;
     list.innerHTML = '';
     normalizeProfile();
-    ACHIEVEMENTS.forEach(ach => {
+    const unlocked = ACHIEVEMENTS.filter(ach => !!profile.achievements[ach.id]).length;
+    const summary = document.createElement('section');
+    summary.className = 'achievement-summary';
+    const percent = ACHIEVEMENTS.length ? Math.round(unlocked / ACHIEVEMENTS.length * 100) : 0;
+    summary.innerHTML = `
+        <div class="achievement-summary-top"><span>Открыто достижений</span><strong>${unlocked} / ${ACHIEVEMENTS.length}</strong></div>
+        <div class="achievement-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${ACHIEVEMENTS.length}" aria-valuenow="${unlocked}" aria-label="Открытые достижения"><span style="width:${percent}%"></span></div>
+        <div class="achievement-summary-foot">${percent}% завершено</div>
+    `;
+    list.appendChild(summary);
+    ACHIEVEMENTS.forEach((ach, index) => {
         const isUnlocked = !!profile.achievements[ach.id];
         const div = document.createElement('div');
-        div.className = 'record-row';
-        div.style.opacity = isUnlocked ? '1' : '0.4';
+        div.className = 'record-row achievement-row' + (isUnlocked ? ' is-unlocked' : ' is-locked');
+        div.style.setProperty('--achievement-index', index);
         div.innerHTML = `
-            <div style="display:flex; align-items:center; gap:10px;">
-                <span style="font-size:24px;">${ach.icon}</span>
-                <div>
-                    <div style="font-weight:800; font-size:14px;">${ach.title}</div>
-                    <div style="font-size:11px; color:var(--muted);">${ach.desc}</div>
+            <div class="achievement-row-main">
+                <span class="achievement-icon">${ach.icon}</span>
+                <div class="achievement-copy">
+                    <div class="achievement-title">${ach.title}</div>
+                    <div class="achievement-description">${ach.desc}</div>
                 </div>
             </div>
-            <span style="color:var(--accent); font-size:18px;">${isUnlocked ? '✅' : '🔒'}</span>
+            <span class="achievement-state" aria-label="${isUnlocked ? 'Открыто' : 'Закрыто'}">${isUnlocked ? '✓' : '🔒'}</span>
         `;
         list.appendChild(div);
     });

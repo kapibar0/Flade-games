@@ -1,0 +1,230 @@
+/* Flade Games · Design System v1
+   Unified surfaces, compact actions, deliberate motion and theme-aware controls.
+   Kept separate so the visual layer can be reverted without touching game logic. */
+:root {
+  --fl-radius-sm: 11px;
+  --fl-radius-md: 16px;
+  --fl-radius-lg: 21px;
+  --fl-surface-1: color-mix(in srgb, var(--panel) 94%, var(--bg));
+  --fl-surface-2: color-mix(in srgb, var(--card) 96%, var(--bg));
+  --fl-outline: color-mix(in srgb, var(--line) 88%, transparent);
+  --fl-focus: color-mix(in srgb, var(--accent) 45%, transparent);
+  --fl-ease: cubic-bezier(.2,.8,.2,1);
+}
+
+/* Cleaner overall rhythm and calmer, consistent surfaces. */
+.wrap { width: min(1100px, calc(100% - 36px)); }
+header {
+  gap: 14px;
+  padding: 14px 0;
+  background: color-mix(in srgb, var(--panel) 76%, transparent);
+  border: 1px solid var(--fl-outline);
+  border-radius: 18px;
+  padding-inline: 12px;
+  box-shadow: 0 8px 26px rgba(0,0,0,.10);
+}
+.header-actions {
+  gap: 5px;
+  border-radius: 14px;
+  box-shadow: none;
+  background: transparent;
+  border-color: transparent;
+}
+.card, .category-card, .stat-box, .record-row, .toggle-row, .setting-row,
+.profile-xp, .about-card, .shop-block, .shop-item {
+  border-color: var(--fl-outline);
+  box-shadow: 0 5px 18px rgba(0,0,0,.08);
+}
+.card { border-radius: var(--fl-radius-lg); }
+.category-card { border-radius: var(--fl-radius-lg); box-shadow: 0 7px 22px rgba(0,0,0,.09); }
+.category-card:hover, .game-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
+  box-shadow: 0 12px 26px rgba(0,0,0,.14);
+}
+.games-grid { gap: 13px; }
+.categories-grid { gap: 14px; }
+.card p { min-height: 0; }
+
+/* Buttons use one visual hierarchy instead of competing gradients. */
+.btn {
+  min-height: 42px;
+  border-radius: 12px;
+  box-shadow: none;
+  transition: transform .18s var(--fl-ease), background .18s ease, border-color .18s ease, filter .18s ease;
+}
+.btn:not(.secondary):not(.danger) {
+  background: linear-gradient(125deg, var(--accent), var(--accent2));
+  color: #071321;
+}
+.btn.secondary {
+  background: var(--fl-surface-1);
+  border: 1px solid var(--fl-outline);
+  color: var(--text);
+}
+.btn:hover { box-shadow: none; filter: brightness(1.045); }
+.btn:active { transform: scale(.975); }
+.icon-btn { border-radius: 12px; }
+:where(button,a,input,select,textarea,[tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Compact quick actions: three clear destinations, no oversized stacked bars. */
+#categoriesScreen .quick-actions-redesign {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+  align-items: stretch !important;
+  gap: 9px !important;
+  width: min(680px,100%) !important;
+  margin: 20px auto 24px !important;
+}
+#categoriesScreen .quick-actions-redesign > button,
+#categoriesScreen .quick-actions-redesign > a {
+  all: unset !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  min-height: 48px !important;
+  padding: 9px 10px !important;
+  box-sizing: border-box !important;
+  border: 1px solid var(--fl-outline) !important;
+  border-radius: 14px !important;
+  background: var(--fl-surface-1) !important;
+  color: var(--text) !important;
+  box-shadow: 0 5px 15px rgba(0,0,0,.08) !important;
+  font: 750 13px/1.25 Arial,Helvetica,sans-serif !important;
+  text-align: center !important;
+  cursor: pointer !important;
+  transition: transform .18s var(--fl-ease), border-color .18s ease, background .18s ease !important;
+}
+#categoriesScreen .quick-actions-redesign > #premiumPageBtn {
+  background: color-mix(in srgb, #a78bfa 14%, var(--panel)) !important;
+  border-color: color-mix(in srgb, #a78bfa 38%, var(--line)) !important;
+}
+#categoriesScreen .quick-actions-redesign > *:hover {
+  transform: translateY(-2px) !important;
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--line)) !important;
+}
+#categoriesScreen .quick-actions-redesign > *:active { transform: scale(.98) !important; }
+@media(max-width:600px) {
+  #categoriesScreen .quick-actions-redesign { gap: 7px !important; }
+  #categoriesScreen .quick-actions-redesign > button,
+  #categoriesScreen .quick-actions-redesign > a {
+    min-height: 46px !important;
+    padding: 8px 5px !important;
+    font-size: 11px !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* Modals: anchored sheet on phones, centered dialog on larger screens. */
+.modal {
+  background: rgba(5,9,18,.62);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.modal-content {
+  border-radius: 22px;
+  border-color: var(--fl-outline);
+  background: var(--fl-surface-1);
+  box-shadow: 0 22px 65px rgba(0,0,0,.24);
+  animation: flSheetIn .24s var(--fl-ease) both;
+}
+@keyframes flSheetIn {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-content .gamehead {
+  position: sticky;
+  top: -1px;
+  z-index: 2;
+  padding: 2px 0 10px;
+  background: var(--fl-surface-1);
+}
+@media(max-width:600px) {
+  .modal { align-items: flex-end; padding: 0; }
+  .modal-content {
+    width: 100%;
+    max-width: 100%;
+    max-height: min(88dvh, 760px);
+    padding: 20px 17px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    animation: flSheetUp .26s var(--fl-ease) both;
+  }
+  @keyframes flSheetUp {
+    from { opacity: .7; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* Screen transitions: restrained travel, no spring overshoot. */
+.screen-anim { animation: flScreenIn .24s var(--fl-ease) both; }
+.screen-exit { animation: flScreenOut .16s ease-in both; }
+@keyframes flScreenIn {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes flScreenOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-5px); }
+}
+
+/* Achievement progress and clear unlocked/locked states. */
+.achievement-summary {
+  padding: 14px 15px;
+  margin-bottom: 2px;
+  border: 1px solid var(--fl-outline);
+  border-radius: 15px;
+  background: var(--fl-surface-2);
+}
+.achievement-summary-top { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--muted); font-size:12px; font-weight:700; }
+.achievement-summary-top strong { color:var(--text); font-size:14px; font-variant-numeric:tabular-nums; }
+.achievement-progress { height:7px; overflow:hidden; margin-top:11px; border-radius:99px; background:color-mix(in srgb,var(--line) 75%,transparent); }
+.achievement-progress span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .45s var(--fl-ease); }
+.achievement-summary-foot { margin-top:7px; color:var(--muted); font-size:11px; text-align:right; }
+#achievementsList .achievement-row {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 13px;
+  border-radius:14px;
+  background:var(--fl-surface-2);
+  animation: flAchievementIn .28s var(--fl-ease) both;
+  animation-delay:calc(min(var(--achievement-index,0),12) * 22ms);
+}
+@keyframes flAchievementIn { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:none; } }
+.achievement-row.is-locked { opacity:.58; }
+.achievement-row.is-unlocked { border-color:color-mix(in srgb,var(--accent) 32%,var(--line)); }
+.achievement-row-main { display:flex; align-items:center; gap:11px; min-width:0; flex:1; }
+.achievement-icon { display:grid; place-items:center; width:38px; height:38px; flex:0 0 38px; border-radius:12px; background:color-mix(in srgb,var(--accent) 12%,var(--panel)); font-size:21px; }
+.achievement-copy { min-width:0; }
+.achievement-title { color:var(--text); font-size:13px; font-weight:800; }
+.achievement-description { margin-top:3px; color:var(--muted); font-size:11px; line-height:1.4; }
+.achievement-state { display:grid; place-items:center; width:27px; height:27px; flex:0 0 27px; border-radius:50%; color:var(--muted); background:color-mix(in srgb,var(--line) 45%,transparent); font-size:13px; font-weight:900; }
+.is-unlocked .achievement-state { color:var(--accent); background:color-mix(in srgb,var(--accent) 15%,var(--panel)); }
+
+/* Premium and store surfaces inherit the same spacing and border language. */
+#premiumScreen .premium-benefit-accordion,
+#premiumScreen .premium-plan-picker,
+#premiumScreen .premium-status-panel { border-radius:16px; }
+#premiumScreen .premium-benefit-accordion { box-shadow:0 4px 14px rgba(0,0,0,.08); }
+#premiumScreen .premium-plan-picker { box-shadow:0 9px 25px rgba(0,0,0,.12); }
+#premiumScreen .premium-buy-btn { min-height:48px; }
+#shopGrid, #shopSubGrid { gap:10px !important; }
+.shop-block { border-radius:14px; }
+
+/* Inputs and scrollbars use the active theme's tokens. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea, select {
+  border-color:var(--fl-outline);
+}
+.modal-content, .chat-content { overscroll-behavior:contain; }
+* { scrollbar-width:thin; scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent; }
+
+@media(prefers-reduced-motion:reduce) {
+  .screen-anim,.screen-exit,.modal-content,#achievementsList .achievement-row { animation:none !important; }
+  .achievement-progress span { transition:none !important; }
+}
