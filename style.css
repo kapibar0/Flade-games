@@ -2582,11 +2582,13 @@ body[data-theme="light"] #loadingScreen .loading-icon {
   color: var(--text) !important;
 }
 #loadingScreen .loading-icon {
-  opacity: 1 !important;
+  opacity: .82 !important;
   visibility: visible !important;
   mix-blend-mode: normal !important;
-  background: #000 !important;
+  background: transparent !important;
   border: 0 !important;
+  border-radius: 26px !important;
+  object-fit: contain !important;
   box-shadow: 0 10px 40px rgba(0,0,0,.45) !important;
   filter: none !important;
 }
