@@ -589,6 +589,8 @@ input:checked + .slider:before { transform: translateX(20px); }
 .loading-bar-wrap { width: min(320px, 80vw); height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
 #loadingBar { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 50%, transparent); transition: width .12s linear; will-change: width; }
 .loading-percent { color: var(--accent); font-weight: 900; font-size: 14px; letter-spacing: 2px; min-height: 18px; }
+.loading-stage { color: var(--muted); font-size: 13px; font-weight: 700; min-height: 18px; text-align: center; }
+.loading-meme { color: var(--muted); font-size: 12px; font-style: italic; opacity: .75; min-height: 16px; text-align: center; }
 
 #onboarding { position: fixed; inset: 0; z-index: 9000; display: none; pointer-events: none; }
 #onboarding.show { display: block; }

@@ -2503,31 +2503,78 @@ function importTreeFromHash() {
 
 function runLoadingScreen() {
     const screen = $('loadingScreen'), bar = $('loadingBar'), pct = $('loadingPercent');
+    const stageEl = $('loadingStage'), memeEl = $('loadingMeme');
     if (!screen || !bar) { afterLoading(); return; }
     // Загрузка только при первом входе в этой вкладке: при возврате с других страниц сразу показываем игру
     try {
         if (sessionStorage.getItem('flade-booted')) { screen.style.display = 'none'; afterLoading(); return; }
         sessionStorage.setItem('flade-booted', '1');
     } catch (e) {}
-    let progress = 0, finished = false;
+    const MEMES = ['Гладим кота', 'Ищем ключи от сервера', 'Уже почти, честно'];
+    const withTimeout = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(r => setTimeout(r, ms))]);
+    // Ждём, пока появится клиент Supabase (account.js), и заодно сессию игрока
+    const waitAuth = () => new Promise(r => {
+        let n = 0;
+        const t = setInterval(() => {
+            if ((window.sb && window.sb.auth) || ++n > 120) { clearInterval(t); r(); }
+        }, 50);
+    }).then(() => (window.sb && window.sb.auth) ? window.sb.auth.getSession() : null);
+    // Картинки, которые уже есть в разметке, но ещё не загружены
+    const waitImages = () => Promise.all([...document.images].filter(i => !i.complete)
+        .map(i => new Promise(r => { i.onload = i.onerror = r; })));
+    const stages = [
+        { label: 'Подключаем сервер', run: () => withTimeout(waitAuth(), 8000) },
+        { label: 'Загружаем профиль', run: () => { try { loadProfile(); } catch (e) {} return Promise.resolve(); } },
+        { label: 'Собираем монетки', run: () => Promise.resolve() },
+        { label: 'Расставляем ёлки', run: () => withTimeout(waitImages(), 6000) },
+        { label: 'Включаем снег', run: () => withTimeout(document.fonts ? document.fonts.ready : null, 3000) },
+        { label: 'Почти готово', run: () => Promise.resolve() }
+    ];
+    const total = stages.length;
+    let done = 0, shown = 0, finished = false;
+    let memeIdx = Math.floor(Math.random() * MEMES.length);
+    if (memeEl) memeEl.textContent = MEMES[memeIdx];
+    const memeTimer = setInterval(() => {
+        memeIdx = (memeIdx + 1) % MEMES.length;
+        if (memeEl) memeEl.textContent = MEMES[memeIdx];
+    }, 1200);
+    const setTarget = () => {
+        const target = Math.round((done / total) * 100);
+        if (stageEl) stageEl.textContent = done < total ? stages[done].label : 'Готово';
+        return target;
+    };
+    // Полоска плавно догоняет реальный прогресс, никогда не уходит назад
+    let target = setTarget();
+    const tick = () => {
+        if (finished) return;
+        shown = Math.min(target, shown + Math.max(0.6, (target - shown) * 0.12));
+        if (shown > 99 && done < total) shown = 99;
+        bar.style.width = shown.toFixed(2) + '%';
+        if (pct) pct.textContent = Math.floor(shown) + '%';
+        requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    const start = performance.now();
     const finish = () => {
         if (finished) return; finished = true;
+        clearInterval(memeTimer);
         bar.style.width = '100%'; if (pct) pct.textContent = '100%';
+        if (stageEl) stageEl.textContent = 'Готово';
         setTimeout(() => { screen.classList.add('done'); setTimeout(() => { screen.style.display = 'none'; afterLoading(); }, 550); }, 220);
     };
-    // Непрерывное движение от 0 до 100 без остановок: скорость плавно меняется, но не падает до нуля
-    const dur = 700, t0 = performance.now();
-    let raf = 0;
-    const frame = (now) => {
-        if (finished) return;
-        const t = Math.min(1, (now - t0) / dur);
-        const eased = Math.min(1, Math.max(0, t + 0.03 * Math.sin(t * Math.PI * 4)));
-        progress = Math.max(progress, eased * 100);
-        bar.style.width = progress.toFixed(2) + '%'; if (pct) pct.textContent = Math.floor(progress) + '%';
-        if (t < 1) raf = requestAnimationFrame(frame); else finish();
-    };
-    raf = requestAnimationFrame(frame);
-    setTimeout(finish, dur + 300);
+    (async () => {
+        for (const st of stages) {
+            try { await st.run(); } catch (e) {}
+            done++;
+            target = setTarget();
+            if (done === total) break;
+        }
+        // Минимум на экране, чтобы полоска не мелькала
+        const wait = Math.max(0, 900 - (performance.now() - start));
+        setTimeout(() => { target = 100; shown = Math.max(shown, 0); setTimeout(finish, 300); }, wait);
+    })();
+    // Страховка: если что-то зависло, всё равно заходим в игру через 12 с
+    setTimeout(finish, 12000);
 }
 
 // Запоминаем, где был пользователь, перед уходом на другую страницу (например, редактор ёлки)
