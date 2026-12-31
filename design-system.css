@@ -228,3 +228,69 @@ textarea, select {
   .screen-anim,.screen-exit,.modal-content,#achievementsList .achievement-row { animation:none !important; }
   .achievement-progress span { transition:none !important; }
 }
+
+
+/* Верхняя панель: строго две внутренние строки во всех темах и на любых ширинах. */
+header {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) !important;
+  align-items: center !important;
+  column-gap: 12px !important;
+  row-gap: 8px !important;
+}
+header > .logo { min-width: 0; }
+header > .header-actions {
+  display: grid !important;
+  grid-template-rows: auto auto !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  flex-wrap: nowrap !important;
+  box-sizing: border-box !important;
+}
+.header-actions-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: nowrap !important;
+  min-width: 0 !important;
+  gap: clamp(4px, 1.1vw, 8px) !important;
+}
+.header-actions-row-primary,
+.header-actions-row-settings { min-height: 38px; }
+.header-actions-row .icon-btn,
+.header-actions-row .profile-button,
+.header-actions-row .snow-switch { flex: 0 0 34px; }
+.header-actions-row .coin-badge { flex: 0 0 auto; white-space: nowrap; }
+.header-actions-row .select-compact {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 132px !important;
+  box-sizing: border-box !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.header-actions-row-settings .select-compact { min-width: 72px !important; }
+@media (max-width: 600px) {
+  header {
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 8px !important;
+    padding: 10px 8px !important;
+  }
+  header > .logo { justify-self: start; }
+  header > .header-actions {
+    width: 100% !important;
+    padding: 5px !important;
+  }
+  .header-actions-row { justify-content: space-between !important; gap: 4px !important; }
+  .header-actions-row-primary,
+  .header-actions-row-settings { min-height: 36px; }
+  .header-actions-row .icon-btn,
+  .header-actions-row .profile-button,
+  .header-actions-row .snow-switch { flex-basis: 32px; }
+  .header-actions-row .coin-badge { padding: 6px 8px; font-size: 13px; }
+  .header-actions-row-settings .select-compact { min-width: 0 !important; max-width: none !important; }
+}
