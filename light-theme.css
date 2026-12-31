@@ -228,3 +228,354 @@ body[data-theme="light"] :is(button,a,.btn,.control-btn) { -webkit-tap-highlight
     transition-duration:.01ms !important;
   }
 }
+
+/* Telegram-inspired light surfaces: complete profile, account and customization pass.
+   Keep decorative banners/avatars intact; convert every structural surface to light UI. */
+html body[data-theme="light"] #profileModal,
+html body[data-theme="light"] #friendProfileModal,
+html body[data-theme="light"] #avatarModal {
+  color-scheme: light !important;
+  color: #182536 !important;
+}
+html body[data-theme="light"] #profileModal .modal-content,
+html body[data-theme="light"] #friendProfileModal .modal-content,
+html body[data-theme="light"] #avatarModal .modal-content {
+  color: #182536 !important;
+  background: linear-gradient(160deg,#ffffff 0%,#f6f9fc 100%) !important;
+  background-color: #ffffff !important;
+  border: 1px solid #d4dee8 !important;
+  box-shadow: 0 18px 52px rgba(34,52,73,.18) !important;
+}
+html body[data-theme="light"] #profileModal .gamehead,
+html body[data-theme="light"] #friendProfileModal .gamehead {
+  color: #182536 !important;
+  background: rgba(255,255,255,.96) !important;
+  border: 1px solid #e0e7ee !important;
+  box-shadow: 0 5px 18px rgba(35,54,76,.07) !important;
+}
+html body[data-theme="light"] #profileModal .gamehead h2,
+html body[data-theme="light"] #friendProfileModal .gamehead h2,
+html body[data-theme="light"] #avatarModal h2,
+html body[data-theme="light"] #avatarModal h3 {
+  color: #182536 !important;
+  -webkit-text-fill-color: #182536 !important;
+}
+html body[data-theme="light"] #profileModal :is(.about-card,.profile-xp,.profile-edit,.profile-volume,.profile-io,.toggle-row,.glass-panel,.tree-box,.records-list,.acc-details,#accDetails,#friendsBox,#accountSwitcher),
+html body[data-theme="light"] #friendProfileModal :is(.about-card,.profile-xp,.profile-edit,.profile-volume,.profile-io,.toggle-row,.glass-panel,.tree-box,.records-list,.acc-details,#accDetails,#friendsBox,#accountSwitcher),
+html body[data-theme="light"] #avatarModal :is(.profile-edit,.nickname-gradient-section,.avatar-pick-grid,.nickname-gradient-grid) {
+  color: #182536 !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #d8e1e9 !important;
+  box-shadow: 0 4px 15px rgba(35,55,77,.055) !important;
+}
+html body[data-theme="light"] #profileModal .profile-xp,
+html body[data-theme="light"] #profileModal .profile-edit,
+html body[data-theme="light"] #profileModal .profile-volume,
+html body[data-theme="light"] #profileModal .profile-io,
+html body[data-theme="light"] #profileModal .toggle-row,
+html body[data-theme="light"] #profileModal .glass-panel,
+html body[data-theme="light"] #profileModal .tree-box,
+html body[data-theme="light"] #profileModal #accDetails,
+html body[data-theme="light"] #profileModal #friendsBox,
+html body[data-theme="light"] #profileModal #accountSwitcher,
+html body[data-theme="light"] #friendProfileModal .records-list {
+  border-radius: 17px !important;
+}
+html body[data-theme="light"] #profileModal .about-card,
+html body[data-theme="light"] #friendProfileModal .about-card {
+  background: #ffffff !important;
+  border: 1px solid #d8e1e9 !important;
+  box-shadow: 0 4px 15px rgba(35,55,77,.055) !important;
+}
+html body[data-theme="light"] #profileModal :is(.profile-name,.profile-identity,.profile-identity *,.profile-xp-top,.profile-xp-top span,.toggle-label,.acc-row b,.acc-row span,.account-switcher-head strong,.account-switcher-head span,.account-switch-info strong,.account-switch-info span,.account-switch-action,.account-more-btn,.about-title,.about-count,#accStatus,#accFriendCode),
+html body[data-theme="light"] #friendProfileModal :is(.profile-name,.profile-subtitle,.about-title,#fpAboutText,.stat-number,.stat-label,.records-list *),
+html body[data-theme="light"] #avatarModal :is(h2,h3,p,label,strong,b,.customization-locked-note) {
+  color: #182536 !important;
+  -webkit-text-fill-color: #182536 !important;
+  text-shadow: none !important;
+}
+html body[data-theme="light"] #profileModal :is(.profile-subtitle,.about-count,.toggle-desc,.glass-hint,.glass-slider span,.acc-msg,.acc-row span,.account-switch-info span,.account-switcher-head span,.pbtn-wrap>span),
+html body[data-theme="light"] #friendProfileModal .profile-subtitle,
+html body[data-theme="light"] #avatarModal :is(p,.customization-locked-note) {
+  color: #617286 !important;
+  -webkit-text-fill-color: #617286 !important;
+}
+html body[data-theme="light"] #profileModal :is(input:not([type="checkbox"]):not([type="range"]),textarea,select),
+html body[data-theme="light"] #friendProfileModal :is(input:not([type="checkbox"]):not([type="range"]),textarea,select),
+html body[data-theme="light"] #avatarModal :is(input:not([type="checkbox"]):not([type="range"]),textarea,select) {
+  color: #182536 !important;
+  -webkit-text-fill-color: #182536 !important;
+  background: #f7f9fc !important;
+  border: 1px solid #cbd7e2 !important;
+  box-shadow: inset 0 1px 2px rgba(25,45,65,.035) !important;
+  caret-color: #16858a !important;
+}
+html body[data-theme="light"] #profileModal :is(input,textarea)::placeholder,
+html body[data-theme="light"] #friendProfileModal :is(input,textarea)::placeholder,
+html body[data-theme="light"] #avatarModal :is(input,textarea)::placeholder {
+  color: #8795a6 !important;
+  -webkit-text-fill-color: #8795a6 !important;
+  opacity: 1 !important;
+}
+html body[data-theme="light"] #profileModal .acc-row,
+html body[data-theme="light"] #friendProfileModal .acc-row,
+html body[data-theme="light"] #profileModal #friendsBox .acc-row {
+  color: #617286 !important;
+  border-color: #e2e8ef !important;
+  background: transparent !important;
+}
+html body[data-theme="light"] #profileModal .acc-row b,
+html body[data-theme="light"] #profileModal .acc-row b *,
+html body[data-theme="light"] #profileModal #friendsBox .acc-row b {
+  color: #182536 !important;
+  -webkit-text-fill-color: #182536 !important;
+}
+html body[data-theme="light"] #profileModal #accountSwitcher,
+html body[data-theme="light"] #profileModal #accountSwitcher .account-switch-item,
+html body[data-theme="light"] #profileModal #accountSwitcher .account-more-menu {
+  color: #182536 !important;
+  background: #f7f9fc !important;
+  background-image: none !important;
+  border-color: #d8e1e9 !important;
+  box-shadow: none !important;
+}
+html body[data-theme="light"] #profileModal #accountSwitcher .account-switch-item.is-current {
+  background: #edf7f6 !important;
+  border-color: #79b9b3 !important;
+}
+html body[data-theme="light"] #profileModal #accountSwitcher :is(.account-switch-info strong,.account-switch-action,.account-more-btn,.account-more-menu button) {
+  color: #203449 !important;
+  -webkit-text-fill-color: #203449 !important;
+}
+html body[data-theme="light"] #profileModal #accountSwitcher .account-switch-action {
+  background: #eaf2f8 !important;
+  border: 1px solid #cbd8e4 !important;
+}
+html body[data-theme="light"] #profileModal #accountSwitcher .account-add-btn {
+  background: linear-gradient(130deg,#b9e7e1,#b9d5f3) !important;
+  color: #102b3c !important;
+  -webkit-text-fill-color: #102b3c !important;
+}
+html body[data-theme="light"] #profileModal #copyFriendCode {
+  color: #176f80 !important;
+  background: #e8f3f8 !important;
+  border: 1px solid #c9dce8 !important;
+  border-radius: 10px !important;
+}
+html body[data-theme="light"] #profileModal #friendsBox .friend-chip {
+  color: #182536 !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #dce5ed !important;
+  border-radius: 12px !important;
+  padding: 4px 6px !important;
+}
+html body[data-theme="light"] #profileModal #friendsBox .friend-chip button,
+html body[data-theme="light"] #profileModal #friendsBox [data-acc] {
+  color: #24445a !important;
+  -webkit-text-fill-color: #24445a !important;
+  background: #eaf2f8 !important;
+  border: 1px solid #cbd8e4 !important;
+}
+html body[data-theme="light"] #profileModal .profile-stats .stat-box,
+html body[data-theme="light"] #friendProfileModal .profile-stats .stat-box {
+  min-width: 0 !important;
+  color: #182536 !important;
+  background: #ffffff !important;
+  border: 1px solid #d8e1e9 !important;
+  box-shadow: 0 3px 12px rgba(35,55,77,.05) !important;
+}
+html body[data-theme="light"] #profileModal .profile-stats .stat-number,
+html body[data-theme="light"] #friendProfileModal .profile-stats .stat-number {
+  color: #087f87 !important;
+  -webkit-text-fill-color: #087f87 !important;
+}
+html body[data-theme="light"] #profileModal .profile-stats .stat-label,
+html body[data-theme="light"] #friendProfileModal .profile-stats .stat-label {
+  color: #64758a !important;
+  -webkit-text-fill-color: #64758a !important;
+}
+html body[data-theme="light"] #profileModal .profile-banner,
+html body[data-theme="light"] #friendProfileModal .profile-banner {
+  color: inherit;
+}
+html body[data-theme="light"] #profileModal .profile-avatar,
+html body[data-theme="light"] #friendProfileModal .profile-avatar {
+  border-color: #ffffff !important;
+  box-shadow: 0 5px 18px rgba(30,48,68,.20) !important;
+}
+html body[data-theme="light"] #profileModal .status-bubble,
+html body[data-theme="light"] #friendProfileModal .status-bubble {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html body[data-theme="light"] #profileModal .pbtn,
+html body[data-theme="light"] #profileModal .btn.secondary,
+html body[data-theme="light"] #friendProfileModal .btn.secondary,
+html body[data-theme="light"] #avatarModal .btn.secondary {
+  color: #25384c !important;
+  -webkit-text-fill-color: #25384c !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd7e1 !important;
+  box-shadow: 0 3px 10px rgba(35,55,77,.07) !important;
+}
+html body[data-theme="light"] #profileModal .btn:not(.secondary):not(.danger),
+html body[data-theme="light"] #friendProfileModal .btn:not(.secondary):not(.danger),
+html body[data-theme="light"] #avatarModal .btn:not(.secondary):not(.danger) {
+  color: #102b3c !important;
+  -webkit-text-fill-color: #102b3c !important;
+  background: linear-gradient(130deg,#b9e7e1,#b9d5f3) !important;
+  border: 1px solid #78aab4 !important;
+}
+html body[data-theme="light"] #profileModal .profile-reset .btn.danger {
+  color: #96343b !important;
+  -webkit-text-fill-color: #96343b !important;
+  background: #fff0f0 !important;
+  border-color: #e5b7bc !important;
+}
+html body[data-theme="light"] #profileModal .glass-panel .glass-slider {
+  color: #263b50 !important;
+  background: #f6f9fc !important;
+  border: 1px solid #dce5ed !important;
+  border-radius: 12px !important;
+}
+html body[data-theme="light"] #profileModal .glass-panel .glass-slider span {
+  color: #526579 !important;
+  -webkit-text-fill-color: #526579 !important;
+}
+html body[data-theme="light"] #avatarModal :is(.avatar-choice,.avatar-bg-choice,.frame-choice,.title-choice,.nickname-gradient-reset) {
+  color: #25384c !important;
+  -webkit-text-fill-color: #25384c !important;
+  background: #f4f7fb !important;
+  border: 1px solid #d1dce6 !important;
+}
+html body[data-theme="light"] #avatarModal :is(.avatar-choice.selected,.avatar-bg-choice.selected,.frame-choice.selected,.title-choice.selected) {
+  color: #075e68 !important;
+  -webkit-text-fill-color: #075e68 !important;
+  background: #e6f5f2 !important;
+  border-color: #3caaa0 !important;
+  box-shadow: 0 0 0 2px rgba(60,170,160,.16) !important;
+}
+html body[data-theme="light"] #profileModal .profile-title,
+html body[data-theme="light"] #friendProfileModal .profile-title {
+  color: #176d78 !important;
+  -webkit-text-fill-color: #176d78 !important;
+  background: #e9f5f4 !important;
+  border-color: #c6e1df !important;
+}
+html body[data-theme="light"] #profileModal .modal-content *,
+html body[data-theme="light"] #friendProfileModal .modal-content *,
+html body[data-theme="light"] #avatarModal .modal-content * {
+  text-shadow: none;
+}
+html body[data-theme="light"] #profileModal .modal-content,
+html body[data-theme="light"] #friendProfileModal .modal-content,
+html body[data-theme="light"] #avatarModal .modal-content {
+  box-sizing: border-box !important;
+  max-width: min(94vw, 760px) !important;
+}
+@media (max-width: 600px) {
+  html body[data-theme="light"] #profileModal,
+  html body[data-theme="light"] #friendProfileModal,
+  html body[data-theme="light"] #avatarModal {
+    align-items: flex-start !important;
+    justify-content: center !important;
+    padding: max(10px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom)) !important;
+    overflow-y: auto !important;
+  }
+  html body[data-theme="light"] #profileModal .modal-content,
+  html body[data-theme="light"] #friendProfileModal .modal-content,
+  html body[data-theme="light"] #avatarModal .modal-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 20px) !important;
+    margin: 0 auto !important;
+    padding: 14px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    border-radius: 22px !important;
+  }
+  html body[data-theme="light"] #profileModal .gamehead,
+  html body[data-theme="light"] #friendProfileModal .gamehead {
+    margin: 2px 0 18px !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+  html body[data-theme="light"] #profileModal .gamehead h2,
+  html body[data-theme="light"] #friendProfileModal .gamehead h2 {
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    font-size: clamp(17px,5vw,21px) !important;
+    text-align: left !important;
+  }
+  html body[data-theme="light"] #profileModal .profile-banner,
+  html body[data-theme="light"] #friendProfileModal .profile-banner {
+    max-width: 100% !important;
+  }
+  html body[data-theme="light"] #profileModal :is(.profile-edit,.profile-io,.profile-volume,.toggle-row,.profile-stats),
+  html body[data-theme="light"] #friendProfileModal :is(.profile-io,.profile-stats) {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex-wrap: wrap !important;
+  }
+  html body[data-theme="light"] #profileModal .profile-edit,
+  html body[data-theme="light"] #profileModal .acc-pass {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 9px !important;
+  }
+  html body[data-theme="light"] #profileModal .profile-edit > *,
+  html body[data-theme="light"] #profileModal .acc-pass > *,
+  html body[data-theme="light"] #profileModal .profile-io > *,
+  html body[data-theme="light"] #friendProfileModal .profile-io > * {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  html body[data-theme="light"] #profileModal .profile-stats,
+  html body[data-theme="light"] #friendProfileModal .profile-stats {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 8px !important;
+  }
+  html body[data-theme="light"] #profileModal .profile-stats .stat-box,
+  html body[data-theme="light"] #friendProfileModal .profile-stats .stat-box {
+    min-width: 0 !important;
+    padding: 10px 7px !important;
+    overflow-wrap: anywhere !important;
+  }
+  html body[data-theme="light"] #profileModal #accountSwitcher .account-switch-item {
+    min-width: 0 !important;
+    flex-wrap: wrap !important;
+  }
+  html body[data-theme="light"] #profileModal #accountSwitcher .account-switch-action {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  html body[data-theme="light"] #profileModal #friendsBox .friend-chip {
+    max-width: 100% !important;
+    white-space: normal !important;
+    flex-wrap: wrap !important;
+  }
+  html body[data-theme="light"] #profileModal #friendsBox .friend-chip > span:first-child {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  html body[data-theme="light"] #avatarModal #avatarGrid,
+  html body[data-theme="light"] #avatarModal #premiumAvatarGrid {
+    grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+    gap: 8px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body[data-theme="light"] #profileModal *,
+  html body[data-theme="light"] #friendProfileModal *,
+  html body[data-theme="light"] #avatarModal * {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
