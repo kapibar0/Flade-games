@@ -1956,7 +1956,6 @@ GAME_SKINS.forEach(s => SHOP_ITEMS.push({ id:'skin-'+s.game+'-'+s.key, type:'ski
 
 let premiumReturnScreen = 'categoriesScreen';
 function openPremiumPage() {
-    selectPremiumPlan(selectedPremiumPlanIndex);
     const current = ['categoriesScreen','categoryScreen','gamePanel'].find(id => $(id) && $(id).style.display !== 'none') || 'categoriesScreen';
     premiumReturnScreen = current;
     hideShop();
@@ -1964,6 +1963,11 @@ function openPremiumPage() {
     const hero = $('hero'); if (hero) hero.style.display = 'none';
     switchScreen(current, 'premiumScreen');
     applyLanguage();
+    // Инициализируем частицы после показа страницы: canvas уже имеет реальные размеры.
+    requestAnimationFrame(() => {
+        selectPremiumPlan(selectedPremiumPlanIndex);
+        setupPremiumParticles();
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
     Haptic.light();
 }
