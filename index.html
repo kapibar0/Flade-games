@@ -165,6 +165,33 @@ window.addEventListener('error', function(e) {
 .shop-premium-link { display:block; width:100%; margin:0 0 14px; border-color:color-mix(in srgb,var(--accent) 55%,var(--line)) !important; }
 .shop-premium-link { display:block; width:100%; margin:0 0 14px; border-color:color-mix(in srgb,var(--accent) 55%,var(--line)) !important; }
 .premium-footnote { margin:14px 0 0; color:var(--muted); font-size:12px; line-height:1.5; text-align:center; }
+/* Premium refresh: контрастная тёмная поверхность во всех темах */
+#premiumScreen .premium-hero-card{isolation:isolate;min-height:250px;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 50% 115%,#39215f 0%,#17132b 52%,#090d19 100%);border-color:#39304f;color:#f5f3ff}
+#premiumScreen .premium-hero-particle-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#premiumScreen .premium-hero-content{position:relative;z-index:1;width:100%}
+#premiumScreen .premium-hero-card h1{color:#fff}
+#premiumScreen .premium-hero-card>p{color:#d4c8ed}
+#premiumScreen .premium-status-panel{background:#101522;border-color:#514568;color:#fff}
+#premiumScreen .premium-status-label{color:#c6bddc}
+#premiumScreen #premiumCurrentStatus{color:#fff}
+#premiumScreen #premiumCurrentStatus.is-active{color:#bda0ff}
+#premiumScreen .premium-countdown{color:#ddd3f3}
+#premiumScreen .premium-benefit-accordion{background:#111827;border-color:#344054;color:#f8fafc}
+#premiumScreen .premium-benefit-toggle{color:#fff}
+#premiumScreen .premium-benefit-toggle>i{color:#d8c6ff}
+#premiumScreen .premium-benefit-panel>p{color:#d7deeb}
+#premiumScreen .premium-plan-picker{background:linear-gradient(145deg,#17152a,#0e1421 72%);border-color:#51416e;color:#fff}
+#premiumScreen .premium-plan-current strong,#premiumScreen .premium-plan-current>b{color:#fff}
+#premiumScreen .premium-plan-current small{color:#c5cadd}
+#premiumScreen .premium-plan-scale{color:#c5cadd}
+#premiumScreen .premium-plan-scale span.is-current{color:#d6bdff}
+#premiumScreen .premium-plan-dots span{background:#596078}
+#premiumScreen .premium-plan-dots span.is-selected{background:#c1a6ff}
+#premiumScreen .premium-footnote{color:#c5cadd}
+#premiumScreen .premium-selected-animate{animation:premiumValueIn .28s ease both}
+@keyframes premiumValueIn{from{opacity:.35;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#premiumScreen .premium-hero-particle-canvas{display:none!important}}
+
 @media(max-width:650px) {
   #premiumScreen .premium-page { padding-left:2px; padding-right:2px; }
   .premium-hero-card { padding:22px 14px 17px; }
@@ -336,13 +363,16 @@ document.body.dataset.theme=t;}catch(e){}})();
                 </div>
 
                 <section class="premium-hero-card">
-                    <div class="premium-crown">👑</div>
-                    <h1 data-i18n="premiumTitle">Flade Premium</h1>
-                    <p data-i18n="premiumPageDescription">Открой дополнительные возможности Flade Games с Premium.</p>
-                    <div class="premium-status-panel">
-                        <div class="premium-status-label" data-i18n="premiumStatusTitle">Текущий статус</div>
-                        <strong id="premiumCurrentStatus">Премиум не активен</strong>
-                        <div id="premiumCountdown" class="premium-countdown">Выберите тариф ниже, чтобы активировать Premium.</div>
+                    <canvas class="premium-hero-particle-canvas" aria-hidden="true"></canvas>
+                    <div class="premium-hero-content">
+                        <div class="premium-crown">👑</div>
+                        <h1 data-i18n="premiumTitle">Flade Premium</h1>
+                        <p data-i18n="premiumPageDescription">Открой дополнительные возможности Flade Games с Premium.</p>
+                        <div class="premium-status-panel">
+                            <div class="premium-status-label" data-i18n="premiumStatusTitle">Текущий статус</div>
+                            <strong id="premiumCurrentStatus">Премиум не активен</strong>
+                            <div id="premiumCountdown" class="premium-countdown">Выберите тариф ниже, чтобы активировать Premium.</div>
+                        </div>
                     </div>
                 </section>
 

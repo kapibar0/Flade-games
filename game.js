@@ -1984,37 +1984,102 @@ let selectedPremiumPlanIndex = 1;
 let premiumParticleFrame = 0;
 function setupPremiumParticles() {
     const picker = document.querySelector('.premium-plan-picker');
-    if (!picker || picker.dataset.particlesReady === '1') return;
-    const canvas = picker.querySelector('.premium-particle-canvas');
+    const hero = document.querySelector('.premium-hero-card');
+    if (!picker || !hero) return;
     const slider = $('premiumPlanSlider');
-    if (!canvas || !slider || !canvas.getContext) return;
+    const heroCanvas = hero.querySelector('.premium-hero-particle-canvas');
+    const pickerCanvas = picker.querySelector('.premium-particle-canvas');
+    if (!slider || !heroCanvas || !pickerCanvas || !heroCanvas.getContext || !pickerCanvas.getContext) return;
+    if (picker.dataset.particlesReady === '1') {
+        picker.dataset.particleLevel = String(selectedPremiumPlanIndex);
+        return;
+    }
     picker.dataset.particlesReady = '1';
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const particles = [];
+    const heroCtx = heroCanvas.getContext('2d');
+    const pickerCtx = pickerCanvas.getContext('2d');
+    if (!heroCtx || !pickerCtx) return;
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const heroCounts = [10,15,24,33];
     const config = [{rate:2.5,speed:.38,size:.9,life:850,glow:2},{rate:8,speed:.62,size:1.35,life:1050,glow:4},{rate:17,speed:.92,size:1.8,life:1250,glow:7},{rate:31,speed:1.25,size:2.25,life:1450,glow:11}];
-    let last = 0, accumulator = 0, width = 0, height = 0, dpr = 1;
-    function resize() { const r=picker.getBoundingClientRect(); dpr=Math.min(window.devicePixelRatio||1,1.5); width=Math.max(1,r.width); height=Math.max(1,r.height); canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
-    function origin() { const a=picker.getBoundingClientRect(),b=slider.getBoundingClientRect(),v=Number(slider.value)||0,m=Math.max(1,Number(slider.max)||3); return {x:b.left-a.left+12+(b.width-24)*(v/m),y:b.top-a.top+b.height/2}; }
+    const heroParticles = [], sliderParticles = [];
+    let last = 0, accumulator = 0, hw = 1, hh = 1, pw = 1, ph = 1, dpr = 1;
+    function fit(canvas,ctx) {
+        const r=canvas.parentElement.getBoundingClientRect();
+        const w=Math.max(1,r.width),h=Math.max(1,r.height);
+        canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        return {w,h};
+    }
+    function resize() {
+        dpr=Math.min(window.devicePixelRatio||1,1.5);
+        const h=fit(heroCanvas,heroCtx),p=fit(pickerCanvas,pickerCtx);
+        hw=h.w;hh=h.h;pw=p.w;ph=p.h;
+    }
+    function seedHero(count) {
+        heroParticles.length=0;
+        for(let i=0;i<count;i++){
+            const angle=Math.random()*Math.PI*2,dist=12+Math.random()*Math.max(hw,hh)*.48;
+            const speed=.22+Math.random()*.55;
+            heroParticles.push({x:hw/2+Math.cos(angle)*dist,y:hh/2+Math.sin(angle)*dist,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,size:.8+Math.random()*1.5,alpha:.35+Math.random()*.5});
+        }
+    }
+    function seedSlider() {
+        sliderParticles.length=0;
+        for(let i=0;i<4;i++){
+            const angle=Math.random()*Math.PI*2;
+            sliderParticles.push({x:pw/2,y:ph/2,vx:Math.cos(angle)*(.22+Math.random()*.3),vy:Math.sin(angle)*(.22+Math.random()*.3),size:.8+Math.random()*.8,alpha:.35+Math.random()*.35});
+        }
+    }
+    function sliderOrigin() {
+        const a=picker.getBoundingClientRect(),b=slider.getBoundingClientRect(),v=Number(slider.value)||0,m=Math.max(1,Number(slider.max)||3);
+        return {x:b.left-a.left+12+(b.width-24)*(v/m),y:b.top-a.top+b.height/2};
+    }
     function frame(now) {
         premiumParticleFrame=requestAnimationFrame(frame);
-        const rect=picker.getBoundingClientRect();
-        const active=!reduceMotion&&document.visibilityState==='visible'&&rect.width>0&&rect.height>0&&rect.bottom>0&&rect.top<innerHeight;
-        if(!active){last=now;ctx.clearRect(0,0,width,height);return;}
-        if(now-last>80)last=now;
-        const dt=Math.min(50,now-last);last=now;
-        const level=selectedPremiumPlanIndex,c=config[level],p=origin();
-        accumulator+=dt*c.rate/1000;
-        while(accumulator>=1){accumulator-=1;const angle=Math.random()*Math.PI*2,velocity=c.speed*(.65+Math.random()*.9);particles.push({x:p.x+(Math.random()-.5)*8,y:p.y+(Math.random()-.5)*8,vx:Math.cos(angle)*velocity,vy:Math.sin(angle)*velocity,age:0,life:c.life*(.7+Math.random()*.6),size:c.size*(.65+Math.random()*.8),hue:[190,205,265,48][level]+(Math.random()-.5)*24});}
-        ctx.clearRect(0,0,width,height);
-        for(let i=particles.length-1;i>=0;i--){const q=particles[i];q.age+=dt;if(q.age>=q.life){particles.splice(i,1);continue;}q.x+=q.vx*dt*.06;q.y+=q.vy*dt*.06;q.vx*=.997;q.vy*=.997;const fade=1-q.age/q.life;ctx.globalAlpha=fade*.9;ctx.fillStyle='hsla('+q.hue+',100%,75%,1)';ctx.shadowColor='hsla('+q.hue+',100%,70%,.95)';ctx.shadowBlur=c.glow*fade;ctx.beginPath();ctx.arc(q.x,q.y,q.size*(.55+fade*.55),0,Math.PI*2);ctx.fill();}
-        ctx.globalAlpha=1;ctx.shadowBlur=0;
+        const visible=document.visibilityState==='visible';
+        const hr=hero.getBoundingClientRect(),pr=picker.getBoundingClientRect();
+        const heroVisible=visible&&hr.width>0&&hr.height>0&&hr.bottom>0&&hr.top<innerHeight;
+        const pickerVisible=visible&&pr.width>0&&pr.height>0&&pr.bottom>0&&pr.top<innerHeight;
+        heroCtx.clearRect(0,0,hw,hh);
+        pickerCtx.clearRect(0,0,pw,ph);
+        if(!heroVisible&&!pickerVisible){last=now;return;}
+        const dt=last?Math.min(50,now-last):16;last=now;
+        if(heroVisible){
+            const count=heroCounts[selectedPremiumPlanIndex];
+            while(heroParticles.length<count) {
+                const a=Math.random()*Math.PI*2,s=.25+Math.random()*.55;
+                heroParticles.push({x:hw/2,y:hh/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s,size:.8+Math.random()*1.5,alpha:.35+Math.random()*.5});
+            }
+            while(heroParticles.length>count)heroParticles.pop();
+            for(const q of heroParticles){
+                q.x+=q.vx*dt*.06;q.y+=q.vy*dt*.06;
+                if(q.x<0||q.x>hw||q.y<0||q.y>hh){const a=Math.random()*Math.PI*2,s=.25+Math.random()*.55;q.x=hw/2;q.y=hh/2;q.vx=Math.cos(a)*s;q.vy=Math.sin(a)*s;}
+                heroCtx.beginPath();heroCtx.arc(q.x,q.y,q.size,0,Math.PI*2);
+                heroCtx.fillStyle='rgba(202,180,255,'+q.alpha+')';heroCtx.shadowBlur=9;heroCtx.shadowColor='#a78bfa';heroCtx.fill();
+            }
+            heroCtx.shadowBlur=0;
+        }
+        if(pickerVisible){
+            const c=config[selectedPremiumPlanIndex],origin=sliderOrigin();
+            accumulator+=dt*c.rate/1000;
+            while(accumulator>=1){accumulator-=1;const a=Math.random()*Math.PI*2,s=c.speed*(.65+Math.random()*.9);sliderParticles.push({x:origin.x,y:origin.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,age:0,life:c.life*(.7+Math.random()*.6),size:c.size*(.45+Math.random()*.4),hue:265+(Math.random()-.5)*35});}
+            for(let i=sliderParticles.length-1;i>=0;i--){
+                const q=sliderParticles[i];q.age+=dt;
+                if(q.age>=q.life){sliderParticles.splice(i,1);continue;}
+                q.x+=q.vx*dt*.06;q.y+=q.vy*dt*.06;q.vx*=.997;q.vy*=.997;
+                const fade=1-q.age/q.life;
+                pickerCtx.globalAlpha=fade*.72;pickerCtx.fillStyle='hsla('+q.hue+',100%,78%,1)';pickerCtx.shadowColor='#a78bfa';pickerCtx.shadowBlur=c.glow*fade;
+                pickerCtx.beginPath();pickerCtx.arc(q.x,q.y,q.size,0,Math.PI*2);pickerCtx.fill();
+            }
+            pickerCtx.globalAlpha=1;pickerCtx.shadowBlur=0;
+        }
     }
     resize();
-    if('ResizeObserver'in window)new ResizeObserver(resize).observe(picker);else window.addEventListener('resize',resize,{passive:true});
-    if(!reduceMotion)premiumParticleFrame=requestAnimationFrame(frame);
+    seedHero(heroCounts[selectedPremiumPlanIndex]);seedSlider();
+    if('ResizeObserver'in window){const ro=new ResizeObserver(()=>{resize();seedHero(heroCounts[selectedPremiumPlanIndex]);seedSlider();});ro.observe(hero);ro.observe(picker);}
+    else window.addEventListener('resize',()=>{resize();seedHero(heroCounts[selectedPremiumPlanIndex]);seedSlider();},{passive:true});
     picker.dataset.particleLevel=String(selectedPremiumPlanIndex);
+    if(!reduceMotion)premiumParticleFrame=requestAnimationFrame(frame);
 }
 function selectPremiumPlan(index) {
     selectedPremiumPlanIndex = Math.max(0,Math.min(PREMIUM_LAST_INDEX,Number(index)||0));
@@ -2025,9 +2090,11 @@ function selectPremiumPlan(index) {
     if (name) { name.dataset.i18n=plan.nameKey; name.textContent=t(plan.nameKey)||plan.name; }
     if (duration) { duration.dataset.i18n=plan.durationKey; duration.textContent=t(plan.durationKey)||plan.duration; }
     if (price) {
-        price.innerHTML=plan.price+' <small>FCoins</small>';
-        // Короткое плавное появление новой цены
-        price.classList.remove('is-bump'); void price.offsetWidth; price.classList.add('is-bump');
+        price.innerHTML=plan.price.toLocaleString('ru-RU')+' <small>FCoins</small>';
+        price.classList.remove('premium-selected-animate'); void price.offsetWidth; price.classList.add('premium-selected-animate');
+    }
+    if (duration) {
+        duration.classList.remove('premium-selected-animate'); void duration.offsetWidth; duration.classList.add('premium-selected-animate');
     }
     const picker=document.querySelector('.premium-plan-picker');
     if(picker)picker.dataset.particleLevel=String(selectedPremiumPlanIndex);
@@ -2043,13 +2110,15 @@ function togglePremiumBenefit(button) {
     if (!item) return;
     const panel=item.querySelector('.premium-benefit-panel');
     const opening=panel.hidden;
-    panel.hidden=false;
-    item.classList.toggle('is-open',opening);
+    if(opening){
+        panel.hidden=false;
+        requestAnimationFrame(()=>{item.classList.add('is-open');});
+    }else{
+        item.classList.remove('is-open');
+        window.setTimeout(()=>{if(!item.classList.contains('is-open'))panel.hidden=true;},360);
+    }
     button.setAttribute('aria-expanded',String(opening));
     button.querySelector('i').textContent=opening?'⌃':'⌄';
-    if (!opening) {
-        panel.hidden=true;
-    }
     if (typeof Haptic!=='undefined'&&Haptic.light) Haptic.light();
 }
 async function buyPremiumPlan(plan) {
