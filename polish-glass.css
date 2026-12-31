@@ -1835,3 +1835,78 @@ html body #categoriesScreen .quick-actions-redesign > #premiumPageBtn:hover { fi
 
 /* Пустое окно Premium: холст частиц был в потоке и растягивал блок до ~3000 px. Теперь он лежит фоном внутри карточки. */
 html body #premiumScreen .premium-hero-card > .premium-hero-particle-canvas { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; pointer-events: none; }
+
+
+/* Страница Premium во всех темах: тёмные карточки, светлый текст, золотая кнопка покупки */
+html body #premiumScreen { color: #f3eefc !important; }
+html body #premiumScreen .premium-hero-card, html body #premiumScreen .premium-status-panel,
+html body #premiumScreen .premium-benefit-accordion, html body #premiumScreen .premium-plan-picker {
+  background: rgba(14, 9, 28, .88) !important; background-image: none !important; border-color: rgba(190, 160, 255, .35) !important; box-shadow: 0 10px 28px rgba(0, 0, 0, .35) !important;
+}
+html body #premiumScreen h1, html body #premiumScreen h2, html body #premiumScreen strong, html body #premiumScreen b,
+html body #premiumScreen .premium-benefit-toggle, html body #premiumScreen .premium-benefit-toggle span,
+html body #premiumScreen .premium-benefit-panel, html body #premiumScreen .premium-benefit-panel p,
+html body #premiumScreen .premium-status-label, html body #premiumScreen .premium-countdown,
+html body #premiumScreen .premium-plan-current strong, html body #premiumScreen .premium-plan-scale span,
+html body #premiumScreen .premium-plan-current > b { color: #f3eefc !important; }
+html body #premiumScreen .premium-hero-card > p, html body #premiumScreen .premium-plan-current small,
+html body #premiumScreen .premium-footnote { color: #cfc4ea !important; }
+html body #premiumScreen .premium-plan-current > b, html body #premiumScreen .premium-plan-current > b small { color: #e2c4ff !important; }
+html body #premiumScreen .premium-benefit-toggle { background: transparent !important; }
+html body #premiumScreen .premium-buy-btn, html body #premiumScreen .premium-buy-btn * { color: #1a1204 !important; }
+html body #premiumScreen .premium-buy-btn {
+  background: linear-gradient(135deg, #ffe08a 0%, #f4b942 100%) !important; border: 1px solid rgba(120, 80, 0, .35) !important;
+}
+
+/* Premium: карточки и ссылка на политику тёмные с светлым текстом и в светлой теме тоже */
+html body[data-theme] #premiumScreen .premium-benefit-accordion.premium-benefit-accordion,
+html body[data-theme] #premiumScreen .premium-plan-picker.premium-plan-picker,
+html body[data-theme] #premiumScreen .premium-hero-card.premium-hero-card {
+  background: rgba(14, 9, 28, .88) !important; background-image: none !important; border-color: rgba(190, 160, 255, .35) !important;
+}
+html body[data-theme] #premiumScreen .premium-benefit-accordion *, html body[data-theme] #premiumScreen .premium-plan-picker * { color: #f3eefc !important; }
+html body[data-theme] #premiumScreen .premium-benefit-accordion .premium-benefit-toggle b,
+html body[data-theme] #premiumScreen .premium-benefit-accordion .premium-benefit-toggle span { color: #f3eefc !important; }
+html body #premiumScreen .premium-plan-current > b, html body #premiumScreen .premium-plan-current > b small { color: #e2c4ff !important; }
+html body a[href="privacy.html"] { background: rgba(14, 9, 28, .88) !important; color: #e9d6ff !important; border-color: rgba(190, 160, 255, .35) !important; }
+
+html body[data-theme="light"] #premiumScreen .premium-benefit-accordion.premium-benefit-accordion.premium-benefit-accordion,
+html body[data-theme="light"] #premiumScreen .premium-plan-picker.premium-plan-picker.premium-plan-picker,
+html body[data-theme="light"] #premiumScreen .premium-hero-card.premium-hero-card.premium-hero-card {
+  background-color: #140c22 !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html body[data-theme="light"] a[href="privacy.html"] { background-color: #140c22 !important; background-image: none !important; color: #e9d6ff !important; }
+
+html body[data-theme="light"] #premiumScreen .premium-benefit-accordion.premium-benefit-accordion.premium-benefit-accordion *,
+html body[data-theme="light"] #premiumScreen .premium-plan-picker.premium-plan-picker.premium-plan-picker *,
+html body[data-theme="light"] #premiumScreen .premium-hero-card.premium-hero-card.premium-hero-card * {
+  color: #f3eefc !important; text-shadow: none !important;
+}
+html body[data-theme="light"] #premiumScreen .premium-plan-picker.premium-plan-picker.premium-plan-picker .premium-plan-current > b,
+html body[data-theme="light"] #premiumScreen .premium-plan-picker.premium-plan-picker.premium-plan-picker .premium-plan-current > b * { color: #e2c4ff !important; }
+html body[data-theme="light"] #premiumScreen .premium-plan-picker.premium-plan-picker.premium-plan-picker::before,
+html body[data-theme="light"] #premiumScreen .premium-plan-picker.premium-plan-picker.premium-plan-picker::after { display: none !important; }
+html body[data-theme="light"] #premiumScreen .premium-hero-card.premium-hero-card.premium-hero-card > p { color: #cfc4ea !important; }
+html body[data-theme="light"] a[href="privacy.html"] { color: #e9d6ff !important; }
+
+/* Текст в премиум-карточках светлый и в светлой теме: заливка текста тоже задана явно */
+html body[data-theme] #premiumScreen .premium-benefit-accordion.premium-benefit-accordion.premium-benefit-accordion *,
+html body[data-theme] #premiumScreen .premium-plan-picker.premium-plan-picker.premium-plan-picker *,
+html body[data-theme] #premiumScreen .premium-hero-card.premium-hero-card.premium-hero-card *,
+html body[data-theme] #premiumScreen .premium-status-panel *, html body[data-theme] #premiumScreen .premium-benefits-list *,
+html body[data-theme] a[href="privacy.html"] {
+  -webkit-text-fill-color: #f3eefc !important;
+}
+html body[data-theme] #premiumScreen .premium-plan-current > b, html body[data-theme] #premiumScreen .premium-plan-current > b * { -webkit-text-fill-color: #e2c4ff !important; }
+html body[data-theme] #premiumScreen .premium-hero-card.premium-hero-card.premium-hero-card > p { -webkit-text-fill-color: #cfc4ea !important; }
+html body[data-theme] #premiumScreen .premium-footnote { -webkit-text-fill-color: #cfc4ea !important; }
+html body[data-theme] a[href="privacy.html"] { -webkit-text-fill-color: #e9d6ff !important; }
+
+/* Светлая тема: выбор срока на тёмной карточке без полупрозрачности, текст под страницей тёмный */
+html body[data-theme="light"] #premiumScreen .premium-plan-picker.premium-plan-picker.premium-plan-picker { opacity: 1 !important; filter: none !important; background-color: #140c22 !important; }
+html body[data-theme="light"] #premiumScreen .premium-plan-picker .premium-plan-current, html body[data-theme="light"] #premiumScreen .premium-plan-picker .premium-plan-scale { background: transparent !important; background-color: transparent !important; }
+html body[data-theme="light"] #premiumScreen .premium-footnote { color: #2a1f45 !important; -webkit-text-fill-color: #2a1f45 !important; }
+
+/* Кнопка «Активировать» на золотом фоне: текст тёмный в любой теме */
+html body[data-theme] #premiumScreen .premium-plan-picker.premium-plan-picker .premium-buy-btn,
+html body[data-theme] #premiumScreen .premium-plan-picker.premium-plan-picker .premium-buy-btn * { color: #1a1204 !important; -webkit-text-fill-color: #1a1204 !important; }
