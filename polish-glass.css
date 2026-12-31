@@ -1831,3 +1831,7 @@ html body #categoriesScreen .quick-actions-redesign > #premiumPageBtn.btn.btn.bt
   font-weight: 800 !important;
 }
 html body #categoriesScreen .quick-actions-redesign > #premiumPageBtn:hover { filter: brightness(1.05); }
+
+
+/* Пустое окно Premium: холст частиц был в потоке и растягивал блок до ~3000 px. Теперь он лежит фоном внутри карточки. */
+html body #premiumScreen .premium-hero-card > .premium-hero-particle-canvas { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; pointer-events: none; }
