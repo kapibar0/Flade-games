@@ -2616,3 +2616,25 @@ body[data-theme="light"] #loadingScreen .loading-icon {
 @media (prefers-reduced-motion: reduce) {
   #loadingScreen .loading-logo { animation: none !important; }
 }
+
+
+/* Liquid Glass performance pass: expensive backdrop blur only for visible surfaces. */
+body.glass:not(.perf) .glass-lazy:not(.glass-in-view) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.glass:not(.perf) .glass-lazy.glass-in-view {
+  -webkit-backdrop-filter: blur(min(var(--gl-blur, 8px), 6px)) saturate(135%) !important;
+  backdrop-filter: blur(min(var(--gl-blur, 8px), 6px)) saturate(135%) !important;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  body.glass:not(.perf) .glass-lazy.glass-in-view {
+    -webkit-backdrop-filter: blur(min(var(--gl-blur, 8px), 4px)) saturate(125%) !important;
+    backdrop-filter: blur(min(var(--gl-blur, 8px), 4px)) saturate(125%) !important;
+  }
+}
+/* Small nested controls use the glass tint and highlight without their own blur layer. */
+body.glass:not(.perf) :is(.btn.secondary, .control-btn, .icon-btn, .acc-row, .record-row) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
