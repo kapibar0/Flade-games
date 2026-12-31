@@ -2134,10 +2134,22 @@ async function buyPremiumPlan(plan) {
 }
 
 function openShop() {
-    const m = $('shopModal'); if (m) m.style.display = 'flex';
-    renderShop();
-    Haptic.light();
+    const m = document.getElementById('shopModal');
+    if (!m) { console.error('shopModal not found'); return; }
+    m.style.display = 'flex';
+    m.style.visibility = 'visible';
+    m.style.opacity = '1';
+    m.setAttribute('aria-hidden', 'false');
+    try {
+        if (typeof renderShop === 'function') renderShop();
+        else console.error('renderShop is unavailable');
+    } catch (error) {
+        console.error('Shop render failed:', error);
+        if (typeof showToast === 'function') showToast('Магазин открыт с ошибкой загрузки', 'Обнови страницу и попробуй снова', '⚠️');
+    }
+    if (typeof Haptic !== 'undefined' && Haptic.light) Haptic.light();
 }
+window.openShop = openShop;
 function hideShop() { const m = $('shopModal'); if (m) m.style.display = 'none'; }
 function isOwnedItem(item) {
     if (item.type === 'game') return profile.premium || profile.unlockedGames.includes(item.value);

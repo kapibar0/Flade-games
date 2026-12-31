@@ -1937,5 +1937,68 @@ html body[data-theme="light"] #nyCountdown #nyTimer {
 }
 </style>
 
+
+<style id="light-theme-shop-premium-contrast-fix">
+/* Light theme: readable shop and Premium surfaces, no pale text on pale cards. */
+html body[data-theme="light"] :is(#shopModal,#shopSubModal) {
+  color:#172b42 !important;
+}
+html body[data-theme="light"] :is(#shopModal,#shopSubModal) .modal-content {
+  background:linear-gradient(150deg,#ffffff 0%,#f1f7ff 100%) !important;
+  color:#172b42 !important;
+  border:1px solid #b9cce0 !important;
+}
+html body[data-theme="light"] :is(#shopModal,#shopSubModal) :is(h2,p,b,.shop-block-title,.shop-block-sub,.shop-name,.shop-desc,.shop-price) {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+  opacity:1 !important;
+}
+html body[data-theme="light"] :is(#shopModal,#shopSubModal) .shop-block,
+html body[data-theme="light"] :is(#shopModal,#shopSubModal) .shop-item {
+  background:linear-gradient(145deg,#ffffff,#edf5ff) !important;
+  color:#172b42 !important;
+  border:1px solid #b9cde2 !important;
+  box-shadow:0 5px 14px rgba(25,54,86,.10) !important;
+}
+html body[data-theme="light"] #premiumScreen {
+  color:#172b42 !important;
+}
+html body[data-theme="light"] #premiumScreen :is(h1,h2,h3,strong,b,label,.premium-benefit-toggle,.premium-plan-current,.premium-plan-current strong) {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+  opacity:1 !important;
+}
+html body[data-theme="light"] #premiumScreen :is(p,small,.premium-status-label,.premium-countdown,.premium-benefit-panel,.premium-benefit-panel p,.premium-plan-scale,.premium-footnote,.premium-page-mark) {
+  color:#52657a !important;
+  -webkit-text-fill-color:#52657a !important;
+  opacity:1 !important;
+}
+html body[data-theme="light"] #premiumScreen .premium-benefit-accordion {
+  background:linear-gradient(145deg,#ffffff,#f0f6ff) !important;
+  border:1px solid #b9cde2 !important;
+  box-shadow:0 4px 13px rgba(25,54,86,.10) !important;
+}
+html body[data-theme="light"] #premiumScreen .premium-benefit-toggle {
+  background:transparent !important;
+  color:#172b42 !important;
+}
+html body[data-theme="light"] #premiumScreen .premium-benefit-panel {
+  background:#f5f9ff !important;
+  border-top:1px solid #d6e1ed !important;
+}
+html body[data-theme="light"] #premiumScreen .premium-plan-card,
+html body[data-theme="light"] #premiumScreen .premium-plan-selector,
+html body[data-theme="light"] #premiumScreen .premium-plan-current {
+  color:#172b42 !important;
+}
+html body[data-theme="light"] #premiumScreen .premium-plan-card :is(span,small,strong,b) {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+}
+html body[data-theme="light"] #premiumScreen .premium-hero-card {
+  background:linear-gradient(145deg,#ffffff,#eaf5ff 58%,#f4edff) !important;
+}
+</style>
+
 </body>
 </html>
