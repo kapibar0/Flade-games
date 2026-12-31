@@ -2511,6 +2511,8 @@ function runLoadingScreen() {
         sessionStorage.setItem('flade-booted', '1');
     } catch (e) {}
     const MEMES = ['Гладим кота', 'Ищем ключи от сервера', 'Уже почти, честно'];
+    // Сначала иконка по центру, через секунду она уезжает наверх и появляется загрузка
+    setTimeout(() => screen.classList.add('shown'), 500);
     const withTimeout = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(r => setTimeout(r, ms))]);
     // Ждём, пока появится клиент Supabase (account.js), и заодно сессию игрока
     const waitAuth = () => new Promise(r => {
@@ -2569,7 +2571,7 @@ function runLoadingScreen() {
             if (done === total) break;
         }
         // Минимум на экране, чтобы полоска не мелькала
-        const wait = Math.max(0, 900 - (performance.now() - start));
+        const wait = Math.max(0, 2000 - (performance.now() - start));
         setTimeout(() => { target = 100; shown = Math.max(shown, 0); setTimeout(finish, 300); }, wait);
     })();
     // Страховка: если что-то зависло, всё равно заходим в игру через 12 с

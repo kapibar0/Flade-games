@@ -180,12 +180,15 @@ document.body.dataset.theme=t;}catch(e){}})();
 <script>try{var __t=localStorage.getItem("flade-theme-v200");if(__t){if(__t==="auto")__t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.body.dataset.theme=__t}}catch(e){}</script>
 
 <div id="loadingScreen">
-    <div class="loading-logo">FLADE <span>GAMES</span></div>
-    <div class="loading-tagline">Your mini arcade</div>
-    <div class="loading-bar-wrap"><div id="loadingBar"></div></div>
-    <div class="loading-percent" id="loadingPercent">0%</div>
-    <div class="loading-stage" id="loadingStage"></div>
-    <div class="loading-meme" id="loadingMeme"></div>
+    <img class="loading-icon" src="icon-512.png" alt="" width="120" height="120">
+    <div class="loading-rest">
+        <div class="loading-logo">FLADE <span>GAMES</span></div>
+        <div class="loading-tagline">Your mini arcade</div>
+        <div class="loading-bar-wrap"><div id="loadingBar"></div></div>
+        <div class="loading-percent" id="loadingPercent">0%</div>
+        <div class="loading-stage" id="loadingStage"></div>
+        <div class="loading-meme" id="loadingMeme"></div>
+    </div>
 </div>
 
 <div id="onboarding">

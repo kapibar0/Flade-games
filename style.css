@@ -591,6 +591,13 @@ input:checked + .slider:before { transform: translateX(20px); }
 .loading-percent { color: var(--accent); font-weight: 900; font-size: 14px; letter-spacing: 2px; min-height: 18px; }
 .loading-stage { color: var(--muted); font-size: 13px; font-weight: 700; min-height: 18px; text-align: center; }
 .loading-meme { color: var(--muted); font-size: 12px; font-style: italic; opacity: .75; min-height: 16px; text-align: center; }
+/* Иконка сначала по центру, потом плавно уходит наверх, а под ней появляется загрузка */
+#loadingScreen .loading-icon { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; border-radius: 26px; transform: translate(-50%, -50%); box-shadow: 0 10px 40px rgba(0, 0, 0, .45); transition: top .8s cubic-bezier(.6, 0, .2, 1), transform .8s cubic-bezier(.6, 0, .2, 1); animation: loadingIconIn .5s ease both; }
+#loadingScreen.shown .loading-icon { top: max(72px, calc(env(safe-area-inset-top, 0px) + 56px)); transform: translate(-50%, 0); animation: none; }
+#loadingScreen .loading-rest { position: absolute; left: 0; right: 0; top: calc(50% + 80px); display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 0 16px; opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; }
+#loadingScreen.shown .loading-rest { opacity: 1; transform: none; }
+@keyframes loadingIconIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.7); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@media (prefers-reduced-motion: reduce) { #loadingScreen .loading-icon, #loadingScreen .loading-rest { transition: none; animation: none; } }
 
 #onboarding { position: fixed; inset: 0; z-index: 9000; display: none; pointer-events: none; }
 #onboarding.show { display: block; }
