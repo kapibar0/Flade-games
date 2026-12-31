@@ -102,6 +102,35 @@ jobs:
           JSON
           npx cap add android
           npx cap sync android
+          # Убираем иконку на системном экране запуска: сразу видна web-загрузка Flade Games
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/splash_empty.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android"/>
+          XML
+          python3 - <<'PY2'
+          import re, glob
+          done = False
+          for f in glob.glob('android/app/src/main/res/values*/styles.xml'):
+              t = open(f, encoding='utf-8').read()
+              m = re.search(r'<style name="AppTheme\.NoActionBarLaunch"[^>]*>', t)
+              if not m:
+                  continue
+              head = m.group(0)
+              body_start = m.end()
+              end = t.index('</style>', body_start)
+              body = re.sub(r'<item name="android:background">[^<]*</item>', '', t[body_start:end])
+              body += ('<item name="android:windowSplashScreenBackground">#0d0a1a</item>'
+                       '<item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>'
+                       '<item name="android:windowSplashScreenAnimationDuration">0</item>'
+                       '<item name="android:background">@null</item>')
+              t = t[:m.start()] + head + body + t[end:]
+              open(f, 'w', encoding='utf-8').write(t)
+              done = True
+              print('patched', f)
+          if not done:
+              print('::warning::AppTheme.NoActionBarLaunch не найден, иконка осталась')
+          PY2
           VER=$(grep -oP "APP_VERSION = '\K[^']+" game.js)
           test -n "$VER"
           sed -i "s/versionName \"[^\"]*\"/versionName \"$VER\"/" android/app/build.gradle
