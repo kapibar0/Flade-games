@@ -63,7 +63,7 @@ const Sound = (() => {
         disable(){ enabled = false; },
         toggle(){ enabled = !enabled; if (enabled) ensure(); return enabled; },
         eat(){ beep(880,.06,'square',.06); },
-        intro(){ [[659.3,0],[523.3,.16],[659.3,.32],[784,.5]].forEach(([f,d]) => setTimeout(() => beep(f,.22,'triangle',.07), d*1000)); },
+        intro(){ [[659.3,0],[523.3,.5],[659.3,1],[784,1.5]].forEach(([f,d]) => setTimeout(() => beep(f,.4,'triangle',.07), d*1000)); },
         move(){ beep(300,.04,'sine',.04); },
         flip(){ beep(520,.05,'triangle',.05); },
         match(){ chord([660,880],.12,.07); },
