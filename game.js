@@ -1,14 +1,14 @@
 const BANNER_DECOR = [
-  {id:'star', name:'⭐ Звезда', svg:'<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>'},
-  {id:'moon', name:'🌙 Луна', svg:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'},
-  {id:'snow', name:'❄️ Снежинка', svg:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10" stroke="#000" stroke-width="2.4" stroke-linecap="round" fill="none"/>'},
-  {id:'bolt', name:'⚡ Молния', svg:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'},
-  {id:'flame', name:'🔥 Огонь', svg:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 4-5z"/>'},
-  {id:'gift', name:'🎁 Подарок', svg:'<path d="M3 8h18v4H3zM4 12h16v9H4zM11 8h2v13h-2z"/>'},
-  {id:'tree', name:'🎄 Ёлка', svg:'<path d="M12 2l6 8h-3l5 7H4l5-7H6z"/><path d="M11 17h2v4h-2z"/>'},
-  {id:'gem', name:'💎 Кристалл', svg:'<path d="M6 3h12l4 6-10 12L2 9z"/>'},
-  {id:'heart', name:'❤️ Сердце', svg:'<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>'},
-  {id:'crown', name:'👑 Корона', svg:'<path d="M3 18l-1-11 5 4 5-7 5 7 5-4-1 11z"/>'}
+  {id:'star', name:'⭐ Звезда', svg:'<path d="M12 2.4l2.9 6 6.6 1-4.8 4.7 1.1 6.6-5.8-3.1-5.8 3.1 1.1-6.6-4.8-4.7 6.6-1z"/><path d="M12 6.1l1.7 3.5 3.9.6-2.8 2.7.7 3.9-3.5-1.9-3.5 1.9.7-3.9-2.8-2.7 3.9-.6z" fill="none" stroke="#000" stroke-width=".8" stroke-linejoin="round"/>'},
+  {id:'moon', name:'🌙 Луна', svg:'<path d="M19.8 14.1A8.6 8.6 0 0 1 9.9 4.2 8.8 8.8 0 1 0 19.8 14.1z"/><path d="M15.9 3.2v2.1M14.8 4.25H17M20 7.3v1.5M19.25 8.05h1.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>'},
+  {id:'snow', name:'❄️ Снежинка', svg:'<path d="M12 2.2v19.6M3.5 7.1l17 9.8M3.5 16.9l17-9.8" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round"/><path d="M8.8 5.2L12 8.1l3.2-2.9M8.8 18.8l3.2-2.9 3.2 2.9M3.8 11l4-.2-.9-3.8M20.2 13l-4 .2.9 3.8M8.2 17l-.4-4-3.6 1.4M15.8 7l.4 4 3.6-1.4" fill="none" stroke="#000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'},
+  {id:'bolt', name:'⚡ Молния', svg:'<path d="M13.7 1.8L4.2 13.3h6.2l-.9 8.9 10.3-13h-6.5z"/><path d="M13.3 5.8l-5 6.1h4.4l-.5 4.8 4.5-6h-4.3z" fill="none" stroke="#000" stroke-width="1" stroke-linejoin="round"/>'},
+  {id:'flame', name:'🔥 Огонь', svg:'<path d="M12.4 2.1c.7 4.2 5.8 6.2 5.8 11.6a6.2 6.2 0 0 1-12.4 0c0-2.7 1.2-4.6 3.2-7.1.1 2.5 1.1 3.4 2 3.7 1.2-2.1 1.6-4.8 1.4-8.2z"/><path d="M12.4 12.1c.4 1.7 2.1 2.5 2.1 4.4a2.6 2.6 0 0 1-5.2 0c0-1.1.6-2 1.5-3.1.2 1 .6 1.3 1 1.5.5-.8.7-1.6.6-2.8z" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round"/>'},
+  {id:'gift', name:'🎁 Подарок', svg:'<path d="M3 9h18v3H3zM4.2 12h15.6v9H4.2z"/><path d="M10.8 9h2.4v12h-2.4z"/><path d="M12 8.8C8.1 9 6.2 7.9 6.2 5.9c0-1.3 1-2.2 2.2-2.2 1.8 0 3.1 2.2 3.6 5.1zM12 8.8c3.9.2 5.8-.9 5.8-2.9 0-1.3-1-2.2-2.2-2.2-1.8 0-3.1 2.2-3.6 5.1z" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 14.3h5M13.5 14.3h5M5.5 17h5M13.5 17h5" fill="none" stroke="#000" stroke-width=".8" stroke-linecap="round" opacity=".8"/>'},
+  {id:'tree', name:'🎄 Ёлка', svg:'<path d="M12 2.2l4.2 5.2h-2l5.1 6.1h-3l4 5H3.7l4-5h-3l5.1-6.1h-2z"/><path d="M10.5 18.5h3v3h-3z"/><path d="M12 4.2v1.4M8.1 12.1h1.5M14.4 12.1h1.5M6.6 16h2M15.4 16h2" fill="none" stroke="#000" stroke-width="1.1" stroke-linecap="round"/><circle cx="12" cy="8.8" r="1" fill="#000"/>'},
+  {id:'gem', name:'💎 Кристалл', svg:'<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M6 3l2.2 6L12 21 9.8 9 6 3zM18 3l-2.2 6L12 21l2.2-12L18 3zM2 9h20M9.8 9h4.4" fill="none" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>'},
+  {id:'heart', name:'❤️ Сердце', svg:'<path d="M12 21s-8.2-5.1-8.2-11a4.7 4.7 0 0 1 8.2-3.1A4.7 4.7 0 0 1 20.2 10C20.2 15.9 12 21 12 21z"/><path d="M6.4 10.1c.1-1.6 1.2-2.6 2.5-2.6M14.1 6.8c1.8-.3 3.5 1 3.7 2.8" fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>'},
+  {id:'crown', name:'👑 Корона', svg:'<path d="M3 18.5L1.8 7l5.1 4 5.1-7.1 5.1 7.1 5.1-4-1.2 11.5z"/><path d="M4.5 15.6h15M6.9 11l1.3 3.2M12 7l0 7.2M17.1 11l-1.3 3.2M4.1 20.5h15.8" fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.8" cy="6.1" r="1.4"/><circle cx="12" cy="2.8" r="1.4"/><circle cx="22.2" cy="6.1" r="1.4"/>'}
 ];
 const BANNER_INK = {1:'#03343f',2:'#3b0764',3:'#5c3300',4:'#052e16',5:'#422006',6:'#0a1a3f',7:'#450a0a',8:'#9ca3af',9:'#d8c3a5'};
 const BANNER_COUNT = 9;
