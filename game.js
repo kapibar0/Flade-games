@@ -950,7 +950,26 @@ function applyGlassSetting() {
     const gt = $('glassToggle');
     if (gt) gt.checked = !!profile.glass;
 }
-const SNOW_SVG = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5' stroke='white' stroke-width='2' stroke-linecap='round' fill='none'/></svg>");
+function seasonalPalette() {
+    return document.body.dataset.theme === 'light'
+        ? { snow: '#8298ad', wire: '#927d68', bulbs: ['#c45c75', '#b27b27', '#388b73', '#477fa8'] }
+        : { snow: '#ffffff', wire: 'rgba(255,255,255,.85)', bulbs: ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0'] };
+}
+function snowSvgForTheme() {
+    const color = seasonalPalette().snow;
+    return "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5' stroke='" + color + "' stroke-width='2.2' stroke-linecap='round' fill='none'/></svg>");
+}
+function refreshSeasonalDecor() {
+    const palette = seasonalPalette();
+    document.querySelectorAll('.snow span').forEach(f => {
+        f.style.backgroundImage = 'url("' + snowSvgForTheme() + '")';
+    });
+    document.querySelectorAll('.xmas-string').forEach(svg => {
+        const wire = svg.querySelector('.garland-wire');
+        if (wire) wire.setAttribute('stroke', palette.wire);
+        svg.querySelectorAll('.bulb').forEach((bulb, i) => { bulb.style.color = palette.bulbs[i % palette.bulbs.length]; });
+    });
+}
 function buildSnow() {
     const box = document.querySelector('.snow');
     if (!box || box.dataset.built) return;
@@ -961,7 +980,7 @@ function buildSnow() {
         const size = 10 + Math.random() * 12;
         f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${size.toFixed(0)}px;height:${size.toFixed(0)}px;` +
             `animation-duration:${(9 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 15).toFixed(1)}s;` +
-            `opacity:${(0.45 + Math.random() * 0.5).toFixed(2)};background-image:url("${SNOW_SVG}")`;
+            `opacity:${(0.45 + Math.random() * 0.5).toFixed(2)};background-image:url("${snowSvgForTheme()}")`;
         box.appendChild(f);
     }
 }
@@ -977,10 +996,11 @@ function buildGarland() {
     const d = 'M0 0 C200 190 800 190 1000 0';
     const wire = document.createElementNS(NS, 'path');
     wire.setAttribute('d', d); wire.setAttribute('fill', 'none');
-    wire.setAttribute('stroke', 'rgba(255,255,255,.85)'); wire.setAttribute('stroke-width', '2');
+    wire.setAttribute('class', 'garland-wire');
+    wire.setAttribute('stroke', seasonalPalette().wire); wire.setAttribute('stroke-width', '2');
     wire.setAttribute('vector-effect', 'non-scaling-stroke');
     svg.appendChild(wire);
-    const colors = ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0'];
+    const colors = seasonalPalette().bulbs;
     const N = 22;
     const total = wire.getTotalLength();
     for (let i = 0; i < N; i++) {
@@ -1676,6 +1696,7 @@ function setTheme(theme) {
     let finalTheme = theme;
     if (theme === 'auto') finalTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.body.dataset.theme = finalTheme;
+    refreshSeasonalDecor();
     if (themeSelect) themeSelect.value = theme;
     try { localStorage.setItem('flade-theme-v200', theme); } catch(e){}
 }
