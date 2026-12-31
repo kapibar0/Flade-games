@@ -2576,17 +2576,10 @@ body[data-theme="light"] #loadingScreen .loading-icon {
   #loadingScreen .loading-logo { animation:none !important; }
 }
 
-
-
-/* Loading screen: restore a solid black background across every theme. */
+/* Loading screen: keep the theme background; black belongs to the app icon only. */
 #loadingScreen {
-  background: #000 !important;
-  color: #fff !important;
-  isolation: isolate;
-}
-#loadingScreen::before {
-  display: none !important;
-  content: none !important;
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent2) 40%, transparent) 0%, transparent 65%), var(--bg) !important;
+  color: var(--text) !important;
 }
 #loadingScreen .loading-icon {
   opacity: 1 !important;
@@ -2594,15 +2587,14 @@ body[data-theme="light"] #loadingScreen .loading-icon {
   mix-blend-mode: normal !important;
   background: #000 !important;
   border: 0 !important;
-  box-shadow: none !important;
+  box-shadow: 0 10px 40px rgba(0,0,0,.45) !important;
   filter: none !important;
 }
 #loadingScreen .loading-logo {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
   opacity: 1 !important;
   animation: loadingLogoSolid 1.6s ease-in-out infinite !important;
-  text-shadow: 0 2px 14px rgba(255,255,255,.12) !important;
 }
 #loadingScreen .loading-logo span {
   color: var(--accent) !important;
@@ -2610,13 +2602,9 @@ body[data-theme="light"] #loadingScreen .loading-icon {
   opacity: 1 !important;
 }
 #loadingScreen :is(.loading-tagline,.loading-percent,.loading-stage,.loading-meme) {
-  color: rgba(255,255,255,.88) !important;
-  -webkit-text-fill-color: rgba(255,255,255,.88) !important;
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
   opacity: 1 !important;
-}
-#loadingScreen .loading-bar-wrap {
-  background: rgba(255,255,255,.14) !important;
-  border-color: rgba(255,255,255,.24) !important;
 }
 @keyframes loadingLogoSolid {
   0%, 100% { transform: scale(1); opacity: 1; }
