@@ -2517,3 +2517,62 @@ body[data-theme="light"] #shopSubModal > .modal-content {
   overflow-y: auto !important;
 }
 
+
+
+/* Loading screen visibility/contrast audit for every theme. */
+#loadingScreen .loading-icon {
+  opacity:1 !important;
+  filter:none !important;
+  visibility:visible !important;
+  background:rgba(255,255,255,.96);
+  object-fit:contain;
+  box-shadow:0 10px 36px rgba(0,0,0,.24) !important;
+}
+#loadingScreen .loading-logo {
+  color:var(--text) !important;
+  -webkit-text-fill-color:var(--text) !important;
+  opacity:1 !important;
+  text-shadow:0 2px 12px rgba(0,0,0,.10);
+  animation:logoPulse 1.6s ease-in-out infinite;
+}
+#loadingScreen .loading-logo span {
+  color:var(--accent) !important;
+  -webkit-text-fill-color:var(--accent) !important;
+  opacity:1 !important;
+}
+#loadingScreen .loading-tagline,
+#loadingScreen .loading-percent,
+#loadingScreen .loading-stage,
+#loadingScreen .loading-meme {
+  color:var(--text) !important;
+  -webkit-text-fill-color:var(--text) !important;
+  opacity:1 !important;
+}
+#loadingScreen .loading-bar-wrap { opacity:1 !important; }
+#loadingScreen #loadingBar { opacity:1 !important; }
+body[data-theme="light"] #loadingScreen {
+  color:#172b42 !important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(75,145,205,.18),transparent 65%),#f7faff !important;
+}
+body[data-theme="light"] #loadingScreen .loading-logo {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+  text-shadow:0 2px 12px rgba(23,43,66,.12) !important;
+}
+body[data-theme="light"] #loadingScreen .loading-logo span {
+  color:#147f91 !important;
+  -webkit-text-fill-color:#147f91 !important;
+}
+body[data-theme="light"] #loadingScreen :is(.loading-tagline,.loading-percent,.loading-stage,.loading-meme) {
+  color:#43576d !important;
+  -webkit-text-fill-color:#43576d !important;
+}
+body[data-theme="light"] #loadingScreen .loading-icon {
+  background:#fff !important;
+  border:1px solid #d5e0eb;
+  box-shadow:0 10px 32px rgba(30,55,80,.18) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #loadingScreen .loading-logo { animation:none !important; }
+}
+
