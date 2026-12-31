@@ -1818,3 +1818,16 @@ html body .header-actions #themeSelect { width: 128px !important; min-width: 0 !
 
 /* Кнопки снега и полного экрана такого же размера, как остальные кнопки меню */
 html body .header-actions #snowBtn, html body .header-actions #fullscreenBtn { width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; padding: 0 !important; }
+
+
+/* Кнопка Premium на главном экране: золотая в любой теме, текст тёмный, читается везде */
+html body #categoriesScreen .quick-actions-redesign > #premiumPageBtn.btn.btn.btn, html body.glass #categoriesScreen .quick-actions-redesign > #premiumPageBtn.btn.btn.btn {
+  background-image: linear-gradient(135deg, #ffe08a 0%, #f4b942 100%) !important;
+  background-color: #f4b942 !important;
+  color: #1a1204 !important;
+  border: 1px solid rgba(120, 80, 0, .35) !important;
+  box-shadow: 0 6px 18px rgba(244, 185, 66, .35) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35) !important;
+  font-weight: 800 !important;
+}
+html body #categoriesScreen .quick-actions-redesign > #premiumPageBtn:hover { filter: brightness(1.05); }

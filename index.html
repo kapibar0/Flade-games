@@ -22,8 +22,7 @@ window.addEventListener('error', function(e) {
             time: Date.now()
         }));
     } catch(_) {}
-
-    location.replace('/maintenance.html');
+    // Раньше любая ошибка скрипта уводила на страницу техработ. Теперь только логируем, игра остаётся доступной.
 });
 </script>
 
