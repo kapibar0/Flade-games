@@ -2000,5 +2000,158 @@ html body[data-theme="light"] #premiumScreen .premium-hero-card {
 }
 </style>
 
+
+<style id="light-theme-final-global-audit">
+/* Final cascade layer: loaded after every legacy/theme stylesheet. */
+html body[data-theme="light"] {
+  color-scheme: light;
+  --text: #172b42;
+  --muted: #52677d;
+}
+html body[data-theme="light"] :is(
+  #categoriesScreen,#categoryScreen,#gamePanel,#premiumScreen,
+  #aboutModal,#profileModal,#avatarModal,#achievementsModal,#shopModal,
+  #shopSubModal,#coinsModal,#sharedProfileModal,#leaderModal,
+  #friendProfileModal,#chatModal,#dailyModal,#newYear2027Modal
+) { color:#172b42; }
+
+/* Every standard modal is a viewport overlay, never behind the footer. */
+html body[data-theme="light"] .modal {
+  position:fixed !important;
+  inset:0 !important;
+  z-index:30000 !important;
+  width:100vw !important;
+  min-height:100vh !important;
+  min-height:100dvh !important;
+  box-sizing:border-box !important;
+  overflow-y:auto !important;
+  background:rgba(15,25,40,.48) !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom)) !important;
+}
+html body[data-theme="light"] .modal > .modal-content {
+  position:relative !important;
+  z-index:1 !important;
+  max-height:calc(100dvh - 24px) !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+  background:linear-gradient(145deg,#fff 0%,#f1f6fc 100%) !important;
+  border:1px solid #b9cadd !important;
+  color:#172b42 !important;
+  box-shadow:0 18px 48px rgba(14,32,52,.24) !important;
+}
+html body[data-theme="light"] .modal > .modal-content :is(h1,h2,h3,h4,strong,b,label) {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+  opacity:1 !important;
+}
+html body[data-theme="light"] .modal > .modal-content :is(p,small,.muted,.hint,.subtitle) {
+  color:#52677d !important;
+  -webkit-text-fill-color:#52677d !important;
+  opacity:1 !important;
+}
+html body[data-theme="light"] .modal :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+  background:#fff !important;
+  border:1px solid #b7c9dc !important;
+}
+html body[data-theme="light"] .modal :is(input,textarea)::placeholder {
+  color:#65798e !important;
+  -webkit-text-fill-color:#65798e !important;
+  opacity:1 !important;
+}
+
+/* Consistent readable surfaces throughout every light-theme screen. */
+html body[data-theme="light"] :is(
+  .category-card,.stat-box,.record-row,.toggle-row,.setting-row,
+  .profile-xp,.about-card,.shop-block,.shop-item,.profile-io,
+  .profile-stats > *,.profile-top,.gamehead,.controls,.game-stats,
+  .acc-row,.records-list,.friend-chip,.achievement-card,.daily-card,
+  .account-switch-item,.account-more-menu,.premium-status-panel
+) {
+  color:#172b42 !important;
+  border-color:#c4d2e0 !important;
+}
+html body[data-theme="light"] :is(
+  .category-card,.stat-box,.record-row,.toggle-row,.setting-row,
+  .profile-xp,.about-card,.shop-block,.shop-item,.profile-io,
+  .profile-stats > *,.profile-top,.gamehead,.controls,.game-stats,
+  .acc-row,.records-list,.friend-chip,.achievement-card,.daily-card,
+  .account-switch-item,.account-more-menu
+) {
+  background:rgba(255,255,255,.94) !important;
+}
+html body[data-theme="light"] :is(
+  .category-card,.shop-block,.shop-item,.record-row,.setting-row,
+  .stat-box,.about-card,.acc-row,.friend-chip,.achievement-card,
+  .daily-card,.account-switch-item
+) :is(h1,h2,h3,h4,strong,b,.title,.name,.label,.value) {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+}
+html body[data-theme="light"] :is(
+  .category-sub,.shop-desc,.shop-block-sub,.setting-desc,
+  .profile-subtitle,.stat-label,.friend-status,.achievement-desc,
+  .empty-records,.premium-footnote,.premium-status-label
+) {
+  color:#52677d !important;
+  -webkit-text-fill-color:#52677d !important;
+  opacity:1 !important;
+}
+
+/* Premium: benefit cards are light with dark text; pricing panel stays dark. */
+html body[data-theme="light"] #premiumScreen :is(.premium-hero-card,.premium-status-panel,.premium-benefit-accordion) {
+  background:linear-gradient(145deg,#fff,#eef5ff) !important;
+  background-image:linear-gradient(145deg,#fff,#eef5ff) !important;
+  border:1px solid #bdcede !important;
+  color:#172b42 !important;
+  box-shadow:0 6px 18px rgba(30,60,90,.10) !important;
+}
+html body[data-theme="light"] #premiumScreen :is(.premium-hero-card,.premium-status-panel,.premium-benefit-accordion) * {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+  opacity:1 !important;
+}
+html body[data-theme="light"] #premiumScreen .premium-plan-picker {
+  background:#211a32 !important;
+  border:1px solid #55466e !important;
+  color:#f7f2ff !important;
+}
+html body[data-theme="light"] #premiumScreen .premium-plan-picker * {
+  color:#f7f2ff !important;
+  -webkit-text-fill-color:#f7f2ff !important;
+}
+html body[data-theme="light"] #premiumScreen .premium-buy-btn,
+html body[data-theme="light"] #premiumScreen .premium-buy-btn * {
+  color:#241805 !important;
+  -webkit-text-fill-color:#241805 !important;
+}
+
+/* Colored buttons retain dark readable lettering on pastel fills. */
+html body[data-theme="light"] .btn:not(.danger):not(.dark):not(.premium-buy-btn),
+html body[data-theme="light"] .control-btn {
+  text-shadow:none !important;
+}
+html body[data-theme="light"] :is(.btn.secondary,.control-btn,.icon-btn) {
+  color:#172b42 !important;
+  -webkit-text-fill-color:#172b42 !important;
+}
+html body[data-theme="light"] :is(button:disabled,[aria-disabled=true]) {
+  opacity:.65 !important;
+}
+@media(max-width:600px) {
+  html body[data-theme="light"] .modal {
+    align-items:flex-start !important;
+  }
+  html body[data-theme="light"] .modal > .modal-content {
+    width:min(100%,760px) !important;
+    max-width:100% !important;
+    margin:auto !important;
+  }
+}
+</style>
+
 </body>
 </html>
