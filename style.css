@@ -2576,3 +2576,52 @@ body[data-theme="light"] #loadingScreen .loading-icon {
   #loadingScreen .loading-logo { animation:none !important; }
 }
 
+
+
+/* Loading screen: restore a solid black background across every theme. */
+#loadingScreen {
+  background: #000 !important;
+  color: #fff !important;
+  isolation: isolate;
+}
+#loadingScreen::before {
+  display: none !important;
+  content: none !important;
+}
+#loadingScreen .loading-icon {
+  opacity: 1 !important;
+  visibility: visible !important;
+  mix-blend-mode: normal !important;
+  background: #000 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+#loadingScreen .loading-logo {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  opacity: 1 !important;
+  animation: loadingLogoSolid 1.6s ease-in-out infinite !important;
+  text-shadow: 0 2px 14px rgba(255,255,255,.12) !important;
+}
+#loadingScreen .loading-logo span {
+  color: var(--accent) !important;
+  -webkit-text-fill-color: var(--accent) !important;
+  opacity: 1 !important;
+}
+#loadingScreen :is(.loading-tagline,.loading-percent,.loading-stage,.loading-meme) {
+  color: rgba(255,255,255,.88) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.88) !important;
+  opacity: 1 !important;
+}
+#loadingScreen .loading-bar-wrap {
+  background: rgba(255,255,255,.14) !important;
+  border-color: rgba(255,255,255,.24) !important;
+}
+@keyframes loadingLogoSolid {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.035); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loadingScreen .loading-logo { animation: none !important; }
+}
