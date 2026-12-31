@@ -1826,5 +1826,41 @@ html body[data-theme="light"] .snow-switch {
 }
 </style>
 
+
+/* Snow layer sits BEHIND UI surfaces; frosted translucent cards reveal it softly. */
+html body[data-theme="light"].nyon .snow {
+  position: fixed !important;
+  z-index: 1 !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+  filter: drop-shadow(0 1px 2px rgba(29,65,112,.55)) !important;
+  mix-blend-mode: normal !important;
+}
+html body[data-theme="light"] :is(.wrap,#categoriesScreen,#premiumScreen,#categoryScreen,#gamePanel) {
+  position: relative;
+  z-index: 2;
+}
+html body[data-theme="light"] :is(.header-actions,.header-actions-row,.header-actions-row-primary,.header-actions-row-settings,.select-compact,.icon-btn,.profile-button,.coin-badge,.snow-switch,.card,.category-card,.stat-box,.record-row,.toggle-row,.setting-row,.about-card,.profile-xp,.profile-io,.profile-volume,.shop-block,.shop-item,.records-list,.acc-row,.tree-box,.achievement-row,.glass-panel,.game-stats,.controls,.chat-header,.chat-input-row,.chat-emoji-bar,.modal-content,#dailyModal>div) {
+  background-color: rgba(255,255,255,.70) !important;
+  background-image: linear-gradient(145deg,rgba(255,255,255,.78),rgba(242,248,255,.66)) !important;
+  -webkit-backdrop-filter: blur(15px) saturate(145%) !important;
+  backdrop-filter: blur(15px) saturate(145%) !important;
+}
+html body[data-theme="light"] #gamePanel {
+  background: rgba(255,255,255,.42) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+  backdrop-filter: blur(16px) saturate(145%) !important;
+}
+html body[data-theme="light"] :is(#profileModal,#friendProfileModal,#sharedProfileModal,#avatarModal,#shopModal,#shopSubModal,#coinsModal,#achievementsModal,#leaderModal,#dailyModal,#aboutModal,#chatModal) {
+  position: relative;
+  z-index: 20;
+}
+html body[data-theme="light"] :is(#profileModal,#friendProfileModal,#sharedProfileModal,#avatarModal,#shopModal,#shopSubModal,#coinsModal,#achievementsModal,#leaderModal,#dailyModal,#aboutModal,#chatModal) .modal-content {
+  background: rgba(255,255,255,.78) !important;
+  background-image: linear-gradient(145deg,rgba(255,255,255,.84),rgba(242,248,255,.72)) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(155%) !important;
+  backdrop-filter: blur(20px) saturate(155%) !important;
+}
+
 </body>
 </html>
