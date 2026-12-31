@@ -2254,3 +2254,12 @@ body[data-theme="cyberpunk"] #gamePanel { border-color: rgba(0,255,255,.4); }
 
 /* Тосты всегда поверх модальных окон, включая админ-панель. */
 #toast { position: fixed !important; z-index: 2147483000 !important; pointer-events: none !important; }
+
+/* Значки профиля: размер под высоту ника, галочка → разработчик → ник. */
+.profile-name .name-badges svg.vbadge,
+.profile-name .name-badges svg.dbadge {
+  width: 0.95em !important;
+  height: 0.95em !important;
+  vertical-align: middle !important;
+}
+.profile-name .name-badges { gap: 4px; margin-right: 6px; }
