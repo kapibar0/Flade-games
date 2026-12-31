@@ -1872,7 +1872,7 @@ function applyLanguage() {
         if (key) el.textContent = t(key);
     });
     const premiumBtn = $('premiumPageBtn');
-    if (premiumBtn) premiumBtn.textContent = '👑 Premium';
+    if (premiumBtn) premiumBtn.textContent = t('premiumShopLink');
     const backToCatBtn = document.querySelector('#categoryScreen .category-header .btn');
     if (backToCatBtn) backToCatBtn.textContent = t('backToCategories');
     if (lastOpenedCategory && $('categoryScreen').style.display !== 'none') openCategory(lastOpenedCategory);
