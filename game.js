@@ -1981,6 +1981,41 @@ const PREMIUM_PLAN_OPTIONS = [
 ];
 const PREMIUM_LAST_INDEX = PREMIUM_PLAN_OPTIONS.length - 1;
 let selectedPremiumPlanIndex = 1;
+let premiumParticleFrame = 0;
+function setupPremiumParticles() {
+    const picker = document.querySelector('.premium-plan-picker');
+    if (!picker || picker.dataset.particlesReady === '1') return;
+    const canvas = picker.querySelector('.premium-particle-canvas');
+    const slider = $('premiumPlanSlider');
+    if (!canvas || !slider || !canvas.getContext) return;
+    picker.dataset.particlesReady = '1';
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const particles = [];
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const config = [{rate:2.5,speed:.38,size:.9,life:850,glow:2},{rate:8,speed:.62,size:1.35,life:1050,glow:4},{rate:17,speed:.92,size:1.8,life:1250,glow:7},{rate:31,speed:1.25,size:2.25,life:1450,glow:11}];
+    let last = 0, accumulator = 0, width = 0, height = 0, dpr = 1;
+    function resize() { const r=picker.getBoundingClientRect(); dpr=Math.min(window.devicePixelRatio||1,1.5); width=Math.max(1,r.width); height=Math.max(1,r.height); canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
+    function origin() { const a=picker.getBoundingClientRect(),b=slider.getBoundingClientRect(),v=Number(slider.value)||0,m=Math.max(1,Number(slider.max)||3); return {x:b.left-a.left+12+(b.width-24)*(v/m),y:b.top-a.top+b.height/2}; }
+    function frame(now) {
+        premiumParticleFrame=requestAnimationFrame(frame);
+        const rect=picker.getBoundingClientRect();
+        const active=!reduceMotion&&document.visibilityState==='visible'&&rect.width>0&&rect.height>0&&rect.bottom>0&&rect.top<innerHeight;
+        if(!active){last=now;ctx.clearRect(0,0,width,height);return;}
+        if(now-last>80)last=now;
+        const dt=Math.min(50,now-last);last=now;
+        const level=selectedPremiumPlanIndex,c=config[level],p=origin();
+        accumulator+=dt*c.rate/1000;
+        while(accumulator>=1){accumulator-=1;const angle=Math.random()*Math.PI*2,velocity=c.speed*(.65+Math.random()*.9);particles.push({x:p.x+(Math.random()-.5)*8,y:p.y+(Math.random()-.5)*8,vx:Math.cos(angle)*velocity,vy:Math.sin(angle)*velocity,age:0,life:c.life*(.7+Math.random()*.6),size:c.size*(.65+Math.random()*.8),hue:[190,205,265,48][level]+(Math.random()-.5)*24});}
+        ctx.clearRect(0,0,width,height);
+        for(let i=particles.length-1;i>=0;i--){const q=particles[i];q.age+=dt;if(q.age>=q.life){particles.splice(i,1);continue;}q.x+=q.vx*dt*.06;q.y+=q.vy*dt*.06;q.vx*=.997;q.vy*=.997;const fade=1-q.age/q.life;ctx.globalAlpha=fade*.9;ctx.fillStyle='hsla('+q.hue+',100%,75%,1)';ctx.shadowColor='hsla('+q.hue+',100%,70%,.95)';ctx.shadowBlur=c.glow*fade;ctx.beginPath();ctx.arc(q.x,q.y,q.size*(.55+fade*.55),0,Math.PI*2);ctx.fill();}
+        ctx.globalAlpha=1;ctx.shadowBlur=0;
+    }
+    resize();
+    if('ResizeObserver'in window)new ResizeObserver(resize).observe(picker);else window.addEventListener('resize',resize,{passive:true});
+    if(!reduceMotion)premiumParticleFrame=requestAnimationFrame(frame);
+    picker.dataset.particleLevel=String(selectedPremiumPlanIndex);
+}
 function selectPremiumPlan(index) {
     selectedPremiumPlanIndex = Math.max(0,Math.min(PREMIUM_LAST_INDEX,Number(index)||0));
     const plan = PREMIUM_PLAN_OPTIONS[selectedPremiumPlanIndex];
@@ -1994,6 +2029,9 @@ function selectPremiumPlan(index) {
         // Короткое плавное появление новой цены
         price.classList.remove('is-bump'); void price.offsetWidth; price.classList.add('is-bump');
     }
+    const picker=document.querySelector('.premium-plan-picker');
+    if(picker)picker.dataset.particleLevel=String(selectedPremiumPlanIndex);
+    setupPremiumParticles();
     const dots=document.querySelectorAll('.premium-plan-dots span');
     dots.forEach((dot,i)=>dot.classList.toggle('is-selected',i===selectedPremiumPlanIndex));
     const scale=document.querySelectorAll('.premium-plan-scale span');

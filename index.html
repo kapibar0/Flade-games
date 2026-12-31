@@ -137,7 +137,12 @@ window.addEventListener('error', function(e) {
 .premium-benefit-panel>p{overflow:hidden;margin:0;padding:0 16px 0 58px;color:var(--muted);font-size:13px;line-height:1.5;transition:padding .3s ease}
 .premium-benefit-panel:not([hidden]){grid-template-rows:1fr;opacity:1}
 .premium-benefit-panel:not([hidden])>p{padding-bottom:15px}
-.premium-plan-picker{padding:19px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 9%,var(--card)),var(--card));box-shadow:var(--shadow)}
+.premium-plan-picker{position:relative;isolation:isolate;overflow:hidden;padding:19px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 9%,var(--card)),var(--card));box-shadow:var(--shadow)}
+.premium-particle-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.95}
+.premium-plan-picker>*:not(.premium-particle-canvas){position:relative;z-index:1}
+.premium-plan-picker[data-particle-level="0"] .premium-particle-canvas{opacity:.5}
+.premium-plan-picker[data-particle-level="3"] .premium-particle-canvas{opacity:1}
+@media(prefers-reduced-motion:reduce){.premium-particle-canvas{display:none!important}}
 .premium-plan-current{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 .premium-plan-current strong{display:block;color:var(--text);font-size:19px}
 .premium-plan-current small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
@@ -356,6 +361,7 @@ document.body.dataset.theme=t;}catch(e){}})();
                     <h2 data-i18n="premiumPlansTitle">Выбери срок Premium</h2>
                     <div class="premium-plan-picker">
                         <div class="premium-plan-current"><div><strong id="premiumSelectedName" data-i18n="premiumPlanWeek">На неделю</strong><small id="premiumSelectedDuration" data-i18n="premiumPlanWeekDuration">7 дней</small></div><b id="premiumSelectedPrice">5000 <small>FCoins</small></b></div>
+                        <canvas class="premium-particle-canvas" aria-hidden="true"></canvas>
                         <input id="premiumPlanSlider" class="premium-plan-slider" type="range" min="0" max="3" step="1" value="1" aria-label="Выбор срока Premium" oninput="selectPremiumPlan(+this.value)">
                         <div class="premium-plan-scale"><span data-i18n="premiumPlanDay">На день</span><span data-i18n="premiumPlanWeek">На неделю</span><span data-i18n="premiumPlanThreeWeeks">На 3 недели</span><span data-i18n="premiumPlanMonth">На месяц</span></div>
                         <div class="premium-plan-dots"><span></span><span class="is-selected"></span><span></span><span></span></div>
