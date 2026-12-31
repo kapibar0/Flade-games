@@ -138,7 +138,7 @@ function spawnConfetti() {
 const I18N = {
     ru: {
         heroTitle1:'Играй.', heroTitle2:'Побеждай.', heroSub:'',
-        premiumTitle:'Flade Premium', premiumBack:'← Назад', premiumShopLink:'👑 Перейти на страницу Premium', premiumPageDescription:'Открой дополнительные возможности Flade Games с Premium.',
+        premiumTitle:'Flade Premium', premiumBack:'← Назад', premiumShopLink:'👑 Flade Premium', premiumPageDescription:'Открой дополнительные возможности Flade Games с Premium.',
         premiumStatusTitle:'Текущий статус', premiumActive:'⭐ Премиум активен', premiumInactive:'⭐ Премиум не активен',
         premiumRemaining:'Осталось: ', premiumDaysShort:'д', premiumNoExpiry:'Дата окончания не указана', premiumExpired:'Срок действия истёк',
         premiumActivateHint:'Выбери тариф ниже, чтобы активировать Premium.', premiumBenefitsTitle:'Что даёт Premium',
@@ -166,7 +166,7 @@ const I18N = {
     },
     en: {
         heroTitle1:'Play.', heroTitle2:'Win.', heroSub:'Pick a category and start playing.',
-        premiumTitle:'Flade Premium', premiumBack:'← Back', premiumShopLink:'👑 Go to Premium page', premiumPageDescription:'Unlock more Flade Games features with Premium.',
+        premiumTitle:'Flade Premium', premiumBack:'← Back', premiumShopLink:'👑 Flade Premium', premiumPageDescription:'Unlock more Flade Games features with Premium.',
         premiumStatusTitle:'Current status', premiumActive:'⭐ Premium active', premiumInactive:'⭐ Premium inactive',
         premiumRemaining:'Time left: ', premiumDaysShort:'d', premiumNoExpiry:'Expiration date is unavailable', premiumExpired:'Premium has expired',
         premiumActivateHint:'Choose a plan below to activate Premium.', premiumBenefitsTitle:'What Premium includes',
