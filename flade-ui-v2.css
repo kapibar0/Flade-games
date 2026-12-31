@@ -1,13 +1,8 @@
 /* Flade UI 2.0 */
 :root{--fl-ui-ease:cubic-bezier(.2,.8,.2,1)}
-.modal{transition:background .22s ease}
-.modal[style*="display: flex"] .modal-content,.modal[style*="display:flex"] .modal-content{animation:flLiveWindow .34s var(--fl-ui-ease) both;transform-origin:50% 85%}
-@keyframes flLiveWindow{0%{opacity:0;transform:translateY(22px) scale(.965);filter:blur(5px)}65%{opacity:1;transform:translateY(-2px) scale(1.006);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
 body.glass{--fl-glass-blur:var(--gl-blur,8px)}
 body.glass :is(.card,.category-card,.shop-item,.shop-block,.modal-content,.toggle-row,.glass-panel,.header-actions,.toast,.stat-box,.record-row){position:relative;isolation:isolate;overflow:hidden;border-color:color-mix(in srgb,var(--accent,#69c9e8) 22%,var(--fl-glass-line,rgba(255,255,255,.2)))!important;box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,calc(.18 + var(--gl-hi,.28)))!important;-webkit-backdrop-filter:blur(var(--fl-glass-blur)) saturate(155%);backdrop-filter:blur(var(--fl-glass-blur)) saturate(155%)}
 body.glass :is(.card,.category-card,.shop-item,.shop-block,.modal-content,.toggle-row,.glass-panel,.header-actions,.toast,.stat-box,.record-row)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.17),transparent 28%,transparent 68%,rgba(255,255,255,.055))}
-body.glass :is(.card,.category-card,.shop-item,.shop-block,.modal-content,.toggle-row,.glass-panel,.header-actions,.toast,.stat-box,.record-row)::after{content:"";position:absolute;left:-65%;top:-120%;width:45%;height:330%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.11),transparent);transform:rotate(22deg);opacity:0;transition:left .7s ease,opacity .25s ease}
-body.glass :is(.card,.category-card,.shop-item,.shop-block,.modal-content,.toggle-row,.glass-panel,.header-actions,.toast,.stat-box,.record-row):hover::after{left:125%;opacity:1}
 body[data-theme="light"].glass :is(.card,.category-card,.shop-item,.shop-block,.modal-content,.toggle-row,.glass-panel,.header-actions,.toast,.stat-box,.record-row){box-shadow:0 12px 28px rgba(42,65,90,.10),inset 0 1px 0 rgba(255,255,255,.85)!important;border-color:rgba(78,112,150,.22)!important}
 body.glass.glass-noblur :is(.card,.category-card,.shop-item,.shop-block,.modal-content,.toggle-row,.glass-panel,.header-actions,.toast,.stat-box,.record-row){-webkit-backdrop-filter:none;backdrop-filter:none}
 body.glass.perf :is(.card,.category-card,.shop-item,.shop-block,.modal-content,.toggle-row,.glass-panel,.header-actions,.toast,.stat-box,.record-row)::after{display:none}
