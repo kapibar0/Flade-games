@@ -2525,7 +2525,6 @@ function runLoadingScreen() {
     const stages = [
         { label: 'Подключаем сервер', run: () => withTimeout(waitAuth(), 8000) },
         { label: 'Загружаем профиль', run: () => { try { loadProfile(); } catch (e) {} return Promise.resolve(); } },
-        { label: 'Собираем монетки', run: () => Promise.resolve() },
         { label: 'Расставляем ёлки', run: () => withTimeout(waitImages(), 6000) },
         { label: 'Включаем снег', run: () => withTimeout(document.fonts ? document.fonts.ready : null, 3000) },
         { label: 'Почти готово', run: () => Promise.resolve() }
